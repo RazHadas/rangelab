@@ -450,11 +450,12 @@ function legendHTML(kind, role) {
 // A node is { a: actions, p: 0 (IP) or 1 (OOP) to act, s: {combo: [freq %]}, e: {combo: [EV]} }.
 // post_data.js is stored compactly (compact() in solver/process.py) and expanded here on load;
 // EVs come back as minus the loss against the best play, so differences between actions are exact.
+// pot and stacks come with each flop (from the solver input); "pre" describes the preflop action
 const POST_SPOTS = {
-  BTN_BB:    { name: "BTN vs BB", ip: "BTN", oop: "BB", pot: 5.5, stack: 97.5, pre: "The Button raised to 2.5bb and the Big Blind called." },
-  CO_BB:     { name: "CO vs BB", ip: "CO", oop: "BB", pot: 5.5, stack: 97.5, pre: "The Cutoff raised to 2.5bb and the Big Blind called." },
-  SB_BB:     { name: "SB vs BB", ip: "BB", oop: "SB", pot: 6, stack: 97, pre: "The Small Blind raised to 3bb and the Big Blind called." },
-  BTN_BB_3B: { name: "3-bet pot", ip: "BTN", oop: "BB", pot: 22.5, stack: 89, pre: "The Button raised to 2.5bb, the Big Blind 3-bet to 11bb and the Button called." },
+  BTN_BB:    { name: "BTN vs BB", ip: "BTN", oop: "BB", pot: 5.5, stack: 97.5, pre: f => `The Button raised to ${(f.pot - 0.5) / 2}bb and the Big Blind called.` },
+  CO_BB:     { name: "CO vs BB", ip: "CO", oop: "BB", pot: 5.5, stack: 97.5, pre: f => `The Cutoff raised to ${(f.pot - 0.5) / 2}bb and the Big Blind called.` },
+  SB_BB:     { name: "SB vs BB", ip: "BB", oop: "SB", pot: 6, stack: 97, pre: f => `The Small Blind raised to ${f.pot / 2}bb and the Big Blind called.` },
+  BTN_BB_3B: { name: "3-bet pot", ip: "BTN", oop: "BB", pot: 22.5, stack: 89, pre: f => `The Button raised, the Big Blind 3-bet to ${(f.pot - 0.5) / 2}bb and the Button called.` },
 };
 function expandPost(f) {
   let r;
@@ -484,7 +485,7 @@ function expandPost(f) {
 }
 if (typeof POST !== "undefined") POST.forEach((f, i) => { POST[i] = expandPost(f); });
 const HAS_POST = typeof POST !== "undefined" && POST.length > 0;
-const spotMeta = f => POST_SPOTS[f.spot] || { name: f.spot, ip: "BTN", oop: "BB", pre: "" };
+const spotMeta = f => POST_SPOTS[f.spot] || { name: f.spot, ip: "BTN", oop: "BB" };
 const seatOf = (f, p) => p === 0 ? spotMeta(f).ip : spotMeta(f).oop;
 const cardOf = s => RANKS.indexOf(s[0]) * 4 + "shdc".indexOf(s[1]);
 const comboCards = c => [cardOf(c.slice(0, 2)), cardOf(c.slice(2, 4))];
@@ -656,7 +657,7 @@ function postTableHTML(f, path, combo) {
 }
 function postTipHTML(f, path) {
   const m = spotMeta(f), p = f.n[path].p, kind = nodeKind(path), call = toCallAt(path, p), pot = potAt(f, path);
-  let h = `<p><b>After the flop</b>: ${m.pre} ${narrate(f, path, p)}</p>`;
+  let h = `<p><b>After the flop</b>: ${m.pre ? m.pre(f) : ""} ${narrate(f, path, p)}</p>`;
   if (kind === "first") h += `<p>You act first. You raised before the flop, so a bet now is a ${T("c-bet")}; checking keeps the pot small.</p>`;
   else if (kind === "vsCheck") h += `<p>Betting now is a ${T("c-bet")}. Small bets work on dry boards, big bets with strong hands and good ${T("draw", "draws")}.</p>`;
   else if (kind === "vsRaise" && pathActs(path).filter(a => a === "CHECK").length) h += `<p>A ${T("check-raise")} usually means a strong hand or a big ${T("draw")}. Calling costs ${+call.toFixed(2)}bb more.</p>`;

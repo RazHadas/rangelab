@@ -1,5 +1,5 @@
 # Solve every flop in a list with TexasSolver (Windows PowerShell).
-# Usage: .\run_batch.ps1 -Flops flops_200.txt -SolverDir C:\path\to\TexasSolver [-Tree simple|full] [-Threads 8] [-Iters 300] [-Accuracy 0.5] [-OutDir results]
+# Usage: .\run_batch.ps1 -Flops flops_200.txt -SolverDir C:\path\to\TexasSolver [-Tree simple|full] [-Threads 8] [-Iters 300] [-Accuracy 0.5] [-OutDir results] [-Spot BTN_BB]
 # Already-solved flops are skipped, so you can stop and restart any time.
 param(
   [Parameter(Mandatory = $true)][string]$Flops,
@@ -8,7 +8,8 @@ param(
   [int]$Threads = 8,
   [int]$Iters = 300,
   [double]$Accuracy = 0.5,   # target exploitability, % of the pot
-  [string]$OutDir = ""
+  [string]$OutDir = "",
+  [string]$Spot = "BTN_BB"
 )
 $ErrorActionPreference = "Stop"
 $Here = $PSScriptRoot
@@ -28,7 +29,7 @@ try {
     $Json = Join-Path $Out "$N.json"
     if ((Test-Path $Json) -and (Get-Item $Json).Length -gt 0) { continue }
     $In = Join-Path $Out "$N.in"
-    node (Join-Path $Here "mkinput.js") $B $Json --tree $Tree --threads $Threads --iters $Iters --accuracy $Accuracy |
+    node (Join-Path $Here "mkinput.js") $B $Json --tree $Tree --threads $Threads --iters $Iters --accuracy $Accuracy --spot $Spot |
       Set-Content -Encoding ascii $In
     $sw = [Diagnostics.Stopwatch]::StartNew()
     $OutFile = Join-Path $Out "$N.out"   # full output; follow it with: Get-Content -Wait results\<flop>.out
