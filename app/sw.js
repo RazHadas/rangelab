@@ -19,7 +19,7 @@ self.addEventListener("fetch", e => {
   const isPage = req.mode === "navigate" || url.pathname.endsWith(".html");
   if (isPage) {
     e.respondWith(fetch(req)
-      .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./index.html", copy)); return res; })
+      .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./index.html", copy)); } return res; })
       .catch(() => caches.match("./index.html")));
     return;
   }
