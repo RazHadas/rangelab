@@ -46,8 +46,8 @@ Each section below says where the answers come from and what that means for you.
 
 ## After the flop: TexasSolver, small tree
 
-- **Spots:** BTN vs BB single-raised pot (pot 5.5bb, stacks 97.5bb), and, as their solves arrive, CO vs BB,
-  SB vs BB and BB's 3-bet pot against the Button. No rake.
+- **Spots:** BTN vs BB (200 flops, full tree: check-raises and re-raises), CO vs BB, SB vs BB and the BB's
+  3-bet pot against the Button (200 flops each, simple tree). No rake postflop.
 - **Ranges:** BTN vs BB's first solves use the app's hand-written charts (raise hands at full weight, mixed at
   half; BB calls at full weight, call-or-fold and 3-bet-or-call at half). The other spots use the GTOpen preflop
   solve: each hand weighted by how often it takes that line (raise %, call %, 3-bet %, call-vs-3-bet %).
@@ -56,10 +56,12 @@ Each section below says where the answers come from and what that means for you.
   the full tree adds check-raises and re-raises on the flop, and an all-in option on the turn and river.
 - **Accuracy:** each flop is solved until it is within about 0.5% of the pot of a perfect strategy
   ("exploitability"); the app shows the number for the flop you are playing.
-- **Grading:** with EVs (every flop solved with the EV-export build, `solver/ev-build`, issue #7): losing
-  **0.05bb or less** against the best play, or a play the solver uses 40%+ of the time, is **correct**; up to
-  **0.25bb** (about 5% of a 5.5bb pot) is **okay**; more is a **mistake**, and the app says how many bb it cost.
-  Without EVs: 40%+ or the solver's most common play is correct, 15–40% okay, under 15% a mistake.
+- **Grading:** a play the solver uses **15% or more** of the time is part of its mix and counts as correct (in
+  equilibrium every play in the mix earns the same). For a play it rarely uses, the app shows how many bb it gives
+  up against the best play: **0.05bb or less** is correct, **up to 0.25bb** okay, more a mistake. Why not grade
+  everything by EV: TexasSolver's per-action EVs come from its last iteration, not the averaged strategy shown,
+  so they are noisy exactly for the plays the solver mixes. Flops without EVs use frequency only (40%+ or the
+  top play correct, 15-40% okay).
 - **Limits:** a small tree means the solver chooses only between the sizes it was given, so real-world
   strategies with other sizes (a 50% bet, a flop lead) are not represented. Only flops in the solved set appear.
 
