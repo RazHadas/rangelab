@@ -19,7 +19,7 @@ done
 
 for F in issues/*.md; do
   TITLE=$(head -1 "$F" | sed 's/^# //')
-  LABELS=$(sed -n '2p' "$F" | sed 's/^Labels: //')
+  LABELS=$(sed -n '2p' "$F" | sed 's/^Labels: //; s/, */,/g')
   tail -n +4 "$F" > "${TMPDIR:-/tmp}/issue_body.md"
   gh issue create --title "$TITLE" --label "$LABELS" --body-file "${TMPDIR:-/tmp}/issue_body.md"
 done
