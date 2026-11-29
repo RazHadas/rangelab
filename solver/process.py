@@ -5,7 +5,12 @@ import json, glob, os, sys
 here = os.path.dirname(os.path.abspath(__file__))
 out = []
 def pack(node):
-    return {"a": node["actions"], "s": {c: [round(x * 100) for x in v] for c, v in node["strategy"]["strategy"].items()}}
+    rec = {"a": node["actions"], "s": {c: [round(x * 100) for x in v] for c, v in node["strategy"]["strategy"].items()}}
+    # EV of each action for each hand, in bb (only from the EV-export build, see solver/ev-build)
+    ev = (node.get("evs") or {}).get("evs")
+    if ev:
+        rec["e"] = {c: [round(x, 2) if x == x else None for x in v] for c, v in ev.items() if c in rec["s"]}
+    return rec
 res_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "results")
 for p in sorted(glob.glob(os.path.join(res_dir, "*.json"))):
     if os.path.getsize(p) == 0: continue
