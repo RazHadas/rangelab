@@ -557,10 +557,12 @@ function postTableHTML(f, role, combo) {
   html += `<div class="herocards post-hero">${comboCards(combo).map(cardHTML).join("")}</div>`;
   return html;
 }
-function postRows(node, fr, chosen, facing) {
+function postRows(node, fr, chosen, facing, ev) {
+  const best = ev ? Math.max(...ev) : 0;
   return node.a.map((a, i) => {
     const [name, , color] = actLabel(a, facing);
-    return `<div class="srow ${i === chosen ? "you" : ""}"><span>${name}</span><div class="sbar"><i style="width:${fr[i]}%;background:var(${color})"></i></div><em>${fr[i]}%</em></div>`;
+    const evTxt = ev ? ` · ${ev[i] - best < -0.005 ? (ev[i] - best).toFixed(2) : "best"}` : "";
+    return `<div class="srow ${i === chosen ? "you" : ""}"><span>${name}</span><div class="sbar"><i style="width:${fr[i]}%;background:var(${color})"></i></div><em>${fr[i]}%${evTxt}</em></div>`;
   }).join("");
 }
 // 13x13 chart: each cell split by action share, averaged over the hand's suit combos in the range
@@ -607,8 +609,18 @@ function postAnswer(i) {
     : `The solver picks your play only ${fr[i]}% of the time. Most often: ${topName} (${fr[top]}%).`;
   $("#reason").innerHTML = `You have ${hand}. ${rangeLine}` + (ok ? "" : " You’ll see this hand again soon.");
   $("#strat").innerHTML = postRows(node, fr, i, facing);
+  // real EV loss when the data has it (solver/ev-build); otherwise only the frequency grade
+  const ev = node.e && node.e[spot.combo];
+  let evHtml = "";
+  if (ev && ev.every(x => x !== null)) {
+    const best = ev.indexOf(Math.max(...ev)), loss = ev[best] - ev[i], bestName = actLabel(node.a[best], facing)[0];
+    evHtml = loss < 0.005 ? `This is the play that earns the most here.<br>`
+      : loss < 0.05 ? `Almost free: only <span class="pos">${loss.toFixed(2)}bb</span> less than ${bestName.toLowerCase()}.<br>`
+      : `You lost <span class="neg">${loss.toFixed(2)}bb</span> compared with ${bestName.toLowerCase()}.<br>`;
+    $("#strat").innerHTML = postRows(node, fr, i, facing, ev);
+  }
   $("#evline").hidden = false;
-  $("#evline").innerHTML = `<small class="note">Graded by how often the solver (TexasSolver${f.exploit ? `, ${(+f.exploit).toFixed(2)}% from perfect` : ""}) picks each play: 40% or more, or its top play, is correct; 15–40% is okay.</small>`;
+  $("#evline").innerHTML = evHtml + `<small class="note">Graded by how often the solver (TexasSolver${f.exploit ? `, ${(+f.exploit).toFixed(2)}% from perfect` : ""}) picks each play: 40% or more, or its top play, is correct; 15–40% is okay.</small>`;
   $("#fbChart").innerHTML = postGridHTML(node, facing, spot.role === "ip" ? "ip" : "bb", spot.key);
   $("#fbChart").hidden = true; $("#chartToggle").textContent = "Show the chart for this spot";
   $("#actionsWrap").hidden = true; $("#tip").hidden = true; $("#result").hidden = false;

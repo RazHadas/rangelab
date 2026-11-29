@@ -28,8 +28,9 @@ try {
     node (Join-Path $Here "mkinput.js") $B $Json --tree $Tree --threads $Threads --iters $Iters |
       Set-Content -Encoding ascii $In
     $sw = [Diagnostics.Stopwatch]::StartNew()
-    $last = & $Solver -i $In 2>&1 | ForEach-Object { $_ -split "`b" } |
-      Where-Object { $_ -match "Total exploit" } | Select-Object -Last 1
+    $OutFile = Join-Path $Out "$N.out"   # full output; follow it with: Get-Content -Wait results\<flop>.out
+    & $Solver -i $In 2>&1 | ForEach-Object { "$_" -split "`b" } | Set-Content -Encoding ascii $OutFile
+    $last = Get-Content $OutFile | Where-Object { $_ -match "Total exploit" } | Select-Object -Last 1
     $sw.Stop()
     Set-Content -Encoding ascii (Join-Path $Out "$N.log") $last
     $msg = "$N $([int]$sw.Elapsed.TotalSeconds)s $last"
