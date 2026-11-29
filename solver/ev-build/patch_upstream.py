@@ -38,3 +38,17 @@ patch("src/solver/PCfrSolver.cpp",
         }''')
 
 patch("src/console.cpp", "int main_backup(int argc,const char **argv) {", "int main(int argc,const char **argv) {")
+
+# 3. On Windows, qDebug goes to the debugger, not the console, so progress lines like
+#    "Total exploitability ..." never reached run_batch. Print them to stdout instead.
+patch("src/console.cpp", '#include "include/tools/argparse.hpp"\n',
+      '''#include "include/tools/argparse.hpp"
+#include <QtGlobal>
+#include <cstdio>
+static void rangelab_log(QtMsgType, const QMessageLogContext&, const QString& msg) {
+    fprintf(stdout, "%s\\n", msg.toLocal8Bit().constData());
+    fflush(stdout);
+}
+''')
+patch("src/console.cpp", "int main(int argc,const char **argv) {\n",
+      "int main(int argc,const char **argv) {\n    qInstallMessageHandler(rangelab_log);\n")

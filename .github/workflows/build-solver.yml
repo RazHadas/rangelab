@@ -60,7 +60,8 @@ jobs:
           timeout 600 ./console_solver.exe -i sample.txt > solve.log 2>&1
           echo "exit code: $?"
           set -e
-          tr '\b' '\n' < solve.log | grep -a -v "^\s*$" | tail -25
+          tr '\b' '\n' < solve.log | grep -a -v "^\s*$" | tail -8
+          tr '\b' '\n' < solve.log | grep -a "Total exploit" | tail -1 | grep . || { echo "no exploitability line in the output"; exit 1; }
           ls -la output_result.json
           python -c "import json; d=json.load(open('output_result.json')); n=d; assert 'evs' in n, 'no evs at root'; e=n['evs']; print('actions', e['actions']); print('first hand', next(iter(e['evs'].items())))"
           rm -f sample.txt output_result.json
