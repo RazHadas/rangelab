@@ -9,7 +9,7 @@ on:
         default: "2000"
   push:
     branches: [preflop-solver]
-    paths: ["solver/preflop/**", ".github/workflows/preflop-solve.yml"]
+    paths: [".github/workflows/preflop-solve.yml"]
 permissions:
   contents: read
 env:
