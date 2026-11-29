@@ -11,7 +11,7 @@ set(CMAKE_CXX_FLAGS_RELEASE "-O3")
 
 set(UPSTREAM "${CMAKE_CURRENT_SOURCE_DIR}/upstream" CACHE PATH "TexasSolver source checkout")
 
-find_package(OpenMP REQUIRED)
+find_package(OpenMP)
 find_package(Qt5 COMPONENTS Core REQUIRED)   # the solver core logs through qDebug/QString
 
 file(GLOB lib_src
@@ -29,7 +29,15 @@ list(FILTER lib_src EXCLUDE REGEX ".*/runtime/qsolverjob\\.cpp$")
 
 add_library(TexasSolverCore STATIC ${lib_src})
 target_include_directories(TexasSolverCore PUBLIC ${UPSTREAM} ${UPSTREAM}/include)
-target_link_libraries(TexasSolverCore PUBLIC OpenMP::OpenMP_CXX Qt5::Core)
+target_link_libraries(TexasSolverCore PUBLIC Qt5::Core)
+if(OpenMP_CXX_FOUND)
+  target_link_libraries(TexasSolverCore PUBLIC OpenMP::OpenMP_CXX)
+else()
+  # MinGW GCC ships libgomp; CMake sometimes fails to detect it
+  target_compile_options(TexasSolverCore PUBLIC -fopenmp)
+  target_link_options(TexasSolverCore PUBLIC -fopenmp)
+endif()
+message(STATUS "Compiler: ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}, OpenMP found: ${OpenMP_CXX_FOUND}")
 
 add_executable(console_solver ${UPSTREAM}/src/console.cpp)
 target_link_libraries(console_solver TexasSolverCore)
