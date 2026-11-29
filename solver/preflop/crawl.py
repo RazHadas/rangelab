@@ -40,6 +40,7 @@ ap.add_argument("--target-gap", type=float, default=None)
 ap.add_argument("--realization", default="balanced")
 ap.add_argument("--max-nodes", type=int, default=600)
 ap.add_argument("--timeout-min", type=float, default=300)
+ap.add_argument("--attach", action="store_true", help="don't build or start a solve: wait for the running one, then crawl")
 args = ap.parse_args()
 
 
@@ -72,17 +73,17 @@ config = {
 t0 = time.time()
 est = call("POST", "/api/preflop/estimate", config)
 print("estimate:", json.dumps(est)[:400], flush=True)
-built = call("POST", "/api/preflop/spot", config)
-print("built:", json.dumps(built)[:400], flush=True)
-
-solve = {"iterations": args.iterations}
-if args.target_gap is not None:
-    solve["target_gap"] = args.target_gap
-print("solve:", call("POST", "/api/preflop/solve", solve), flush=True)
+if not args.attach:
+    built = call("POST", "/api/preflop/spot", config)
+    print("built:", json.dumps(built)[:400], flush=True)
+    solve = {"iterations": args.iterations}
+    if args.target_gap is not None:
+        solve["target_gap"] = args.target_gap
+    print("solve:", call("POST", "/api/preflop/solve", solve), flush=True)
 last = None
 while True:
     st = call("GET", "/api/preflop/status")
-    brief = {k: st.get(k) for k in ("state", "iteration", "iterations", "gap", "stop_reason") if k in st}
+    brief = {k: st.get(k) for k in ("state", "iteration", "gap_total", "stop_reason") if k in st}
     if brief != last:
         print(f"[{(time.time() - t0) / 60:5.1f} min] {brief}", flush=True)
         last = brief
