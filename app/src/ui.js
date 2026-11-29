@@ -826,3 +826,6 @@ $("#themeBtn").onclick = () => {
 if (!HAS_POST) { document.querySelector('#modeSeg [data-m="post"]').hidden = true; $("#modeSeg").style.setProperty("--n", 3); if (S.mode === "post") S.mode = "rfi"; }
 renderGlossary(); resetPaint(); nextSpot(); newEquity(); newOdds(); route();
 if (!S.welcomed) $("#welcome").showModal();
+
+// Offline + "Add to Home Screen" when served over http(s) (#11). Opening the file directly still works, just without this.
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
