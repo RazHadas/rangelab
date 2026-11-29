@@ -449,6 +449,26 @@ function legendHTML(kind, role) {
 
 // ===== After the flop (TexasSolver data in POST) =====
 // Spot: BTN opened 2.5bb, BB called. Pot 5.5bb. BB checks; BTN checks or bets; BB faces the bet.
+// post_data.js is stored compactly (see compact() in solver/process.py); expand it once on load into
+// { a: actions, s: {combo: [freq %...]}, e: {combo: [EV...]} } per node. EVs come back as minus the
+// loss against the best play, so differences between actions are exact.
+function expandPost(f) {
+  if (!f.H) return f;                                   // older, already-expanded format
+  const lists = f.H.map(h => h.match(/..../g));
+  const node = n => {
+    const hands = lists[n.h], k = n.a.length, s = {}, e = n.e ? {} : null;
+    hands.forEach((c, j) => {
+      s[c] = n.s.slice(j * k, j * k + k);
+      if (e) { const l = n.e.slice(j * k, j * k + k); e[c] = l[0] < 0 ? l.map(() => null) : l.map(x => -x / 100); }
+    });
+    return e ? { a: n.a, s, e } : { a: n.a, s };
+  };
+  const r = { b: f.b, exploit: f.exploit, ip: node(f.ip), vsBet: {} };
+  for (const key in f.vsBet) r.vsBet[key] = node(f.vsBet[key]);
+  if (f.vsRaise) { r.vsRaise = {}; for (const key in f.vsRaise) r.vsRaise[key] = node(f.vsRaise[key]); }
+  return r;
+}
+if (typeof POST !== "undefined") POST.forEach((f, i) => { POST[i] = expandPost(f); });
 const HAS_POST = typeof POST !== "undefined" && POST.length > 0;
 const POST_POT = 5.5;
 const cardOf = s => RANKS.indexOf(s[0]) * 4 + "shdc".indexOf(s[1]);
@@ -638,7 +658,7 @@ function postAnswer(i) {
   if (ev && ev.every(x => x !== null)) {
     const best = ev.indexOf(Math.max(...ev)), loss = ev[best] - ev[i], bestName = actLabel(node.a[best], facing)[0];
     evHtml = loss < 0.005 ? `This is the play that earns the most here.<br>`
-      : loss < 0.05 ? `Almost free: only <span class="pos">${loss.toFixed(2)}bb</span> less than ${bestName.toLowerCase()}.<br>`
+      : loss <= EV_OK + 1e-9 ? `Almost free: only <span class="pos">${loss.toFixed(2)}bb</span> less than ${bestName.toLowerCase()}.<br>`
       : `You lost <span class="neg">${loss.toFixed(2)}bb</span> compared with ${bestName.toLowerCase()}.<br>`;
     $("#strat").innerHTML = postRows(node, fr, i, facing, ev);
   }

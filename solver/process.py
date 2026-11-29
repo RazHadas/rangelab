@@ -41,9 +41,44 @@ for res_dir in dirs:
             continue
         rec = read_flop(p)
         flops[rec["b"]] = rec                   # later folders win
-out = [flops[k] for k in sorted(flops)]
+def compact(rec):
+    """Smaller format, expanded again by expandPost() in app/src/ui.js:
+    - each hand list (BTN range, BB range) is stored once per flop in "H", as one string of 4-char combos;
+      a node points at it with "h"
+    - "s": all frequencies flat, hand by hand (len(a) numbers per hand)
+    - "e": EV as bb lost against the hand's best play, in 0.01bb (0 = best; -1 = unknown)"""
+    lists = []
+
+    def node(n):
+        hands = list(n["s"])
+        key = "".join(hands)
+        if key not in lists:
+            lists.append(key)
+        out = {"a": n["a"], "h": lists.index(key), "s": [x for c in hands for x in n["s"][c]]}
+        if "e" in n:
+            e = []
+            for c in hands:
+                v = n["e"].get(c)
+                if not v or any(x is None for x in v):
+                    e += [-1] * len(n["a"])
+                else:
+                    best = max(v)
+                    e += [round((best - x) * 100) for x in v]
+            out["e"] = e
+        return out
+
+    r = {"b": rec["b"], "exploit": rec["exploit"], "ip": node(rec["ip"]),
+         "vsBet": {k: node(v) for k, v in rec["vsBet"].items()}}
+    if rec.get("vsRaise"):
+        r["vsRaise"] = {k: node(v) for k, v in rec["vsRaise"].items()}
+    r["H"] = lists
+    return r
+
+
+expanded = [flops[k] for k in sorted(flops)]
+out = [compact(r) for r in expanded]
 dst = os.path.join(here, "..", "app", "src", "post_data.js")
 open(dst, "w", newline="\n").write("const POST = " + json.dumps(out, separators=(",", ":")) + ";\n")
-full = sum(1 for r in out if r.get("vsRaise"))
-ev = sum(1 for r in out if "e" in r["ip"])
+full = sum(1 for r in expanded if r.get("vsRaise"))
+ev = sum(1 for r in expanded if "e" in r["ip"])
 print(f"{len(out)} flops ({full} full tree, {ev} with EVs) -> {os.path.relpath(dst, here)} {os.path.getsize(dst) // 1024} KB")
