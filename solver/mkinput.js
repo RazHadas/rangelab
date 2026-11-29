@@ -8,8 +8,7 @@
 // Usage: node mkinput.js <board, e.g. Kd,7s,2c> <result json path> [--tree simple|full]
 //                        [--threads N] [--iters N] [--accuracy X]
 //   simple: BB checks, BTN checks / bets 33% / 75%, BB calls or folds. One size later streets. ~2.5GB RAM.
-//   full:   adds BB check-raise, BTN re-raise / all-in, two sizes plus all-in on turn and river. ~16GB+ RAM.
-//           If memory runs out, delete the turn/river "allin" lines below.
+//   full:   adds BB check-raise and BTN re-raise on the flop; turn/river one size plus all-in.
 // --accuracy is the target exploitability in % of the pot (TexasSolver's set_accuracy).
 //
 // Note: this file was rewritten from the documented behaviour after the original was lost.
@@ -52,12 +51,16 @@ if (tree === "simple") {
     "set_bet_sizes oop,river,bet,66", "set_bet_sizes ip,river,bet,66",
   );
 } else {
+  // The app trains flop decisions, so the flop gets the real options (two c-bet sizes, check-raise,
+  // re-raise over a check-raise). Turn and river get one bet size, with all-in as the only bigger
+  // option ("allin" adds an all-in bet/raise). TexasSolver's raise cap is fixed at 4, and two sizes
+  // plus sized raises on every street made a 20GB+ tree that ran for over an hour per flop.
   L.push(
-    "set_bet_sizes oop,flop,raise,60", "set_bet_sizes ip,flop,raise,60", "set_bet_sizes ip,flop,allin",
-    "set_bet_sizes oop,turn,bet,50,100", "set_bet_sizes oop,turn,raise,60", "set_bet_sizes oop,turn,allin",
-    "set_bet_sizes ip,turn,bet,50,100", "set_bet_sizes ip,turn,raise,60", "set_bet_sizes ip,turn,allin",
-    "set_bet_sizes oop,river,bet,50,100", "set_bet_sizes oop,river,raise,60", "set_bet_sizes oop,river,allin",
-    "set_bet_sizes ip,river,bet,50,100", "set_bet_sizes ip,river,raise,60", "set_bet_sizes ip,river,allin",
+    "set_bet_sizes oop,flop,raise,60", "set_bet_sizes ip,flop,raise,60",
+    "set_bet_sizes oop,turn,bet,66", "set_bet_sizes oop,turn,allin",
+    "set_bet_sizes ip,turn,bet,66", "set_bet_sizes ip,turn,allin",
+    "set_bet_sizes oop,river,bet,75", "set_bet_sizes oop,river,allin",
+    "set_bet_sizes ip,river,bet,75", "set_bet_sizes ip,river,allin",
   );
 }
 L.push(
