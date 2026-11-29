@@ -3,7 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RangeLab – Poker Trainer</title>
+<title>RangeLab – Free Poker Trainer: Preflop Ranges, Push/Fold, Flop Drills</title>
+<meta name="description" content="Free poker trainer for 6-max No-Limit Hold’em. Drill preflop ranges, exact push/fold Nash charts and solver-based flop spots. Works on your phone, even offline.">
+<link rel="canonical" href="https://razhadas.github.io/rangelab/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RangeLab">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://razhadas.github.io/rangelab/">
+<meta property="og:title" content="RangeLab – Free Poker Trainer">
+<meta property="og:description" content="Drill preflop ranges, exact push/fold Nash charts and solver-based flop spots. Free, no sign-up, works on your phone.">
+<meta property="og:image" content="https://razhadas.github.io/rangelab/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RangeLab poker trainer: a 13 by 13 starting-hand chart on green poker felt">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RangeLab – Free Poker Trainer">
+<meta name="twitter:description" content="Drill preflop ranges, exact push/fold Nash charts and solver-based flop spots. Free, no sign-up, works on your phone.">
+<meta name="twitter:image" content="https://razhadas.github.io/rangelab/og-image.jpg">
+<meta name="twitter:image:alt" content="RangeLab poker trainer: a 13 by 13 starting-hand chart on green poker felt">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"RangeLab","alternateName":"RangeLab Poker Trainer",
+"url":"https://razhadas.github.io/rangelab/","image":"https://razhadas.github.io/rangelab/og-image.jpg",
+"description":"Free poker trainer for 6-max No-Limit Hold’em cash games: preflop open and 3-bet ranges, exact heads-up push/fold Nash charts, TexasSolver flop drills, equity and pot-odds quizzes.",
+"applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","inLanguage":"en","isAccessibleForFree":true,
+"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+"featureList":["Preflop open-raise and facing-a-raise drills","Exact push/fold Nash charts for 5–20bb","Solver-based flop decisions","Range-building game","Equity and pot-odds quizzes","Daily hand and streaks","Works offline"]}
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -32,7 +59,7 @@
     --bg:#12161d; --surface:#1c222c; --surface2:#232a36; --ink:#eaeef4; --muted:#9aa4b3; --line:#2f3745;
     --felt1:#17594f; --felt2:#0b3530; --rail:#2a1f1a; --felt-ink:#e4f1ec; --felt-muted:#86ada4;
     --seat:#283040; --seat-ink:#eaeef4;
-    --raise:#e5525b; --call:#36ad6c; --fold:#6f8db1; --on-color:#ffffff;
+    --raise:#d23a43; --call:#36ad6c; --fold:#6f8db1; --on-color:#ffffff;
     --fold-cell:#2a3342; --fold-cell-ink:#8592a5;
     --good:#45b778; --bad:#e5525b; --close:#e3a83a; --accent:#e9b23c; --accent-ink:#12161d;
     --card-bg:#f6f7f9; --card-line:#3a4352; --focus:#80b2ec; --shadow:0 2px 12px rgba(0,0,0,.35);
@@ -43,7 +70,7 @@
   --bg:#12161d; --surface:#1c222c; --surface2:#232a36; --ink:#eaeef4; --muted:#9aa4b3; --line:#2f3745;
   --felt1:#17594f; --felt2:#0b3530; --rail:#2a1f1a; --felt-ink:#e4f1ec; --felt-muted:#86ada4;
   --seat:#283040; --seat-ink:#eaeef4;
-  --raise:#e5525b; --call:#36ad6c; --fold:#6f8db1; --on-color:#ffffff;
+  --raise:#d23a43; --call:#36ad6c; --fold:#6f8db1; --on-color:#ffffff;
   --fold-cell:#2a3342; --fold-cell-ink:#8592a5;
   --good:#45b778; --bad:#e5525b; --close:#e3a83a; --accent:#e9b23c; --accent-ink:#12161d;
   --card-bg:#f6f7f9; --card-line:#3a4352; --focus:#80b2ec; --shadow:0 2px 12px rgba(0,0,0,.35);
@@ -376,6 +403,8 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
   <a href="#charts"><i>▦</i>Charts</a>
   <a href="#stats"><i>↗</i>Progress</a>
 </nav>
+
+<noscript><p style="padding:16px">RangeLab is a free poker trainer for 6-max No-Limit Hold’em: preflop range drills, exact push/fold Nash charts, solver-based flop spots, and equity and pot-odds quizzes. Turn on JavaScript to use it.</p></noscript>
 
 <dialog id="gloss" aria-labelledby="glossTitle">
   <div class="dlg">
