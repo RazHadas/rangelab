@@ -1,14 +1,16 @@
-# One-time GitHub setup
+# One-time GitHub setup (already done)
 
-Creates a **private** repo called `rangelab` in your account, pushes everything, and opens the 12 issues from `issues/`
-(numbered #1–#12 in the same order as the files).
+This was run once and created the public repo [RazHadas/rangelab](https://github.com/RazHadas/rangelab)
+with issues #1–#12 from `issues/`. You don't need it again.
+
+It is safe to rerun (for example, after adding a new file to `issues/`): it skips the repo when it already
+exists and skips every issue whose title is already on GitHub.
 
 1. Install git and the GitHub CLI: https://cli.github.com
 2. Log in once: `gh auth login`
 3. From the repo folder:
    ```bash
-   ./scripts/setup_github.sh            # or: ./scripts/setup_github.sh my-repo-name
+   ./scripts/setup_github.sh                      # public repo named rangelab
+   ./scripts/setup_github.sh my-repo --private    # another name, private
    ```
    On Windows, run it from **Git Bash** (installed with Git for Windows).
-
-If you use Claude Code, you can instead ask it: “create a private GitHub repo from this folder and open the issues in issues/”.
