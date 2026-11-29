@@ -58,21 +58,27 @@ for (const p of POSITIONS) {
   m.forEach(k => r.delete(k));
   RANGES[p] = { r, m };
 }
+// "R" raise, "L" limp, "F" fold, "M" a mix (the solver data, when present, gives the exact split)
 function actionOf(pos, key) {
   const R = RANGES[pos];
-  return R.r.has(key) ? "R" : R.m.has(key) ? "M" : "F";
+  return R.r.has(key) ? "R" : R.m.has(key) ? "M" : R.l && R.l.has(key) ? "L" : "F";
 }
 function rangeStats(pos) {
-  let raise = 0, mixed = 0;
+  let raise = 0, mixed = 0, limp = 0;
+  if (RFI_FREQ[pos]) {
+    ALL_KEYS.forEach(k => { const f = RFI_FREQ[pos][k]; raise += combosOf(k) * f[0] / 100; limp += combosOf(k) * f[1] / 100; });
+    return { raise, mixed: 0, limp, pct: raise / 1326 * 100, limpPct: limp / 1326 * 100 };
+  }
   ALL_KEYS.forEach(k => {
     const a = actionOf(pos, k);
     if (a === "R") raise += combosOf(k);
     if (a === "M") mixed += combosOf(k);
   });
-  return { raise, mixed, pct: (raise + mixed / 2) / 1326 * 100 };
+  return { raise, mixed, limp: 0, pct: (raise + mixed / 2) / 1326 * 100, limpPct: 0 };
 }
 // hands on the border of the range teach the most
 const EDGES = {};
+function buildEdges() {
 for (const p of POSITIONS) {
   const list = [];
   for (let r = 0; r < 13; r++) for (let c = 0; c < 13; c++) {
@@ -86,6 +92,8 @@ for (const p of POSITIONS) {
   }
   EDGES[p] = list;
 }
+}
+buildEdges();
 function weightedKey(keys) {
   let tot = 0; keys.forEach(k => tot += combosOf(k));
   let x = Math.random() * tot;
@@ -225,6 +233,11 @@ for (const sp of VS_SPOTS) {
 }
 function vsAction(id, key) { return VS[id].map[key] || "F"; }
 function vsStats(id) {
+  if (VS_FREQ[id]) {
+    let three = 0, call = 0;
+    ALL_KEYS.forEach(k => { const f = VS_FREQ[id][k]; three += combosOf(k) * f[0] / 100; call += combosOf(k) * f[1] / 100; });
+    return { three: three / 1326 * 100, call: call / 1326 * 100, defend: (three + call) / 1326 * 100 };
+  }
   let three = 0, call = 0;
   ALL_KEYS.forEach(k => {
     const a = vsAction(id, k), w = combosOf(k) / a.length;
@@ -234,6 +247,8 @@ function vsStats(id) {
   return { three: three / 1326 * 100, call: call / 1326 * 100, defend: (three + call) / 1326 * 100 };
 }
 const VS_EDGES = {};
+function buildVsEdges() {
+for (const k in VS_EDGES) delete VS_EDGES[k];
 for (const sp of VS_SPOTS) {
   const list = [];
   for (let r = 0; r < 13; r++) for (let c = 0; c < 13; c++) {
@@ -247,10 +262,64 @@ for (const sp of VS_SPOTS) {
   }
   VS_EDGES[sp.id] = list;
 }
+}
+buildVsEdges();
 function sampleVs(ids) {
   const id = ids[Math.floor(Math.random() * ids.length)];
   const key = Math.random() < 0.6 ? weightedKey(VS_EDGES[id]) : weightedKey(ALL_KEYS);
   return { id, key };
+}
+
+// ===== Solver-based preflop (GTOpen, issues #8 and #9) =====
+// When app/src/preflop_data.js is embedded (PREFLOP), its frequencies replace the hand-written charts:
+// every hand keeps its exact percentages for grading, plus a category for the grid and Build mode.
+// A play the solver uses at least PRE_MIX percent of the time counts as correct.
+const PRE_MIX = 15;
+const SEAT_ORDER = ["UTG", "HJ", "CO", "BTN", "SB", "BB"];
+const RFI_FREQ = {};   // pos -> hand -> [raise, limp, fold] %
+const VS_FREQ = {};    // spot id -> hand -> [3-bet, call, fold] %
+// letters for the plays a hand takes at least PRE_MIX % of the time (the top two), in a fixed order
+function mixLetters(freqs, letters) {
+  const top = letters.map((x, i) => [x, freqs[i]]).filter(([, v]) => v >= PRE_MIX).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
+  const best = letters[freqs.indexOf(Math.max(...freqs))];
+  return letters.filter(x => top.includes(x) || (!top.length && x === best)).join("");
+}
+function applyPreflop(P) {
+  if (!P || !P.rfi) return false;
+  for (const p of POSITIONS) {
+    const t = P.rfi[p]; if (!t) continue;
+    const r = new Set(), m = new Set(), l = new Set();
+    RFI_FREQ[p] = {};
+    for (const k of ALL_KEYS) {
+      const f = t.hands[k] || [0, 0, 100];
+      RFI_FREQ[p][k] = f;
+      const L = mixLetters(f, ["R", "L", "F"]);
+      if (L === "R") r.add(k); else if (L === "L") l.add(k); else if (L.length > 1) m.add(k);
+    }
+    RANGES[p] = { r, m, l };
+  }
+  const ids = Object.keys(P.vs || {}).sort((a, b) => {
+    const A = P.vs[a], B = P.vs[b];
+    return SEAT_ORDER.indexOf(A.hero) - SEAT_ORDER.indexOf(B.hero) || SEAT_ORDER.indexOf(A.opener) - SEAT_ORDER.indexOf(B.opener);
+  });
+  if (ids.length) {
+    VS_SPOTS.length = 0;
+    for (const k in VS) delete VS[k];
+    for (const id of ids) {
+      const t = P.vs[id], map = {};
+      VS_FREQ[id] = {};
+      for (const k of ALL_KEYS) {
+        const f = t.hands[k] || [0, 0, 100];
+        VS_FREQ[id][k] = f;
+        map[k] = mixLetters(f, ["3", "C", "F"]);
+      }
+      const sp = { id, hero: t.hero, opener: t.opener, threeTo: t.threeTo, parts: [] };
+      VS_SPOTS.push(sp);
+      VS[id] = { ...sp, map };
+    }
+  }
+  buildEdges(); buildVsEdges();
+  return true;
 }
 
 if (typeof module !== "undefined") module.exports = { RANKS, RANGES, POSITIONS, ALL_KEYS, cellKey, actionOf, rangeStats, EDGES, sampleSpot, cardsForKey, eval7, equity, oddsQuestion, parseRange, VS_SPOTS, VS, vsAction, vsStats, sampleVs };

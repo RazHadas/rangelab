@@ -1,3 +1,11 @@
+// ===== Solver preflop (GTOpen) =====
+// With app/src/preflop_data.js embedded, its frequencies replace the hand-written charts (core.js applyPreflop).
+const PRE_SOLVED = typeof PREFLOP !== "undefined" && applyPreflop(PREFLOP);
+const limpsFrom = pos => !!RFI_FREQ[pos] && ALL_KEYS.some(k => RFI_FREQ[pos][k][1] >= PRE_MIX);
+// spot texts for facing-a-raise spots without a hand-written explanation
+const vsReason = id => VS_REASON[id] || (() => { const sp = VS[id], st = vsStats(id);
+  return `${SEAT_NAME[sp.opener]} opened. You defend about ${Math.round(st.defend)}% of hands: 3-bet about ${Math.round(st.three)}%, call about ${Math.round(st.call)}%.`; })();
+
 // ===== Short-stack data (heads-up Nash, SB vs BB, no antes) =====
 const PF_STACKS = [5, 8, 10, 12, 15, 20];
 const PF_CLOSE = 0.08; // bb; closer than this, both plays count as fine
@@ -284,10 +292,13 @@ function renderActions() {
     h = `<button class="act fold" data-a="F">Fold</button><button class="act call" data-a="C">Call<small>${cost}bb more</small></button><button class="act raise" data-a="3">3-bet<small>to ${sp.threeTo}bb</small></button>`;
     $("#keysHint").textContent = "Keys: F fold, C call, R 3-bet";
   } else {
-    h = `<button class="act fold" data-a="F">Fold</button><button class="act raise" data-a="R">Raise<small>to ${spot.pos === "SB" ? 3 : 2.5}bb</small></button>`;
-    $("#keysHint").textContent = "Keys: F fold, R raise";
+    const openTo = PRE_SOLVED && PREFLOP.rfi[spot.pos] && PREFLOP.rfi[spot.pos].open || (spot.pos === "SB" ? 3 : 2.5);
+    const limp = limpsFrom(spot.pos);
+    h = `<button class="act fold" data-a="F">Fold</button>` + (limp ? `<button class="act call" data-a="L">Limp<small>complete to 1bb</small></button>` : "")
+      + `<button class="act raise" data-a="R">Raise<small>to ${openTo}bb</small></button>`;
+    $("#keysHint").textContent = limp ? "Keys: F fold, L limp, R raise" : "Keys: F fold, R raise";
   }
-  $("#actions").className = "actions" + (spot.vs && !spot.pf ? " three" : "");
+  $("#actions").className = "actions" + ((spot.vs && !spot.pf) || (!spot.vs && !spot.pf && limpsFrom(spot.pos)) ? " three" : "");
   $("#actions").innerHTML = h;
 }
 $("#actions").addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) answer(b.dataset.a); });
@@ -345,7 +356,7 @@ function showSpot(sp, tag) {
 
 function stratRows(rows, chosen) {
   return rows.map(([id, name, color, share]) => {
-    const word = share === 1 ? "Always" : share === 0 ? "Never" : "Sometimes";
+    const word = PRE_SOLVED && spot && !spot.pf ? Math.round(share * 100) + "%" : share === 1 ? "Always" : share === 0 ? "Never" : "Sometimes";
     return `<div class="srow ${id === chosen ? "you" : ""}"><span>${name}</span><div class="sbar"><i style="width:${share * 100}%;background:var(${color})"></i></div><em>${word}</em></div>`;
   }).join("");
 }
@@ -368,12 +379,26 @@ function answer(choice) {
     evText = mix ? `Both plays win about the same: the difference is only ${diff}bb.`
       : `${ev > 0 ? act : "Folding"} earns <span class="pos">${diff}bb more</span> than ${ev > 0 ? "folding" : act.toLowerCase() === "all-in" ? "going all-in" : "calling"}, on average.`;
   } else if (vs) {
-    const a = vsAction(vs, spot.key);
+    const a = vsAction(vs, spot.key), fq = VS_FREQ[vs] && VS_FREQ[vs][spot.key];
     allowed = a.split("");
-    const share = x => a.includes(x) ? 1 / a.length : 0;
+    const share = x => fq ? fq["3CF".indexOf(x)] / 100 : a.includes(x) ? 1 / a.length : 0;
     rows = [["3", "3-bet", "--raise", share("3")], ["C", "Call", "--call", share("C")], ["F", "Fold", "--fold", share("F")]];
     best = allowed.map(x => ({ "3": "3-bet", C: "Call", F: "Fold" })[x]).join(" or ");
-    reason = VS_REASON[vs];
+    reason = vsReason(vs);
+    if (fq) evText = `The solver: 3-bet ${fq[0]}%, call ${fq[1]}%, fold ${fq[2]}%.`;
+  } else if (RFI_FREQ[spot.pos]) {
+    const fq = RFI_FREQ[spot.pos][spot.key], L = mixLetters(fq, ["R", "L", "F"]);
+    allowed = L.split("");
+    const name = { R: "Raise", L: "Limp", F: "Fold" };
+    rows = [["R", "Raise", "--raise", fq[0] / 100]].concat(limpsFrom(spot.pos) ? [["L", "Limp", "--call", fq[1] / 100]] : []).concat([["F", "Fold", "--fold", fq[2] / 100]]);
+    best = allowed.map(x => name[x]).join(" or ");
+    const st = rangeStats(spot.pos);
+    reason = (L === "R" ? `${spot.key} is strong enough to open from the ${SEAT_NAME[spot.pos]}.`
+      : L === "F" ? `${spot.key} is too weak to play from the ${SEAT_NAME[spot.pos]}.`
+      : L === "L" ? `${spot.key} is a limp from the ${SEAT_NAME[spot.pos]}: it wants to see a cheap flop against the Big Blind.`
+      : `${spot.key} is a close call from the ${SEAT_NAME[spot.pos]}. The solver mixes it.`)
+      + ` From ${spot.pos} the solver raises about ${Math.round(st.pct)}% of hands` + (st.limpPct >= 1 ? ` and limps about ${Math.round(st.limpPct)}%.` : ".");
+    evText = `The solver: raise ${fq[0]}%` + (limpsFrom(spot.pos) ? `, limp ${fq[1]}%` : "") + `, fold ${fq[2]}%.`;
   } else {
     const a = actionOf(spot.pos, spot.key);
     allowed = a === "M" ? ["R", "F"] : [a];
@@ -407,7 +432,7 @@ function answer(choice) {
   $("#vSub").textContent = allowed.length > 1 ? `${best}. Both are fine here.` : `Best play: ${best}`;
   $("#reason").textContent = reason + (ok ? "" : " You’ll see this hand again soon.");
   $("#strat").innerHTML = stratRows(rows, choice === "R" && vs ? "3" : choice);
-  $("#fbChart").innerHTML = spot.pf ? pfGridHTML(spot.role, spot.stack, spot.key) + legendHTML("pf", spot.role) : gridHTML(spot.pos, spot.key, vs) + legendHTML(vs ? "vs" : "rfi");
+  $("#fbChart").innerHTML = spot.pf ? pfGridHTML(spot.role, spot.stack, spot.key) + legendHTML("pf", spot.role) : gridHTML(spot.pos, spot.key, vs) + legendHTML(vs ? "vs" : "rfi", !vs && limpsFrom(spot.pos) ? "limp" : "");
   const showNow = !!spot.daily;
   $("#fbChart").hidden = !showNow; $("#chartToggle").textContent = showNow ? "Hide the chart" : "Show the chart for this spot";
   $("#actionsWrap").hidden = true; $("#tip").hidden = true; $("#result").hidden = false;
@@ -443,7 +468,7 @@ function legendHTML(kind, role) {
   return `<div class="legend">` + (kind === "vs"
     ? `<span><i class="lg-r"></i>3-bet</span><span><i class="lg-c"></i>Call</span><span><i class="lg-f"></i>Fold</span>${either}`
     : kind === "pf" ? `<span><i class="lg-r"></i>${role === "push" ? "All-in" : "Call"}</span><span><i class="lg-f"></i>Fold</span>${either}`
-    : `<span><i class="lg-r"></i>Raise</span><span><i class="lg-f"></i>Fold</span>${either}`) + `</div>`;
+    : `<span><i class="lg-r"></i>Raise</span>${role === "limp" ? `<span><i class="lg-c"></i>Limp</span>` : ""}<span><i class="lg-f"></i>Fold</span>${either}`) + `</div>`;
 }
 
 // ===== After the flop (TexasSolver data in POST) =====
@@ -847,6 +872,7 @@ $("#oNext").onclick = newOdds;
 
 // ===== Charts =====
 function renderCharts() {
+  if (PRE_SOLVED) $("#chartSource").textContent = `The first two chart types come from a preflop solve (GTOpen, ${PREFLOP.meta.players}-max, ${PREFLOP.meta.stack}bb, ${PREFLOP.meta.rake_pct ? PREFLOP.meta.rake_pct + "% rake" : "no rake"}). A cell with two colors is a hand the solver mixes.`;
   document.querySelectorAll("#chartSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.chartMode));
   if (S.chartMode === "pf") {
     const c = (g, v, l, on) => `<button class="chip ${on ? "on" : ""}" data-g="${g}" data-p="${v}" aria-pressed="${on}">${l}</button>`;
@@ -863,8 +889,8 @@ function renderCharts() {
   const list = vs ? VS_SPOTS.map(x => x.id) : POSITIONS, cur = vs ? S.chartVs : S.chartPos;
   $("#chartChips").innerHTML = list.map(p => `<button class="chip ${cur === p ? "on" : ""}" data-p="${p}" aria-pressed="${cur === p}">${vs ? spotLabel(p) : p}</button>`).join("");
   $("#chartGrid").innerHTML = vs ? gridHTML(VS[cur].hero, null, cur) : gridHTML(cur);
-  $("#chartLegend").outerHTML = legendHTML(vs ? "vs" : "rfi").replace('<div class="legend">', '<div class="legend" id="chartLegend">');
-  if (vs) { const st = vsStats(cur); $("#chartInfo").textContent = `${VS_REASON[cur]} You 3-bet about ${Math.round(st.three)}% of hands and call about ${Math.round(st.call)}%.`; }
+  $("#chartLegend").outerHTML = legendHTML(vs ? "vs" : "rfi", !vs && limpsFrom(cur) ? "limp" : "").replace('<div class="legend">', '<div class="legend" id="chartLegend">');
+  if (vs) { const st = vsStats(cur); $("#chartInfo").textContent = VS_REASON[cur] ? `${VS_REASON[cur]} You 3-bet about ${Math.round(st.three)}% of hands and call about ${Math.round(st.call)}%.` : vsReason(cur); }
   else { $("#chartInfo").textContent = `${cur}: ${SEAT_TIP[cur]} You open about ${Math.round(rangeStats(cur).pct)}% of hands.`; }
 }
 $("#chartChips").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (!b) return;
@@ -876,19 +902,21 @@ $("#chartSeg").addEventListener("click", e => { const b = e.target.closest("[dat
 // ===== Build the range =====
 let paint = {}, painting = false, checked = false, showingAnswer = false, brush = "R", focusKey = ALL_KEYS[0];
 const bId = () => S.buildMode === "vs" ? S.buildVs : S.buildPos;
-const bTruth = k => S.buildMode === "vs" ? vsAction(S.buildVs, k) : ({ R: "R", M: "RF", F: "F" })[actionOf(S.buildPos, k)];
-const bCls = a => S.buildMode === "vs" ? "v" + a : ({ R: "R", F: "F", RF: "M" })[a];
+const bTruth = k => S.buildMode === "vs" ? vsAction(S.buildVs, k)
+  : RFI_FREQ[S.buildPos] ? mixLetters(RFI_FREQ[S.buildPos][k], ["R", "L", "F"]) : ({ R: "R", M: "RF", F: "F" })[actionOf(S.buildPos, k)];
+const bCls = a => S.buildMode === "vs" ? "v" + a : ({ R: "R", F: "F", L: "L" })[a] || "M";
 function resetPaint() { paint = {}; ALL_KEYS.forEach(k => paint[k] = "F"); checked = false; showingAnswer = false; $("#buildResult").hidden = true; }
 function renderBuild() {
   document.querySelectorAll("#buildSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.buildMode));
   const vs = S.buildMode === "vs", cur = bId();
   $("#buildChips").innerHTML = `<span>Spot:</span>` + (vs ? VS_SPOTS.map(x => x.id) : POSITIONS).map(p =>
     `<button class="chip ${cur === p ? "on" : ""}" data-p="${p}" aria-pressed="${cur === p}">${vs ? spotLabel(p) : p}</button>`).join("");
-  const bs = vs ? [["3", "3-bet", "r"], ["C", "Call", "c"], ["F", "Fold", "f"]] : [["R", "Raise", "r"], ["F", "Fold", "f"]];
+  const bs = vs ? [["3", "3-bet", "r"], ["C", "Call", "c"], ["F", "Fold", "f"]]
+    : [["R", "Raise", "r"]].concat(limpsFrom(S.buildPos) ? [["L", "Limp", "c"]] : []).concat([["F", "Fold", "f"]]);
   if (!bs.some(b => b[0] === brush)) brush = bs[0][0];
   $("#brushes").innerHTML = `<span class="note" style="margin:0">Brush:</span>` + bs.map(([a, l, c]) => `<button class="brush ${c}" data-b="${a}" aria-pressed="${brush === a}">${l}</button>`).join("");
   drawBuildGrid();
-  $("#buildLegend").innerHTML = legendHTML(vs ? "vs" : "rfi");
+  $("#buildLegend").innerHTML = legendHTML(vs ? "vs" : "rfi", !vs && limpsFrom(S.buildPos) ? "limp" : "");
 }
 function drawBuildGrid() {
   let h = `<div class="grid paint" id="paintGrid" role="grid" aria-label="Tap or drag to paint hands. Keyboard: arrow keys move, Space paints with the current brush">`;
@@ -1030,6 +1058,7 @@ document.addEventListener("keydown", e => {
     if (+k >= 1 && +k <= n) answer(String(+k - 1));
   } else if (!answered) {
     if (k === "f") answer("F");
+    else if (k === "l" && !spot.vs && !spot.pf && limpsFrom(spot.pos)) answer("L");
     else if (spot.pf) { if (k === "a" || k === "c" || k === "r") answer("A"); }
     else if (k === "r") answer(spot.vs ? "3" : "R");
     else if (k === "c" && spot.vs) answer("C");
