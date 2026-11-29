@@ -1,5 +1,5 @@
 # Builds a Windows console_solver.exe that also writes per-hand EVs (issue #7).
-# Source: TexasSolver (AGPL-3.0) master at a pinned commit + solver/ev-build/patch_upstream.py.
+# Source: TexasSolver (AGPL-3.0) "console" branch at a pinned commit + solver/ev-build/patch_upstream.py.
 # The zip (artifact "console_solver-ev-windows") contains the exe, its DLLs and the resources folder.
 name: Build TexasSolver with EV export
 on:
@@ -12,7 +12,7 @@ on:
 permissions:
   contents: read
 env:
-  UPSTREAM_SHA: 00f4f16d1c11af53d3b32d04f27432616d50cdde
+  UPSTREAM_SHA: 02c8021ee1307c18aa1e76b772c6ae1451601bc6   # branch "console"
 jobs:
   windows:
     runs-on: windows-latest
@@ -36,7 +36,6 @@ jobs:
             mingw-w64-x86_64-libgomp
             mingw-w64-x86_64-cmake
             mingw-w64-x86_64-ninja
-            mingw-w64-x86_64-qt5-base
       - name: Patch upstream
         run: python solver/ev-build/patch_upstream.py solver/ev-build/upstream
       - name: Build
@@ -50,7 +49,7 @@ jobs:
           ldd build/console_solver.exe | awk '/mingw64/ {print $3}' | xargs -r cp -t dist/
           cp -r solver/ev-build/upstream/resources dist/
           cp solver/ev-build/upstream/LICENSE dist/LICENSE-TexasSolver-AGPL.txt
-          printf 'TexasSolver master %s with the RangeLab EV-export patch\n(see solver/ev-build in https://github.com/%s).\n' "$UPSTREAM_SHA" "$GITHUB_REPOSITORY" > dist/SOURCE.txt
+          printf 'TexasSolver console branch %s with the RangeLab EV-export patch\n(see solver/ev-build in https://github.com/%s).\n' "$UPSTREAM_SHA" "$GITHUB_REPOSITORY" > dist/SOURCE.txt
           ls -la dist
       - name: Smoke test (sample solve must write evs)
         run: |
