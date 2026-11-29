@@ -1,60 +1,92 @@
-"""Turns raw TexasSolver results (solver/results/*.json) into the compact data file the app reads
-(app/src/post_data.js). Works with both the simple and the full tree.
-Usage: python process.py [results folder ...]   (default: results/)   then   python ../app/build.py
-With several folders, a flop found in more than one uses the LAST folder that has it, so list the
-simple-tree folder first and the full-tree folder after it:  python process.py results_simple_200 results_full"""
-import json, glob, os, sys
+"""Turns raw TexasSolver results into the compact data file the app reads (app/src/post_data.js).
+
+Usage: python process.py [folder[:SPOT] ...]   (default: results/, spot BTN_BB)   then   python ../app/build.py
+  SPOT names the preflop line the folder was solved for (see SPOTS in solver/mkinput.js), e.g.
+  python process.py results_simple_200 results_full results_sb:SB_BB results_3bet:BTN_BB_3B
+With several folders for the same spot, a flop found in more than one uses the LAST folder, so list
+simple-tree folders before full-tree ones.
+
+Every flop decision node with at least two actions is kept, up to four actions deep, keyed by its
+path from the root ("CHECK/BET 2.000000/RAISE 7.000000"); the out-of-position player acts first."""
+import json, glob, os, re, sys
+
 here = os.path.dirname(os.path.abspath(__file__))
+MAX_DEPTH = 4
+
+
+def parse_range(text):
+    """'AA,KQs:0.5' -> {'AA': 1.0, 'KQs': 0.5}"""
+    out = {}
+    for tok in text.split(","):
+        tok = tok.strip()
+        if not tok:
+            continue
+        k, _, w = tok.partition(":")
+        out[k] = float(w) if w else 1.0
+    return out
+
+
+def combo_class(c):
+    r = "23456789TJQKA"
+    a, b = c[0], c[2]
+    if a == b:
+        return a + b
+    hi, lo = (a, b) if r.index(a) > r.index(b) else (b, a)
+    return hi + lo + ("s" if c[1] == c[3] else "o")
 
 
 def pack(node):
-    rec = {"a": node["actions"], "s": {c: [round(x * 100) for x in v] for c, v in node["strategy"]["strategy"].items()}}
-    # EV of each action for each hand, in bb (only from the EV-export build, see solver/ev-build)
-    ev = (node.get("evs") or {}).get("evs")
+    rec = {"a": node["actions"], "p": 0 if node.get("player") == 0 else 1,
+           "s": {c: [round(x * 100) for x in v] for c, v in node["strategy"]["strategy"].items()}}
+    ev = (node.get("evs") or {}).get("evs")       # only from the EV-export build (solver/ev-build)
     if ev:
         rec["e"] = {c: [round(x, 2) if x == x else None for x in v] for c, v in ev.items() if c in rec["s"]}
     return rec
 
 
-def read_flop(p):
+def walk(node, path, out):
+    if node.get("node_type") != "action_node":
+        return
+    if "strategy" in node and len(node["actions"]) > 1:
+        out["/".join(path)] = pack(node)
+    if len(path) >= MAX_DEPTH:
+        return
+    for a, child in (node.get("childrens") or {}).items():
+        if a not in ("FOLD", "CALL"):             # a call or fold ends the flop betting
+            walk(child, path + [a], out)
+
+
+def read_flop(p, spot):
     d = json.load(open(p))
-    ipn = d["childrens"]["CHECK"]              # BB checks, BTN to act
-    rec = {"b": os.path.basename(p)[:-5], "ip": pack(ipn), "vsBet": {}}
-    for a, child in (ipn.get("childrens") or {}).items():
-        if a.startswith("BET") and "strategy" in child:
-            rec["vsBet"][a] = pack(child)       # BB facing each bet size (call / fold / raise)
-            if "childrens" in child:            # full tree: BTN facing BB's check-raise
-                for a2, c2 in child["childrens"].items():
-                    if a2.startswith("RAISE") and "strategy" in c2:
-                        rec.setdefault("vsRaise", {})[a + "|" + a2] = pack(c2)
+    nodes = {}
+    walk(d, [], nodes)
+    rec = {"b": os.path.basename(p)[:-5], "spot": spot, "n": nodes}
+    inp = p[:-5] + ".in"
+    if os.path.exists(inp):                        # preflop weights of each range, from the solver input
+        txt = open(inp).read()
+        m_ip, m_oop = re.search(r"set_range_ip (\S+)", txt), re.search(r"set_range_oop (\S+)", txt)
+        rec["w"] = [parse_range(m_ip.group(1)) if m_ip else {}, parse_range(m_oop.group(1)) if m_oop else {}]
     log = p[:-5] + ".log"
     text = open(log).read().strip() if os.path.exists(log) else ""
     rec["exploit"] = text.split()[-2] if text else None
     return rec
 
 
-dirs = sys.argv[1:] or [os.path.join(here, "results")]
-flops = {}
-for res_dir in dirs:
-    for p in sorted(glob.glob(os.path.join(res_dir, "*.json"))):
-        if os.path.getsize(p) == 0:
-            continue
-        rec = read_flop(p)
-        flops[rec["b"]] = rec                   # later folders win
 def compact(rec):
     """Smaller format, expanded again by expandPost() in app/src/ui.js:
-    - each hand list (BTN range, BB range) is stored once per flop in "H", as one string of 4-char combos;
-      a node points at it with "h"
-    - "s": all frequencies flat, hand by hand (len(a) numbers per hand)
-    - "e": EV as bb lost against the hand's best play, in 0.01bb (0 = best; -1 = unknown)"""
+    "H": each distinct hand list once, as one string of 4-char combos; nodes point at it with "h".
+    "R": preflop weight of each hand class in the IP and OOP range, only where it is not 1.
+    "s": frequencies flat, hand by hand. "e": EV as bb lost against the hand's best play, in 0.01bb
+    (0 = best; -1 = unknown)."""
     lists = []
-
-    def node(n):
-        hands = list(n["s"])
-        key = "".join(hands)
+    for path, n in rec["n"].items():
+        key = "".join(n["s"])
         if key not in lists:
             lists.append(key)
-        out = {"a": n["a"], "h": lists.index(key), "s": [x for c in hands for x in n["s"][c]]}
+    out_nodes = {}
+    for path, n in rec["n"].items():
+        hands = list(n["s"])
+        o = {"a": n["a"], "p": n["p"], "h": lists.index("".join(hands)), "s": [x for c in hands for x in n["s"][c]]}
         if "e" in n:
             e = []
             for c in hands:
@@ -64,21 +96,35 @@ def compact(rec):
                 else:
                     best = max(v)
                     e += [round((best - x) * 100) for x in v]
-            out["e"] = e
-        return out
-
-    r = {"b": rec["b"], "exploit": rec["exploit"], "ip": node(rec["ip"]),
-         "vsBet": {k: node(v) for k, v in rec["vsBet"].items()}}
-    if rec.get("vsRaise"):
-        r["vsRaise"] = {k: node(v) for k, v in rec["vsRaise"].items()}
-    r["H"] = lists
+            o["e"] = e
+        out_nodes[path] = o
+    r = {"b": rec["b"], "spot": rec["spot"], "exploit": rec["exploit"], "n": out_nodes, "H": lists}
+    if rec.get("w"):
+        r["R"] = [{k: v for k, v in w.items() if v != 1} for w in rec["w"]]
     return r
 
 
+args = sys.argv[1:] or [os.path.join(here, "results")]
+flops = {}
+for arg in args:
+    m = re.match(r"^(.*):([A-Z0-9_]+)$", arg)     # "folder:SPOT" (a Windows drive "C:\..." doesn't match)
+    folder, spot = (m.group(1), m.group(2)) if m else (arg, "BTN_BB")
+    for p in sorted(glob.glob(os.path.join(folder, "*.json"))):
+        if os.path.getsize(p) == 0:
+            continue
+        rec = read_flop(p, spot)
+        if rec["n"]:
+            flops[(spot, rec["b"])] = rec          # later folders win
 expanded = [flops[k] for k in sorted(flops)]
 out = [compact(r) for r in expanded]
 dst = os.path.join(here, "..", "app", "src", "post_data.js")
 open(dst, "w", newline="\n").write("const POST = " + json.dumps(out, separators=(",", ":")) + ";\n")
-full = sum(1 for r in expanded if r.get("vsRaise"))
-ev = sum(1 for r in expanded if "e" in r["ip"])
-print(f"{len(out)} flops ({full} full tree, {ev} with EVs) -> {os.path.relpath(dst, here)} {os.path.getsize(dst) // 1024} KB")
+by_spot = {}
+for r in expanded:
+    s = by_spot.setdefault(r["spot"], [0, 0, 0])
+    s[0] += 1
+    s[1] += any("RAISE" in k for k in r["n"])
+    s[2] += any("e" in n for n in r["n"].values())
+print(f"{len(out)} flops -> {os.path.relpath(dst, here)} {os.path.getsize(dst) // 1024} KB")
+for s, (n, full, ev) in sorted(by_spot.items()):
+    print(f"  {s}: {n} flops, {full} with raises (full tree), {ev} with EVs")
