@@ -131,7 +131,15 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .actions.three{grid-template-columns:1fr 1fr 1fr}
 .act{border:0;border-radius:14px;padding:14px 6px 12px;font-weight:700;font-size:18px;color:var(--on-color);line-height:1.15;box-shadow:var(--shadow)}
 .act small{display:block;font-weight:500;font-size:13px;opacity:.9}
-.act.fold{background:var(--fold)}.act.call{background:var(--call)}.act.raise{background:var(--raise)}
+.act.fold{background:var(--fold)}.act.call{background:var(--call)}.act.raise{background:var(--raise)}.act.small{background:var(--close)}
+/* after the flop */
+.pot.post{top:27%;white-space:nowrap}.pot.post b{display:inline;font-size:18px;margin-inline-start:4px}
+.post-hero{top:67%}
+.board{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);display:flex;gap:4px}
+.board .card{width:38px;height:54px;border-radius:6px}.board .card .cr{font-size:23px}.board .card .cs{font-size:16px}
+.cell.out{opacity:.45}
+.postgrid .cell{color:var(--on-color);text-shadow:0 0 2px rgba(0,0,0,.55)}
+.postgrid .cell.out{text-shadow:none;color:var(--fold-cell-ink)}
 .act:active{transform:translateY(1px)}
 
 /* result */
@@ -233,6 +241,12 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
 .wlist{list-style:none;padding:0;margin:10px 0}
 .wlist li{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .wlist li b{font-family:"Barlow Condensed",sans-serif;font-size:20px}
+/* small phones: cards scale with the table so they don’t cover the seats (#10) */
+.table .herocards .card{width:clamp(40px,12.5vw,54px);height:clamp(56px,17.5vw,76px)}
+.table .herocards .card .cr{font-size:clamp(24px,7.4vw,32px)}.table .herocards .card .cs{font-size:clamp(16px,5vw,22px)}
+.table .board .card{width:clamp(30px,9.6vw,38px);height:clamp(42px,13.4vw,54px)}
+.table .board .card .cr{font-size:clamp(18px,5.8vw,23px)}.table .board .card .cs{font-size:clamp(12px,4vw,16px)}
+@media (max-width:360px){.top{gap:5px;padding:8px 10px}.top h1{font-size:21px}.pill{padding:4px 8px;font-size:14px}.iconbtn{width:34px;height:34px;font-size:15px}}
 @media (prefers-reduced-motion:no-preference){.result{animation:rise .22s ease-out}@keyframes rise{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}}
 </style>
 </head>
@@ -247,7 +261,7 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
 <main>
   <section class="view" data-view="train">
     <button class="daily" id="dailyCard"></button>
-    <div class="seg" id="modeSeg" style="--n:3" role="group" aria-label="Training mode"><button data-m="rfi">No raise yet</button><button data-m="vs">Facing a raise</button><button data-m="pf">Short stack</button></div>
+    <div class="seg" id="modeSeg" style="--n:4" role="group" aria-label="Training mode"><button data-m="rfi">No raise yet</button><button data-m="vs">Facing a raise</button><button data-m="pf">Short stack</button><button data-m="post">After the flop</button></div>
     <div class="filter" id="filter"></div>
     <div class="table" id="table"></div>
     <span class="review" id="reviewTag" hidden></span>
@@ -339,6 +353,8 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
     <div id="vsBars"></div>
     <h3>Short stack, by stack size</h3>
     <div id="pfBars"></div>
+    <div id="postStats" hidden><h3>After the flop, by decision</h3>
+    <div id="postBars"></div></div>
     <h3>Best range-building scores</h3>
     <div id="buildBars"></div>
     <h3>Hands you get wrong most</h3>

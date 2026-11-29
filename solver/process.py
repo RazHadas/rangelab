@@ -1,12 +1,13 @@
 """Turns raw TexasSolver results (solver/results/*.json) into the compact data file the app reads
 (app/src/post_data.js). Works with both the simple and the full tree.
-Usage: python process.py   then   python ../app/build.py"""
-import json, glob, os
+Usage: python process.py [results folder, default results/]   then   python ../app/build.py"""
+import json, glob, os, sys
 here = os.path.dirname(os.path.abspath(__file__))
 out = []
 def pack(node):
     return {"a": node["actions"], "s": {c: [round(x * 100) for x in v] for c, v in node["strategy"]["strategy"].items()}}
-for p in sorted(glob.glob(os.path.join(here, "results", "*.json"))):
+res_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "results")
+for p in sorted(glob.glob(os.path.join(res_dir, "*.json"))):
     if os.path.getsize(p) == 0: continue
     d = json.load(open(p))
     ipn = d["childrens"]["CHECK"]              # BB checks, BTN to act
@@ -22,5 +23,5 @@ for p in sorted(glob.glob(os.path.join(here, "results", "*.json"))):
     rec["exploit"] = open(log).read().split()[-2] if os.path.exists(log) and open(log).read().strip() else None
     out.append(rec)
 dst = os.path.join(here, "..", "app", "src", "post_data.js")
-open(dst, "w").write("const POST = " + json.dumps(out, separators=(",", ":")) + ";\n")
+open(dst, "w", newline="\n").write("const POST = " + json.dumps(out, separators=(",", ":")) + ";\n")
 print(len(out), "flops ->", os.path.relpath(dst, here), os.path.getsize(dst) // 1024, "KB")
