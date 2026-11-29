@@ -28,16 +28,19 @@ Each section below says where the answers come from and what that means for you.
 
 ## 100bb preflop charts: GTOpen solve
 
-- **Source:** `app/src/preflop_data.js`, made by the *Preflop solve (GTOpen)* workflow: GTOpen
-  (Apache-2.0, github.com/MatthewPDingle/GTOpen) solves a 6-max, 100bb game with 2.5bb opens, 3-bets to 3x in
-  position and 4x out of position, limps allowed, and the rake shown under the charts. No openly licensed
-  dataset exists (issue #8 has the search), so RangeLab computes its own.
+- **Source:** `app/src/preflop_data.js`, from GTOpen (Apache-2.0, github.com/MatthewPDingle/GTOpen): a 6-max,
+  100bb game with 2.5bb opens, 3-bets to 3x in position and 4x out of position, 4-bets to 2.3x, at most three
+  raises (open, 3-bet, 4-bet; no 5-bet), limps allowed for every seat, 5% rake capped at 3bb. Solved to GTOpen's
+  target (summed best-response gap 0.007bb). No openly licensed dataset exists (issue #8 has the search), so
+  RangeLab computes its own; `solver/preflop/` has the scripts.
+- **Limps:** only the Small Blind limps in practice (24% of hands). Seats that limp under 2% of hands are shown as
+  raise-or-fold: those rare limps are unconverged lines, and they are counted as raises.
 - **What you get:** every hand's exact split (raise / limp / fold first in; 3-bet / call / fold facing an open),
   for every opener and every seat behind it. The Small Blind limps where the solver limps (#9).
 - **Grading:** a play the solver uses **15% or more** of the time is correct; the result shows the full split.
 - **Limits:** GTOpen's preflop model prices the flop with an equity-realisation estimate over 169 hand classes,
   not a full solve to the river, so flatting ranges and close mixes are approximate, and lines played under
-  0.1% of the time are not converged. Sizes other than the ones above are not represented.
+  0.1% of the time are not converged. Sizes other than the ones above, and 5-bets, are not represented.
 - **Without the data file** the app falls back to the original hand-written charts (`RANGE_SRC` and
   `VS_SPOTS` in `app/src/core.js`), where "mixed" hands accept either play.
 
