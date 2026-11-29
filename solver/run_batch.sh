@@ -14,8 +14,8 @@ while read B _; do
   [ -s "$OUT/$N.json" ] && continue
   node "$HERE/mkinput.js" "$B" "$OUT/$N.json" --tree "$TREE" --threads "$THREADS" --iters "$ITERS" >"$OUT/$N.in"
   S=$(date +%s)
-  ./console_solver -i "$OUT/$N.in" 2>&1 | tr "\b" "\n" > "$OUT/$N.out"   # full output; follow it with: tail -f results/<flop>.out
-  grep -a "Total exploit" "$OUT/$N.out" | tail -1 > "$OUT/$N.log"
+  ./console_solver -i "$OUT/$N.in" > "$OUT/$N.out" 2>&1   # full output; follow it with: tail -f results/<flop>.out
+  tr "\b" "\n" < "$OUT/$N.out" | grep -a "Total exploit" | tail -1 > "$OUT/$N.log"
   echo "$N $(( $(date +%s) - S ))s $(cat "$OUT/$N.log")" | tee -a "$OUT/progress.txt"
 done < "$FLOPS"
 echo "ALL DONE" | tee -a "$OUT/progress.txt"

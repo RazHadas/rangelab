@@ -24,7 +24,7 @@ function freshStats() {
     pos: Object.fromEntries(POSITIONS.map(p => [p, { n: 0, c: 0 }])),
     vs: Object.fromEntries(VS_SPOTS.map(x => [x.id, { n: 0, c: 0 }])),
     pf: Object.fromEntries(PF_STACKS.map(x => [x, { n: 0, c: 0 }])),
-    post: { ip: { n: 0, c: 0 }, vsS: { n: 0, c: 0 }, vsL: { n: 0, c: 0 } }, miss: {} };
+    post: { ip: { n: 0, c: 0 }, vsS: { n: 0, c: 0 }, vsL: { n: 0, c: 0 }, vsCR: { n: 0, c: 0 } }, miss: {} };
 }
 function freshState() {
   return { mode: "rfi", positions: POSITIONS.slice(), vsSpots: VS_SPOTS.map(x => x.id), chartMode: "rfi", chartPos: "BTN", chartVs: "BB_vs_BTN",
@@ -54,7 +54,7 @@ function sanitizeState() {
   S.vsSpots = keep(S.vsSpots, vsIds);
   S.pfRoles = keep(S.pfRoles, ["push", "call"]);
   S.pfStacks = keep(S.pfStacks, PF_STACKS);
-  S.postRoles = keep(S.postRoles, ["ip", "bb"]);
+  S.postRoles = keep(S.postRoles, ["ip", "bb", "cr"]);
   S.mode = one(S.mode, ["rfi", "vs", "pf", "post"], "rfi");
   S.chartMode = one(S.chartMode, ["rfi", "vs", "pf"], "rfi");
   S.chartPos = one(S.chartPos, POSITIONS, "BTN");
@@ -158,7 +158,8 @@ const GLOSSARY = [
   ["flop texture", "What the three flop cards look like together. Dry: unconnected, different suits (K♠7♦2♣). Wet: connected or same suit, with many draws (9♥8♥6♣)."],
   ["top pair", "One of your cards pairs the highest card on the board."],
   ["overpair", "A pocket pair higher than every card on the board, like QQ on J♠7♦2♣."],
-  ["draw", "A hand that isn’t strong yet but can become strong on the next card, like four cards to a flush."]
+  ["draw", "A hand that isn’t strong yet but can become strong on the next card, like four cards to a flush."],
+  ["check-raise", "Checking, then raising after the opponent bets. It shows strength: a strong hand or a big draw."]
 ];
 function renderGlossary() {
   $("#glossList").innerHTML = GLOSSARY.map(([t, d]) => d === null ? `<h3>${t}</h3>`
@@ -189,7 +190,8 @@ function renderTop() {
   const chip = (group, val, label, on) => `<button class="chip ${on ? "on" : ""}" data-g="${group}" data-p="${val}" aria-pressed="${on}">${label}</button>`;
   let h = `<span>Practice:</span>`;
   if (S.mode === "post") {
-    h += chip("postRoles", "ip", "BTN after a check", S.postRoles.includes("ip")) + chip("postRoles", "bb", "BB facing a bet", S.postRoles.includes("bb"));
+    h += chip("postRoles", "ip", "BTN after a check", S.postRoles.includes("ip")) + chip("postRoles", "bb", "BB facing a bet", S.postRoles.includes("bb"))
+      + (HAS_CR ? chip("postRoles", "cr", "BTN vs check-raise", S.postRoles.includes("cr")) : "");
   } else if (S.mode === "pf") {
     h += chip("pfRoles", "push", "SB all-in", S.pfRoles.includes("push")) + chip("pfRoles", "call", "BB call", S.pfRoles.includes("call"));
     h += PF_STACKS.map(x => chip("pfStacks", x, x + "bb", S.pfStacks.includes(x))).join("");
@@ -251,7 +253,9 @@ function renderTip() {
   if (!tipsOn() || !spot || answered) { box.hidden = true; return; }
   box.hidden = false;
   if (spot.post) {
-    box.innerHTML = spot.role === "ip"
+    box.innerHTML = isCR(spot.role)
+      ? `<p><b>Check-raise</b>: the Big Blind checked, you bet, and now they raised. A ${T("check-raise")} usually means a strong hand or a big ${T("draw")}.</p><p>Calling costs ${+toCall(spot.role).toFixed(2)}bb more. You can fold, call, or raise again.</p>`
+      : spot.role === "ip"
       ? `<p><b>After the flop</b>: the Button raised, the Big Blind called. Three cards are out and the Big Blind checked to you.</p><p>Betting now is a ${T("c-bet")}. Small bets work on dry boards, big bets with strong hands and good ${T("draw", "draws")}.</p>`
       : `<p><b>After the flop</b>: you called the Button’s raise and checked. The Button bet ${betAmt(spot.role)}bb into ${POST_POT}bb.</p><p>${T("pot odds", "Pot odds")}: you need to win about ${Math.round(betAmt(spot.role) / (POST_POT + 2 * betAmt(spot.role)) * 100)}% of the time for a call to pay off.</p>`;
     return;
@@ -265,7 +269,7 @@ function renderTip() {
 function renderActions() {
   let h;
   if (spot.post) {
-    const node = postNode(POST[spot.flop], spot.role), facing = spot.role === "ip" ? null : spot.role;
+    const node = postNode(POST[spot.flop], spot.role), facing = facingOf(spot.role);
     h = node.a.map((a, i) => { const [name, sub, color] = actLabel(a, facing);
       const cls = color === "--fold" ? "fold" : color === "--call" ? "call" : color === "--close" ? "small" : "raise";
       return `<button class="act ${cls}" data-a="${i}">${name}${sub ? `<small>${sub}</small>` : ""}</button>`; }).join("");
@@ -322,7 +326,7 @@ function nextSpot() {
     S[b]++; if (S[b] > TIP_HANDS) S[a] = false;
     save();
   }
-  const fits = q => S.mode === "post" ? q.post && S.postRoles.includes(q.role === "ip" ? "ip" : "bb") : q.post ? false : S.mode === "vs" ? q.vs && S.vsSpots.includes(q.vs) : S.mode === "pf" ? q.pf && S.pfRoles.includes(q.role) && S.pfStacks.includes(q.stack) : !q.vs && !q.pf && S.positions.includes(q.pos);
+  const fits = q => S.mode === "post" ? q.post && S.postRoles.includes(roleGroup(q.role)) : q.post ? false : S.mode === "vs" ? q.vs && S.vsSpots.includes(q.vs) : S.mode === "pf" ? q.pf && S.pfRoles.includes(q.role) && S.pfStacks.includes(q.stack) : !q.vs && !q.pf && S.positions.includes(q.pos);
   const di = reviewQ.findIndex(q => q.due <= handNo && fits(q));
   if (di >= 0) { const q = reviewQ.splice(di, 1)[0]; const sp = Object.assign({}, q); sp.cards = cardsForKey(sp.key); showSpot(sp, "Second try at a past mistake"); return; }
   const sp = makeSpot(S.mode); sp.cards = cardsForKey(sp.key); showSpot(sp, "");
@@ -332,7 +336,7 @@ function showSpot(sp, tag) {
   renderTop(); renderTable();
   $("#reviewTag").hidden = !tag; $("#reviewTag").textContent = tag;
   $("#situation").textContent = spot.post
-    ? (spot.role === "ip" ? "The Big Blind checked. Your turn." : `The Button bet ${betAmt(spot.role)}bb. Your turn.`)
+    ? (spot.role === "ip" ? "The Big Blind checked. Your turn." : isCR(spot.role) ? `You bet ${crParts(spot.role)[0]}bb. The Big Blind check-raised to ${crParts(spot.role)[1]}bb.` : `The Button bet ${betAmt(spot.role)}bb. Your turn.`)
     : spot.pf
     ? (spot.role === "push" ? `You have ${spot.stack}bb. Everyone folded to you.` : `The SB went all-in for ${spot.stack}bb.`)
     : spot.vs ? `${VS[spot.vs].opener} raised to 2.5bb. Your turn.` : SEATS.indexOf(spot.pos) === 0 ? "You’re first. What do you do?" : "Everyone folded to you.";
@@ -461,14 +465,21 @@ const postW = (role, key) => role === "ip" ? ({ R: 1, M: 0.5 })[actionOf("BTN", 
 const betAmt = a => +a.split(" ")[1];
 const betKeys = f => f.ip.a.filter(a => a.startsWith("BET"));
 // node for a spot: role "ip" = BTN after BB checks; otherwise the BET action BB is facing
-const postNode = (f, role) => role === "ip" ? f.ip : f.vsBet[role];
-const postStatKey = (f, role) => role === "ip" ? "ip" : betKeys(f).indexOf(role) === 0 ? "vsS" : "vsL";
-const POST_STAT_NAME = { ip: "BTN after a check", vsS: "BB vs small bet", vsL: "BB vs big bet" };
+const isCR = role => role.includes("|");                 // "BET x|RAISE y": BTN facing BB's check-raise
+const heroBtn = role => role === "ip" || isCR(role);
+const roleGroup = role => role === "ip" ? "ip" : isCR(role) ? "cr" : "bb";
+const facingOf = role => role === "ip" ? null : role;
+const crParts = role => role.split("|").map(betAmt);      // [BTN bet, BB raise-to]
+const toCall = facing => isCR(facing) ? crParts(facing)[1] - crParts(facing)[0] : betAmt(facing);
+const HAS_CR = HAS_POST && POST.some(f => f.vsRaise && Object.keys(f.vsRaise).length);
+const postNode = (f, role) => role === "ip" ? f.ip : isCR(role) ? f.vsRaise[role] : f.vsBet[role];
+const postStatKey = (f, role) => role === "ip" ? "ip" : isCR(role) ? "vsCR" : betKeys(f).indexOf(role) === 0 ? "vsS" : "vsL";
+const POST_STAT_NAME = { ip: "BTN after a check", vsS: "BB vs small bet", vsL: "BB vs big bet", vsCR: "BTN vs check-raise" };
 function actLabel(a, facing) {
   const [w, x] = a.split(" "), amt = +x;
   if (w === "CHECK") return ["Check", "", "--call"];
   if (w === "FOLD") return ["Fold", "", "--fold"];
-  if (w === "CALL") return ["Call", `${betAmt(facing)}bb`, "--call"];
+  if (w === "CALL") return ["Call", `${+toCall(facing).toFixed(2)}bb more`, "--call"];
   if (w === "BET") return [`Bet ${amt}bb`, `${Math.round(amt / POST_POT * 100)}% of pot`, amt / POST_POT < 0.5 ? "--close" : "--raise"];
   return [`Raise to ${amt}bb`, "", "--raise"];
 }
@@ -477,13 +488,15 @@ function samplePost(roles) {
   const opts = [];
   if (roles.includes("ip")) opts.push("ip");
   if (roles.includes("bb")) opts.push(...Object.keys(f.vsBet));
+  if (roles.includes("cr")) opts.push(...Object.keys(f.vsRaise || {}));
+  if (!opts.length) opts.push("ip");
   const role = opts[Math.floor(Math.random() * opts.length)];
-  const node = postNode(f, role), wRole = role === "ip" ? "ip" : "bb";
+  const node = postNode(f, role), wRole = heroBtn(role) ? "ip" : "bb";
   let combos = Object.keys(node.s);
   if (Math.random() < 0.5) { const mixed = combos.filter(c => Math.max(...node.s[c]) < 85); if (mixed.length) combos = mixed; }
   let tot = 0; const w = combos.map(c => (tot += postW(wRole, comboKey(c))));
   const x = Math.random() * tot, combo = combos[w.findIndex(v => v >= x)] || combos[0];
-  return { post: true, flop: POST.indexOf(f), role, combo, key: comboKey(combo), pos: role === "ip" ? "BTN" : "BB" };
+  return { post: true, flop: POST.indexOf(f), role, combo, key: comboKey(combo), pos: heroBtn(role) ? "BTN" : "BB" };
 }
 function postGrade(freqs, i) {
   const f = freqs[i], top = Math.max(...freqs);
@@ -540,16 +553,18 @@ function describeHand(hole, board) {
   return [made, draws.join(" and ")].filter(Boolean).join(" with ");
 }
 function postTableHTML(f, role, combo) {
-  const heroIsBtn = role === "ip", hi = SEATS.indexOf(heroIsBtn ? "BTN" : "BB");
+  const heroIsBtn = heroBtn(role), hi = SEATS.indexOf(heroIsBtn ? "BTN" : "BB"), cr = isCR(role);
   let html = `<div class="oval"></div>`;
   SEATS.forEach((s, i) => {
     const slot = SLOTS[(i - hi + 6) % 6], isHero = i === hi, active = s === "BTN" || s === "BB";
-    const state = isHero ? "hero" : active ? (role !== "ip" && s === "BTN" ? "opener" : "") : "folded";
-    const label = isHero ? "You" : !active ? "Folded" : s === "BB" ? "Checked" : role !== "ip" ? "Bet" : "";
+    const state = isHero ? "hero" : active ? ((cr ? s === "BB" : role !== "ip" && s === "BTN") ? "opener" : "") : "folded";
+    const label = isHero ? "You" : !active ? "Folded" : s === "BB" ? (cr ? "Check-raised" : "Checked") : role !== "ip" ? "Bet" : "";
     html += `<div class="seat ${state}" style="left:${slot[0]}%;top:${slot[1]}%"><div class="disc"><b>${s}</b><small>97.5bb</small></div><span class="st">${label}</span></div>`;
     if (s === "BTN") {
       html += dealerHTML(slot);
-      if (role !== "ip") { const p = chipPos(slot); html += `<div class="bet raise" style="left:${p[0]}%;top:${p[1]}%"><i></i>${betAmt(role)}</div>`; }
+      if (role !== "ip") { const p = chipPos(slot); html += `<div class="bet ${cr ? "" : "raise"}" style="left:${p[0]}%;top:${p[1]}%"><i></i>${cr ? crParts(role)[0] : betAmt(role)}</div>`; }
+    }
+    if (s === "BB" && cr) { const p = chipPos(slot); html += `<div class="bet raise" style="left:${p[0]}%;top:${p[1]}%"><i></i>${crParts(role)[1]}</div>`;
     }
   });
   html += `<div class="pot post">Pot<b>${POST_POT}bb</b></div>`;
@@ -583,7 +598,7 @@ function postGridHTML(node, facing, wRole, markKey) {
 function postAnswer(i) {
   const f = POST[spot.flop], node = postNode(f, spot.role), fr = node.s[spot.combo];
   const grade = postGrade(fr, i), ok = grade !== "bad";
-  const facing = spot.role === "ip" ? null : spot.role;
+  const facing = facingOf(spot.role);
   const sk = postStatKey(f, spot.role);
   bump(S.stats.pre, ok); bump(S.stats.post[sk], ok); bump(session, ok);
   if (!ok) {
@@ -621,7 +636,7 @@ function postAnswer(i) {
   }
   $("#evline").hidden = false;
   $("#evline").innerHTML = evHtml + `<small class="note">Graded by how often the solver (TexasSolver${f.exploit ? `, ${(+f.exploit).toFixed(2)}% from perfect` : ""}) picks each play: 40% or more, or its top play, is correct; 15–40% is okay.</small>`;
-  $("#fbChart").innerHTML = postGridHTML(node, facing, spot.role === "ip" ? "ip" : "bb", spot.key);
+  $("#fbChart").innerHTML = postGridHTML(node, facing, heroBtn(spot.role) ? "ip" : "bb", spot.key);
   $("#fbChart").hidden = true; $("#chartToggle").textContent = "Show the chart for this spot";
   $("#actionsWrap").hidden = true; $("#tip").hidden = true; $("#result").hidden = false;
   renderTop();
@@ -832,7 +847,7 @@ function renderStats() {
     + `<div class="tile"><span>Daily streak</span><b>${S.daily.streak}</b><small>best ${S.daily.best}</small></div>`;
   $("#pfBars").innerHTML = bars(PF_STACKS.map(x => [x + "bb", st.pf[x]]));
   $("#postStats").hidden = !HAS_POST;
-  $("#postBars").innerHTML = bars(Object.keys(POST_STAT_NAME).map(x => [POST_STAT_NAME[x], st.post[x]]));
+  $("#postBars").innerHTML = bars(Object.keys(POST_STAT_NAME).filter(x => x !== "vsCR" || HAS_CR).map(x => [POST_STAT_NAME[x], st.post[x]]));
   const bb = Object.entries(S.buildBest);
   $("#buildBars").innerHTML = bb.length ? bb.map(([id, v]) => `<div class="bar"><span>${id.includes("_vs_") ? spotLabel(id) : id}</span><div class="track"><div class="fill" style="width:${v}%"></div></div><b>${v}%</b></div>`).join("")
     : `<p class="note" style="margin:0">Not tried yet. Go to Build.</p>`;
@@ -845,7 +860,7 @@ function renderStats() {
       const [fi, role] = p.slice(4).split(":"), f = HAS_POST && POST[+fi], node = f && postNode(f, role);
       if (!node || !node.s[h]) return "";
       const fr = node.s[h], top = node.a[fr.indexOf(Math.max(...fr))];
-      return `<li><b>${comboCards(h).map(c => RANKS[c >> 2] + SUIT_CH[c & 3]).join("")}</b> on ${f.b.replace(/(..)(?=.)/g, "$1 ")}, ${role === "ip" ? "BTN" : "BB vs " + betAmt(role) + "bb"} <span>best: ${actLabel(top, role === "ip" ? null : role)[0].toLowerCase()}</span><em>${n}×</em></li>`;
+      return `<li><b>${comboCards(h).map(c => RANKS[c >> 2] + SUIT_CH[c & 3]).join("")}</b> on ${f.b.replace(/(..)(?=.)/g, "$1 ")}, ${role === "ip" ? "BTN" : isCR(role) ? "BTN vs check-raise" : "BB vs " + betAmt(role) + "bb"} <span>best: ${actLabel(top, facingOf(role))[0].toLowerCase()}</span><em>${n}×</em></li>`;
     }
     if (p.startsWith("PF")) {
       const role = p.slice(2, 6), stk = +p.slice(6), ev = pfEV(role, stk, h);
