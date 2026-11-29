@@ -83,6 +83,15 @@ for d in crawls:
               }
 
 d = crawls[0]
+# A seat that limps less than LIMP_MIN % of all hands is treated as raise-or-fold: those rare limps are
+# unconverged lines in GTOpen (it warns that lines under 0.1% reach mean little), so they join the raises.
+LIMP_MIN = 2.0
+for p, t in rfi.items():
+    if t["freq"]["limp"] < LIMP_MIN:
+        t["hands"] = {h: [f[0] + f[1], 0, f[2]] for h, f in t["hands"].items()}
+        t["freq"]["raise"] = round(t["freq"]["raise"] + t["freq"]["limp"], 1)
+        t["freq"]["limp"] = 0
+
 cfg = d["config"]
 SEATS = cfg["positions"]
 meta = {
