@@ -40,7 +40,7 @@ jobs:
         run: python solver/ev-build/patch_upstream.py solver/ev-build/upstream
       - name: Build
         run: |
-          cmake -S solver/ev-build -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++
+          cmake -S solver/ev-build -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++ -DCMAKE_POLICY_VERSION_MINIMUM=3.5
           cmake --build build --parallel
       - name: Package exe, DLLs and resources
         run: |
