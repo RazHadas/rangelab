@@ -24,7 +24,7 @@ file(GLOB lib_src
   ${UPSTREAM}/src/solver/*.cpp
   ${UPSTREAM}/src/runtime/*.cpp)
 # GUI-only or alternative entry points
-list(FILTER lib_src EXCLUDE REGEX ".*/(console|api|library)\\.cpp$")
+list(FILTER lib_src EXCLUDE REGEX ".*/(console|api)\\.cpp$")
 list(FILTER lib_src EXCLUDE REGEX ".*/runtime/qsolverjob\\.cpp$")
 
 add_library(TexasSolverCore STATIC ${lib_src})
