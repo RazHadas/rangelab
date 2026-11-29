@@ -322,10 +322,13 @@ function nextSpot() {
     S[b]++; if (S[b] > TIP_HANDS) S[a] = false;
     save();
   }
-  const fits = q => S.mode === "post" ? q.post && q.path !== undefined && POST[q.flop] && S.postKinds.includes(nodeKind(q.path)) && S.postSpots.includes(POST[q.flop].spot) : q.post ? false : S.mode === "vs" ? q.vs && S.vsSpots.includes(q.vs) : S.mode === "pf" ? q.pf && S.pfRoles.includes(q.role) && S.pfStacks.includes(q.stack) : !q.vs && !q.pf && S.positions.includes(q.pos);
+  const fits = q => S.mode === "post" ? q.post && q.path !== undefined && POST[q.flop] && S.postKinds.includes(nodeKind(q.path)) && S.postSpots.includes(POST_LIST[q.flop].s) : q.post ? false : S.mode === "vs" ? q.vs && S.vsSpots.includes(q.vs) : S.mode === "pf" ? q.pf && S.pfRoles.includes(q.role) && S.pfStacks.includes(q.stack) : !q.vs && !q.pf && S.positions.includes(q.pos);
   const di = reviewQ.findIndex(q => q.due <= handNo && fits(q));
   if (di >= 0) { const q = reviewQ.splice(di, 1)[0]; const sp = Object.assign({}, q); sp.cards = cardsForKey(sp.key); showSpot(sp, "Second try at a past mistake"); return; }
-  const sp = makeSpot(S.mode); sp.cards = cardsForKey(sp.key); showSpot(sp, "");
+  const sp = makeSpot(S.mode);
+  if (!sp) { spot = null; showPostLoading(); return; }
+  if (sp.post) topUpPool(1);
+  sp.cards = cardsForKey(sp.key); showSpot(sp, "");
 }
 function showSpot(sp, tag) {
   spot = sp; answered = false;
@@ -483,8 +486,40 @@ function expandPost(f) {
   r.pot = r.pot || m.pot || 5.5; r.stack = r.stack || m.stack || 97.5;
   return r;
 }
-if (typeof POST !== "undefined") POST.forEach((f, i) => { POST[i] = expandPost(f); });
-const HAS_POST = typeof POST !== "undefined" && POST.length > 0;
+// Flops are fetched when needed from post/<SPOT>/<board>.json (written by solver/process.py) and listed
+// in POST_INDEX, which is embedded: [{s: spot, b: board, k: [node kinds]}]. POST[i] holds flop i of the
+// index once loaded (null while loading); a pool of loaded flops feeds the drills, topped up every hand.
+const POST_LIST = typeof POST_INDEX !== "undefined" ? POST_INDEX : [];
+const POST = [];
+const HAS_POST = POST_LIST.length > 0;
+const POST_POOL = 12, POST_KEEP = 40;
+let postLoading = 0, postLoadError = "";
+const postWanted = i => S.postSpots.includes(POST_LIST[i].s) && POST_LIST[i].k.some(k => S.postKinds.includes(k));
+function loadFlop(i) {
+  if (POST[i] !== undefined) return Promise.resolve(POST[i]);
+  POST[i] = null; postLoading++;
+  return fetch(`post/${POST_LIST[i].s}/${POST_LIST[i].b}.json`)
+    .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(f => { POST[i] = expandPost(f); postLoadError = ""; return POST[i]; })
+    .catch(() => {
+      delete POST[i];
+      postLoadError = location.protocol === "file:" ? "Open RangeLab from its web address (not as a saved file) to load the flops."
+        : "Couldn’t load the flop data. Check your connection and try again.";
+    })
+    .finally(() => { postLoading--; });
+}
+const loadedWanted = () => POST.map((f, i) => (f ? i : -1)).filter(i => i >= 0 && postWanted(i));
+function topUpPool(extra = 0) {
+  // forget the oldest flops beyond POST_KEEP, except the current one and those waiting for a second try
+  const loaded = POST.map((f, i) => (f ? i : -1)).filter(i => i >= 0);
+  const pinned = new Set(reviewQ.filter(q => q.post).map(q => q.flop).concat(spot && spot.post ? [spot.flop] : []));
+  for (const i of loaded.slice(0, Math.max(0, loaded.length - POST_KEEP))) if (!pinned.has(i)) delete POST[i];
+  const want = Math.max(0, POST_POOL - loadedWanted().length - postLoading) + extra;
+  const cand = POST_LIST.map((x, i) => i).filter(i => POST[i] === undefined && postWanted(i));
+  const jobs = [];
+  for (let n = 0; n < want && cand.length; n++) jobs.push(loadFlop(cand.splice(Math.floor(Math.random() * cand.length), 1)[0]));
+  return Promise.all(jobs);
+}
 const spotMeta = f => POST_SPOTS[f.spot] || { name: f.spot, ip: "BTN", oop: "BB" };
 const seatOf = (f, p) => p === 0 ? spotMeta(f).ip : spotMeta(f).oop;
 const cardOf = s => RANKS.indexOf(s[0]) * 4 + "shdc".indexOf(s[1]);
@@ -525,8 +560,8 @@ function nodeKind(path) {
 const KIND_NAME = { first: "first to act", vsCheck: "after a check", vsBet: "facing a bet", vsRaise: "facing a raise" };
 const KINDS = ["first", "vsCheck", "vsBet", "vsRaise"];
 const postPaths = f => Object.keys(f.n).filter(k => f.n[k].a.length > 1);
-const POST_KINDS_PRESENT = HAS_POST ? KINDS.filter(k => POST.some(f => postPaths(f).some(p => nodeKind(p) === k))) : [];
-const POST_SPOTS_PRESENT = HAS_POST ? [...new Set(POST.map(f => f.spot))] : [];
+const POST_KINDS_PRESENT = KINDS.filter(k => POST_LIST.some(x => x.k.includes(k)));
+const POST_SPOTS_PRESENT = [...new Set(POST_LIST.map(x => x.s))];
 if (HAS_POST) {
   S.postKinds = (S.postKinds || []).filter(k => POST_KINDS_PRESENT.includes(k));
   if (!S.postKinds.length) S.postKinds = POST_KINDS_PRESENT.slice();
@@ -534,7 +569,8 @@ if (HAS_POST) {
   if (!S.postSpots.length) S.postSpots = POST_SPOTS_PRESENT.slice();
 }
 const postStatKey = (f, path) => `${f.spot}:${nodeKind(path)}`;
-const postStatName = key => { const [s, k] = key.split(":"); return (POST_SPOTS_PRESENT.length > 1 ? (POST_SPOTS[s] || { name: s }).name + ", " : "") + KIND_NAME[k]; };
+const postStatName = key => { const [s, k] = key.split(":"), name = KIND_NAME[k][0].toUpperCase() + KIND_NAME[k].slice(1);
+  return POST_SPOTS_PRESENT.length > 1 ? `${(POST_SPOTS[s] || { name: s }).name}: ${KIND_NAME[k]}` : name; };
 function actLabel(a, f, path, p) {
   const w = a.split(" ")[0], amt = amtOf(a);
   if (w === "CHECK") return ["Check", "", "--call"];
@@ -557,12 +593,12 @@ function narrate(f, path, p) {
   return out.join(" ");
 }
 function samplePost() {
-  let pool = POST.map((f, i) => i).filter(i => S.postSpots.includes(POST[i].spot));
-  if (!pool.length) pool = POST.map((f, i) => i);
+  const pool = loadedWanted();
+  if (!pool.length) return null;                      // nothing loaded yet: the caller shows "Loading"
   for (let tries = 0; tries < 40; tries++) {
     const fi = pool[Math.floor(Math.random() * pool.length)], f = POST[fi];
     let paths = postPaths(f).filter(k => S.postKinds.includes(nodeKind(k)));
-    if (!paths.length) { if (tries < 39) continue; paths = postPaths(f); }
+    if (!paths.length) continue;
     const path = paths[Math.floor(Math.random() * paths.length)], node = f.n[path];
     let combos = Object.keys(node.s).filter(c => weightOf(f, node.p, c) > 0);
     if (!combos.length) continue;
@@ -571,8 +607,14 @@ function samplePost() {
     const x = Math.random() * tot, combo = combos[w.findIndex(v => v >= x)] || combos[0];
     return { post: true, flop: fi, path, combo, key: comboKey(combo), pos: seatOf(f, node.p) };
   }
-  const f = POST[0], path = postPaths(f)[0], combo = Object.keys(f.n[path].s)[0];
-  return { post: true, flop: 0, path, combo, key: comboKey(combo), pos: seatOf(f, f.n[path].p) };
+  return null;
+}
+function showPostLoading() {
+  $("#table").innerHTML = `<div class="oval"></div>`;
+  $("#situation").textContent = postLoadError || "Loading flops…";
+  $("#actionsWrap").hidden = true; $("#result").hidden = true; $("#tip").hidden = true; $("#reviewTag").hidden = true;
+  if (postLoadError && !postLoading) return;
+  topUpPool().then(() => { if (S.mode === "post" && (!spot || !spot.post)) nextSpot(); });
 }
 // With EVs: grade by bb lost against the best play (a mixed play the solver uses 40%+ is always fine).
 // Without: by how often the solver picks the play.
@@ -934,7 +976,7 @@ function renderStats() {
     + `<div class="tile"><span>Daily streak</span><b>${S.daily.streak}</b><small>best ${S.daily.best}</small></div>`;
   $("#pfBars").innerHTML = bars(PF_STACKS.map(x => [x + "bb", st.pf[x]]));
   $("#postStats").hidden = !HAS_POST;
-  const postKeys = HAS_POST ? [...new Set(POST.flatMap(f => postPaths(f).map(pa => postStatKey(f, pa))))].sort() : [];
+  const postKeys = [...new Set(POST_LIST.flatMap(x => x.k.map(k => `${x.s}:${k}`)))].sort();
   $("#postBars").innerHTML = bars(postKeys.map(x => [postStatName(x), st.post[x] || { n: 0, c: 0 }]));
   const bb = Object.entries(S.buildBest);
   $("#buildBars").innerHTML = bb.length ? bb.map(([id, v]) => `<div class="bar"><span>${id.includes("_vs_") ? spotLabel(id) : id}</span><div class="track"><div class="fill" style="width:${v}%"></div></div><b>${v}%</b></div>`).join("")
@@ -945,10 +987,11 @@ function renderStats() {
   $("#missList").innerHTML = miss.length ? miss.map(([k, n]) => {
     const [p, h] = k.split("|"), vs = p.includes("_vs_");
     if (p.startsWith("POST")) {
-      const ci = p.indexOf(":"), fi = +p.slice(4, ci), path = p.slice(ci + 1), f = HAS_POST && POST[fi], node = f && f.n[path];
-      if (!node || !node.s[h]) return "";
-      const fr = node.s[h], top = node.a[fr.indexOf(Math.max(...fr))];
-      return `<li><b>${comboCards(h).map(c => RANKS[c >> 2] + SUIT_CH[c & 3]).join("")}</b> on ${f.b.replace(/(..)(?=.)/g, "$1 ")}, ${seatOf(f, node.p)} ${KIND_NAME[nodeKind(path)]} <span>best: ${actLabel(top, f, path, node.p)[0].toLowerCase()}</span><em>${n}×</em></li>`;
+      const ci = p.indexOf(":"), fi = +p.slice(4, ci), path = p.slice(ci + 1), x = POST_LIST[fi];
+      if (!x) return "";
+      const f = POST[fi], node = f && f.n[path], fr = node && node.s[h];
+      const best = fr ? ` <span>best: ${actLabel(node.a[fr.indexOf(Math.max(...fr))], f, path, node.p)[0].toLowerCase()}</span>` : "";
+      return `<li><b>${comboCards(h).map(c => RANKS[c >> 2] + SUIT_CH[c & 3]).join("")}</b> on ${x.b.replace(/(..)(?=.)/g, "$1 ")}, ${(POST_SPOTS[x.s] || { name: x.s }).name}, ${KIND_NAME[nodeKind(path)]}${best}<em>${n}×</em></li>`;
     }
     if (p.startsWith("PF")) {
       const role = p.slice(2, 6), stk = +p.slice(6), ev = pfEV(role, stk, h);

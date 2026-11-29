@@ -1,4 +1,5 @@
-"""Turns raw TexasSolver results into the compact data file the app reads (app/src/post_data.js).
+"""Turns raw TexasSolver results into the data the app reads: app/post/<SPOT>/<board>.json (one compact
+file per flop, fetched when needed) and app/src/post_index.js (the list, embedded in the page).
 
 Usage: python process.py [folder[:SPOT] ...]   (default: results/, spot BTN_BB)   then   python ../app/build.py
   SPOT names the preflop line the folder was solved for (see SPOTS in solver/mkinput.js), e.g.
@@ -40,7 +41,7 @@ def pack(node):
            "s": {c: [round(x * 100) for x in v] for c, v in node["strategy"]["strategy"].items()}}
     ev = (node.get("evs") or {}).get("evs")       # only from the EV-export build (solver/ev-build)
     if ev:
-        rec["e"] = {c: [round(x, 2) if x == x else None for x in v] for c, v in ev.items() if c in rec["s"]}
+        rec["e"] = {c: [round(x, 2) if isinstance(x, (int, float)) and x == x else None for x in v] for c, v in ev.items() if c in rec["s"]}
     return rec
 
 
@@ -122,14 +123,30 @@ for arg in args:
             flops[(spot, rec["b"])] = rec          # later folders win
 expanded = [flops[k] for k in sorted(flops)]
 out = [compact(r) for r in expanded]
-dst = os.path.join(here, "..", "app", "src", "post_data.js")
-open(dst, "w", newline="\n").write("const POST = " + json.dumps(out, separators=(",", ":")) + ";\n")
+# One file per flop, loaded by the app when needed (app/post/<SPOT>/<board>.json), plus a small index
+# embedded in the page (app/src/post_index.js). Embedding everything stopped scaling past ~10 MB.
+post_dir = os.path.join(here, "..", "app", "post")
+index, total = [], 0
+for r in out:
+    d = os.path.join(post_dir, r["spot"])
+    os.makedirs(d, exist_ok=True)
+    f = os.path.join(d, r["b"] + ".json")
+    open(f, "w", newline="\n").write(json.dumps(r, separators=(",", ":")))
+    total += os.path.getsize(f)
+    kinds = sorted({("first" if not k else {"CHECK": "vsCheck", "BET": "vsBet"}.get(k.split("/")[-1].split(" ")[0], "vsRaise"))
+                    for k, n in r["n"].items() if len(n["a"]) > 1})
+    index.append({"s": r["spot"], "b": r["b"], "k": kinds})
+dst = os.path.join(here, "..", "app", "src", "post_index.js")
+open(dst, "w", newline="\n").write("const POST_INDEX = " + json.dumps(index, separators=(",", ":")) + ";\n")
+old_embedded = os.path.join(here, "..", "app", "src", "post_data.js")
+if os.path.exists(old_embedded):
+    os.remove(old_embedded)                       # replaced by app/post/ + post_index.js
 by_spot = {}
 for r in expanded:
     s = by_spot.setdefault(r["spot"], [0, 0, 0])
     s[0] += 1
     s[1] += any("RAISE" in k for k in r["n"])
     s[2] += any("e" in n for n in r["n"].values())
-print(f"{len(out)} flops -> {os.path.relpath(dst, here)} {os.path.getsize(dst) // 1024} KB")
+print(f"{len(out)} flops -> app/post/ ({total // 1024} KB in {len(out)} files), index {os.path.getsize(dst) // 1024} KB")
 for s, (n, full, ev) in sorted(by_spot.items()):
     print(f"  {s}: {n} flops, {full} with raises (full tree), {ev} with EVs")
