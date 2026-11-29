@@ -206,7 +206,7 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .grid{display:grid;grid-template-columns:repeat(13,1fr);gap:2px;font-size:clamp(8px,2.3vw,11.5px);font-weight:600;margin-top:10px}
 .cell{aspect-ratio:1;display:grid;place-items:center;border-radius:3px;letter-spacing:-.3px;color:var(--on-color)}
 .cell.R,.cell.v3{background:var(--raise)}
-.cell.vC{background:var(--call)}
+.cell.vC,.cell.L{background:var(--call)}
 .cell.F,.cell.vF{background:var(--fold-cell);color:var(--fold-cell-ink)}
 .cell.M,.cell.v3F{background:linear-gradient(135deg,var(--raise) 50%,var(--fold-cell) 50%);color:var(--ink)}
 .cell.v3C{background:linear-gradient(135deg,var(--raise) 50%,var(--call) 50%)}
@@ -381,7 +381,7 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
     <div id="chartGrid"></div>
     <div class="legend" id="chartLegend"></div>
     <p class="note" id="chartInfo"></p>
-    <p class="note">How to read it: pairs run corner to corner. Same-suit hands are above that line, different-suit hands below it. The first two chart types are a simplified starting point, not exact solver output. The short-stack charts are calculated exactly (Nash equilibrium, Small Blind against Big Blind, no antes).</p>
+    <p class="note">How to read it: pairs run corner to corner. Same-suit hands are above that line, different-suit hands below it. <span id="chartSource">The first two chart types are a simplified starting point, not exact solver output.</span> The short-stack charts are calculated exactly (Nash equilibrium, Small Blind against Big Blind, no antes).</p>
   </section>
 
   <section class="view page" data-view="stats" hidden>
