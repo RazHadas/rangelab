@@ -648,14 +648,21 @@ function showPostLoading() {
 }
 // With EVs: grade by bb lost against the best play (a mixed play the solver uses 40%+ is always fine).
 // Without: by how often the solver picks the play.
-const EV_OK = 0.05, EV_CLOSE = 0.25;   // bb; 0.25bb is about 5% of a 5.5bb pot
+// In equilibrium every play the solver mixes in has the same EV, but TexasSolver's per-action EVs come from
+// its current iteration, not the averaged strategy we show, so they are noisy for plays it does use. So:
+// a play used IN_MIX % or more is part of the solver's mix (correct; 40%+ or its top play, otherwise okay
+// without EVs); a play it rarely uses is graded by how many bb it gives up, which is where EVs are informative.
+const EV_OK = 0.05, EV_CLOSE = 0.25, IN_MIX = 15;   // bb; 0.25bb is about 5% of a 5.5bb pot
+const evOf = ev => ev && ev.every(x => x !== null) ? ev : null;
 function postGrade(freqs, i, ev) {
   const f = freqs[i], top = Math.max(...freqs);
-  if (ev && ev.every(x => x !== null)) {
+  ev = evOf(ev);
+  if (ev) {
+    if (f >= IN_MIX) return "good";
     const loss = Math.max(...ev) - ev[i];
-    return f >= 40 || loss <= EV_OK ? "good" : loss <= EV_CLOSE ? "close" : "bad";
+    return loss <= EV_OK ? "good" : loss <= EV_CLOSE ? "close" : "bad";
   }
-  return f >= 40 || f === top ? "good" : f >= 15 ? "close" : "bad";
+  return f >= 40 || f === top ? "good" : f >= IN_MIX ? "close" : "bad";
 }
 // share of the actor's range (weighted by preflop weight) that takes each action at a node
 function rangeShares(f, node) {
@@ -740,7 +747,7 @@ function postRows(f, node, path, fr, chosen, ev) {
   const best = ev ? Math.max(...ev) : 0;
   return node.a.map((a, i) => {
     const [name, , color] = actLabel(a, f, path, node.p);
-    const evTxt = ev ? ` · ${ev[i] - best < -0.005 ? (ev[i] - best).toFixed(2) : "best"}` : "";
+    const evTxt = !ev ? "" : fr[i] >= IN_MIX ? " · in mix" : ` · ${ev[i] - best < -0.005 ? (ev[i] - best).toFixed(2) : "best"}`;
     return `<div class="srow ${i === chosen ? "you" : ""}"><span>${name}</span><div class="sbar"><i style="width:${fr[i]}%;background:var(${color})"></i></div><em>${fr[i]}%${evTxt}</em></div>`;
   }).join("");
 }
@@ -761,7 +768,7 @@ function postGridHTML(f, node, path, markKey) {
 }
 function postAnswer(i) {
   const f = POST[spot.flop], path = spot.path, node = f.n[path], fr = node.s[spot.combo];
-  const ev = node.e && node.e[spot.combo], hasEv = ev && ev.every(x => x !== null);
+  const ev = node.e && node.e[spot.combo], hasEv = !!evOf(ev);
   const grade = postGrade(fr, i, ev), ok = grade !== "bad";
   const label = a => actLabel(a, f, path, node.p)[0];
   const sk = postStatKey(f, path);
@@ -787,11 +794,13 @@ function postAnswer(i) {
   const exploit = f.exploit ? `, ${(+f.exploit).toFixed(2)}% from perfect` : "";
   let evHtml = "", note;
   if (hasEv) {
-    const best = ev.indexOf(Math.max(...ev)), loss = ev[best] - ev[i], bestName = label(node.a[best]).toLowerCase();
-    evHtml = loss < 0.005 ? `This is the play that earns the most here.<br>`
+    const top2 = fr.indexOf(Math.max(...fr));
+    const best = ev.indexOf(Math.max(...ev)), loss = ev[best] - ev[i], bestName = (fr[best] >= IN_MIX ? label(node.a[best]) : label(node.a[top2])).toLowerCase();
+    evHtml = fr[i] >= 99 ? `This is the solver’s play here.<br>` : fr[i] >= IN_MIX ? `Part of the solver’s mix: it plays this ${fr[i]}% of the time.<br>`
+      : loss < 0.005 ? `This is the play that earns the most here.<br>`
       : loss <= EV_OK + 1e-9 ? `Almost free: only <span class="pos">${loss.toFixed(2)}bb</span> less than ${bestName}.<br>`
       : `You lost <span class="neg">${loss.toFixed(2)}bb</span> compared with ${bestName}.<br>`;
-    note = `Graded by EV (TexasSolver${exploit}): losing ${EV_OK}bb or less, or a play the solver uses 40%+ of the time, is correct; up to ${EV_CLOSE}bb is okay.`;
+    note = `Graded with EVs (TexasSolver${exploit}): a play the solver uses ${IN_MIX}%+ of the time is correct; a play it rarely uses is correct if it loses ${EV_OK}bb or less, okay up to ${EV_CLOSE}bb, otherwise a mistake.`;
   } else note = `Graded by how often the solver (TexasSolver${exploit}) picks each play: 40% or more, or its top play, is correct; 15–40% is okay.`;
   $("#evline").hidden = false;
   $("#evline").innerHTML = evHtml + `<small class="note">${note}</small>`;
