@@ -1,0 +1,67 @@
+# Solves flops with the EV-export TexasSolver on GitHub's Linux runners, many jobs in parallel (#3).
+# The full tree for flops_40.txt (the subset first planned for the local machine), over 20 shards.
+name: Solve the 40-flop set in the cloud (full tree)
+on:
+  workflow_dispatch:
+    inputs:
+      tree: { description: "simple or full", default: "full" }
+      accuracy: { description: "target exploitability, % of pot", default: "1.0" }
+      shards: { description: "parallel jobs (max 20)", default: "20" }
+  push:
+    branches: [solver-ev]
+    paths: [".github/workflows/solve-flops-40.yml"]
+permissions:
+  contents: read
+env:
+  UPSTREAM_SHA: 02c8021ee1307c18aa1e76b772c6ae1451601bc6   # TexasSolver branch "console"
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: bupticybee/TexasSolver, ref: "${{ env.UPSTREAM_SHA }}", path: solver/ev-build/upstream }
+      - name: Patch and build (Linux)
+        run: |
+          python3 solver/ev-build/patch_upstream.py solver/ev-build/upstream
+          cmake -S solver/ev-build -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+          cmake --build build --parallel
+          mkdir dist && cp build/console_solver dist/ && cp -r solver/ev-build/upstream/resources dist/
+      - name: Flop list
+        run: |
+          cp solver/flops_40.txt dist/flops_todo.txt
+          wc -l dist/flops_todo.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: solver-linux-40, path: dist }
+
+  shard:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: solver-linux-40, path: ts }
+      - name: Solve this shard's flops
+        env:
+          SHARDS: ${{ github.event.inputs.shards || '20' }}
+          TREE: ${{ github.event.inputs.tree || 'full' }}
+          ACC: ${{ github.event.inputs.accuracy || '1.0' }}
+        run: |
+          chmod +x ts/console_solver
+          [ "${{ matrix.shard }}" -ge "$SHARDS" ] && { echo "shard not used"; exit 0; }
+          awk -v n="$SHARDS" -v k="${{ matrix.shard }}" '(NR-1)%n==k' ts/flops_todo.txt > mine.txt
+          echo "flops: $(tr '\n' ' ' < mine.txt)"; nproc; free -g
+          ./solver/run_batch.sh mine.txt "$PWD/ts" "$TREE" "$(nproc)" 300 "$ACC" "$PWD/results_cloud"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: flops40-shard-${{ matrix.shard }}
+          path: |
+            results_cloud/*.json
+            results_cloud/*.log
+            results_cloud/progress.txt
