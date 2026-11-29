@@ -31,6 +31,7 @@
 "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
 "featureList":["Preflop open-raise and facing-a-raise drills","Exact push/fold Nash charts for 5–20bb","Solver-based flop decisions","Range-building game","Equity and pot-odds quizzes","Daily hand and streaks","Works offline"]}
 </script>
+<script>try{var t=JSON.parse(localStorage.getItem("rangelab.v1")||"{}").theme;if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -738,6 +739,39 @@ try {
     S.stats.post = Object.assign(freshStats().post, S.stats.post || {});
   }
 } catch (e) {}
+function sanitizeState() {
+  const vsIds = VS_SPOTS.map(x => x.id);
+  const keep = (list, valid) => { const v = Array.isArray(list) ? list.filter(x => valid.includes(x)) : []; return v.length ? v : valid.slice(); };
+  const one = (v, valid, def) => valid.includes(v) ? v : def;
+  S.positions = keep(S.positions, POSITIONS);
+  S.vsSpots = keep(S.vsSpots, vsIds);
+  S.pfRoles = keep(S.pfRoles, ["push", "call"]);
+  S.pfStacks = keep(S.pfStacks, PF_STACKS);
+  S.postRoles = keep(S.postRoles, ["ip", "bb"]);
+  S.mode = one(S.mode, ["rfi", "vs", "pf", "post"], "rfi");
+  S.chartMode = one(S.chartMode, ["rfi", "vs", "pf"], "rfi");
+  S.chartPos = one(S.chartPos, POSITIONS, "BTN");
+  S.chartVs = one(S.chartVs, vsIds, "BB_vs_BTN");
+  S.chartPf = one(S.chartPf, ["push", "call"], "push");
+  S.chartStack = one(S.chartStack, PF_STACKS, 10);
+  S.buildMode = one(S.buildMode, ["rfi", "vs"], "rfi");
+  S.buildPos = one(S.buildPos, POSITIONS, "BTN");
+  S.buildVs = one(S.buildVs, vsIds, "BB_vs_BTN");
+  S.mathMode = one(S.mathMode, ["eq", "odds"], "eq");
+  S.theme = one(S.theme, ["light", "dark"], "");
+  if (!S.daily || typeof S.daily !== "object") S.daily = freshState().daily;
+  if (!S.buildBest || typeof S.buildBest !== "object") S.buildBest = {};
+  // most-missed list: keep only entries whose spot still exists (POST entries are checked when shown)
+  const miss = S.stats.miss && typeof S.stats.miss === "object" ? S.stats.miss : {};
+  S.stats.miss = Object.fromEntries(Object.entries(miss).filter(([k]) => {
+    const [p, h] = k.split("|");
+    if (!h) return false;
+    if (p.startsWith("POST")) return true;
+    if (p.startsWith("PF")) return ["push", "call"].includes(p.slice(2, 6)) && PF_STACKS.includes(+p.slice(6)) && ALL_KEYS.includes(h);
+    return (POSITIONS.includes(p) || vsIds.includes(p)) && ALL_KEYS.includes(h);
+  }));
+}
+sanitizeState();
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
 function bump(b, ok) { b.n++; if (ok) b.c++; }
 
@@ -832,7 +866,8 @@ function openGlossary(term) {
 document.addEventListener("click", e => { const t = e.target.closest(".term"); if (t) { e.preventDefault(); openGlossary(t.dataset.t); } });
 $("#helpBtn").onclick = () => openGlossary();
 $("#glossClose").onclick = () => $("#gloss").close();
-$("#startBtn").onclick = () => { S.welcomed = true; save(); $("#welcome").close(); };
+$("#startBtn").onclick = () => $("#welcome").close();
+$("#welcome").addEventListener("close", () => { S.welcomed = true; save(); }); // also when closed with Esc
 
 // ===== Trainer =====
 let spot = null, answered = false, handNo = 0, session = { n: 0, c: 0 };
@@ -1241,7 +1276,7 @@ function postAnswer(i) {
   const grade = postGrade(fr, i), ok = grade !== "bad";
   const facing = spot.role === "ip" ? null : spot.role;
   const sk = postStatKey(f, spot.role);
-  bump(S.stats.pre, ok); bump(S.stats.post[sk], grade === "good"); bump(session, ok);
+  bump(S.stats.pre, ok); bump(S.stats.post[sk], ok); bump(session, ok);
   if (!ok) {
     const mk = `POST${spot.flop}:${spot.role}|${spot.combo}`; S.stats.miss[mk] = (S.stats.miss[mk] || 0) + 1;
     reviewQ.push({ post: true, flop: spot.flop, role: spot.role, combo: spot.combo, key: spot.key, pos: spot.pos, due: handNo + 4 });
@@ -1371,7 +1406,7 @@ $("#chartChips").addEventListener("click", e => { const b = e.target.closest("[d
 $("#chartSeg").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; S.chartMode = b.dataset.m; save(); renderCharts(); });
 
 // ===== Build the range =====
-let paint = {}, painting = false, checked = false, showingAnswer = false, brush = "R";
+let paint = {}, painting = false, checked = false, showingAnswer = false, brush = "R", focusKey = ALL_KEYS[0];
 const bId = () => S.buildMode === "vs" ? S.buildVs : S.buildPos;
 const bTruth = k => S.buildMode === "vs" ? vsAction(S.buildVs, k) : ({ R: "R", M: "RF", F: "F" })[actionOf(S.buildPos, k)];
 const bCls = a => S.buildMode === "vs" ? "v" + a : ({ R: "R", F: "F", RF: "M" })[a];
@@ -1388,15 +1423,18 @@ function renderBuild() {
   $("#buildLegend").innerHTML = legendHTML(vs ? "vs" : "rfi");
 }
 function drawBuildGrid() {
-  let h = `<div class="grid paint" id="paintGrid" aria-label="Tap or drag to paint hands">`;
+  let h = `<div class="grid paint" id="paintGrid" role="grid" aria-label="Tap or drag to paint hands. Keyboard: arrow keys move, Space paints with the current brush">`;
   ALL_KEYS.forEach(k => {
     const truth = bTruth(k);
     const a = showingAnswer ? truth : paint[k];
     const cls = showingAnswer ? bCls(truth) : S.buildMode === "vs" ? "v" + a : a;
     const wrong = checked && !showingAnswer && !truth.includes(paint[k]);
-    h += `<div class="cell ${cls}${wrong ? " wrong" : ""}" data-k="${k}">${k}</div>`;
+    const name = S.buildMode === "vs" ? ({ "3": "3-bet", C: "call", F: "fold" })[a] || "mixed" : ({ R: "raise", F: "fold", RF: "raise or fold" })[a];
+    h += `<div class="cell ${cls}${wrong ? " wrong" : ""}" data-k="${k}" role="gridcell" tabindex="${k === focusKey ? 0 : -1}" aria-label="${k}: ${name}${wrong ? ", wrong" : ""}">${k}</div>`;
   });
+  const hadFocus = document.activeElement && document.activeElement.closest && document.activeElement.closest("#paintGrid");
   $("#buildGrid").innerHTML = h + "</div>";
+  if (hadFocus) $(`#paintGrid [data-k="${focusKey}"]`).focus();
 }
 function paintAt(x, y) {
   const el = document.elementFromPoint(x, y), c = el && el.closest && el.closest("#paintGrid .cell");
@@ -1410,6 +1448,22 @@ $("#buildGrid").addEventListener("pointerdown", e => {
   painting = true; paintAt(e.clientX, e.clientY); e.preventDefault();
 });
 window.addEventListener("pointermove", e => { if (painting) paintAt(e.clientX, e.clientY); });
+$("#buildGrid").addEventListener("keydown", e => {
+  const c = e.target.closest && e.target.closest("#paintGrid .cell"); if (!c) return;
+  const i = ALL_KEYS.indexOf(c.dataset.k), r = Math.floor(i / 13), col = i % 13;
+  const move = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+  if (move) {
+    e.preventDefault();
+    const nr = Math.min(12, Math.max(0, r + move[0])), nc = Math.min(12, Math.max(0, col + move[1]));
+    c.tabIndex = -1; focusKey = ALL_KEYS[nr * 13 + nc];
+    const n = $(`#paintGrid [data-k="${focusKey}"]`); n.tabIndex = 0; n.focus();
+  } else if (e.key === " " || e.key === "Enter") {
+    e.preventDefault(); focusKey = c.dataset.k;
+    if (showingAnswer || checked) { checked = false; showingAnswer = false; $("#buildResult").hidden = true; }
+    paint[focusKey] = brush; drawBuildGrid();
+  }
+});
+$("#buildGrid").addEventListener("focusin", e => { const c = e.target.closest && e.target.closest("#paintGrid .cell"); if (c) focusKey = c.dataset.k; });
 window.addEventListener("pointerup", () => painting = false);
 window.addEventListener("pointercancel", () => painting = false);
 $("#brushes").addEventListener("click", e => { const b = e.target.closest("[data-b]"); if (!b) return; brush = b.dataset.b; renderBuild(); });
@@ -1509,12 +1563,17 @@ document.addEventListener("keydown", e => {
     else if (spot.pf) { if (k === "a" || k === "c" || k === "r") answer("A"); }
     else if (k === "r") answer(spot.vs ? "3" : "R");
     else if (k === "c" && spot.vs) answer("C");
-  } else if (e.key === " " || e.key === "Enter") { e.preventDefault(); nextSpot(); }
+  } else if (e.key === " " || e.key === "Enter") {
+    if (e.target.closest && e.target.closest("button, a, input, [tabindex]")) return; // let the focused control handle it
+    e.preventDefault(); nextSpot();
+  }
 });
 $("#themeBtn").onclick = () => {
   const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-  document.documentElement.dataset.theme = dark ? "light" : "dark";
+  document.documentElement.dataset.theme = S.theme = dark ? "light" : "dark";
+  save();
 };
+if (S.theme) document.documentElement.dataset.theme = S.theme;
 
 if (!HAS_POST) { document.querySelector('#modeSeg [data-m="post"]').hidden = true; $("#modeSeg").style.setProperty("--n", 3); if (S.mode === "post") S.mode = "rfi"; }
 renderGlossary(); resetPaint(); nextSpot(); newEquity(); newOdds(); route();
