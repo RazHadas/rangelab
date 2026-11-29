@@ -66,6 +66,9 @@ def read_flop(p, spot):
         txt = open(inp).read()
         m_ip, m_oop = re.search(r"set_range_ip (\S+)", txt), re.search(r"set_range_oop (\S+)", txt)
         rec["w"] = [parse_range(m_ip.group(1)) if m_ip else {}, parse_range(m_oop.group(1)) if m_oop else {}]
+        m_pot, m_st = re.search(r"set_pot (\S+)", txt), re.search(r"set_effective_stack (\S+)", txt)
+        if m_pot: rec["pot"] = float(m_pot.group(1))
+        if m_st: rec["stack"] = float(m_st.group(1))
     log = p[:-5] + ".log"
     text = open(log).read().strip() if os.path.exists(log) else ""
     rec["exploit"] = text.split()[-2] if text else None
@@ -99,6 +102,8 @@ def compact(rec):
             o["e"] = e
         out_nodes[path] = o
     r = {"b": rec["b"], "spot": rec["spot"], "exploit": rec["exploit"], "n": out_nodes, "H": lists}
+    for k in ("pot", "stack"):
+        if k in rec: r[k] = rec[k]
     if rec.get("w"):
         r["R"] = [{k: v for k, v in w.items() if v != 1} for w in rec["w"]]
     return r
