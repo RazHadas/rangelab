@@ -1,17 +1,18 @@
 #!/bin/sh
 # Solve every flop in a list with TexasSolver (macOS / Linux).
-# Usage: ./run_batch.sh <flops file> <path to console_solver folder> [simple|full] [threads]
+# Usage: ./run_batch.sh <flops file> <path to console_solver folder> [simple|full] [threads] [iterations]
 # Already-solved flops are skipped, so you can stop and restart any time.
-FLOPS="$1"; SOLVER_DIR="$2"; TREE="${3:-full}"; THREADS="${4:-8}"
+FLOPS="$1"; SOLVER_DIR="$2"; TREE="${3:-full}"; THREADS="${4:-8}"; ITERS="${5:-300}"
 HERE="$(cd "$(dirname "$0")" && pwd)"; OUT="$HERE/results"
-[ -z "$FLOPS" ] || [ -z "$SOLVER_DIR" ] && { echo "usage: $0 <flops file> <solver dir> [simple|full] [threads]"; exit 1; }
+[ -z "$FLOPS" ] || [ -z "$SOLVER_DIR" ] && { echo "usage: $0 <flops file> <solver dir> [simple|full] [threads] [iterations]"; exit 1; }
+FLOPS="$(cd "$(dirname "$FLOPS")" && pwd)/$(basename "$FLOPS")"   # absolute, because we cd below
 mkdir -p "$OUT"
 cd "$SOLVER_DIR" || exit 1
 while read B _; do
   [ -z "$B" ] && continue
   N=$(echo "$B" | tr -d ',')
   [ -s "$OUT/$N.json" ] && continue
-  node "$HERE/mkinput.js" "$B" "$OUT/$N.json" --tree "$TREE" --threads "$THREADS" > "$OUT/$N.in"
+  node "$HERE/mkinput.js" "$B" "$OUT/$N.json" --tree "$TREE" --threads "$THREADS" --iters "$ITERS" >"$OUT/$N.in"
   S=$(date +%s)
   ./console_solver -i "$OUT/$N.in" 2>&1 | tr "\b" "\n" | grep -a "Total exploit" | tail -1 > "$OUT/$N.log"
   echo "$N $(( $(date +%s) - S ))s $(cat "$OUT/$N.log")" | tee -a "$OUT/progress.txt"

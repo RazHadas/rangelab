@@ -10,8 +10,8 @@ so preflop and postflop stay consistent.
 - Install [Node.js](https://nodejs.org) (any recent version) and Python 3.
 
 ## 2. Pick the flops
-`flops_200.txt` holds 200 flops spread evenly across all 1,755 distinct flops. `flops_starter.txt` holds the 20 used in the
-first test batch. To make a different size: `python gen_flops.py 100`.
+`flops_200.txt` holds 200 flops spread evenly across all 1,755 distinct flops (`flops_all.txt`, with weights).
+To make a different size: `python gen_flops.py 100`.
 
 ## 3. Run
 macOS / Linux:
