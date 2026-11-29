@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RangeLab – Poker Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1f5; --surface:#ffffff; --surface2:#f5f7fa; --ink:#18202e; --muted:#5e6878; --line:#d6dce5;
+  --felt1:#1c6b5f; --felt2:#0f4a42; --rail:#3b2a22; --felt-ink:#e9f4f0; --felt-muted:#9cc3ba;
+  --seat:#ffffff; --seat-ink:#18202e;
+  --raise:#d23a43; --call:#25945a; --fold:#5b7798; --on-color:#ffffff;
+  --fold-cell:#dfe5ec; --fold-cell-ink:#6d7a8b;
+  --good:#1f8a50; --bad:#d23a43; --close:#b97a12; --accent:#e0a526; --accent-ink:#18202e;
+  --card-bg:#ffffff; --card-line:#c9cfd8; --s-sp:#18202e; --s-he:#d23a43; --s-di:#2f6fb5; --s-cl:#1f8a50;
+  --focus:#2f6fb5; --shadow:0 2px 10px rgba(20,30,50,.10);
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161d; --surface:#1c222c; --surface2:#232a36; --ink:#eaeef4; --muted:#9aa4b3; --line:#2f3745;
+    --felt1:#17594f; --felt2:#0b3530; --rail:#2a1f1a; --felt-ink:#e4f1ec; --felt-muted:#86ada4;
+    --seat:#283040; --seat-ink:#eaeef4;
+    --raise:#e5525b; --call:#36ad6c; --fold:#6f8db1; --on-color:#ffffff;
+    --fold-cell:#2a3342; --fold-cell-ink:#8592a5;
+    --good:#45b778; --bad:#e5525b; --close:#e3a83a; --accent:#e9b23c; --accent-ink:#12161d;
+    --card-bg:#f6f7f9; --card-line:#3a4352; --focus:#80b2ec; --shadow:0 2px 12px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161d; --surface:#1c222c; --surface2:#232a36; --ink:#eaeef4; --muted:#9aa4b3; --line:#2f3745;
+  --felt1:#17594f; --felt2:#0b3530; --rail:#2a1f1a; --felt-ink:#e4f1ec; --felt-muted:#86ada4;
+  --seat:#283040; --seat-ink:#eaeef4;
+  --raise:#e5525b; --call:#36ad6c; --fold:#6f8db1; --on-color:#ffffff;
+  --fold-cell:#2a3342; --fold-cell-ink:#8592a5;
+  --good:#45b778; --bad:#e5525b; --close:#e3a83a; --accent:#e9b23c; --accent-ink:#12161d;
+  --card-bg:#f6f7f9; --card-line:#3a4352; --focus:#80b2ec; --shadow:0 2px 12px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding-bottom:84px;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2,h3{margin:0}
+.cond{font-family:"Barlow Condensed","Barlow",system-ui,sans-serif;font-weight:700}
+[hidden]{display:none!important}
+.seg button{font-size:15px}
+.daily{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;box-shadow:var(--shadow)}
+.daily .dicon{width:38px;height:38px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:19px;flex:none}
+.daily b{display:block;font-size:16px}
+.daily small{color:var(--muted);font-size:14px}
+.daily .go{margin-inline-start:auto;font-weight:700;color:var(--raise);white-space:nowrap}
+.daily.done .dicon{background:var(--good);color:var(--on-color)}
+.daily.done .go{color:var(--good)}
+.evline{margin-top:10px;font-weight:600}
+.evline .pos{color:var(--good)}.evline .neg{color:var(--bad)}
+.cell.pR{background:var(--raise)}
+.cell.pM{background:linear-gradient(135deg,var(--raise) 50%,var(--fold-cell) 50%);color:var(--ink)}
+.grid.paint{touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+.cell.wrong{outline:2.5px solid var(--ink);outline-offset:-2px;position:relative;z-index:1}
+.cell.wrong::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent 0 3px,rgba(0,0,0,.28) 3px 5px);border-radius:3px}
+.brushes{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.brush{border:2px solid transparent;border-radius:12px;padding:8px 14px;font-weight:700;color:var(--on-color)}
+.brush.r{background:var(--raise)}.brush.c{background:var(--call)}.brush.f{background:var(--fold)}
+.brush[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
+.brushes .spacer{margin-inline-start:auto}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btnrow .next,.btnrow .primary{margin-top:12px}
+.sec2{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.score{font-family:"Barlow Condensed",sans-serif;font-size:44px;line-height:1}
+
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.top h1{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:24px;letter-spacing:.3px;margin-inline-end:auto}
+.top h1 span{color:var(--raise)}
+.pill{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:600;font-size:15px;white-space:nowrap}
+.pill b{color:var(--good)}
+.iconbtn{background:var(--surface);border:1px solid var(--line);border-radius:999px;width:38px;height:38px;display:grid;place-items:center;font-size:17px;font-weight:700;flex:none}
+.iconbtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
+
+/* segmented + filter */
+.seg{display:grid;grid-template-columns:repeat(var(--n,2),1fr);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;background:none;border-radius:10px;padding:10px 6px;font-weight:700;font-size:16px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.filter{display:flex;align-items:center;gap:6px;overflow-x:auto;margin:10px -14px 0;padding:2px 14px;scrollbar-width:none}
+.filter::-webkit-scrollbar{display:none}
+.filter>span{color:var(--muted);font-size:14px;flex:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-weight:600;font-size:14px;color:var(--muted)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+
+/* table */
+.table{position:relative;width:100%;max-width:440px;aspect-ratio:1/0.9;margin:24px auto 22px}
+.oval{position:absolute;inset:13% 13% 15%;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,var(--felt1),var(--felt2));border:9px solid var(--rail);box-shadow:var(--shadow),inset 0 0 30px rgba(0,0,0,.35)}
+.pot{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);color:var(--felt-ink);text-align:center;font-weight:600;font-size:14px;line-height:1.2}
+.pot b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:22px}
+.seat{position:absolute;transform:translate(-50%,-50%);text-align:center;width:66px}
+.disc{width:50px;height:50px;border-radius:50%;margin:0 auto;background:var(--seat);color:var(--seat-ink);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;box-shadow:var(--shadow)}
+.disc b{font-family:"Barlow Condensed",sans-serif;font-size:16px}
+.disc small{font-size:10.5px;color:var(--muted)}
+.seat .st{display:block;font-size:12px;font-weight:600;margin-top:2px;color:var(--muted);min-height:16px}
+.seat.folded .disc{opacity:.38}
+.seat.opener .disc{border-color:var(--raise)}
+.seat.opener .st{color:var(--raise)}
+.seat.hero .disc{border-color:var(--accent);border-width:3px}
+.seat.hero .st{color:var(--ink)}
+.bet{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;font-weight:700;font-size:13px;color:var(--felt-ink);white-space:nowrap}
+.bet i{width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px dashed rgba(255,255,255,.75);display:inline-block}
+.bet.raise i{background:var(--raise)}
+.dealer{position:absolute;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;background:#fff;color:#18202e;font-size:11px;font-weight:800;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.herocards{position:absolute;left:50%;top:66%;transform:translate(-50%,-50%);display:flex;gap:6px}
+.card{width:54px;height:76px;background:var(--card-bg);border:1px solid var(--card-line);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-family:"Barlow Condensed",sans-serif;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.card .cr{font-size:32px}.card .cs{font-size:22px;margin-top:1px}
+.card.sp{color:var(--s-sp)}.card.he{color:var(--s-he)}.card.di{color:var(--s-di)}.card.cl{color:var(--s-cl)}
+.situation{text-align:center;font-weight:700;font-size:19px;margin:6px 0 0}
+.review{display:block;width:max-content;margin:0 auto 4px;font-size:13px;font-weight:700;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:1px 10px}
+.tip{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:10px;font-size:15.5px}
+.tip p{margin:2px 0}
+.tip b{font-weight:700}
+
+/* actions */
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.actions.three{grid-template-columns:1fr 1fr 1fr}
+.act{border:0;border-radius:14px;padding:14px 6px 12px;font-weight:700;font-size:18px;color:var(--on-color);line-height:1.15;box-shadow:var(--shadow)}
+.act small{display:block;font-weight:500;font-size:13px;opacity:.9}
+.act.fold{background:var(--fold)}.act.call{background:var(--call)}.act.raise{background:var(--raise)}
+.act:active{transform:translateY(1px)}
+
+/* result */
+.result{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px;box-shadow:var(--shadow)}
+.vrow{display:flex;align-items:center;gap:12px}
+.vicon{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:800;color:var(--on-color);flex:none}
+.good .vicon{background:var(--good)}.bad .vicon{background:var(--bad)}.close .vicon{background:var(--close)}
+.vrow b{display:block;font-size:21px;line-height:1.1}
+.good .vrow b{color:var(--good)}.bad .vrow b{color:var(--bad)}.close .vrow b{color:var(--close)}
+.vrow small{color:var(--muted);font-size:15px}
+.reason{margin:10px 0 0}
+.strat{margin-top:12px;display:grid;gap:7px}
+.srow{display:grid;grid-template-columns:62px 1fr 78px;align-items:center;gap:8px;font-size:15px;font-weight:600}
+.sbar{height:12px;background:var(--fold-cell);border-radius:999px;overflow:hidden}
+.sbar i{display:block;height:100%;border-radius:999px}
+.srow em{font-style:normal;color:var(--muted);font-size:14px;text-align:end}
+.srow.you span::after{content:" ◂ you";color:var(--muted);font-weight:500;font-size:12px}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;font-size:15px;padding:8px 0 0}
+.next{display:block;width:100%;border:0;border-radius:14px;padding:14px;margin-top:12px;font-weight:700;font-size:18px;background:var(--ink);color:var(--bg)}
+.hint{color:var(--muted);font-size:13px;text-align:center;margin-top:8px}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(13,1fr);gap:2px;font-size:clamp(8px,2.3vw,11.5px);font-weight:600;margin-top:10px}
+.cell{aspect-ratio:1;display:grid;place-items:center;border-radius:3px;letter-spacing:-.3px;color:var(--on-color)}
+.cell.R,.cell.v3{background:var(--raise)}
+.cell.vC{background:var(--call)}
+.cell.F,.cell.vF{background:var(--fold-cell);color:var(--fold-cell-ink)}
+.cell.M,.cell.v3F{background:linear-gradient(135deg,var(--raise) 50%,var(--fold-cell) 50%);color:var(--ink)}
+.cell.v3C{background:linear-gradient(135deg,var(--raise) 50%,var(--call) 50%)}
+.cell.vCF{background:linear-gradient(135deg,var(--call) 50%,var(--fold-cell) 50%);color:var(--ink)}
+.cell.mark{outline:3px solid var(--accent);outline-offset:-1px;position:relative;z-index:1}
+.legend{display:flex;gap:14px;margin:8px 0 0;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+.lg-r{background:var(--raise)}.lg-c{background:var(--call)}.lg-f{background:var(--fold-cell)}.lg-m{background:linear-gradient(135deg,var(--raise) 50%,var(--fold-cell) 50%)}
+
+/* generic page bits */
+.page h2{font-family:"Barlow Condensed",sans-serif;font-size:28px;line-height:1.1}
+.sub{color:var(--muted);margin:4px 0 12px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+/* equity */
+.matchup{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;background:radial-gradient(ellipse at 50% 30%,var(--felt1),var(--felt2));border-radius:22px;padding:18px 10px;border:7px solid var(--rail)}
+.matchup .side{text-align:center;color:var(--felt-ink);font-weight:600;font-size:14px}
+.matchup .side .hand{display:flex;justify-content:center;gap:5px;margin-top:6px}
+.matchup .vs{color:var(--felt-muted);font-weight:700}
+.guess{text-align:center;margin-top:16px}
+.guess .big{font-family:"Barlow Condensed",sans-serif;font-size:52px;line-height:1}
+.guess small{color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--raise);height:34px;margin-top:6px}
+.compare{position:relative;height:18px;background:var(--fold-cell);border-radius:999px;margin:16px 0 6px}
+.compare .real{position:absolute;inset:0 auto 0 0;background:var(--call);border-radius:999px}
+.compare .mk{position:absolute;top:-5px;width:3px;height:28px;background:var(--ink);border-radius:2px;transform:translateX(-50%)}
+.cmp-legend{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.primary{display:block;width:100%;border:0;border-radius:14px;padding:14px;margin-top:14px;font-weight:700;font-size:18px;background:var(--raise);color:var(--on-color)}
+/* odds */
+.qbig{font-size:20px;line-height:1.5}
+.qbig b{font-family:"Barlow Condensed",sans-serif;font-size:24px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.opt{border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:16px;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:28px;box-shadow:var(--shadow)}
+.opt.right{border-color:var(--good);color:var(--good);box-shadow:inset 0 0 0 2px var(--good)}
+.opt.wrong{border-color:var(--bad);color:var(--bad)}
+/* stats */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+.tile span{display:block;color:var(--muted);font-size:14px}
+.tile b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:32px;line-height:1.15}
+.tile small{color:var(--muted);font-size:12px}
+.page h3{font-size:17px;margin:20px 0 8px}
+.bar{display:grid;grid-template-columns:96px 1fr 44px;align-items:center;gap:10px;margin-bottom:8px;font-size:15px}
+.track{height:10px;background:var(--fold-cell);border-radius:999px;overflow:hidden}
+.fill{height:100%;background:var(--good);border-radius:999px}
+.miss{list-style:none;padding:0;margin:0}
+.miss li{display:flex;gap:8px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.miss li span{color:var(--muted);font-size:14px}
+.miss li em{margin-inline-start:auto;font-style:normal;color:var(--bad);font-weight:700}
+.miss li.empty{color:var(--muted);border:0}
+.ghost{background:none;border:1px solid var(--line);border-radius:12px;padding:8px 14px;color:var(--muted);margin-top:20px}
+.note{color:var(--muted);font-size:14px;margin-top:12px}
+.term{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:help}
+
+/* tabs */
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs a{text-decoration:none;color:var(--muted);text-align:center;padding:8px 2px 9px;font-size:12.5px;font-weight:600}
+.tabs a i{display:block;font-style:normal;font-size:19px;line-height:1.3}
+.tabs a[aria-current="page"]{color:var(--ink)}
+.tabs a[aria-current="page"] i{color:var(--raise)}
+
+/* dialogs */
+dialog{border:0;border-radius:20px;padding:0;background:var(--surface);color:var(--ink);width:min(500px,calc(100vw - 24px));max-height:calc(100dvh - 48px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+dialog::backdrop{background:rgba(10,14,22,.6)}
+.dlg{display:flex;flex-direction:column;max-height:inherit}
+.dlg header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.dlg header h2{font-family:"Barlow Condensed",sans-serif;font-size:24px}
+.dlg .body{overflow:auto;padding:6px 16px 16px}
+.dlg h3{margin:16px 0 4px;color:var(--muted);font-size:14px;font-weight:600}
+.gterm{padding:7px 10px;border-radius:10px;margin:0 -10px}
+.gterm b{font-size:17px}
+.gterm p{margin:1px 0 0}
+.gterm.hl{background:var(--surface2);box-shadow:inset 3px 0 0 var(--accent)}
+.wlist{list-style:none;padding:0;margin:10px 0}
+.wlist li{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.wlist li b{font-family:"Barlow Condensed",sans-serif;font-size:20px}
+@media (prefers-reduced-motion:no-preference){.result{animation:rise .22s ease-out}@keyframes rise{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Range<span>Lab</span></h1>
+  <span class="pill" id="scorePill" aria-live="polite">0 hands</span>
+  <button class="iconbtn" id="tipsBtn" aria-pressed="true" aria-label="Turn tips on or off">💡</button>
+  <button class="iconbtn" id="helpBtn" aria-label="Open the word list">?</button>
+  <button class="iconbtn" id="themeBtn" aria-label="Switch dark or light mode">◐</button>
+</header>
+<main>
+  <section class="view" data-view="train">
+    <button class="daily" id="dailyCard"></button>
+    <div class="seg" id="modeSeg" style="--n:3" role="group" aria-label="Training mode"><button data-m="rfi">No raise yet</button><button data-m="vs">Facing a raise</button><button data-m="pf">Short stack</button></div>
+    <div class="filter" id="filter"></div>
+    <div class="table" id="table"></div>
+    <span class="review" id="reviewTag" hidden></span>
+    <p class="situation" id="situation"></p>
+    <div class="tip" id="tip" hidden></div>
+    <div id="actionsWrap">
+      <div class="actions" id="actions"></div>
+      <div class="hint" id="keysHint"></div>
+    </div>
+    <div class="result" id="result" hidden>
+      <div class="vrow"><span class="vicon" id="vIcon"></span><div><b id="vTitle"></b><small id="vSub"></small></div></div>
+      <p class="reason" id="reason"></p>
+      <div class="strat" id="strat"></div>
+      <p class="evline" id="evline" hidden></p>
+      <button class="linkbtn" id="chartToggle">Show the chart for this spot</button>
+      <div id="fbChart" hidden></div>
+      <button class="next" id="nextBtn">Next hand</button>
+    </div>
+  </section>
+
+  <section class="view page" data-view="build" hidden>
+    <h2>Build the range</h2>
+    <p class="sub">Paint every hand you would play. Then check how close you got.</p>
+    <div class="seg" id="buildSeg" role="group" aria-label="Spot type"><button data-m="rfi">No raise yet</button><button data-m="vs">Facing a raise</button></div>
+    <div class="filter" id="buildChips"></div>
+    <div class="brushes" id="brushes"></div>
+    <div id="buildGrid"></div>
+    <div id="buildLegend"></div>
+    <div class="result" id="buildResult" hidden>
+      <div class="vrow"><span class="vicon" id="bIcon"></span><div><b id="bTitle"></b><small id="bSub"></small></div></div>
+      <p class="reason" id="bWhy"></p>
+      <button class="linkbtn" id="bAnswer">Show the right answer</button>
+    </div>
+    <div class="btnrow"><button class="next sec2" id="bClear">Clear</button><button class="primary" id="bCheck">Check</button></div>
+  </section>
+
+  <section class="view page" data-view="math" hidden>
+    <h2 id="mathTitle">Who wins?</h2>
+    <p class="sub" id="mathSub">Both players go all-in now. Guess how often your hand wins.</p>
+    <div class="seg" id="mathSeg" role="group" aria-label="Math drill" style="margin-bottom:12px"><button data-m="eq">Who wins</button><button data-m="odds">Pot odds</button></div>
+    <div id="mathEq">
+    <div class="matchup">
+      <div class="side">You<div class="hand" id="eqHero"></div></div>
+      <div class="vs">vs</div>
+      <div class="side">Opponent<div class="hand" id="eqVil"></div></div>
+    </div>
+    <div class="guess">
+      <div class="big" id="eqVal">50%</div>
+      <small>Your guess</small>
+      <input type="range" id="eqSlider" min="0" max="100" step="1" value="50" aria-label="Your guess, in percent">
+    </div>
+    <button class="primary" id="eqCheck">Check</button>
+    <div class="result" id="eqResult" hidden>
+      <div class="vrow"><span class="vicon" id="eqIcon"></span><div><b id="eqTitle"></b><small id="eqSub"></small></div></div>
+      <div class="compare"><div class="real" id="eqBar"></div><div class="mk" id="eqMark"></div></div>
+      <div class="cmp-legend"><span>Green bar: real chance</span><span>Black line: your guess</span></div>
+      <button class="next" id="eqNext">Next</button>
+    </div>
+    </div>
+    <div id="mathOdds" hidden>
+    <div class="box"><div class="qbig" id="oQ"></div></div>
+    <div class="opts" id="oOpts"></div>
+    <div class="result" id="oResult" hidden>
+      <div class="vrow"><span class="vicon" id="oIcon"></span><div><b id="oTitle"></b><small id="oSub"></small></div></div>
+      <p class="reason" id="oWhy"></p>
+      <button class="next" id="oNext">Next question</button>
+    </div>
+    </div>
+  </section>
+
+  <section class="view page" data-view="charts" hidden>
+    <h2>Charts</h2>
+    <p class="sub">Every starting hand, and what to do with it.</p>
+    <div class="seg" id="chartSeg" style="--n:3" role="group" aria-label="Chart type"><button data-m="rfi">No raise yet</button><button data-m="vs">Facing a raise</button><button data-m="pf">Short stack</button></div>
+    <div class="filter" id="chartChips"></div>
+    <div id="chartGrid"></div>
+    <div class="legend" id="chartLegend"></div>
+    <p class="note" id="chartInfo"></p>
+    <p class="note">How to read it: pairs run corner to corner. Same-suit hands are above that line, different-suit hands below it. The first two chart types are a simplified starting point, not exact solver output. The short-stack charts are calculated exactly (Nash equilibrium, Small Blind against Big Blind, no antes).</p>
+  </section>
+
+  <section class="view page" data-view="stats" hidden>
+    <h2>Your progress</h2>
+    <p class="sub">Saved on this device.</p>
+    <div class="tiles" id="tiles"></div>
+    <h3>No raise yet, by seat</h3>
+    <div id="posBars"></div>
+    <h3>Facing a raise, by spot</h3>
+    <div id="vsBars"></div>
+    <h3>Short stack, by stack size</h3>
+    <div id="pfBars"></div>
+    <h3>Best range-building scores</h3>
+    <div id="buildBars"></div>
+    <h3>Hands you get wrong most</h3>
+    <ul class="miss" id="missList"></ul>
+    <button class="ghost" id="resetBtn">Reset progress</button>
+  </section>
+</main>
+<nav class="tabs" aria-label="Sections">
+  <a href="#train"><i>♠</i>Train</a>
+  <a href="#build"><i>✎</i>Build</a>
+  <a href="#math"><i>%</i>Math</a>
+  <a href="#charts"><i>▦</i>Charts</a>
+  <a href="#stats"><i>↗</i>Progress</a>
+</nav>
+
+<dialog id="gloss" aria-labelledby="glossTitle">
+  <div class="dlg">
+    <header><h2 id="glossTitle">Word list</h2><button class="iconbtn" id="glossClose" aria-label="Close">✕</button></header>
+    <div class="body" id="glossList"></div>
+  </div>
+</dialog>
+
+<dialog id="welcome" aria-labelledby="welTitle">
+  <div class="dlg">
+    <header><h2 id="welTitle">Welcome to RangeLab</h2></header>
+    <div class="body">
+      <p>You get two cards. You decide what to do. The app tells you right away if it was a good choice.</p>
+      <p>Four short words you’ll see all the time:</p>
+      <ul class="wlist">
+        <li><b>BTN</b><span>Your seat at the table. Each seat has a short name. The 💡 tips explain them.</span></li>
+        <li><b>bb</b><span>Big blind. The unit for bets. “Raise to 2.5bb” means two and a half big blinds.</span></li>
+        <li><b>AKs</b><span>Ace and King, <b>s</b>ame suit.</span></li>
+        <li><b>AKo</b><span>Ace and King, different suits (<b>o</b>ffsuit). T means Ten.</span></li>
+      </ul>
+      <p>Tap any dotted word to see what it means. The ? button shows all words.</p>
+      <button class="primary" id="startBtn">Start</button>
+    </div>
+  </div>
+</dialog>
+<script>
+// ===== Core logic (no DOM) =====
+const RANKS = "23456789TJQKA"; // index 0..12
+const SUITS = ["s", "h", "d", "c"];
+const POSITIONS = ["UTG", "HJ", "CO", "BTN", "SB"];
+const SEATS = ["UTG", "HJ", "CO", "BTN", "SB", "BB"];
+
+function classKey(hi, lo, suited) {
+  if (hi === lo) return RANKS[hi] + RANKS[lo];
+  const a = Math.max(hi, lo), b = Math.min(hi, lo);
+  return RANKS[a] + RANKS[b] + (suited ? "s" : "o");
+}
+// grid cell (row, col) -> key ; rows/cols go A..2
+function cellKey(r, c) {
+  const hi = 12 - r, lo = 12 - c;
+  if (r === c) return classKey(hi, hi);
+  if (r < c) return classKey(hi, lo, true); // upper-right suited
+  return classKey(lo, hi, false);
+}
+function combosOf(key) { return key.length === 2 ? 6 : key[2] === "s" ? 4 : 12; }
+const ALL_KEYS = [];
+for (let r = 0; r < 13; r++) for (let c = 0; c < 13; c++) ALL_KEYS.push(cellKey(r, c));
+
+function parseRange(str) {
+  const out = new Set();
+  str.split(",").map(t => t.trim()).filter(Boolean).forEach(tok => {
+    const plus = tok.endsWith("+");
+    const t = plus ? tok.slice(0, -1) : tok;
+    const a = RANKS.indexOf(t[0]), b = RANKS.indexOf(t[1]);
+    if (a < 0 || b < 0) throw new Error("bad token " + tok);
+    if (a === b) {
+      if (plus) for (let r = a; r <= 12; r++) out.add(classKey(r, r));
+      else out.add(classKey(a, a));
+      return;
+    }
+    const suited = t[2] === "s";
+    if (plus) for (let l = b; l < a; l++) out.add(classKey(a, l, suited));
+    else out.add(classKey(a, b, suited));
+  });
+  return out;
+}
+
+// Simplified baseline open-raise (RFI) ranges, 6-max cash, 100bb
+const RANGE_SRC = {
+  UTG: { r: "55+, ATs+, A5s, A4s, KTs+, QTs+, JTs, AJo+, KQo",
+         m: "44, 33, 22, A9s, A8s, A7s, A6s, A3s, A2s, K9s, T9s, 98s, ATo, KJo" },
+  HJ:  { r: "33+, A2s+, K9s+, Q9s+, J9s+, T9s, 98s, ATo+, KJo+, QJo",
+         m: "22, K8s, 87s, 76s, A9o, KTo, QTo" },
+  CO:  { r: "22+, A2s+, K6s+, Q8s+, J8s+, T8s+, 97s+, 87s, 76s, 65s, A8o+, KTo+, QTo+, JTo",
+         m: "K5s, Q7s, 86s, 75s, 54s, A7o, A5o, K9o, Q9o, J9o, T9o" },
+  BTN: { r: "22+, A2s+, K2s+, Q4s+, J6s+, T6s+, 96s+, 85s+, 74s+, 64s+, 53s+, 43s, A2o+, K8o+, Q9o+, J9o+, T9o",
+         m: "Q3s, Q2s, J5s, J4s, 63s, 52s, 42s, K7o, K6o, K5o, Q8o, J8o, T8o, 98o, 87o" },
+  SB:  { r: "22+, A2s+, K4s+, Q6s+, J7s+, T7s+, 97s+, 86s+, 75s+, 65s, 54s, A4o+, K9o+, QTo+, JTo",
+         m: "K3s, K2s, Q5s, Q4s, J6s, T6s, 96s, 85s, 64s, 53s, A3o, A2o, K8o, Q9o, J9o, T9o" }
+};
+const RANGES = {};
+for (const p of POSITIONS) {
+  const r = parseRange(RANGE_SRC[p].r), m = parseRange(RANGE_SRC[p].m);
+  m.forEach(k => r.delete(k));
+  RANGES[p] = { r, m };
+}
+function actionOf(pos, key) {
+  const R = RANGES[pos];
+  return R.r.has(key) ? "R" : R.m.has(key) ? "M" : "F";
+}
+function rangeStats(pos) {
+  let raise = 0, mixed = 0;
+  ALL_KEYS.forEach(k => {
+    const a = actionOf(pos, k);
+    if (a === "R") raise += combosOf(k);
+    if (a === "M") mixed += combosOf(k);
+  });
+  return { raise, mixed, pct: (raise + mixed / 2) / 1326 * 100 };
+}
+// hands on the border of the range teach the most
+const EDGES = {};
+for (const p of POSITIONS) {
+  const list = [];
+  for (let r = 0; r < 13; r++) for (let c = 0; c < 13; c++) {
+    const k = cellKey(r, c), a = actionOf(p, k);
+    let edge = a === "M";
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr, dc]) => {
+      const rr = r + dr, cc = c + dc;
+      if (rr >= 0 && rr < 13 && cc >= 0 && cc < 13 && actionOf(p, cellKey(rr, cc)) !== a) edge = true;
+    });
+    if (edge) list.push(k);
+  }
+  EDGES[p] = list;
+}
+function weightedKey(keys) {
+  let tot = 0; keys.forEach(k => tot += combosOf(k));
+  let x = Math.random() * tot;
+  for (const k of keys) { x -= combosOf(k); if (x <= 0) return k; }
+  return keys[keys.length - 1];
+}
+function sampleSpot(positions) {
+  const pos = positions[Math.floor(Math.random() * positions.length)];
+  const key = Math.random() < 0.55 ? weightedKey(EDGES[pos]) : weightedKey(ALL_KEYS);
+  return { pos, key };
+}
+// concrete cards for a hand class: card = rank*4 + suit
+function cardsForKey(key) {
+  const a = RANKS.indexOf(key[0]), b = RANKS.indexOf(key[1]);
+  const s1 = Math.floor(Math.random() * 4);
+  let s2 = s1;
+  if (key.length === 2 || key[2] === "o") while (s2 === s1) s2 = Math.floor(Math.random() * 4);
+  return [a * 4 + s1, b * 4 + s2];
+}
+
+// ===== 7-card evaluator =====
+function straightHigh(m) {
+  for (let h = 12; h >= 4; h--) { const need = 0x1F << (h - 4); if ((m & need) === need) return h; }
+  return (m & 0x100F) === 0x100F ? 3 : -1;
+}
+function enc(cat, ks) {
+  let s = cat;
+  for (let i = 0; i < 5; i++) s = s * 16 + (ks[i] !== undefined ? ks[i] : 0);
+  return s;
+}
+function eval7(cards) {
+  const rc = new Array(13).fill(0), sc = [0,0,0,0], sm = [0,0,0,0];
+  let mask = 0;
+  for (const c of cards) { const r = c >> 2, s = c & 3; rc[r]++; sc[s]++; sm[s] |= 1 << r; mask |= 1 << r; }
+  let fs = -1; for (let s = 0; s < 4; s++) if (sc[s] >= 5) fs = s;
+  if (fs >= 0) { const sf = straightHigh(sm[fs]); if (sf >= 0) return enc(8, [sf]); }
+  const quads = [], trips = [], pairs = [], singles = [];
+  for (let r = 12; r >= 0; r--) {
+    if (rc[r] === 4) quads.push(r); else if (rc[r] === 3) trips.push(r);
+    else if (rc[r] === 2) pairs.push(r); else if (rc[r] === 1) singles.push(r);
+  }
+  if (quads.length) {
+    const q = quads[0]; let k = -1;
+    for (let r = 12; r >= 0; r--) if (r !== q && rc[r] > 0) { k = r; break; }
+    return enc(7, [q, k]);
+  }
+  if (trips.length && (trips.length > 1 || pairs.length)) {
+    const t = trips[0];
+    const p = Math.max(trips.length > 1 ? trips[1] : -1, pairs.length ? pairs[0] : -1);
+    return enc(6, [t, p]);
+  }
+  if (fs >= 0) {
+    const ks = []; for (let r = 12; r >= 0 && ks.length < 5; r--) if (sm[fs] & (1 << r)) ks.push(r);
+    return enc(5, ks);
+  }
+  const st = straightHigh(mask); if (st >= 0) return enc(4, [st]);
+  if (trips.length) return enc(3, [trips[0], ...singles.slice(0, 2)]);
+  if (pairs.length >= 2) {
+    const rest = [...pairs.slice(2), ...singles].sort((x, y) => y - x);
+    return enc(2, [pairs[0], pairs[1], rest[0]]);
+  }
+  if (pairs.length) return enc(1, [pairs[0], ...singles.slice(0, 3)]);
+  return enc(0, singles.slice(0, 5));
+}
+function equity(h1, h2, iters) {
+  const used = new Set([...h1, ...h2]);
+  const deck = []; for (let c = 0; c < 52; c++) if (!used.has(c)) deck.push(c);
+  let win = 0, tie = 0;
+  const n = deck.length;
+  for (let i = 0; i < iters; i++) {
+    for (let j = 0; j < 5; j++) { const k = j + Math.floor(Math.random() * (n - j)); const t = deck[j]; deck[j] = deck[k]; deck[k] = t; }
+    const b = deck.slice(0, 5);
+    const a = eval7([...h1, ...b]), c = eval7([...h2, ...b]);
+    if (a > c) win++; else if (a === c) tie++;
+  }
+  return (win + tie / 2) / iters * 100;
+}
+
+// ===== Odds questions =====
+const BET_SIZES = [[0.25,"a quarter of the pot"],[0.33,"a third of the pot"],[0.5,"half the pot"],[0.66,"two thirds of the pot"],[0.75,"three quarters of the pot"],[1,"the full pot"],[1.5,"an overbet, 150% of the pot"],[2,"an overbet, 200% of the pot"]];
+const OUTS = [[4,"a gutshot straight draw"],[8,"an open-ended straight draw"],[9,"a flush draw"],[12,"a flush draw plus an overcard"],[15,"a flush draw plus a gutshot"]];
+function makeOptions(correct) {
+  const opts = new Set([correct]);
+  const deltas = [-12, -8, -5, 5, 8, 12, -16, 16];
+  while (opts.size < 4) {
+    const d = deltas[Math.floor(Math.random() * deltas.length)];
+    const v = correct + d;
+    if (v > 1 && v < 99 && [...opts].every(o => Math.abs(o - v) >= 3)) opts.add(v);
+  }
+  return [...opts].sort((a, b) => a - b);
+}
+function oddsQuestion() {
+  if (Math.random() < 0.5) {
+    const [f, label] = BET_SIZES[Math.floor(Math.random() * BET_SIZES.length)];
+    const pots = [6, 8, 10, 12, 20, 24, 30, 40, 60];
+    const pot = pots[Math.floor(Math.random() * pots.length)];
+    const bet = Math.round(pot * f * 10) / 10;
+    const ans = Math.round(bet / (pot + 2 * bet) * 100);
+    return { type: "pot", pot, bet, label, answer: ans, options: makeOptions(ans) };
+  }
+  const [o, label] = OUTS[Math.floor(Math.random() * OUTS.length)];
+  const flop = Math.random() < 0.5;
+  const exact = flop ? 1 - ((47 - o) * (46 - o)) / (47 * 46) : o / 46;
+  const ans = Math.round(exact * 100);
+  return { type: "outs", outs: o, label, flop, answer: ans, rule: o * (flop ? 4 : 2), options: makeOptions(ans) };
+}
+
+
+// ===== Facing an open raise =====
+// action strings: "3" 3-bet, "C" call, "F" fold, two letters = mixed
+const VS_SPOTS = [
+  { id: "BTN_vs_UTG", hero: "BTN", opener: "UTG", threeTo: 7.5, parts: [
+    ["3", "QQ+, AKs, AKo, A5s"], ["3C", "JJ, AQs, KQs"], ["3F", "A4s"],
+    ["C", "22+, ATs+, KTs+, QTs+, JTs, T9s, 98s, 87s, AQo"],
+    ["CF", "A9s, K9s, 76s, 65s, AJo, KQo"]] },
+  { id: "BTN_vs_CO", hero: "BTN", opener: "CO", threeTo: 7.5, parts: [
+    ["3", "QQ+, AKs, AKo, AQs, A5s, A4s"], ["3C", "JJ, TT, AJs, KQs, AQo"], ["3F", "K9s, Q9s, A3s"],
+    ["C", "22+, A6s+, KTs+, QTs+, J9s+, T9s, 98s, 87s, 76s, 65s, AJo, KQo"],
+    ["CF", "A2s, T8s, 97s, 54s, ATo, KJo"]] },
+  { id: "SB_vs_BTN", hero: "SB", opener: "BTN", threeTo: 11, parts: [
+    ["3", "TT+, ATs+, KJs+, QJs, AQo+, A5s, A4s"],
+    ["3F", "99, 88, 77, 66, A9s, A8s, A7s, A3s, A2s, KTs, K9s, QTs, JTs, T9s, 98s, AJo, ATo, KQo, KJo"]] },
+  { id: "BB_vs_UTG", hero: "BB", opener: "UTG", threeTo: 11, parts: [
+    ["3", "QQ+, AKs, AKo"], ["3C", "JJ, AQs, A5s"],
+    ["C", "22+, A2s+, K9s+, Q9s+, J9s+, T8s+, 98s, 87s, 76s, 65s, AQo, AJo, KQo"],
+    ["CF", "54s, K8s, K7s, Q8s, J8s, 97s, ATo, KJo, QJo"]] },
+  { id: "BB_vs_BTN", hero: "BB", opener: "BTN", threeTo: 11, parts: [
+    ["3", "QQ+, AKs, AKo, AQs, A5s"], ["3C", "JJ, TT, AJs, KQs, AQo, A4s, K5s"],
+    ["C", "22+, A2s+, K2s+, Q2s+, J4s+, T6s+, 96s+, 85s+, 74s+, 63s+, 53s+, 43s, A2o+, K7o+, Q8o+, J8o+, T8o+, 98o, 87o"],
+    ["CF", "J3s, J2s, T5s, 95s, 84s, 73s, 52s, 42s, 32s, K6o, K5o, Q7o, J7o, T7o, 97o, 76o, 65o"]] }
+];
+const VS = {};
+for (const sp of VS_SPOTS) {
+  const map = {};
+  for (const [a, str] of sp.parts) parseRange(str).forEach(k => { if (!(k in map)) map[k] = a; });
+  VS[sp.id] = { ...sp, map };
+}
+function vsAction(id, key) { return VS[id].map[key] || "F"; }
+function vsStats(id) {
+  let three = 0, call = 0;
+  ALL_KEYS.forEach(k => {
+    const a = vsAction(id, k), w = combosOf(k) / a.length;
+    if (a.includes("3")) three += w;
+    if (a.includes("C")) call += w;
+  });
+  return { three: three / 1326 * 100, call: call / 1326 * 100, defend: (three + call) / 1326 * 100 };
+}
+const VS_EDGES = {};
+for (const sp of VS_SPOTS) {
+  const list = [];
+  for (let r = 0; r < 13; r++) for (let c = 0; c < 13; c++) {
+    const k = cellKey(r, c), a = vsAction(sp.id, k);
+    let edge = a.length > 1;
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr, dc]) => {
+      const rr = r + dr, cc = c + dc;
+      if (rr >= 0 && rr < 13 && cc >= 0 && cc < 13 && vsAction(sp.id, cellKey(rr, cc)) !== a) edge = true;
+    });
+    if (edge) list.push(k);
+  }
+  VS_EDGES[sp.id] = list;
+}
+function sampleVs(ids) {
+  const id = ids[Math.floor(Math.random() * ids.length)];
+  const key = Math.random() < 0.6 ? weightedKey(VS_EDGES[id]) : weightedKey(ALL_KEYS);
+  return { id, key };
+}
+
+
+const NASH = {"5":{"push":[2.99,1.93,1.85,1.75,1.66,1.52,1.44,1.35,1.26,1.24,1.2,1.15,1.11,1.82,2.72,1.54,1.44,1.36,1.22,1.08,1.02,0.94,0.88,0.81,0.76,0.72,1.72,1.42,2.47,1.19,1.11,0.95,0.82,0.7,0.63,0.58,0.5,0.48,0.42,1.62,1.32,1.04,2.25,0.87,0.75,0.61,0.47,0.36,0.32,0.26,0.21,0.17,1.53,1.23,0.96,0.72,2.07,0.61,0.49,0.35,0.25,0.14,0.12,0.08,0.04,1.37,1.06,0.8,0.56,0.43,1.87,0.42,0.33,0.22,0.11,0.02,-0.02,-0.04,1.29,0.92,0.66,0.42,0.3,0.23,1.68,0.3,0.23,0.13,0.04,-0.08,-0.11,1.2,0.85,0.51,0.28,0.16,0.11,0.11,1.5,0.25,0.15,0.06,-0.06,-0.14,1.11,0.76,0.45,0.15,0.04,0,0.01,0.04,1.33,0.19,0.1,-0.01,-0.12,1.09,0.69,0.37,0.09,-0.08,-0.1,-0.1,-0.07,-0.02,1.18,0.15,0.04,-0.07,1.02,0.62,0.31,0.05,-0.1,-0.22,-0.2,-0.17,-0.14,-0.08,1.03,0,-0.09,0.98,0.58,0.25,0.01,-0.16,-0.25,-0.31,-0.28,-0.24,-0.18,-0.23,0.89,-0.14,0.95,0.54,0.22,-0.04,-0.17,-0.27,-0.33,-0.39,-0.36,-0.29,-0.33,-0.37,0.75],"call":[4.51,2.69,2.58,2.44,2.31,2.08,1.98,1.85,1.72,1.68,1.62,1.51,1.43,2.52,4.1,2.14,2.01,1.89,1.67,1.48,1.38,1.26,1.15,1.06,0.97,0.88,2.38,1.94,3.75,1.66,1.54,1.3,1.11,0.92,0.83,0.73,0.63,0.57,0.47,2.24,1.8,1.42,3.39,1.22,1.03,0.83,0.6,0.43,0.35,0.26,0.17,0.11,2.1,1.68,1.29,0.98,3.07,0.79,0.61,0.4,0.24,0.05,0.01,-0.06,-0.11,1.85,1.41,1.05,0.74,0.51,2.76,0.49,0.33,0.16,0,-0.16,-0.23,-0.25,1.75,1.22,0.85,0.53,0.31,0.2,2.46,0.27,0.12,-0.03,-0.19,-0.37,-0.41,1.61,1.12,0.63,0.31,0.1,0,-0.04,2.15,0.09,-0.05,-0.2,-0.38,-0.5,1.49,0.98,0.55,0.11,-0.09,-0.19,-0.22,-0.24,1.84,0,-0.17,-0.33,-0.48,1.43,0.86,0.41,0.01,-0.3,-0.33,-0.39,-0.39,-0.35,1.59,-0.08,-0.23,-0.4,1.34,0.76,0.32,-0.06,-0.33,-0.53,-0.56,-0.57,-0.53,-0.44,1.33,-0.31,-0.44,1.25,0.68,0.23,-0.15,-0.43,-0.59,-0.73,-0.74,-0.69,-0.58,-0.67,1.08,-0.5,1.18,0.61,0.16,-0.22,-0.45,-0.61,-0.75,-0.89,-0.86,-0.73,-0.81,-0.86,0.88]},"8":{"push":[3.41,2.23,2.06,1.93,1.83,1.65,1.51,1.38,1.28,1.26,1.21,1.17,1.12,2.11,2.98,1.56,1.43,1.34,1.15,0.96,0.86,0.76,0.69,0.62,0.57,0.52,1.92,1.41,2.68,0.99,0.91,0.7,0.52,0.39,0.34,0.31,0.25,0.22,0.16,1.77,1.28,0.81,2.46,0.7,0.55,0.39,0.24,0.16,0.15,0.1,0.04,0,1.67,1.17,0.71,0.51,2.26,0.49,0.36,0.24,0.16,0.04,0.04,-0.01,-0.05,1.47,0.95,0.49,0.3,0.27,2.01,0.37,0.29,0.18,0.07,-0.04,-0.07,-0.09,1.34,0.76,0.3,0.13,0.13,0.14,1.79,0.31,0.23,0.12,0.01,-0.13,-0.17,1.21,0.64,0.14,0.01,0.01,0.02,0.08,1.62,0.27,0.16,0.04,-0.09,-0.19,1.09,0.53,0.11,-0.09,-0.09,-0.07,-0.03,0.01,1.45,0.22,0.09,-0.03,-0.15,1.09,0.46,0.05,-0.13,-0.22,-0.18,-0.14,-0.1,-0.04,1.31,0.16,0.05,-0.1,1.02,0.39,0,-0.16,-0.24,-0.32,-0.28,-0.22,-0.18,-0.11,1.15,-0.01,-0.12,0.96,0.34,-0.06,-0.2,-0.3,-0.36,-0.41,-0.36,-0.3,-0.22,-0.28,0.99,-0.17,0.92,0.3,-0.1,-0.25,-0.33,-0.39,-0.43,-0.49,-0.43,-0.35,-0.4,-0.44,0.82],"call":[6.56,3.67,3.43,3.17,2.98,2.62,2.41,2.19,1.91,1.86,1.74,1.59,1.48,3.4,5.81,2.61,2.36,2.18,1.83,1.48,1.31,1.06,0.9,0.73,0.6,0.48,3.08,2.27,5.16,1.69,1.52,1.11,0.79,0.5,0.31,0.19,0.04,-0.02,-0.18,2.82,2.02,1.28,4.63,1.05,0.76,0.42,0.05,-0.2,-0.28,-0.37,-0.5,-0.61,2.63,1.83,1.11,0.67,4.18,0.51,0.21,-0.14,-0.36,-0.65,-0.67,-0.77,-0.86,2.22,1.4,0.69,0.26,0.07,3.66,0.03,-0.22,-0.47,-0.72,-0.95,-1.04,-1.08,2.04,1.05,0.36,-0.08,-0.29,-0.43,3.14,-0.34,-0.51,-0.75,-0.98,-1.26,-1.33,1.79,0.86,0,-0.41,-0.61,-0.78,-0.83,2.59,-0.55,-0.81,-1.02,-1.29,-1.48,1.51,0.59,-0.16,-0.72,-0.89,-1.02,-1.05,-1.08,2.11,-0.7,-0.93,-1.17,-1.42,1.47,0.42,-0.35,-0.82,-1.2,-1.26,-1.33,-1.35,-1.23,1.71,-0.81,-1.03,-1.3,1.28,0.24,-0.47,-0.91,-1.24,-1.54,-1.58,-1.59,-1.52,-1.38,1.34,-1.12,-1.34,1.14,0.11,-0.61,-1.02,-1.37,-1.61,-1.83,-1.85,-1.73,-1.59,-1.71,0.99,-1.43,1.05,0.01,-0.71,-1.13,-1.42,-1.68,-1.87,-2.13,-2.01,-1.83,-1.92,-2,0.69]},"10":{"push":[3.5,2.29,2.11,1.96,1.85,1.62,1.46,1.32,1.22,1.2,1.12,1.1,1.03,2.17,3.04,1.46,1.32,1.21,1,0.8,0.69,0.61,0.54,0.47,0.42,0.37,1.96,1.29,2.74,0.89,0.79,0.53,0.38,0.29,0.25,0.22,0.17,0.15,0.09,1.81,1.15,0.68,2.51,0.62,0.47,0.33,0.19,0.11,0.09,0.05,-0.01,-0.06,1.67,1.03,0.57,0.42,2.3,0.45,0.35,0.24,0.14,0.02,0.02,-0.03,-0.07,1.45,0.75,0.32,0.21,0.22,2.03,0.37,0.29,0.18,0.06,-0.05,-0.08,-0.1,1.29,0.57,0.16,0.06,0.1,0.12,1.82,0.33,0.22,0.11,0.01,-0.13,-0.18,1.14,0.45,0.01,-0.05,0,0.02,0.08,1.64,0.28,0.15,0.05,-0.09,-0.2,1.02,0.35,0,-0.15,-0.12,-0.09,-0.03,0.01,1.47,0.22,0.09,-0.03,-0.16,1,0.29,-0.06,-0.2,-0.26,-0.21,-0.17,-0.12,-0.06,1.31,0.16,0.03,-0.11,0.92,0.22,-0.09,-0.23,-0.27,-0.36,-0.3,-0.23,-0.19,-0.12,1.14,-0.01,-0.13,0.87,0.17,-0.15,-0.26,-0.33,-0.38,-0.43,-0.37,-0.32,-0.24,-0.3,0.98,-0.18,0.82,0.12,-0.19,-0.32,-0.37,-0.41,-0.46,-0.51,-0.45,-0.37,-0.42,-0.47,0.82],"call":[7.93,4.33,3.95,3.66,3.42,2.97,2.69,2.37,2.01,1.96,1.81,1.64,1.51,3.97,6.93,2.87,2.57,2.35,1.9,1.44,1.2,0.88,0.7,0.49,0.32,0.19,3.52,2.44,6.08,1.67,1.47,0.94,0.55,0.17,0,-0.11,-0.31,-0.38,-0.57,3.21,2.14,1.15,5.49,0.99,0.62,0.19,-0.24,-0.49,-0.59,-0.73,-0.89,-1.03,2.99,1.9,0.93,0.51,4.95,0.36,-0.03,-0.42,-0.7,-1.04,-1.09,-1.21,-1.33,2.47,1.35,0.41,0,-0.2,4.27,-0.25,-0.54,-0.84,-1.16,-1.47,-1.57,-1.63,2.22,0.92,-0.01,-0.45,-0.65,-0.83,3.59,-0.69,-0.91,-1.19,-1.51,-1.86,-1.96,1.86,0.62,-0.47,-0.82,-1.01,-1.22,-1.3,2.9,-0.93,-1.26,-1.54,-1.88,-2.13,1.51,0.3,-0.59,-1.15,-1.35,-1.52,-1.57,-1.6,2.31,-1.11,-1.43,-1.71,-2.04,1.47,0.09,-0.8,-1.26,-1.73,-1.82,-1.91,-1.92,-1.78,1.85,-1.27,-1.54,-1.89,1.25,-0.12,-0.95,-1.4,-1.79,-2.2,-2.26,-2.25,-2.16,-2,1.39,-1.68,-1.96,1.07,-0.29,-1.12,-1.53,-1.95,-2.29,-2.58,-2.58,-2.43,-2.25,-2.4,0.95,-2.05,0.96,-0.42,-1.25,-1.68,-2.03,-2.38,-2.64,-2.93,-2.78,-2.55,-2.69,-2.77,0.56]},"12":{"push":[3.59,2.34,2.15,1.99,1.85,1.59,1.4,1.25,1.12,1.12,1.04,1.01,0.94,2.21,3.12,1.35,1.2,1.07,0.82,0.63,0.52,0.45,0.41,0.34,0.3,0.23,2,1.17,2.83,0.81,0.69,0.44,0.31,0.22,0.21,0.18,0.12,0.09,0.03,1.83,1.01,0.58,2.56,0.57,0.43,0.28,0.15,0.08,0.07,0.01,-0.06,-0.11,1.66,0.87,0.46,0.35,2.33,0.43,0.32,0.21,0.12,-0.01,-0.01,-0.07,-0.13,1.39,0.55,0.21,0.14,0.18,2.06,0.35,0.27,0.17,0.03,-0.1,-0.13,-0.14,1.23,0.37,0.07,0.01,0.07,0.09,1.85,0.3,0.21,0.09,-0.02,-0.17,-0.23,1.07,0.26,-0.07,-0.11,-0.03,-0.02,0.05,1.65,0.27,0.13,0.01,-0.13,-0.25,0.9,0.17,-0.06,-0.19,-0.16,-0.12,-0.06,-0.02,1.48,0.2,0.07,-0.06,-0.19,0.89,0.14,-0.12,-0.25,-0.3,-0.24,-0.2,-0.15,-0.08,1.32,0.14,0.01,-0.15,0.82,0.07,-0.16,-0.28,-0.32,-0.41,-0.35,-0.28,-0.24,-0.16,1.15,-0.05,-0.17,0.76,0.01,-0.23,-0.32,-0.39,-0.44,-0.49,-0.43,-0.37,-0.29,-0.35,0.97,-0.22,0.71,-0.03,-0.27,-0.39,-0.43,-0.47,-0.52,-0.57,-0.51,-0.42,-0.48,-0.52,0.8],"call":[9.31,4.96,4.47,4.11,3.79,3.21,2.86,2.38,2.01,1.97,1.76,1.57,1.39,4.53,8,3,2.63,2.35,1.78,1.22,0.86,0.55,0.37,0.1,-0.1,-0.23,3.94,2.47,6.95,1.51,1.26,0.6,0.12,-0.32,-0.46,-0.58,-0.82,-0.9,-1.09,3.57,2.12,0.87,6.2,0.72,0.26,-0.28,-0.78,-1.11,-1.2,-1.39,-1.57,-1.68,3.25,1.79,0.6,0.13,5.51,-0.1,-0.57,-0.95,-1.29,-1.68,-1.73,-1.9,-1.98,2.6,1.1,-0.06,-0.52,-0.78,4.71,-0.75,-0.99,-1.37,-1.74,-2.11,-2.25,-2.26,2.28,0.58,-0.57,-1.06,-1.32,-1.47,3.84,-1.11,-1.47,-1.79,-2.18,-2.59,-2.67,1.76,0.13,-1.1,-1.52,-1.69,-1.81,-1.86,3.08,-1.34,-1.73,-2.05,-2.47,-2.74,1.38,-0.18,-1.18,-1.89,-2.07,-2.19,-2.26,-2.16,2.47,-1.57,-1.96,-2.31,-2.66,1.36,-0.4,-1.42,-2.03,-2.51,-2.55,-2.66,-2.53,-2.39,1.92,-1.78,-2.13,-2.51,1.08,-0.67,-1.59,-2.2,-2.61,-3.01,-3.06,-2.91,-2.83,-2.65,1.36,-2.3,-2.59,0.87,-0.84,-1.81,-2.35,-2.78,-3.12,-3.46,-3.34,-3.18,-2.96,-3.15,0.84,-2.72,0.73,-1,-1.9,-2.47,-2.84,-3.18,-3.5,-3.69,-3.55,-3.28,-3.45,-3.58,0.39]},"15":{"push":[3.73,2.42,2.22,2.01,1.84,1.54,1.31,1.15,1.01,1,0.91,0.88,0.8,2.29,3.27,1.2,1.02,0.85,0.59,0.41,0.36,0.32,0.28,0.21,0.15,0.07,2.06,0.99,2.93,0.71,0.57,0.3,0.2,0.12,0.1,0.06,-0.01,-0.05,-0.12,1.85,0.79,0.45,2.67,0.48,0.36,0.25,0.1,0,-0.01,-0.07,-0.14,-0.21,1.64,0.63,0.31,0.23,2.41,0.38,0.28,0.16,0.06,-0.08,-0.1,-0.16,-0.23,1.34,0.26,0.05,0.05,0.11,2.09,0.32,0.23,0.11,-0.05,-0.19,-0.23,-0.25,1.12,0.11,-0.07,-0.06,0.01,0.03,1.89,0.28,0.16,0.04,-0.09,-0.26,-0.33,0.94,0.06,-0.21,-0.19,-0.11,-0.1,0,1.69,0.22,0.08,-0.05,-0.21,-0.35,0.77,-0.01,-0.19,-0.29,-0.24,-0.21,-0.13,-0.09,1.5,0.16,0,-0.15,-0.3,0.75,-0.03,-0.27,-0.36,-0.4,-0.35,-0.28,-0.23,-0.16,1.34,0.08,-0.06,-0.24,0.67,-0.1,-0.32,-0.39,-0.43,-0.54,-0.45,-0.37,-0.33,-0.24,1.16,-0.14,-0.28,0.61,-0.17,-0.39,-0.44,-0.51,-0.57,-0.6,-0.54,-0.48,-0.39,-0.46,0.93,-0.33,0.55,-0.22,-0.44,-0.52,-0.56,-0.6,-0.64,-0.7,-0.63,-0.54,-0.62,-0.66,0.76],"call":[11.32,5.75,5.17,4.65,4.25,3.43,2.8,2.21,1.66,1.59,1.32,1.14,0.94,5.19,9.41,2.85,2.38,2.01,1.27,0.51,0.12,-0.2,-0.38,-0.66,-0.87,-1.04,4.5,2.17,8.24,1.28,0.96,0.06,-0.51,-1,-1.12,-1.27,-1.52,-1.62,-1.87,3.96,1.69,0.46,7.31,0.34,-0.27,-0.85,-1.47,-1.82,-1.91,-2.11,-2.32,-2.51,3.55,1.26,0.08,-0.39,6.43,-0.61,-1.14,-1.72,-2.09,-2.56,-2.59,-2.77,-2.94,2.67,0.34,-0.77,-1.28,-1.47,5.24,-1.44,-1.83,-2.26,-2.7,-3.12,-3.24,-3.31,2.07,-0.38,-1.39,-1.8,-2.08,-2.37,4.11,-1.92,-2.28,-2.69,-3.12,-3.63,-3.8,1.44,-0.83,-2.01,-2.4,-2.6,-2.86,-2.84,3.14,-2.2,-2.65,-3.01,-3.54,-3.92,0.83,-1.17,-2.03,-2.79,-3.08,-3.28,-3.31,-3.24,2.35,-2.38,-2.81,-3.28,-3.73,0.8,-1.38,-2.33,-2.96,-3.59,-3.69,-3.77,-3.67,-3.44,1.7,-2.56,-3.01,-3.5,0.43,-1.69,-2.52,-3.13,-3.67,-4.25,-4.28,-4.1,-3.92,-3.65,1.1,-3.17,-3.59,0.23,-1.86,-2.76,-3.29,-3.89,-4.34,-4.75,-4.61,-4.37,-4.05,-4.23,0.55,-3.73,0.11,-2.04,-2.89,-3.5,-4.04,-4.49,-4.83,-5.13,-4.87,-4.49,-4.67,-4.81,0]},"20":{"push":[3.74,2.38,2.12,1.86,1.66,1.33,1.1,0.91,0.77,0.76,0.68,0.64,0.58,2.23,3.24,1.02,0.8,0.58,0.35,0.23,0.19,0.13,0.12,0.06,0,-0.08,1.95,0.8,2.93,0.58,0.49,0.3,0.19,0.08,0.04,0,-0.04,-0.08,-0.14,1.69,0.54,0.29,2.64,0.47,0.37,0.24,0.07,-0.02,-0.06,-0.1,-0.16,-0.21,1.44,0.34,0.21,0.22,2.37,0.41,0.27,0.15,0.01,-0.13,-0.13,-0.18,-0.26,1.11,0.03,0.03,0.07,0.12,2.05,0.32,0.2,0.07,-0.09,-0.21,-0.24,-0.26,0.87,-0.08,-0.11,-0.07,-0.01,0,1.82,0.24,0.11,-0.01,-0.12,-0.3,-0.36,0.7,-0.13,-0.25,-0.2,-0.13,-0.11,-0.04,1.61,0.16,0.01,-0.09,-0.24,-0.39,0.5,-0.19,-0.25,-0.33,-0.29,-0.23,-0.16,-0.14,1.39,0.1,-0.04,-0.2,-0.36,0.49,-0.22,-0.32,-0.39,-0.45,-0.4,-0.33,-0.3,-0.23,1.16,0.03,-0.13,-0.3,0.42,-0.26,-0.35,-0.41,-0.46,-0.57,-0.48,-0.41,-0.39,-0.31,0.98,-0.18,-0.32,0.36,-0.32,-0.45,-0.46,-0.54,-0.6,-0.63,-0.6,-0.55,-0.45,-0.51,0.72,-0.39,0.31,-0.38,-0.47,-0.54,-0.57,-0.62,-0.67,-0.73,-0.69,-0.6,-0.66,-0.71,0.63],"call":[14.75,7.17,6.44,5.66,5.02,3.88,2.8,2.04,1.42,1.3,0.97,0.75,0.41,6.41,11.9,2.87,2.23,1.64,0.67,-0.3,-0.58,-0.89,-1.16,-1.52,-1.79,-2.05,5.59,1.92,10.49,1.04,0.53,-0.71,-1.44,-2.01,-2.2,-2.44,-2.76,-2.93,-3.25,4.74,1.25,-0.05,9.11,-0.35,-1.24,-1.94,-2.7,-3.26,-3.33,-3.58,-3.87,-4.1,4.09,0.62,-0.62,-1.37,7.84,-1.71,-2.16,-2.89,-3.4,-4.02,-4.1,-4.35,-4.57,2.88,-0.67,-1.82,-2.61,-2.9,6.11,-2.49,-3.09,-3.7,-4.31,-4.9,-5.04,-5.14,1.8,-1.56,-2.64,-3.22,-3.44,-3.8,4.75,-2.91,-3.41,-3.96,-4.54,-5.25,-5.44,1.01,-1.88,-3.38,-3.97,-4.06,-4.5,-4.15,3.65,-3.26,-3.86,-4.33,-5.09,-5.6,0.3,-2.24,-3.47,-4.49,-4.73,-5.09,-4.76,-4.67,2.64,-3.6,-4.18,-4.82,-5.42,0.22,-2.5,-3.88,-4.77,-5.44,-5.66,-5.38,-5.24,-4.99,1.82,-3.84,-4.43,-5.13,-0.26,-2.9,-4.11,-4.96,-5.56,-6.39,-6.11,-5.82,-5.65,-5.28,0.99,-4.68,-5.26,-0.54,-3.15,-4.43,-5.15,-5.85,-6.54,-6.72,-6.53,-6.28,-5.84,-6.09,0.23,-5.41,-0.74,-3.35,-4.56,-5.43,-6.05,-6.69,-6.83,-7.18,-6.91,-6.41,-6.66,-6.86,-0.5]}};
+const POST = [];
+
+// ===== Short-stack data (heads-up Nash, SB vs BB, no antes) =====
+const PF_STACKS = [5, 8, 10, 12, 15, 20];
+const PF_CLOSE = 0.08; // bb; closer than this, both plays count as fine
+const pfEV = (role, st, key) => NASH[st][role][ALL_KEYS.indexOf(key)];
+function pfPct(role, st) { let c = 0; ALL_KEYS.forEach(k => { if (pfEV(role, st, k) > 0) c += combosOf(k); }); return c / 1326 * 100; }
+function samplePf(roles, stacks) {
+  const role = roles[Math.floor(Math.random() * roles.length)], st = stacks[Math.floor(Math.random() * stacks.length)];
+  const near = ALL_KEYS.filter(k => Math.abs(pfEV(role, st, k)) < 0.6);
+  const key = Math.random() < 0.6 && near.length ? weightedKey(near) : weightedKey(ALL_KEYS);
+  return { role, stack: st, key };
+}
+function withSeed(seed, fn) {
+  const orig = Math.random; let a = seed >>> 0;
+  Math.random = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  try { return fn(); } finally { Math.random = orig; }
+}
+const dayStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+// ===== Storage =====
+const STORE_KEY = "rangelab.v1";
+const TIP_HANDS = 15;
+function freshStats() {
+  return { pre: { n: 0, c: 0 }, eq: { n: 0, c: 0 }, odds: { n: 0, c: 0 },
+    pos: Object.fromEntries(POSITIONS.map(p => [p, { n: 0, c: 0 }])),
+    vs: Object.fromEntries(VS_SPOTS.map(x => [x.id, { n: 0, c: 0 }])),
+    pf: Object.fromEntries(PF_STACKS.map(x => [x, { n: 0, c: 0 }])), miss: {} };
+}
+function freshState() {
+  return { mode: "rfi", positions: POSITIONS.slice(), vsSpots: VS_SPOTS.map(x => x.id), chartMode: "rfi", chartPos: "BTN", chartVs: "BB_vs_BTN",
+    welcomed: false, tips: true, tipCount: 0, vsTips: true, vsTipCount: 0, pfTips: true, pfTipCount: 0,
+    pfRoles: ["push", "call"], pfStacks: PF_STACKS.slice(), chartPf: "push", chartStack: 10,
+    buildMode: "rfi", buildPos: "BTN", buildVs: "BB_vs_BTN", buildBest: {}, mathMode: "eq",
+    daily: { last: "", streak: 0, best: 0 }, stats: freshStats() };
+}
+let S = freshState();
+try {
+  const raw = localStorage.getItem(STORE_KEY);
+  if (raw) {
+    const d = JSON.parse(raw); S = Object.assign(freshState(), d);
+    S.stats = Object.assign(freshStats(), d.stats || {});
+    S.stats.vs = Object.assign(freshStats().vs, S.stats.vs || {});
+    S.stats.pos = Object.assign(freshStats().pos, S.stats.pos || {});
+    S.stats.pf = Object.assign(freshStats().pf, S.stats.pf || {});
+  }
+} catch (e) {}
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
+function bump(b, ok) { b.n++; if (ok) b.c++; }
+
+const $ = s => document.querySelector(s);
+const SUIT_CH = ["♠", "♥", "♦", "♣"], SUIT_CLS = ["sp", "he", "di", "cl"];
+function cardHTML(c) {
+  const r = RANKS[c >> 2], s = c & 3;
+  return `<div class="card ${SUIT_CLS[s]}"><span class="cr">${r === "T" ? "10" : r}</span><span class="cs">${SUIT_CH[s]}</span></div>`;
+}
+const T = (id, label) => `<button class="term" data-t="${id}">${label || id}</button>`;
+
+// ===== Plain words =====
+const RANK_NAME = { A: "Ace", K: "King", Q: "Queen", J: "Jack", T: "Ten", 9: "Nine", 8: "Eight", 7: "Seven", 6: "Six", 5: "Five", 4: "Four", 3: "Three", 2: "Two" };
+const RANK_PLURAL = { A: "Aces", K: "Kings", Q: "Queens", J: "Jacks", T: "Tens", 9: "Nines", 8: "Eights", 7: "Sevens", 6: "Sixes", 5: "Fives", 4: "Fours", 3: "Threes", 2: "Twos" };
+function handWords(key) {
+  if (key.length === 2) return `a pair of ${RANK_PLURAL[key[0]]}`;
+  return `${RANK_NAME[key[0]]} and ${RANK_NAME[key[1]]}, ${key[2] === "s" ? "same suit" : "different suits"}`;
+}
+const SEAT_NAME = { UTG: "first seat (UTG)", HJ: "Hijack (HJ)", CO: "Cutoff (CO)", BTN: "Button (BTN)", SB: "Small Blind (SB)", BB: "Big Blind (BB)" };
+const SEAT_TIP = {
+  UTG: "first to act. 5 players after you, so play only strong hands.",
+  HJ: "4 players after you. Still play fairly tight.",
+  CO: "3 players after you. You can open more hands.",
+  BTN: "the dealer seat. You act last after the flop. Open the most hands here.",
+  SB: "you already put in 0.5bb. After the flop you act first, which is a disadvantage.",
+  BB: "you already put in 1bb, so calling is cheap."
+};
+const VS_REASON = {
+  BTN_vs_UTG: "UTG plays only strong hands. Re-raise just your best ones. Call good hands, because you act last after the flop.",
+  BTN_vs_CO: "You act last after the flop, so calling is good with pairs and connected same-suit cards.",
+  SB_vs_BTN: "You’ll act first after the flop, and the Big Blind can still raise behind you. So don’t call here: re-raise or fold.",
+  BB_vs_UTG: "Calling is cheap, but UTG plays only strong hands. Defend only good hands.",
+  BB_vs_BTN: "A call costs only 1.5bb more, and the Button raises with many weak hands. So you defend a lot."
+};
+const spotLabel = id => id.replace("_vs_", " vs ");
+
+// ===== Word list =====
+const GLOSSARY = [
+  ["Seats", null],
+  ["UTG", "“Under the Gun.” First to act before the flop. Play your tightest here."],
+  ["HJ", "Hijack. The second seat to act."],
+  ["CO", "Cutoff. The seat just before the Button."],
+  ["BTN", "Button, the dealer seat. Acts last after the flop. The best seat."],
+  ["SB", "Small Blind. Must put in 0.5bb before the cards come. Acts first after the flop."],
+  ["BB", "Big Blind. Must put in 1bb before the cards come. Acts last before the flop."],
+  ["Basics", null],
+  ["bb", "Big blind. The unit for bets and stacks. In a $1/$2 game, 1bb is $2."],
+  ["100bb", "Each player has 100 big blinds in chips. The normal online starting stack."],
+  ["6-max", "A table with up to six players."],
+  ["preflop", "The first round of betting, before any cards are on the table. Then come the flop (3 cards), turn (1 card) and river (1 card)."],
+  ["open", "Making the first raise when everyone before you folded."],
+  ["call", "Putting in the same amount as the bet, without raising."],
+  ["fold", "Giving up the hand. You lose only what you already put in."],
+  ["3-bet", "A re-raise before the flop, after someone already raised."],
+  ["limp", "Just calling the big blind when nobody raised. Good players almost never do this."],
+  ["position", "Acting after your opponent. You see what they do before you decide, which is a big edge."],
+  ["all-in", "Betting all your chips. Also called a push or a shove."],
+  ["push/fold", "With a short stack (about 20bb or less), the best play is often to go all-in or fold, with nothing in between."],
+  ["Nash", "A strategy pair where neither player can win more by changing their play. The short-stack charts here are exact Nash charts."],
+  ["EV", "Expected value: how much a play wins or loses on average, in bb. +0.4bb means the play earns 0.4bb more than the other option, on average."],
+  ["Hand names", null],
+  ["suited", "Same suit, marked with s. AKs is Ace and King of the same suit."],
+  ["offsuit", "Different suits, marked with o. AKo is Ace and King of different suits."],
+  ["T", "Ten. Written as T so every hand name stays short."],
+  ["combos", "How many exact card pairs make a hand. A pair has 6, a same-suit hand 4, a different-suit hand 12."],
+  ["Strategy", null],
+  ["GTO", "“Game Theory Optimal.” A way of playing that opponents can’t take advantage of, worked out by computer programs."],
+  ["solver", "A program that works out the GTO play, such as TexasSolver."],
+  ["mixed", "A hand that’s close: strong players sometimes play it one way and sometimes the other. Both count as correct."],
+  ["Math", null],
+  ["equity", "Your chance to win if all the cards were dealt now."],
+  ["pot odds", "How much chance to win you need for a call to pay off. Call ÷ total pot after your call."],
+  ["outs", "Cards still in the deck that would make your hand."],
+  ["rule of 4 and 2", "Quick math: outs × 4 on the flop, outs × 2 on the turn, gives your rough chance to hit."]
+];
+function renderGlossary() {
+  $("#glossList").innerHTML = GLOSSARY.map(([t, d]) => d === null ? `<h3>${t}</h3>`
+    : `<div class="gterm" id="g-${t.replace(/\W/g, "_")}"><b>${t}</b><p>${d}</p></div>`).join("");
+}
+function openGlossary(term) {
+  const dlg = $("#gloss"); if (!dlg.open) dlg.showModal();
+  document.querySelectorAll(".gterm.hl").forEach(x => x.classList.remove("hl"));
+  const el = term && document.getElementById("g-" + term.replace(/\W/g, "_"));
+  if (el) { el.classList.add("hl"); el.scrollIntoView({ block: "center" }); }
+}
+document.addEventListener("click", e => { const t = e.target.closest(".term"); if (t) { e.preventDefault(); openGlossary(t.dataset.t); } });
+$("#helpBtn").onclick = () => openGlossary();
+$("#glossClose").onclick = () => $("#gloss").close();
+$("#startBtn").onclick = () => { S.welcomed = true; save(); $("#welcome").close(); };
+
+// ===== Trainer =====
+let spot = null, answered = false, handNo = 0, session = { n: 0, c: 0 };
+const reviewQ = [];
+const isVs = () => S.mode === "vs";
+const TIPK = { rfi: ["tips", "tipCount"], vs: ["vsTips", "vsTipCount"], pf: ["pfTips", "pfTipCount"] };
+const tipsOn = () => S[TIPK[S.mode][0]];
+function renderTop() {
+  $("#scorePill").innerHTML = session.n ? `<b>${session.c}</b>/${session.n} right` : "0 hands";
+  $("#tipsBtn").setAttribute("aria-pressed", tipsOn());
+  document.querySelectorAll("#modeSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.mode));
+  const chip = (group, val, label, on) => `<button class="chip ${on ? "on" : ""}" data-g="${group}" data-p="${val}" aria-pressed="${on}">${label}</button>`;
+  let h = `<span>Practice:</span>`;
+  if (S.mode === "pf") {
+    h += chip("pfRoles", "push", "SB all-in", S.pfRoles.includes("push")) + chip("pfRoles", "call", "BB call", S.pfRoles.includes("call"));
+    h += PF_STACKS.map(x => chip("pfStacks", x, x + "bb", S.pfStacks.includes(x))).join("");
+  } else if (isVs()) h += VS_SPOTS.map(x => chip("vsSpots", x.id, spotLabel(x.id), S.vsSpots.includes(x.id))).join("");
+  else h += POSITIONS.map(p => chip("positions", p, p, S.positions.includes(p))).join("");
+  $("#filter").innerHTML = h;
+  renderDailyCard();
+}
+$("#filter").addEventListener("click", e => {
+  const b = e.target.closest("[data-g]"); if (!b) return;
+  const key = b.dataset.g, p = key === "pfStacks" ? +b.dataset.p : b.dataset.p;
+  if (S[key].includes(p)) { if (S[key].length > 1) S[key] = S[key].filter(x => x !== p); } else S[key].push(p);
+  save(); renderTop();
+});
+$("#modeSeg").addEventListener("click", e => {
+  const b = e.target.closest("[data-m]"); if (!b || b.dataset.m === S.mode) return;
+  S.mode = b.dataset.m; save(); renderTop(); nextSpot();
+});
+$("#tipsBtn").onclick = () => {
+  const [a, b] = TIPK[S.mode]; S[a] = !S[a]; S[b] = 0;
+  save(); renderTop(); renderTip();
+};
+
+// seat slots, % of the table box; slot 0 is always you (bottom), then clockwise
+const SLOTS = [[50, 90], [9, 69], [9, 26], [50, 7], [91, 26], [91, 69]];
+const CENTER = [50, 46];
+const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+function renderTable() {
+  const hi = SEATS.indexOf(spot.pos), op = spot.vs ? VS[spot.vs].opener : spot.pf && spot.role === "call" ? "SB" : null;
+  const stack = spot.pf ? spot.stack : 100;
+  let html = `<div class="oval"></div>`, pot = 0;
+  SEATS.forEach((s, i) => {
+    const slot = SLOTS[(i - hi + 6) % 6];
+    const isHero = i === hi, isOp = s === op;
+    const state = isHero ? "hero" : isOp ? "opener" : i < hi ? "folded" : "";
+    const label = isHero ? "You" : isOp ? (spot.pf ? "All-in" : "Raised") : i < hi ? "Folded" : "";
+    html += `<div class="seat ${state}" style="left:${slot[0]}%;top:${slot[1]}%"><div class="disc"><b>${s}</b><small>${stack}bb</small></div><span class="st">${label}</span></div>`;
+    let bet = isOp ? (spot.pf ? stack : 2.5) : s === "SB" ? 0.5 : s === "BB" ? 1 : 0;
+    if (bet) {
+      pot += bet;
+      const p = lerp(slot, CENTER, 0.42);
+      html += `<div class="bet ${isOp ? "raise" : ""}" style="left:${p[0]}%;top:${p[1]}%"><i></i>${bet}</div>`;
+    }
+    if (s === "BTN") { const d = lerp(slot, CENTER, 0.3); html += `<div class="dealer" style="left:${d[0] + (slot[0] < 50 ? 6 : -6)}%;top:${d[1] - 5}%">D</div>`; }
+  });
+  html += `<div class="pot">Pot<b>${pot}bb</b></div>`;
+  html += `<div class="herocards">${spot.cards.map(cardHTML).join("")}</div>`;
+  $("#table").innerHTML = html;
+}
+function renderTip() {
+  const box = $("#tip");
+  if (!tipsOn() || !spot || answered) { box.hidden = true; return; }
+  box.hidden = false;
+  let h = `<p><b>${spot.pos}</b>: ${SEAT_TIP[spot.pos]}</p><p><b>${spot.key}</b>: ${handWords(spot.key)}.</p>`;
+  if (spot.vs) h += `<p>${T("call", "Call")} = match the raise. ${T("3-bet")} = raise again.</p>`;
+  if (spot.pf) h = `<p><b>Short stack</b>: you have only ${spot.stack}bb. With so few chips, the best play is ${T("all-in")} or fold.</p><p><b>${spot.key}</b>: ${handWords(spot.key)}.</p>`
+    + (spot.role === "call" ? `<p>The Small Blind went all-in. Calling risks your whole stack.</p>` : "");
+  box.innerHTML = h;
+}
+function renderActions() {
+  let h;
+  if (spot.pf) {
+    h = spot.role === "push"
+      ? `<button class="act fold" data-a="F">Fold</button><button class="act raise" data-a="A">All-in<small>${spot.stack}bb</small></button>`
+      : `<button class="act fold" data-a="F">Fold</button><button class="act call" data-a="A">Call<small>${spot.stack - 1}bb more</small></button>`;
+    $("#keysHint").textContent = spot.role === "push" ? "Keys: F fold, A all-in" : "Keys: F fold, C call";
+  } else if (spot.vs) {
+    const sp = VS[spot.vs], cost = sp.hero === "BB" ? 1.5 : sp.hero === "SB" ? 2 : 2.5;
+    h = `<button class="act fold" data-a="F">Fold</button><button class="act call" data-a="C">Call<small>${cost}bb more</small></button><button class="act raise" data-a="3">3-bet<small>to ${sp.threeTo}bb</small></button>`;
+    $("#keysHint").textContent = "Keys: F fold, C call, R 3-bet";
+  } else {
+    h = `<button class="act fold" data-a="F">Fold</button><button class="act raise" data-a="R">Raise<small>to ${spot.pos === "SB" ? 3 : 2.5}bb</small></button>`;
+    $("#keysHint").textContent = "Keys: F fold, R raise";
+  }
+  $("#actions").className = "actions" + (spot.vs && !spot.pf ? " three" : "");
+  $("#actions").innerHTML = h;
+}
+$("#actions").addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) answer(b.dataset.a); });
+
+function makeSpot(mode) {
+  if (mode === "vs") { const v = sampleVs(S.vsSpots); return { vs: v.id, pos: VS[v.id].hero, key: v.key }; }
+  if (mode === "pf") { const p = samplePf(S.pfRoles, S.pfStacks); return { pf: true, role: p.role, stack: p.stack, pos: p.role === "push" ? "SB" : "BB", key: p.key }; }
+  return sampleSpot(S.positions);
+}
+function dailySpot() {
+  const seed = +dayStr().replace(/-/g, "");
+  return withSeed(seed, () => {
+    const t = Math.random();
+    let sp;
+    if (t < 0.4) sp = sampleSpot(POSITIONS);
+    else if (t < 0.75) { const v = sampleVs(VS_SPOTS.map(x => x.id)); sp = { vs: v.id, pos: VS[v.id].hero, key: v.key }; }
+    else { const p = samplePf(["push", "call"], PF_STACKS); sp = { pf: true, role: p.role, stack: p.stack, pos: p.role === "push" ? "SB" : "BB", key: p.key }; }
+    sp.cards = cardsForKey(sp.key); sp.daily = true; return sp;
+  });
+}
+function renderDailyCard() {
+  const done = S.daily.last === dayStr(), c = $("#dailyCard");
+  c.className = "daily" + (done ? " done" : "");
+  c.innerHTML = `<span class="dicon">${done ? "✓" : "★"}</span><span><b>Today’s hand</b><small>${S.daily.streak ? `Streak: ${S.daily.streak} day${S.daily.streak > 1 ? "s" : ""}` : "One hand a day builds a streak"}</small></span><span class="go">${done ? "Done" : "Play"}</span>`;
+}
+$("#dailyCard").onclick = () => { if (location.hash !== "#train" && location.hash !== "") location.hash = "#train"; showSpot(dailySpot(), "Today’s hand"); };
+function nextSpot() {
+  handNo++;
+  if (tipsOn()) {
+    const [a, b] = TIPK[S.mode];
+    S[b]++; if (S[b] > TIP_HANDS) S[a] = false;
+    save();
+  }
+  const fits = q => S.mode === "vs" ? q.vs && S.vsSpots.includes(q.vs) : S.mode === "pf" ? q.pf && S.pfRoles.includes(q.role) && S.pfStacks.includes(q.stack) : !q.vs && !q.pf && S.positions.includes(q.pos);
+  const di = reviewQ.findIndex(q => q.due <= handNo && fits(q));
+  if (di >= 0) { const q = reviewQ.splice(di, 1)[0]; const sp = Object.assign({}, q); sp.cards = cardsForKey(sp.key); showSpot(sp, "Second try at a past mistake"); return; }
+  const sp = makeSpot(S.mode); sp.cards = cardsForKey(sp.key); showSpot(sp, "");
+}
+function showSpot(sp, tag) {
+  spot = sp; answered = false;
+  renderTop(); renderTable();
+  $("#reviewTag").hidden = !tag; $("#reviewTag").textContent = tag;
+  $("#situation").textContent = spot.pf
+    ? (spot.role === "push" ? `You have ${spot.stack}bb. Everyone folded to you.` : `The SB went all-in for ${spot.stack}bb.`)
+    : spot.vs ? `${VS[spot.vs].opener} raised to 2.5bb. Your turn.` : SEATS.indexOf(spot.pos) === 0 ? "You’re first. What do you do?" : "Everyone folded to you.";
+  renderTip(); renderActions();
+  $("#result").hidden = true; $("#actionsWrap").hidden = false;
+}
+
+function stratRows(rows, chosen) {
+  return rows.map(([id, name, color, share]) => {
+    const word = share === 1 ? "Always" : share === 0 ? "Never" : "Sometimes";
+    return `<div class="srow ${id === chosen ? "you" : ""}"><span>${name}</span><div class="sbar"><i style="width:${share * 100}%;background:var(${color})"></i></div><em>${word}</em></div>`;
+  }).join("");
+}
+function answer(choice) {
+  if (answered) return; answered = true;
+  const vs = spot.vs;
+  let allowed, rows, best, reason, evText = "";
+  if (spot.pf) {
+    const ev = pfEV(spot.role, spot.stack, spot.key), act = spot.role === "push" ? "All-in" : "Call";
+    allowed = Math.abs(ev) < PF_CLOSE ? ["A", "F"] : ev > 0 ? ["A"] : ["F"];
+    const on = ev > 0 ? 1 : 0, mix = allowed.length > 1;
+    rows = [["A", act, spot.role === "push" ? "--raise" : "--call", mix ? 0.5 : on], ["F", "Fold", "--fold", mix ? 0.5 : 1 - on]];
+    best = mix ? `${act} or fold` : ev > 0 ? act : "Fold";
+    const pctR = Math.round(pfPct(spot.role, spot.stack));
+    reason = spot.role === "push"
+      ? `With ${spot.stack}bb in the Small Blind, the math says go all-in with about ${pctR}% of hands.`
+      : `With ${spot.stack}bb in the Big Blind, the math says call an all-in with about ${pctR}% of hands.`;
+    const diff = Math.abs(ev).toFixed(2);
+    evText = mix ? `Both plays win about the same: the difference is only ${diff}bb.`
+      : `${ev > 0 ? act : "Folding"} earns <span class="pos">${diff}bb more</span> than ${ev > 0 ? "folding" : act.toLowerCase() === "all-in" ? "going all-in" : "calling"}, on average.`;
+  } else if (vs) {
+    const a = vsAction(vs, spot.key);
+    allowed = a.split("");
+    const share = x => a.includes(x) ? 1 / a.length : 0;
+    rows = [["3", "3-bet", "--raise", share("3")], ["C", "Call", "--call", share("C")], ["F", "Fold", "--fold", share("F")]];
+    best = allowed.map(x => ({ "3": "3-bet", C: "Call", F: "Fold" })[x]).join(" or ");
+    reason = VS_REASON[vs];
+  } else {
+    const a = actionOf(spot.pos, spot.key);
+    allowed = a === "M" ? ["R", "F"] : [a];
+    const r = a === "R" ? 1 : a === "M" ? 0.5 : 0;
+    rows = [["R", "Raise", "--raise", r], ["F", "Fold", "--fold", 1 - r]];
+    best = a === "R" ? "Raise" : a === "F" ? "Fold" : "Raise or fold";
+    const pct = Math.round(rangeStats(spot.pos).pct);
+    reason = (a === "R" ? `${spot.key} is strong enough to open from the ${SEAT_NAME[spot.pos]}.`
+      : a === "F" ? `${spot.key} is too weak to open from the ${SEAT_NAME[spot.pos]}.`
+      : `${spot.key} is a close call from the ${SEAT_NAME[spot.pos]}. Good players raise it sometimes and fold it sometimes.`)
+      + ` From ${spot.pos} you open about ${pct}% of hands.`;
+  }
+  const ok = allowed.includes(choice);
+  bump(S.stats.pre, ok); bump(spot.pf ? S.stats.pf[spot.stack] : vs ? S.stats.vs[vs] : S.stats.pos[spot.pos], ok); bump(session, ok);
+  if (!ok) {
+    const mk = (spot.pf ? `PF${spot.role}${spot.stack}` : vs || spot.pos) + "|" + spot.key; S.stats.miss[mk] = (S.stats.miss[mk] || 0) + 1;
+    const q = { pos: spot.pos, vs, pf: spot.pf, role: spot.role, stack: spot.stack, key: spot.key, due: handNo + 4 };
+    reviewQ.push(q);
+  }
+  if (spot.daily && S.daily.last !== dayStr()) {
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    S.daily.streak = S.daily.last === dayStr(y) ? S.daily.streak + 1 : 1;
+    S.daily.best = Math.max(S.daily.best, S.daily.streak); S.daily.last = dayStr();
+  }
+  save();
+  if (!ok && spot.pf) evText = `You gave up about ${Math.abs(pfEV(spot.role, spot.stack, spot.key)).toFixed(2)}bb. ` + evText.replace('class="pos"', 'class="neg"');
+  $("#evline").hidden = !evText; $("#evline").innerHTML = evText;
+  $("#result").className = "result " + (ok ? "good" : "bad");
+  $("#vIcon").textContent = ok ? "✓" : "✕";
+  $("#vTitle").textContent = ok ? "Correct" : "Not the best play";
+  $("#vSub").textContent = allowed.length > 1 ? `${best}. Both are fine here.` : `Best play: ${best}`;
+  $("#reason").textContent = reason + (ok ? "" : " You’ll see this hand again soon.");
+  $("#strat").innerHTML = stratRows(rows, choice === "R" && vs ? "3" : choice);
+  $("#fbChart").innerHTML = spot.pf ? pfGridHTML(spot.role, spot.stack, spot.key) + legendHTML("pf", spot.role) : gridHTML(spot.pos, spot.key, vs) + legendHTML(vs ? "vs" : "rfi");
+  const showNow = !!spot.daily;
+  $("#fbChart").hidden = !showNow; $("#chartToggle").textContent = showNow ? "Hide the chart" : "Show the chart for this spot";
+  $("#actionsWrap").hidden = true; $("#tip").hidden = true; $("#result").hidden = false;
+  renderTop();
+  $("#nextBtn").focus({ preventScroll: true });
+  $("#result").scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+$("#chartToggle").onclick = () => {
+  const h = !$("#fbChart").hidden; $("#fbChart").hidden = h;
+  $("#chartToggle").textContent = h ? "Show the chart for this spot" : "Hide the chart";
+};
+$("#nextBtn").onclick = () => { nextSpot(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+
+function gridHTML(pos, mark, vs) {
+  let h = '<div class="grid" role="img" aria-label="Chart of all starting hands">';
+  for (let r = 0; r < 13; r++) for (let c = 0; c < 13; c++) {
+    const k = cellKey(r, c), cls = vs ? "v" + vsAction(vs, k) : actionOf(pos, k);
+    h += `<div class="cell ${cls}${k === mark ? " mark" : ""}">${k}</div>`;
+  }
+  return h + "</div>";
+}
+function pfGridHTML(role, st, mark) {
+  let h = '<div class="grid" role="img" aria-label="Short-stack chart">';
+  for (let r = 0; r < 13; r++) for (let c = 0; c < 13; c++) {
+    const k = cellKey(r, c), ev = pfEV(role, st, k);
+    const cls = Math.abs(ev) < PF_CLOSE ? "pM" : ev > 0 ? "pR" : "F";
+    h += `<div class="cell ${cls}${k === mark ? " mark" : ""}">${k}</div>`;
+  }
+  return h + "</div>";
+}
+function legendHTML(kind, role) {
+  const either = `<span><i class="lg-m"></i>Two colors = either</span>`;
+  return `<div class="legend">` + (kind === "vs"
+    ? `<span><i class="lg-r"></i>3-bet</span><span><i class="lg-c"></i>Call</span><span><i class="lg-f"></i>Fold</span>${either}`
+    : kind === "pf" ? `<span><i class="lg-r"></i>${role === "push" ? "All-in" : "Call"}</span><span><i class="lg-f"></i>Fold</span>${either}`
+    : `<span><i class="lg-r"></i>Raise</span><span><i class="lg-f"></i>Fold</span>${either}`) + `</div>`;
+}
+
+// ===== Math tab =====
+function renderMath() {
+  document.querySelectorAll("#mathSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.mathMode));
+  const eq = S.mathMode === "eq";
+  $("#mathEq").hidden = !eq; $("#mathOdds").hidden = eq;
+  $("#mathTitle").textContent = eq ? "Who wins?" : "Pot odds and outs";
+  $("#mathSub").textContent = eq ? "Both players go all-in now. Guess how often your hand wins." : "The numbers that tell you when a call is worth it.";
+}
+$("#mathSeg").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; S.mathMode = b.dataset.m; save(); renderMath(); });
+
+// ===== Who wins =====
+let eqSpot = null, eqDone = false;
+const EQ_POOL = ALL_KEYS.filter(k => actionOf("BTN", k) !== "F");
+function newEquity() {
+  let h1, h2;
+  do { h1 = cardsForKey(EQ_POOL[Math.floor(Math.random() * EQ_POOL.length)]); h2 = cardsForKey(EQ_POOL[Math.floor(Math.random() * EQ_POOL.length)]); }
+  while (new Set([...h1, ...h2]).size < 4);
+  eqSpot = { h1, h2 }; eqDone = false;
+  $("#eqHero").innerHTML = h1.map(cardHTML).join(""); $("#eqVil").innerHTML = h2.map(cardHTML).join("");
+  $("#eqSlider").value = 50; $("#eqVal").textContent = "50%"; $("#eqSlider").disabled = false;
+  $("#eqResult").hidden = true; $("#eqCheck").hidden = false;
+}
+$("#eqSlider").oninput = e => $("#eqVal").textContent = e.target.value + "%";
+$("#eqCheck").onclick = () => {
+  if (eqDone) return; eqDone = true;
+  const guess = +$("#eqSlider").value, real = equity(eqSpot.h1, eqSpot.h2, 12000), diff = Math.abs(real - guess);
+  const ok = diff <= 4; bump(S.stats.eq, ok); save();
+  $("#eqSlider").disabled = true;
+  $("#eqResult").className = "result " + (ok ? "good" : diff <= 8 ? "close" : "bad");
+  $("#eqIcon").textContent = ok ? "✓" : diff <= 8 ? "≈" : "✕";
+  $("#eqTitle").textContent = `You win ${Math.round(real)}% of the time`;
+  $("#eqSub").textContent = ok ? `Your guess: ${guess}%. Spot on.` : `Your guess: ${guess}%. Off by ${Math.round(diff)}.`;
+  $("#eqBar").style.width = real + "%"; $("#eqMark").style.left = guess + "%";
+  $("#eqCheck").hidden = true; $("#eqResult").hidden = false; $("#eqNext").focus({ preventScroll: true });
+};
+$("#eqNext").onclick = newEquity;
+
+// ===== Quick math =====
+let oq = null, oDone = false;
+const OUT_NAME = { 4: "an inside straight draw", 8: "an open straight draw", 9: "a flush draw", 12: "a flush draw and an overcard", 15: "a flush draw and an inside straight draw" };
+function newOdds() {
+  oq = oddsQuestion(); oDone = false;
+  $("#oQ").innerHTML = oq.type === "pot"
+    ? `Pot: <b>${oq.pot}bb</b><br>Opponent bets: <b>${oq.bet}bb</b><br>How often must you win for a call to pay off?`
+    : `You have ${OUT_NAME[oq.outs]}: <b>${oq.outs} ${T("outs")}</b>.<br>${oq.flop ? "Two cards to come." : "One card to come."}<br>What’s your chance to hit?`;
+  $("#oOpts").innerHTML = oq.options.map(o => `<button class="opt" data-v="${o}">${o}%</button>`).join("");
+  $("#oResult").hidden = true;
+}
+$("#oOpts").addEventListener("click", e => {
+  const b = e.target.closest("[data-v]"); if (!b || oDone) return; oDone = true;
+  const ok = +b.dataset.v === oq.answer; bump(S.stats.odds, ok); save();
+  [...$("#oOpts").children].forEach(x => { if (+x.dataset.v === oq.answer) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); x.disabled = true; });
+  $("#oResult").className = "result " + (ok ? "good" : "bad");
+  $("#oIcon").textContent = ok ? "✓" : "✕";
+  $("#oTitle").textContent = ok ? "Correct" : `It’s ${oq.answer}%`;
+  if (oq.type === "pot") {
+    const total = Math.round((oq.pot + oq.bet * 2) * 10) / 10;
+    $("#oSub").textContent = "How to work it out:";
+    $("#oWhy").innerHTML = `Your call ÷ the pot after you call.<br>${oq.bet} ÷ (${oq.pot} + ${oq.bet} + ${oq.bet}) = ${oq.bet} ÷ ${total} ≈ ${oq.answer}%.<br>If you win more often than that, call.`;
+  } else {
+    $("#oSub").textContent = "Quick way to work it out:";
+    $("#oWhy").innerHTML = `${oq.outs} outs × ${oq.flop ? 4 : 2} = ${oq.rule}%. The exact number is ${oq.answer}%. Close enough at the table.`;
+  }
+  $("#oResult").hidden = false; $("#oNext").focus({ preventScroll: true });
+});
+$("#oNext").onclick = newOdds;
+
+// ===== Charts =====
+function renderCharts() {
+  document.querySelectorAll("#chartSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.chartMode));
+  if (S.chartMode === "pf") {
+    const c = (g, v, l, on) => `<button class="chip ${on ? "on" : ""}" data-g="${g}" data-p="${v}" aria-pressed="${on}">${l}</button>`;
+    $("#chartChips").innerHTML = c("chartPf", "push", "SB all-in", S.chartPf === "push") + c("chartPf", "call", "BB call", S.chartPf === "call")
+      + PF_STACKS.map(x => c("chartStack", x, x + "bb", S.chartStack === x)).join("");
+    $("#chartGrid").innerHTML = pfGridHTML(S.chartPf, S.chartStack);
+    $("#chartLegend").outerHTML = legendHTML("pf", S.chartPf).replace('<div class="legend">', '<div class="legend" id="chartLegend">');
+    $("#chartInfo").textContent = S.chartPf === "push"
+      ? `Small Blind with ${S.chartStack}bb, everyone folded: go all-in with about ${Math.round(pfPct("push", S.chartStack))}% of hands.`
+      : `Big Blind with ${S.chartStack}bb, facing the Small Blind’s all-in: call with about ${Math.round(pfPct("call", S.chartStack))}% of hands.`;
+    return;
+  }
+  const vs = S.chartMode === "vs";
+  const list = vs ? VS_SPOTS.map(x => x.id) : POSITIONS, cur = vs ? S.chartVs : S.chartPos;
+  $("#chartChips").innerHTML = list.map(p => `<button class="chip ${cur === p ? "on" : ""}" data-p="${p}" aria-pressed="${cur === p}">${vs ? spotLabel(p) : p}</button>`).join("");
+  $("#chartGrid").innerHTML = vs ? gridHTML(VS[cur].hero, null, cur) : gridHTML(cur);
+  $("#chartLegend").outerHTML = legendHTML(vs ? "vs" : "rfi").replace('<div class="legend">', '<div class="legend" id="chartLegend">');
+  if (vs) { const st = vsStats(cur); $("#chartInfo").textContent = `${VS_REASON[cur]} You 3-bet about ${Math.round(st.three)}% of hands and call about ${Math.round(st.call)}%.`; }
+  else { $("#chartInfo").textContent = `${cur}: ${SEAT_TIP[cur]} You open about ${Math.round(rangeStats(cur).pct)}% of hands.`; }
+}
+$("#chartChips").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (!b) return;
+  if (b.dataset.g === "chartPf") { S.chartPf = b.dataset.p; save(); renderCharts(); return; }
+  if (b.dataset.g === "chartStack") { S.chartStack = +b.dataset.p; save(); renderCharts(); return; }
+  if (S.chartMode === "vs") S.chartVs = b.dataset.p; else S.chartPos = b.dataset.p; save(); renderCharts(); });
+$("#chartSeg").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; S.chartMode = b.dataset.m; save(); renderCharts(); });
+
+// ===== Build the range =====
+let paint = {}, painting = false, checked = false, showingAnswer = false, brush = "R";
+const bId = () => S.buildMode === "vs" ? S.buildVs : S.buildPos;
+const bTruth = k => S.buildMode === "vs" ? vsAction(S.buildVs, k) : ({ R: "R", M: "RF", F: "F" })[actionOf(S.buildPos, k)];
+const bCls = a => S.buildMode === "vs" ? "v" + a : ({ R: "R", F: "F", RF: "M" })[a];
+function resetPaint() { paint = {}; ALL_KEYS.forEach(k => paint[k] = "F"); checked = false; showingAnswer = false; $("#buildResult").hidden = true; }
+function renderBuild() {
+  document.querySelectorAll("#buildSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.buildMode));
+  const vs = S.buildMode === "vs", cur = bId();
+  $("#buildChips").innerHTML = `<span>Spot:</span>` + (vs ? VS_SPOTS.map(x => x.id) : POSITIONS).map(p =>
+    `<button class="chip ${cur === p ? "on" : ""}" data-p="${p}" aria-pressed="${cur === p}">${vs ? spotLabel(p) : p}</button>`).join("");
+  const bs = vs ? [["3", "3-bet", "r"], ["C", "Call", "c"], ["F", "Fold", "f"]] : [["R", "Raise", "r"], ["F", "Fold", "f"]];
+  if (!bs.some(b => b[0] === brush)) brush = bs[0][0];
+  $("#brushes").innerHTML = `<span class="note" style="margin:0">Brush:</span>` + bs.map(([a, l, c]) => `<button class="brush ${c}" data-b="${a}" aria-pressed="${brush === a}">${l}</button>`).join("");
+  drawBuildGrid();
+  $("#buildLegend").innerHTML = legendHTML(vs ? "vs" : "rfi");
+}
+function drawBuildGrid() {
+  let h = `<div class="grid paint" id="paintGrid" aria-label="Tap or drag to paint hands">`;
+  ALL_KEYS.forEach(k => {
+    const truth = bTruth(k);
+    const a = showingAnswer ? truth : paint[k];
+    const cls = showingAnswer ? bCls(truth) : S.buildMode === "vs" ? "v" + a : a;
+    const wrong = checked && !showingAnswer && !truth.includes(paint[k]);
+    h += `<div class="cell ${cls}${wrong ? " wrong" : ""}" data-k="${k}">${k}</div>`;
+  });
+  $("#buildGrid").innerHTML = h + "</div>";
+}
+function paintAt(x, y) {
+  const el = document.elementFromPoint(x, y), c = el && el.closest && el.closest("#paintGrid .cell");
+  if (!c || paint[c.dataset.k] === brush) return;
+  paint[c.dataset.k] = brush;
+  c.className = "cell " + (S.buildMode === "vs" ? "v" + brush : brush);
+}
+$("#buildGrid").addEventListener("pointerdown", e => {
+  if (!e.target.closest("#paintGrid")) return;
+  if (showingAnswer || checked) { checked = false; showingAnswer = false; $("#buildResult").hidden = true; drawBuildGrid(); }
+  painting = true; paintAt(e.clientX, e.clientY); e.preventDefault();
+});
+window.addEventListener("pointermove", e => { if (painting) paintAt(e.clientX, e.clientY); });
+window.addEventListener("pointerup", () => painting = false);
+window.addEventListener("pointercancel", () => painting = false);
+$("#brushes").addEventListener("click", e => { const b = e.target.closest("[data-b]"); if (!b) return; brush = b.dataset.b; renderBuild(); });
+$("#buildSeg").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b || b.dataset.m === S.buildMode) return; S.buildMode = b.dataset.m; save(); resetPaint(); renderBuild(); });
+$("#buildChips").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (!b) return;
+  if (S.buildMode === "vs") S.buildVs = b.dataset.p; else S.buildPos = b.dataset.p; save(); resetPaint(); renderBuild(); });
+$("#bClear").onclick = () => { resetPaint(); drawBuildGrid(); };
+$("#bCheck").onclick = () => {
+  let union = 0, right = 0, missing = 0, extra = 0, wrongAct = 0;
+  ALL_KEYS.forEach(k => {
+    const t = bTruth(k), p = paint[k], w = combosOf(k);
+    if (p === "F" && (t === "F" || t.includes("F"))) return; // folding a fold or a borderline hand: neutral
+    union += w;
+    if (t.includes(p)) right += w;
+    else if (p === "F") missing++; else if (t === "F") extra++; else wrongAct++;
+  });
+  const score = union ? Math.round(right / union * 100) : 0;
+  checked = true; showingAnswer = false; drawBuildGrid();
+  const id = bId(); S.buildBest[id] = Math.max(S.buildBest[id] || 0, score); save();
+  $("#buildResult").className = "result " + (score >= 85 ? "good" : score >= 65 ? "close" : "bad");
+  $("#bIcon").textContent = score >= 85 ? "✓" : score >= 65 ? "≈" : "✕";
+  $("#bTitle").textContent = `${score}% right`;
+  $("#bSub").textContent = `Best so far: ${S.buildBest[id]}%`;
+  const parts = [];
+  if (missing) parts.push(`${missing} hand${missing > 1 ? "s" : ""} you should play are missing`);
+  if (extra) parts.push(`${extra} hand${extra > 1 ? "s are" : " is"} too weak to play`);
+  if (wrongAct) parts.push(`${wrongAct} hand${wrongAct > 1 ? "s have" : " has"} the wrong action`);
+  $("#bWhy").textContent = parts.length ? parts.join(", ") + ". Wrong cells are striped." : "Perfect. Every hand is right.";
+  $("#bAnswer").textContent = "Show the right answer";
+  $("#buildResult").hidden = false;
+};
+$("#bAnswer").onclick = () => {
+  showingAnswer = !showingAnswer; drawBuildGrid();
+  $("#bAnswer").textContent = showingAnswer ? "Back to my range" : "Show the right answer";
+};
+
+// ===== Progress =====
+const pct = b => b.n ? Math.round(b.c / b.n * 100) : null;
+function bars(entries) {
+  return entries.map(([name, b]) => { const v = pct(b);
+    return `<div class="bar"><span>${name}</span><div class="track"><div class="fill" style="width:${v || 0}%"></div></div><b>${v === null ? "–" : v + "%"}</b></div>`; }).join("");
+}
+function renderStats() {
+  const st = S.stats;
+  const tile = (n, b) => `<div class="tile"><span>${n}</span><b>${pct(b) === null ? "–" : pct(b) + "%"}</b><small>${b.n} done</small></div>`;
+  $("#tiles").innerHTML = tile("Train", st.pre) + tile("Who wins", st.eq) + tile("Pot odds", st.odds)
+    + `<div class="tile"><span>Daily streak</span><b>${S.daily.streak}</b><small>best ${S.daily.best}</small></div>`;
+  $("#pfBars").innerHTML = bars(PF_STACKS.map(x => [x + "bb", st.pf[x]]));
+  const bb = Object.entries(S.buildBest);
+  $("#buildBars").innerHTML = bb.length ? bb.map(([id, v]) => `<div class="bar"><span>${id.includes("_vs_") ? spotLabel(id) : id}</span><div class="track"><div class="fill" style="width:${v}%"></div></div><b>${v}%</b></div>`).join("")
+    : `<p class="note" style="margin:0">Not tried yet. Go to Build.</p>`;
+  $("#posBars").innerHTML = bars(POSITIONS.map(p => [p, st.pos[p]]));
+  $("#vsBars").innerHTML = bars(VS_SPOTS.map(x => [spotLabel(x.id), st.vs[x.id]]));
+  const miss = Object.entries(st.miss).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  $("#missList").innerHTML = miss.length ? miss.map(([k, n]) => {
+    const [p, h] = k.split("|"), vs = p.includes("_vs_");
+    if (p.startsWith("PF")) {
+      const role = p.slice(2, 6), stk = +p.slice(6), ev = pfEV(role, stk, h);
+      return `<li><b>${h}</b> ${stk}bb ${role === "push" ? "SB" : "BB"} <span>best: ${Math.abs(ev) < PF_CLOSE ? "either" : ev > 0 ? (role === "push" ? "all-in" : "call") : "fold"}</span><em>${n}×</em></li>`;
+    }
+    const best = vs ? vsAction(p, h).split("").map(x => ({ "3": "3-bet", C: "call", F: "fold" })[x]).join(" or ") : ({ R: "raise", M: "raise or fold", F: "fold" })[actionOf(p, h)];
+    return `<li><b>${h}</b> ${vs ? spotLabel(p) : "from " + p} <span>best: ${best}</span><em>${n}×</em></li>`;
+  }).join("") : `<li class="empty">No mistakes yet. Go to Train to start.</li>`;
+}
+$("#resetBtn").onclick = () => { if (!confirm("Reset all progress?")) return; S.stats = freshStats(); save(); renderStats(); };
+
+// ===== Routing, keys, theme =====
+const VIEWS = ["train", "build", "math", "charts", "stats"];
+function route() {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "train";
+  document.querySelectorAll(".view").forEach(el => el.hidden = el.dataset.view !== v);
+  document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + v ? "page" : "false"));
+  if (v === "charts") renderCharts();
+  if (v === "build") renderBuild();
+  if (v === "math") renderMath();
+  if (v === "stats") renderStats();
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+window.addEventListener("hashchange", route);
+document.addEventListener("keydown", e => {
+  if ($("#gloss").open || $("#welcome").open || (location.hash.slice(1) || "train") !== "train") return;
+  const k = e.key.toLowerCase();
+  if (!answered) {
+    if (k === "f") answer("F");
+    else if (spot.pf) { if (k === "a" || k === "c" || k === "r") answer("A"); }
+    else if (k === "r") answer(spot.vs ? "3" : "R");
+    else if (k === "c" && spot.vs) answer("C");
+  } else if (e.key === " " || e.key === "Enter") { e.preventDefault(); nextSpot(); }
+});
+$("#themeBtn").onclick = () => {
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = dark ? "light" : "dark";
+};
+
+renderGlossary(); resetPaint(); nextSpot(); newEquity(); newOdds(); route();
+if (!S.welcomed) $("#welcome").showModal();
+
+</script>
+</body>
+</html>

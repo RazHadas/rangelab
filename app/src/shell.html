@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RangeLab – Poker Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1f5; --surface:#ffffff; --surface2:#f5f7fa; --ink:#18202e; --muted:#5e6878; --line:#d6dce5;
+  --felt1:#1c6b5f; --felt2:#0f4a42; --rail:#3b2a22; --felt-ink:#e9f4f0; --felt-muted:#9cc3ba;
+  --seat:#ffffff; --seat-ink:#18202e;
+  --raise:#d23a43; --call:#25945a; --fold:#5b7798; --on-color:#ffffff;
+  --fold-cell:#dfe5ec; --fold-cell-ink:#6d7a8b;
+  --good:#1f8a50; --bad:#d23a43; --close:#b97a12; --accent:#e0a526; --accent-ink:#18202e;
+  --card-bg:#ffffff; --card-line:#c9cfd8; --s-sp:#18202e; --s-he:#d23a43; --s-di:#2f6fb5; --s-cl:#1f8a50;
+  --focus:#2f6fb5; --shadow:0 2px 10px rgba(20,30,50,.10);
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161d; --surface:#1c222c; --surface2:#232a36; --ink:#eaeef4; --muted:#9aa4b3; --line:#2f3745;
+    --felt1:#17594f; --felt2:#0b3530; --rail:#2a1f1a; --felt-ink:#e4f1ec; --felt-muted:#86ada4;
+    --seat:#283040; --seat-ink:#eaeef4;
+    --raise:#e5525b; --call:#36ad6c; --fold:#6f8db1; --on-color:#ffffff;
+    --fold-cell:#2a3342; --fold-cell-ink:#8592a5;
+    --good:#45b778; --bad:#e5525b; --close:#e3a83a; --accent:#e9b23c; --accent-ink:#12161d;
+    --card-bg:#f6f7f9; --card-line:#3a4352; --focus:#80b2ec; --shadow:0 2px 12px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161d; --surface:#1c222c; --surface2:#232a36; --ink:#eaeef4; --muted:#9aa4b3; --line:#2f3745;
+  --felt1:#17594f; --felt2:#0b3530; --rail:#2a1f1a; --felt-ink:#e4f1ec; --felt-muted:#86ada4;
+  --seat:#283040; --seat-ink:#eaeef4;
+  --raise:#e5525b; --call:#36ad6c; --fold:#6f8db1; --on-color:#ffffff;
+  --fold-cell:#2a3342; --fold-cell-ink:#8592a5;
+  --good:#45b778; --bad:#e5525b; --close:#e3a83a; --accent:#e9b23c; --accent-ink:#12161d;
+  --card-bg:#f6f7f9; --card-line:#3a4352; --focus:#80b2ec; --shadow:0 2px 12px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding-bottom:84px;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2,h3{margin:0}
+.cond{font-family:"Barlow Condensed","Barlow",system-ui,sans-serif;font-weight:700}
+[hidden]{display:none!important}
+.seg button{font-size:15px}
+.daily{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;box-shadow:var(--shadow)}
+.daily .dicon{width:38px;height:38px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:19px;flex:none}
+.daily b{display:block;font-size:16px}
+.daily small{color:var(--muted);font-size:14px}
+.daily .go{margin-inline-start:auto;font-weight:700;color:var(--raise);white-space:nowrap}
+.daily.done .dicon{background:var(--good);color:var(--on-color)}
+.daily.done .go{color:var(--good)}
+.evline{margin-top:10px;font-weight:600}
+.evline .pos{color:var(--good)}.evline .neg{color:var(--bad)}
+.cell.pR{background:var(--raise)}
+.cell.pM{background:linear-gradient(135deg,var(--raise) 50%,var(--fold-cell) 50%);color:var(--ink)}
+.grid.paint{touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+.cell.wrong{outline:2.5px solid var(--ink);outline-offset:-2px;position:relative;z-index:1}
+.cell.wrong::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent 0 3px,rgba(0,0,0,.28) 3px 5px);border-radius:3px}
+.brushes{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.brush{border:2px solid transparent;border-radius:12px;padding:8px 14px;font-weight:700;color:var(--on-color)}
+.brush.r{background:var(--raise)}.brush.c{background:var(--call)}.brush.f{background:var(--fold)}
+.brush[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
+.brushes .spacer{margin-inline-start:auto}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btnrow .next,.btnrow .primary{margin-top:12px}
+.sec2{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.score{font-family:"Barlow Condensed",sans-serif;font-size:44px;line-height:1}
+
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.top h1{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:24px;letter-spacing:.3px;margin-inline-end:auto}
+.top h1 span{color:var(--raise)}
+.pill{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:600;font-size:15px;white-space:nowrap}
+.pill b{color:var(--good)}
+.iconbtn{background:var(--surface);border:1px solid var(--line);border-radius:999px;width:38px;height:38px;display:grid;place-items:center;font-size:17px;font-weight:700;flex:none}
+.iconbtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
+
+/* segmented + filter */
+.seg{display:grid;grid-template-columns:repeat(var(--n,2),1fr);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;background:none;border-radius:10px;padding:10px 6px;font-weight:700;font-size:16px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.filter{display:flex;align-items:center;gap:6px;overflow-x:auto;margin:10px -14px 0;padding:2px 14px;scrollbar-width:none}
+.filter::-webkit-scrollbar{display:none}
+.filter>span{color:var(--muted);font-size:14px;flex:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-weight:600;font-size:14px;color:var(--muted)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+
+/* table */
+.table{position:relative;width:100%;max-width:440px;aspect-ratio:1/0.9;margin:24px auto 22px}
+.oval{position:absolute;inset:13% 13% 15%;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,var(--felt1),var(--felt2));border:9px solid var(--rail);box-shadow:var(--shadow),inset 0 0 30px rgba(0,0,0,.35)}
+.pot{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);color:var(--felt-ink);text-align:center;font-weight:600;font-size:14px;line-height:1.2}
+.pot b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:22px}
+.seat{position:absolute;transform:translate(-50%,-50%);text-align:center;width:66px}
+.disc{width:50px;height:50px;border-radius:50%;margin:0 auto;background:var(--seat);color:var(--seat-ink);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;box-shadow:var(--shadow)}
+.disc b{font-family:"Barlow Condensed",sans-serif;font-size:16px}
+.disc small{font-size:10.5px;color:var(--muted)}
+.seat .st{display:block;font-size:12px;font-weight:600;margin-top:2px;color:var(--muted);min-height:16px}
+.seat.folded .disc{opacity:.38}
+.seat.opener .disc{border-color:var(--raise)}
+.seat.opener .st{color:var(--raise)}
+.seat.hero .disc{border-color:var(--accent);border-width:3px}
+.seat.hero .st{color:var(--ink)}
+.bet{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;font-weight:700;font-size:13px;color:var(--felt-ink);white-space:nowrap}
+.bet i{width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px dashed rgba(255,255,255,.75);display:inline-block}
+.bet.raise i{background:var(--raise)}
+.dealer{position:absolute;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;background:#fff;color:#18202e;font-size:11px;font-weight:800;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.herocards{position:absolute;left:50%;top:66%;transform:translate(-50%,-50%);display:flex;gap:6px}
+.card{width:54px;height:76px;background:var(--card-bg);border:1px solid var(--card-line);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-family:"Barlow Condensed",sans-serif;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.card .cr{font-size:32px}.card .cs{font-size:22px;margin-top:1px}
+.card.sp{color:var(--s-sp)}.card.he{color:var(--s-he)}.card.di{color:var(--s-di)}.card.cl{color:var(--s-cl)}
+.situation{text-align:center;font-weight:700;font-size:19px;margin:6px 0 0}
+.review{display:block;width:max-content;margin:0 auto 4px;font-size:13px;font-weight:700;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:1px 10px}
+.tip{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:10px;font-size:15.5px}
+.tip p{margin:2px 0}
+.tip b{font-weight:700}
+
+/* actions */
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.actions.three{grid-template-columns:1fr 1fr 1fr}
+.act{border:0;border-radius:14px;padding:14px 6px 12px;font-weight:700;font-size:18px;color:var(--on-color);line-height:1.15;box-shadow:var(--shadow)}
+.act small{display:block;font-weight:500;font-size:13px;opacity:.9}
+.act.fold{background:var(--fold)}.act.call{background:var(--call)}.act.raise{background:var(--raise)}
+.act:active{transform:translateY(1px)}
+
+/* result */
+.result{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px;box-shadow:var(--shadow)}
+.vrow{display:flex;align-items:center;gap:12px}
+.vicon{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:800;color:var(--on-color);flex:none}
+.good .vicon{background:var(--good)}.bad .vicon{background:var(--bad)}.close .vicon{background:var(--close)}
+.vrow b{display:block;font-size:21px;line-height:1.1}
+.good .vrow b{color:var(--good)}.bad .vrow b{color:var(--bad)}.close .vrow b{color:var(--close)}
+.vrow small{color:var(--muted);font-size:15px}
+.reason{margin:10px 0 0}
+.strat{margin-top:12px;display:grid;gap:7px}
+.srow{display:grid;grid-template-columns:62px 1fr 78px;align-items:center;gap:8px;font-size:15px;font-weight:600}
+.sbar{height:12px;background:var(--fold-cell);border-radius:999px;overflow:hidden}
+.sbar i{display:block;height:100%;border-radius:999px}
+.srow em{font-style:normal;color:var(--muted);font-size:14px;text-align:end}
+.srow.you span::after{content:" ◂ you";color:var(--muted);font-weight:500;font-size:12px}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;font-size:15px;padding:8px 0 0}
+.next{display:block;width:100%;border:0;border-radius:14px;padding:14px;margin-top:12px;font-weight:700;font-size:18px;background:var(--ink);color:var(--bg)}
+.hint{color:var(--muted);font-size:13px;text-align:center;margin-top:8px}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(13,1fr);gap:2px;font-size:clamp(8px,2.3vw,11.5px);font-weight:600;margin-top:10px}
+.cell{aspect-ratio:1;display:grid;place-items:center;border-radius:3px;letter-spacing:-.3px;color:var(--on-color)}
+.cell.R,.cell.v3{background:var(--raise)}
+.cell.vC{background:var(--call)}
+.cell.F,.cell.vF{background:var(--fold-cell);color:var(--fold-cell-ink)}
+.cell.M,.cell.v3F{background:linear-gradient(135deg,var(--raise) 50%,var(--fold-cell) 50%);color:var(--ink)}
+.cell.v3C{background:linear-gradient(135deg,var(--raise) 50%,var(--call) 50%)}
+.cell.vCF{background:linear-gradient(135deg,var(--call) 50%,var(--fold-cell) 50%);color:var(--ink)}
+.cell.mark{outline:3px solid var(--accent);outline-offset:-1px;position:relative;z-index:1}
+.legend{display:flex;gap:14px;margin:8px 0 0;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+.lg-r{background:var(--raise)}.lg-c{background:var(--call)}.lg-f{background:var(--fold-cell)}.lg-m{background:linear-gradient(135deg,var(--raise) 50%,var(--fold-cell) 50%)}
+
+/* generic page bits */
+.page h2{font-family:"Barlow Condensed",sans-serif;font-size:28px;line-height:1.1}
+.sub{color:var(--muted);margin:4px 0 12px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+/* equity */
+.matchup{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;background:radial-gradient(ellipse at 50% 30%,var(--felt1),var(--felt2));border-radius:22px;padding:18px 10px;border:7px solid var(--rail)}
+.matchup .side{text-align:center;color:var(--felt-ink);font-weight:600;font-size:14px}
+.matchup .side .hand{display:flex;justify-content:center;gap:5px;margin-top:6px}
+.matchup .vs{color:var(--felt-muted);font-weight:700}
+.guess{text-align:center;margin-top:16px}
+.guess .big{font-family:"Barlow Condensed",sans-serif;font-size:52px;line-height:1}
+.guess small{color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--raise);height:34px;margin-top:6px}
+.compare{position:relative;height:18px;background:var(--fold-cell);border-radius:999px;margin:16px 0 6px}
+.compare .real{position:absolute;inset:0 auto 0 0;background:var(--call);border-radius:999px}
+.compare .mk{position:absolute;top:-5px;width:3px;height:28px;background:var(--ink);border-radius:2px;transform:translateX(-50%)}
+.cmp-legend{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.primary{display:block;width:100%;border:0;border-radius:14px;padding:14px;margin-top:14px;font-weight:700;font-size:18px;background:var(--raise);color:var(--on-color)}
+/* odds */
+.qbig{font-size:20px;line-height:1.5}
+.qbig b{font-family:"Barlow Condensed",sans-serif;font-size:24px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.opt{border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:16px;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:28px;box-shadow:var(--shadow)}
+.opt.right{border-color:var(--good);color:var(--good);box-shadow:inset 0 0 0 2px var(--good)}
+.opt.wrong{border-color:var(--bad);color:var(--bad)}
+/* stats */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+.tile span{display:block;color:var(--muted);font-size:14px}
+.tile b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:32px;line-height:1.15}
+.tile small{color:var(--muted);font-size:12px}
+.page h3{font-size:17px;margin:20px 0 8px}
+.bar{display:grid;grid-template-columns:96px 1fr 44px;align-items:center;gap:10px;margin-bottom:8px;font-size:15px}
+.track{height:10px;background:var(--fold-cell);border-radius:999px;overflow:hidden}
+.fill{height:100%;background:var(--good);border-radius:999px}
+.miss{list-style:none;padding:0;margin:0}
+.miss li{display:flex;gap:8px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.miss li span{color:var(--muted);font-size:14px}
+.miss li em{margin-inline-start:auto;font-style:normal;color:var(--bad);font-weight:700}
+.miss li.empty{color:var(--muted);border:0}
+.ghost{background:none;border:1px solid var(--line);border-radius:12px;padding:8px 14px;color:var(--muted);margin-top:20px}
+.note{color:var(--muted);font-size:14px;margin-top:12px}
+.term{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:help}
+
+/* tabs */
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs a{text-decoration:none;color:var(--muted);text-align:center;padding:8px 2px 9px;font-size:12.5px;font-weight:600}
+.tabs a i{display:block;font-style:normal;font-size:19px;line-height:1.3}
+.tabs a[aria-current="page"]{color:var(--ink)}
+.tabs a[aria-current="page"] i{color:var(--raise)}
+
+/* dialogs */
+dialog{border:0;border-radius:20px;padding:0;background:var(--surface);color:var(--ink);width:min(500px,calc(100vw - 24px));max-height:calc(100dvh - 48px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+dialog::backdrop{background:rgba(10,14,22,.6)}
+.dlg{display:flex;flex-direction:column;max-height:inherit}
+.dlg header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.dlg header h2{font-family:"Barlow Condensed",sans-serif;font-size:24px}
+.dlg .body{overflow:auto;padding:6px 16px 16px}
+.dlg h3{margin:16px 0 4px;color:var(--muted);font-size:14px;font-weight:600}
+.gterm{padding:7px 10px;border-radius:10px;margin:0 -10px}
+.gterm b{font-size:17px}
+.gterm p{margin:1px 0 0}
+.gterm.hl{background:var(--surface2);box-shadow:inset 3px 0 0 var(--accent)}
+.wlist{list-style:none;padding:0;margin:10px 0}
+.wlist li{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.wlist li b{font-family:"Barlow Condensed",sans-serif;font-size:20px}
+@media (prefers-reduced-motion:no-preference){.result{animation:rise .22s ease-out}@keyframes rise{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Range<span>Lab</span></h1>
+  <span class="pill" id="scorePill" aria-live="polite">0 hands</span>
+  <button class="iconbtn" id="tipsBtn" aria-pressed="true" aria-label="Turn tips on or off">💡</button>
+  <button class="iconbtn" id="helpBtn" aria-label="Open the word list">?</button>
+  <button class="iconbtn" id="themeBtn" aria-label="Switch dark or light mode">◐</button>
+</header>
+<main>
+  <section class="view" data-view="train">
+    <button class="daily" id="dailyCard"></button>
+    <div class="seg" id="modeSeg" style="--n:3" role="group" aria-label="Training mode"><button data-m="rfi">No raise yet</button><button data-m="vs">Facing a raise</button><button data-m="pf">Short stack</button></div>
+    <div class="filter" id="filter"></div>
+    <div class="table" id="table"></div>
+    <span class="review" id="reviewTag" hidden></span>
+    <p class="situation" id="situation"></p>
+    <div class="tip" id="tip" hidden></div>
+    <div id="actionsWrap">
+      <div class="actions" id="actions"></div>
+      <div class="hint" id="keysHint"></div>
+    </div>
+    <div class="result" id="result" hidden>
+      <div class="vrow"><span class="vicon" id="vIcon"></span><div><b id="vTitle"></b><small id="vSub"></small></div></div>
+      <p class="reason" id="reason"></p>
+      <div class="strat" id="strat"></div>
+      <p class="evline" id="evline" hidden></p>
+      <button class="linkbtn" id="chartToggle">Show the chart for this spot</button>
+      <div id="fbChart" hidden></div>
+      <button class="next" id="nextBtn">Next hand</button>
+    </div>
+  </section>
+
+  <section class="view page" data-view="build" hidden>
+    <h2>Build the range</h2>
+    <p class="sub">Paint every hand you would play. Then check how close you got.</p>
+    <div class="seg" id="buildSeg" role="group" aria-label="Spot type"><button data-m="rfi">No raise yet</button><button data-m="vs">Facing a raise</button></div>
+    <div class="filter" id="buildChips"></div>
+    <div class="brushes" id="brushes"></div>
+    <div id="buildGrid"></div>
+    <div id="buildLegend"></div>
+    <div class="result" id="buildResult" hidden>
+      <div class="vrow"><span class="vicon" id="bIcon"></span><div><b id="bTitle"></b><small id="bSub"></small></div></div>
+      <p class="reason" id="bWhy"></p>
+      <button class="linkbtn" id="bAnswer">Show the right answer</button>
+    </div>
+    <div class="btnrow"><button class="next sec2" id="bClear">Clear</button><button class="primary" id="bCheck">Check</button></div>
+  </section>
+
+  <section class="view page" data-view="math" hidden>
+    <h2 id="mathTitle">Who wins?</h2>
+    <p class="sub" id="mathSub">Both players go all-in now. Guess how often your hand wins.</p>
+    <div class="seg" id="mathSeg" role="group" aria-label="Math drill" style="margin-bottom:12px"><button data-m="eq">Who wins</button><button data-m="odds">Pot odds</button></div>
+    <div id="mathEq">
+    <div class="matchup">
+      <div class="side">You<div class="hand" id="eqHero"></div></div>
+      <div class="vs">vs</div>
+      <div class="side">Opponent<div class="hand" id="eqVil"></div></div>
+    </div>
+    <div class="guess">
+      <div class="big" id="eqVal">50%</div>
+      <small>Your guess</small>
+      <input type="range" id="eqSlider" min="0" max="100" step="1" value="50" aria-label="Your guess, in percent">
+    </div>
+    <button class="primary" id="eqCheck">Check</button>
+    <div class="result" id="eqResult" hidden>
+      <div class="vrow"><span class="vicon" id="eqIcon"></span><div><b id="eqTitle"></b><small id="eqSub"></small></div></div>
+      <div class="compare"><div class="real" id="eqBar"></div><div class="mk" id="eqMark"></div></div>
+      <div class="cmp-legend"><span>Green bar: real chance</span><span>Black line: your guess</span></div>
+      <button class="next" id="eqNext">Next</button>
+    </div>
+    </div>
+    <div id="mathOdds" hidden>
+    <div class="box"><div class="qbig" id="oQ"></div></div>
+    <div class="opts" id="oOpts"></div>
+    <div class="result" id="oResult" hidden>
+      <div class="vrow"><span class="vicon" id="oIcon"></span><div><b id="oTitle"></b><small id="oSub"></small></div></div>
+      <p class="reason" id="oWhy"></p>
+      <button class="next" id="oNext">Next question</button>
+    </div>
+    </div>
+  </section>
+
+  <section class="view page" data-view="charts" hidden>
+    <h2>Charts</h2>
+    <p class="sub">Every starting hand, and what to do with it.</p>
+    <div class="seg" id="chartSeg" style="--n:3" role="group" aria-label="Chart type"><button data-m="rfi">No raise yet</button><button data-m="vs">Facing a raise</button><button data-m="pf">Short stack</button></div>
+    <div class="filter" id="chartChips"></div>
+    <div id="chartGrid"></div>
+    <div class="legend" id="chartLegend"></div>
+    <p class="note" id="chartInfo"></p>
+    <p class="note">How to read it: pairs run corner to corner. Same-suit hands are above that line, different-suit hands below it. The first two chart types are a simplified starting point, not exact solver output. The short-stack charts are calculated exactly (Nash equilibrium, Small Blind against Big Blind, no antes).</p>
+  </section>
+
+  <section class="view page" data-view="stats" hidden>
+    <h2>Your progress</h2>
+    <p class="sub">Saved on this device.</p>
+    <div class="tiles" id="tiles"></div>
+    <h3>No raise yet, by seat</h3>
+    <div id="posBars"></div>
+    <h3>Facing a raise, by spot</h3>
+    <div id="vsBars"></div>
+    <h3>Short stack, by stack size</h3>
+    <div id="pfBars"></div>
+    <h3>Best range-building scores</h3>
+    <div id="buildBars"></div>
+    <h3>Hands you get wrong most</h3>
+    <ul class="miss" id="missList"></ul>
+    <button class="ghost" id="resetBtn">Reset progress</button>
+  </section>
+</main>
+<nav class="tabs" aria-label="Sections">
+  <a href="#train"><i>♠</i>Train</a>
+  <a href="#build"><i>✎</i>Build</a>
+  <a href="#math"><i>%</i>Math</a>
+  <a href="#charts"><i>▦</i>Charts</a>
+  <a href="#stats"><i>↗</i>Progress</a>
+</nav>
+
+<dialog id="gloss" aria-labelledby="glossTitle">
+  <div class="dlg">
+    <header><h2 id="glossTitle">Word list</h2><button class="iconbtn" id="glossClose" aria-label="Close">✕</button></header>
+    <div class="body" id="glossList"></div>
+  </div>
+</dialog>
+
+<dialog id="welcome" aria-labelledby="welTitle">
+  <div class="dlg">
+    <header><h2 id="welTitle">Welcome to RangeLab</h2></header>
+    <div class="body">
+      <p>You get two cards. You decide what to do. The app tells you right away if it was a good choice.</p>
+      <p>Four short words you’ll see all the time:</p>
+      <ul class="wlist">
+        <li><b>BTN</b><span>Your seat at the table. Each seat has a short name. The 💡 tips explain them.</span></li>
+        <li><b>bb</b><span>Big blind. The unit for bets. “Raise to 2.5bb” means two and a half big blinds.</span></li>
+        <li><b>AKs</b><span>Ace and King, <b>s</b>ame suit.</span></li>
+        <li><b>AKo</b><span>Ace and King, different suits (<b>o</b>ffsuit). T means Ten.</span></li>
+      </ul>
+      <p>Tap any dotted word to see what it means. The ? button shows all words.</p>
+      <button class="primary" id="startBtn">Start</button>
+    </div>
+  </div>
+</dialog>
+<script>
+/*CORE*/
+/*NASH*/
+/*UI*/
+</script>
+</body>
+</html>

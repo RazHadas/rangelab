@@ -1,0 +1,4 @@
+solver/results/
+*.in
+node_modules/
+.DS_Store

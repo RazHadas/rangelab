@@ -1,0 +1,256 @@
+// ===== Core logic (no DOM) =====
+const RANKS = "23456789TJQKA"; // index 0..12
+const SUITS = ["s", "h", "d", "c"];
+const POSITIONS = ["UTG", "HJ", "CO", "BTN", "SB"];
+const SEATS = ["UTG", "HJ", "CO", "BTN", "SB", "BB"];
+
+function classKey(hi, lo, suited) {
+  if (hi === lo) return RANKS[hi] + RANKS[lo];
+  const a = Math.max(hi, lo), b = Math.min(hi, lo);
+  return RANKS[a] + RANKS[b] + (suited ? "s" : "o");
+}
+// grid cell (row, col) -> key ; rows/cols go A..2
+function cellKey(r, c) {
+  const hi = 12 - r, lo = 12 - c;
+  if (r === c) return classKey(hi, hi);
+  if (r < c) return classKey(hi, lo, true); // upper-right suited
+  return classKey(lo, hi, false);
+}
+function combosOf(key) { return key.length === 2 ? 6 : key[2] === "s" ? 4 : 12; }
+const ALL_KEYS = [];
+for (let r = 0; r < 13; r++) for (let c = 0; c < 13; c++) ALL_KEYS.push(cellKey(r, c));
+
+function parseRange(str) {
+  const out = new Set();
+  str.split(",").map(t => t.trim()).filter(Boolean).forEach(tok => {
+    const plus = tok.endsWith("+");
+    const t = plus ? tok.slice(0, -1) : tok;
+    const a = RANKS.indexOf(t[0]), b = RANKS.indexOf(t[1]);
+    if (a < 0 || b < 0) throw new Error("bad token " + tok);
+    if (a === b) {
+      if (plus) for (let r = a; r <= 12; r++) out.add(classKey(r, r));
+      else out.add(classKey(a, a));
+      return;
+    }
+    const suited = t[2] === "s";
+    if (plus) for (let l = b; l < a; l++) out.add(classKey(a, l, suited));
+    else out.add(classKey(a, b, suited));
+  });
+  return out;
+}
+
+// Simplified baseline open-raise (RFI) ranges, 6-max cash, 100bb
+const RANGE_SRC = {
+  UTG: { r: "55+, ATs+, A5s, A4s, KTs+, QTs+, JTs, AJo+, KQo",
+         m: "44, 33, 22, A9s, A8s, A7s, A6s, A3s, A2s, K9s, T9s, 98s, ATo, KJo" },
+  HJ:  { r: "33+, A2s+, K9s+, Q9s+, J9s+, T9s, 98s, ATo+, KJo+, QJo",
+         m: "22, K8s, 87s, 76s, A9o, KTo, QTo" },
+  CO:  { r: "22+, A2s+, K6s+, Q8s+, J8s+, T8s+, 97s+, 87s, 76s, 65s, A8o+, KTo+, QTo+, JTo",
+         m: "K5s, Q7s, 86s, 75s, 54s, A7o, A5o, K9o, Q9o, J9o, T9o" },
+  BTN: { r: "22+, A2s+, K2s+, Q4s+, J6s+, T6s+, 96s+, 85s+, 74s+, 64s+, 53s+, 43s, A2o+, K8o+, Q9o+, J9o+, T9o",
+         m: "Q3s, Q2s, J5s, J4s, 63s, 52s, 42s, K7o, K6o, K5o, Q8o, J8o, T8o, 98o, 87o" },
+  SB:  { r: "22+, A2s+, K4s+, Q6s+, J7s+, T7s+, 97s+, 86s+, 75s+, 65s, 54s, A4o+, K9o+, QTo+, JTo",
+         m: "K3s, K2s, Q5s, Q4s, J6s, T6s, 96s, 85s, 64s, 53s, A3o, A2o, K8o, Q9o, J9o, T9o" }
+};
+const RANGES = {};
+for (const p of POSITIONS) {
+  const r = parseRange(RANGE_SRC[p].r), m = parseRange(RANGE_SRC[p].m);
+  m.forEach(k => r.delete(k));
+  RANGES[p] = { r, m };
+}
+function actionOf(pos, key) {
+  const R = RANGES[pos];
+  return R.r.has(key) ? "R" : R.m.has(key) ? "M" : "F";
+}
+function rangeStats(pos) {
+  let raise = 0, mixed = 0;
+  ALL_KEYS.forEach(k => {
+    const a = actionOf(pos, k);
+    if (a === "R") raise += combosOf(k);
+    if (a === "M") mixed += combosOf(k);
+  });
+  return { raise, mixed, pct: (raise + mixed / 2) / 1326 * 100 };
+}
+// hands on the border of the range teach the most
+const EDGES = {};
+for (const p of POSITIONS) {
+  const list = [];
+  for (let r = 0; r < 13; r++) for (let c = 0; c < 13; c++) {
+    const k = cellKey(r, c), a = actionOf(p, k);
+    let edge = a === "M";
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr, dc]) => {
+      const rr = r + dr, cc = c + dc;
+      if (rr >= 0 && rr < 13 && cc >= 0 && cc < 13 && actionOf(p, cellKey(rr, cc)) !== a) edge = true;
+    });
+    if (edge) list.push(k);
+  }
+  EDGES[p] = list;
+}
+function weightedKey(keys) {
+  let tot = 0; keys.forEach(k => tot += combosOf(k));
+  let x = Math.random() * tot;
+  for (const k of keys) { x -= combosOf(k); if (x <= 0) return k; }
+  return keys[keys.length - 1];
+}
+function sampleSpot(positions) {
+  const pos = positions[Math.floor(Math.random() * positions.length)];
+  const key = Math.random() < 0.55 ? weightedKey(EDGES[pos]) : weightedKey(ALL_KEYS);
+  return { pos, key };
+}
+// concrete cards for a hand class: card = rank*4 + suit
+function cardsForKey(key) {
+  const a = RANKS.indexOf(key[0]), b = RANKS.indexOf(key[1]);
+  const s1 = Math.floor(Math.random() * 4);
+  let s2 = s1;
+  if (key.length === 2 || key[2] === "o") while (s2 === s1) s2 = Math.floor(Math.random() * 4);
+  return [a * 4 + s1, b * 4 + s2];
+}
+
+// ===== 7-card evaluator =====
+function straightHigh(m) {
+  for (let h = 12; h >= 4; h--) { const need = 0x1F << (h - 4); if ((m & need) === need) return h; }
+  return (m & 0x100F) === 0x100F ? 3 : -1;
+}
+function enc(cat, ks) {
+  let s = cat;
+  for (let i = 0; i < 5; i++) s = s * 16 + (ks[i] !== undefined ? ks[i] : 0);
+  return s;
+}
+function eval7(cards) {
+  const rc = new Array(13).fill(0), sc = [0,0,0,0], sm = [0,0,0,0];
+  let mask = 0;
+  for (const c of cards) { const r = c >> 2, s = c & 3; rc[r]++; sc[s]++; sm[s] |= 1 << r; mask |= 1 << r; }
+  let fs = -1; for (let s = 0; s < 4; s++) if (sc[s] >= 5) fs = s;
+  if (fs >= 0) { const sf = straightHigh(sm[fs]); if (sf >= 0) return enc(8, [sf]); }
+  const quads = [], trips = [], pairs = [], singles = [];
+  for (let r = 12; r >= 0; r--) {
+    if (rc[r] === 4) quads.push(r); else if (rc[r] === 3) trips.push(r);
+    else if (rc[r] === 2) pairs.push(r); else if (rc[r] === 1) singles.push(r);
+  }
+  if (quads.length) {
+    const q = quads[0]; let k = -1;
+    for (let r = 12; r >= 0; r--) if (r !== q && rc[r] > 0) { k = r; break; }
+    return enc(7, [q, k]);
+  }
+  if (trips.length && (trips.length > 1 || pairs.length)) {
+    const t = trips[0];
+    const p = Math.max(trips.length > 1 ? trips[1] : -1, pairs.length ? pairs[0] : -1);
+    return enc(6, [t, p]);
+  }
+  if (fs >= 0) {
+    const ks = []; for (let r = 12; r >= 0 && ks.length < 5; r--) if (sm[fs] & (1 << r)) ks.push(r);
+    return enc(5, ks);
+  }
+  const st = straightHigh(mask); if (st >= 0) return enc(4, [st]);
+  if (trips.length) return enc(3, [trips[0], ...singles.slice(0, 2)]);
+  if (pairs.length >= 2) {
+    const rest = [...pairs.slice(2), ...singles].sort((x, y) => y - x);
+    return enc(2, [pairs[0], pairs[1], rest[0]]);
+  }
+  if (pairs.length) return enc(1, [pairs[0], ...singles.slice(0, 3)]);
+  return enc(0, singles.slice(0, 5));
+}
+function equity(h1, h2, iters) {
+  const used = new Set([...h1, ...h2]);
+  const deck = []; for (let c = 0; c < 52; c++) if (!used.has(c)) deck.push(c);
+  let win = 0, tie = 0;
+  const n = deck.length;
+  for (let i = 0; i < iters; i++) {
+    for (let j = 0; j < 5; j++) { const k = j + Math.floor(Math.random() * (n - j)); const t = deck[j]; deck[j] = deck[k]; deck[k] = t; }
+    const b = deck.slice(0, 5);
+    const a = eval7([...h1, ...b]), c = eval7([...h2, ...b]);
+    if (a > c) win++; else if (a === c) tie++;
+  }
+  return (win + tie / 2) / iters * 100;
+}
+
+// ===== Odds questions =====
+const BET_SIZES = [[0.25,"a quarter of the pot"],[0.33,"a third of the pot"],[0.5,"half the pot"],[0.66,"two thirds of the pot"],[0.75,"three quarters of the pot"],[1,"the full pot"],[1.5,"an overbet, 150% of the pot"],[2,"an overbet, 200% of the pot"]];
+const OUTS = [[4,"a gutshot straight draw"],[8,"an open-ended straight draw"],[9,"a flush draw"],[12,"a flush draw plus an overcard"],[15,"a flush draw plus a gutshot"]];
+function makeOptions(correct) {
+  const opts = new Set([correct]);
+  const deltas = [-12, -8, -5, 5, 8, 12, -16, 16];
+  while (opts.size < 4) {
+    const d = deltas[Math.floor(Math.random() * deltas.length)];
+    const v = correct + d;
+    if (v > 1 && v < 99 && [...opts].every(o => Math.abs(o - v) >= 3)) opts.add(v);
+  }
+  return [...opts].sort((a, b) => a - b);
+}
+function oddsQuestion() {
+  if (Math.random() < 0.5) {
+    const [f, label] = BET_SIZES[Math.floor(Math.random() * BET_SIZES.length)];
+    const pots = [6, 8, 10, 12, 20, 24, 30, 40, 60];
+    const pot = pots[Math.floor(Math.random() * pots.length)];
+    const bet = Math.round(pot * f * 10) / 10;
+    const ans = Math.round(bet / (pot + 2 * bet) * 100);
+    return { type: "pot", pot, bet, label, answer: ans, options: makeOptions(ans) };
+  }
+  const [o, label] = OUTS[Math.floor(Math.random() * OUTS.length)];
+  const flop = Math.random() < 0.5;
+  const exact = flop ? 1 - ((47 - o) * (46 - o)) / (47 * 46) : o / 46;
+  const ans = Math.round(exact * 100);
+  return { type: "outs", outs: o, label, flop, answer: ans, rule: o * (flop ? 4 : 2), options: makeOptions(ans) };
+}
+
+
+// ===== Facing an open raise =====
+// action strings: "3" 3-bet, "C" call, "F" fold, two letters = mixed
+const VS_SPOTS = [
+  { id: "BTN_vs_UTG", hero: "BTN", opener: "UTG", threeTo: 7.5, parts: [
+    ["3", "QQ+, AKs, AKo, A5s"], ["3C", "JJ, AQs, KQs"], ["3F", "A4s"],
+    ["C", "22+, ATs+, KTs+, QTs+, JTs, T9s, 98s, 87s, AQo"],
+    ["CF", "A9s, K9s, 76s, 65s, AJo, KQo"]] },
+  { id: "BTN_vs_CO", hero: "BTN", opener: "CO", threeTo: 7.5, parts: [
+    ["3", "QQ+, AKs, AKo, AQs, A5s, A4s"], ["3C", "JJ, TT, AJs, KQs, AQo"], ["3F", "K9s, Q9s, A3s"],
+    ["C", "22+, A6s+, KTs+, QTs+, J9s+, T9s, 98s, 87s, 76s, 65s, AJo, KQo"],
+    ["CF", "A2s, T8s, 97s, 54s, ATo, KJo"]] },
+  { id: "SB_vs_BTN", hero: "SB", opener: "BTN", threeTo: 11, parts: [
+    ["3", "TT+, ATs+, KJs+, QJs, AQo+, A5s, A4s"],
+    ["3F", "99, 88, 77, 66, A9s, A8s, A7s, A3s, A2s, KTs, K9s, QTs, JTs, T9s, 98s, AJo, ATo, KQo, KJo"]] },
+  { id: "BB_vs_UTG", hero: "BB", opener: "UTG", threeTo: 11, parts: [
+    ["3", "QQ+, AKs, AKo"], ["3C", "JJ, AQs, A5s"],
+    ["C", "22+, A2s+, K9s+, Q9s+, J9s+, T8s+, 98s, 87s, 76s, 65s, AQo, AJo, KQo"],
+    ["CF", "54s, K8s, K7s, Q8s, J8s, 97s, ATo, KJo, QJo"]] },
+  { id: "BB_vs_BTN", hero: "BB", opener: "BTN", threeTo: 11, parts: [
+    ["3", "QQ+, AKs, AKo, AQs, A5s"], ["3C", "JJ, TT, AJs, KQs, AQo, A4s, K5s"],
+    ["C", "22+, A2s+, K2s+, Q2s+, J4s+, T6s+, 96s+, 85s+, 74s+, 63s+, 53s+, 43s, A2o+, K7o+, Q8o+, J8o+, T8o+, 98o, 87o"],
+    ["CF", "J3s, J2s, T5s, 95s, 84s, 73s, 52s, 42s, 32s, K6o, K5o, Q7o, J7o, T7o, 97o, 76o, 65o"]] }
+];
+const VS = {};
+for (const sp of VS_SPOTS) {
+  const map = {};
+  for (const [a, str] of sp.parts) parseRange(str).forEach(k => { if (!(k in map)) map[k] = a; });
+  VS[sp.id] = { ...sp, map };
+}
+function vsAction(id, key) { return VS[id].map[key] || "F"; }
+function vsStats(id) {
+  let three = 0, call = 0;
+  ALL_KEYS.forEach(k => {
+    const a = vsAction(id, k), w = combosOf(k) / a.length;
+    if (a.includes("3")) three += w;
+    if (a.includes("C")) call += w;
+  });
+  return { three: three / 1326 * 100, call: call / 1326 * 100, defend: (three + call) / 1326 * 100 };
+}
+const VS_EDGES = {};
+for (const sp of VS_SPOTS) {
+  const list = [];
+  for (let r = 0; r < 13; r++) for (let c = 0; c < 13; c++) {
+    const k = cellKey(r, c), a = vsAction(sp.id, k);
+    let edge = a.length > 1;
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr, dc]) => {
+      const rr = r + dr, cc = c + dc;
+      if (rr >= 0 && rr < 13 && cc >= 0 && cc < 13 && vsAction(sp.id, cellKey(rr, cc)) !== a) edge = true;
+    });
+    if (edge) list.push(k);
+  }
+  VS_EDGES[sp.id] = list;
+}
+function sampleVs(ids) {
+  const id = ids[Math.floor(Math.random() * ids.length)];
+  const key = Math.random() < 0.6 ? weightedKey(VS_EDGES[id]) : weightedKey(ALL_KEYS);
+  return { id, key };
+}
+
+if (typeof module !== "undefined") module.exports = { RANKS, RANGES, POSITIONS, ALL_KEYS, cellKey, actionOf, rangeStats, EDGES, sampleSpot, cardsForKey, eval7, equity, oddsQuestion, parseRange, VS_SPOTS, VS, vsAction, vsStats, sampleVs };
