@@ -597,8 +597,13 @@ function samplePost() {
   if (!pool.length) return null;                      // nothing loaded yet: the caller shows "Loading"
   for (let tries = 0; tries < 40; tries++) {
     const fi = pool[Math.floor(Math.random() * pool.length)], f = POST[fi];
-    let paths = postPaths(f).filter(k => S.postKinds.includes(nodeKind(k)));
-    if (!paths.length) continue;
+    // pick the kind of decision first (evenly), then a node of that kind: a full-tree flop has more
+    // raise nodes than anything else, and picking nodes directly would make most hands raise spots
+    const byKind = {};
+    for (const k of postPaths(f)) if (S.postKinds.includes(nodeKind(k))) (byKind[nodeKind(k)] = byKind[nodeKind(k)] || []).push(k);
+    const kinds = Object.keys(byKind);
+    if (!kinds.length) continue;
+    const paths = byKind[kinds[Math.floor(Math.random() * kinds.length)]];
     const path = paths[Math.floor(Math.random() * paths.length)], node = f.n[path];
     let combos = Object.keys(node.s).filter(c => weightOf(f, node.p, c) > 0);
     if (!combos.length) continue;
