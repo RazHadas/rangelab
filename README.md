@@ -3,7 +3,7 @@
 A free, open poker trainer for 6-max No-Limit Hold’em cash games (100bb) and short-stack push/fold.
 It runs as a single HTML page, works on phones, and keeps progress in the browser.
 
-**Live version:** https://claude.ai/artifact/VkKRk8gmAWrqewnEaQdomQ
+**Live version:** https://razhadas.github.io/rangelab/ (installable on phones: “Add to Home Screen”)
 
 ## What’s in the app today
 
