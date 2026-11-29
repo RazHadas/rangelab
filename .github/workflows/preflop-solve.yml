@@ -28,12 +28,12 @@ jobs:
             flags: ""
     steps:
       - uses: actions/checkout@v4
-      - name: Get GTOpen (pinned, sources only)
+      - name: Get GTOpen (pinned)
         run: |
-          git clone --filter=blob:none --no-checkout https://github.com/MatthewPDingle/GTOpen.git gtopen
-          cd gtopen
-          git sparse-checkout set --no-cone /Cargo.toml /Cargo.lock /crates/ /web/
-          git checkout -q "$GTOPEN_SHA"
+          # full tree: the solver crate embeds data files from cache/ and research/ at compile time
+          git init -q gtopen && cd gtopen
+          git remote add origin https://github.com/MatthewPDingle/GTOpen.git
+          git fetch -q --depth 1 origin "$GTOPEN_SHA" && git checkout -q FETCH_HEAD
           du -sh .
       - name: Rust toolchain
         run: rustup update stable && rustup default stable && cargo --version
