@@ -7,14 +7,17 @@ Extracts:
   vs[HERO_vs_OPENER]  facing a single open (everyone between folded): {hand: [threebet, call, fold]}
                  plus the 3-bet size, for every hero/opener pair the crawl reached
 Hands the actor never holds at that node (reach 0) are left out; the app treats them as fold.
-Usage: python to_app.py <crawl.json> [<out.js>]   (default ../../app/src/preflop_data.js)"""
+Usage: python to_app.py <crawl.json> [<crawl.json> ...] [-o out.js]   (default ../../app/src/preflop_data.js)
+With several crawls, later ones override the tables they contain: e.g. a 6-max solve without limps first,
+then a heads-up SB-vs-BB solve with limps, which then supplies the SB's raise / limp / fold table (#9)."""
 import json, os, sys
 
-src = sys.argv[1]
 here = os.path.dirname(os.path.abspath(__file__))
-dst = sys.argv[2] if len(sys.argv) > 2 else os.path.join(here, "..", "..", "app", "src", "preflop_data.js")
-d = json.load(open(src))
-SEATS = d["config"]["positions"]
+argv = sys.argv[1:]
+dst = os.path.join(here, "..", "..", "app", "src", "preflop_data.js")
+if "-o" in argv:
+    i = argv.index("-o"); dst = argv[i + 1]; argv = argv[:i] + argv[i + 2:]
+crawls = [json.load(open(f)) for f in argv]
 
 
 def parse_line(line):
@@ -32,58 +35,65 @@ def pct(x):
 
 
 rfi, vs, vs3 = {}, {}, {}
-for n in d["nodes"]:
-    line = parse_line(n["line"])
-    kinds = [k for _, k, _ in line]
-    actor = n["actor"]
-    acts = n["actions"]
-    idx = {k: [i for i, a in enumerate(acts) if a["kind"] == k] for k in ("fold", "call", "raise", "jam")}
+for d in crawls:
+  for n in d["nodes"]:
+      line = parse_line(n["line"])
+      kinds = [k for _, k, _ in line]
+      actor = n["actor"]
+      acts = n["actions"]
+      idx = {k: [i for i, a in enumerate(acts) if a["kind"] == k] for k in ("fold", "call", "raise", "jam")}
 
-    def share(hand_freqs, kinds_wanted):
-        return sum(hand_freqs[i] for k in kinds_wanted for i in idx[k])
+      def share(hand_freqs, kinds_wanted):
+          return sum(hand_freqs[i] for k in kinds_wanted for i in idx[k])
 
-    if all(k == "fold" for k in kinds) and actor != "BB":
-        # first in: raise (incl. jam) / limp / fold
-        rfi[actor] = {
-            "hands": {h: [pct(share(f, ("raise", "jam"))), pct(share(f, ("call",))), pct(share(f, ("fold",)))]
-                      for h, f in n["strategy"].items()},
-            "open": next((a["to"] for a in acts if a["kind"] == "raise"), None),
-            "freq": {"raise": round(sum(a["freq"] for a in acts if a["kind"] in ("raise", "jam")) * 100, 1),
-                     "limp": round(sum(a["freq"] for a in acts if a["kind"] == "call") * 100, 1)},
-        }
-    elif kinds.count("raise") == 1 and all(k in ("fold", "raise") for k in kinds):
-        opener = next(s for s, k, _ in line if k == "raise")
-        key = f"{actor}_vs_{opener}"
-        three = [a for a in acts if a["kind"] == "raise"]
-        vs[key] = {
-            "hero": actor, "opener": opener,
-            "threeTo": three[0]["to"] if three else None,
-            "hands": {h: [pct(share(f, ("raise", "jam"))), pct(share(f, ("call",))), pct(share(f, ("fold",)))]
-                      for h, f in n["strategy"].items()},
-            "freq": {"threebet": round(sum(a["freq"] for a in acts if a["kind"] in ("raise", "jam")) * 100, 1),
-                     "call": round(sum(a["freq"] for a in acts if a["kind"] == "call") * 100, 1)},
-        }
-    elif kinds.count("raise") == 2 and all(k in ("fold", "raise") for k in kinds):
-        # the opener facing a 3-bet (everyone else folded): 4-bet / call / fold
-        raisers = [s for s, k, _ in line if k == "raise"]
-        if raisers[0] == actor:
-            key = f"{actor}_vs_{raisers[1]}"
-            four = [a for a in acts if a["kind"] == "raise"]
-            vs3[key] = {
-                "hero": actor, "threebettor": raisers[1], "threeTo": max(t for _, k, t in line if k == "raise"),
-                "fourTo": four[0]["to"] if four else None,
-                "hands": {h: [pct(share(f, ("raise", "jam"))), pct(share(f, ("call",))), pct(share(f, ("fold",)))]
-                          for h, f in n["strategy"].items()},
-                "freq": {"fourbet": round(sum(a["freq"] for a in acts if a["kind"] in ("raise", "jam")) * 100, 1),
-                         "call": round(sum(a["freq"] for a in acts if a["kind"] == "call") * 100, 1)},
-            }
+      if all(k == "fold" for k in kinds) and actor != "BB":
+          # first in: raise (incl. jam) / limp / fold
+          rfi[actor] = {
+              "hands": {h: [pct(share(f, ("raise", "jam"))), pct(share(f, ("call",))), pct(share(f, ("fold",)))]
+                        for h, f in n["strategy"].items()},
+              "open": next((a["to"] for a in acts if a["kind"] == "raise"), None),
+              "freq": {"raise": round(sum(a["freq"] for a in acts if a["kind"] in ("raise", "jam")) * 100, 1),
+                       "limp": round(sum(a["freq"] for a in acts if a["kind"] == "call") * 100, 1)},
+          }
+      elif kinds.count("raise") == 1 and all(k in ("fold", "raise") for k in kinds):
+          opener = next(s for s, k, _ in line if k == "raise")
+          key = f"{actor}_vs_{opener}"
+          three = [a for a in acts if a["kind"] == "raise"]
+          vs[key] = {
+              "hero": actor, "opener": opener,
+              "threeTo": three[0]["to"] if three else None,
+              "hands": {h: [pct(share(f, ("raise", "jam"))), pct(share(f, ("call",))), pct(share(f, ("fold",)))]
+                        for h, f in n["strategy"].items()},
+              "freq": {"threebet": round(sum(a["freq"] for a in acts if a["kind"] in ("raise", "jam")) * 100, 1),
+                       "call": round(sum(a["freq"] for a in acts if a["kind"] == "call") * 100, 1)},
+          }
+      elif kinds.count("raise") == 2 and all(k in ("fold", "raise") for k in kinds):
+          # the opener facing a 3-bet (everyone else folded): 4-bet / call / fold
+          raisers = [s for s, k, _ in line if k == "raise"]
+          if raisers[0] == actor:
+              key = f"{actor}_vs_{raisers[1]}"
+              four = [a for a in acts if a["kind"] == "raise"]
+              vs3[key] = {
+                  "hero": actor, "threebettor": raisers[1], "threeTo": max(t for _, k, t in line if k == "raise"),
+                  "fourTo": four[0]["to"] if four else None,
+                  "hands": {h: [pct(share(f, ("raise", "jam"))), pct(share(f, ("call",))), pct(share(f, ("fold",)))]
+                            for h, f in n["strategy"].items()},
+                  "freq": {"fourbet": round(sum(a["freq"] for a in acts if a["kind"] in ("raise", "jam")) * 100, 1),
+                           "call": round(sum(a["freq"] for a in acts if a["kind"] == "call") * 100, 1)},
+              }
 
+d = crawls[0]
 cfg = d["config"]
+SEATS = cfg["positions"]
 meta = {
     "source": "GTOpen (Apache-2.0) preflop solve, run by RangeLab's preflop-solve workflow",
     "players": len(SEATS), "stack": cfg["stack"], "open": cfg["open_raises"], "rake_pct": cfg["rake_pct"],
     "rake_cap": cfg["rake_cap"], "limp": cfg["limp"], "realization": cfg["realization"],
     "iterations": d["status"].get("iteration"), "gap": d["status"].get("gap"),
+    "solves": [{"positions": c["config"]["positions"], "limp": c["config"]["limp"], "max_raises": c["config"]["max_raises"],
+                "iterations": c["status"].get("iteration"), "gap": c["status"].get("gap"), "stop": c["status"].get("stop_reason")}
+               for c in crawls],
+    "limp": any(c["config"]["limp"] for c in crawls),
 }
 out = {"meta": meta, "rfi": rfi, "vs": vs, "vs3": vs3}
 open(dst, "w", newline="\n").write("const PREFLOP = " + json.dumps(out, separators=(",", ":")) + ";\n")

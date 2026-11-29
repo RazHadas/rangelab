@@ -32,6 +32,9 @@ ap.add_argument("--server", default="http://127.0.0.1:3737")
 ap.add_argument("--rake", type=float, default=0.0); ap.add_argument("--cap", type=float, default=0.0)
 ap.add_argument("--open", type=float, default=2.5)
 ap.add_argument("--no-limp", action="store_true")
+ap.add_argument("--players", default="UTG,HJ,CO,BTN,SB,BB", help="seats, e.g. SB,BB for the blind battle alone")
+ap.add_argument("--max-raises", type=int, default=4)
+ap.add_argument("--no-allin", action="store_true", help="no extra all-in option at every decision")
 ap.add_argument("--iterations", type=int, default=2000)
 ap.add_argument("--target-gap", type=float, default=None)
 ap.add_argument("--realization", default="balanced")
@@ -52,16 +55,16 @@ def call(method, path, body=None, timeout=600):
 
 
 config = {
-    "positions": ["UTG", "HJ", "CO", "BTN", "SB", "BB"],
+    "positions": args.players.split(","),
     "stack": 100.0,
-    "posts": [0, 0, 0, 0, 0.5, 1],
+    "posts": [0] * (len(args.players.split(",")) - 2) + [0.5, 1],
     "limp": not args.no_limp,
     "open_raises": [args.open],
     "raise_mults": [3.0],          # 3-bet to 3x in position
     "raise_mults_oop": [4.0],      # 3-bet to 4x out of position (blinds)
     "fourbet_mults": [2.3],
-    "max_raises": 4,
-    "add_allin": True,
+    "max_raises": args.max_raises,
+    "add_allin": not args.no_allin,
     "rake_pct": args.rake,
     "rake_cap": args.cap,
     "realization": args.realization,
