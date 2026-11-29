@@ -31,6 +31,7 @@ jobs:
         run: |
           mkdir site
           cp app/index.html app/sw.js app/manifest.webmanifest app/icon-*.png app/og-image.jpg app/sitemap.xml site/
+          cp -r app/fonts site/
           [ -d app/post ] && cp -r app/post site/ || true
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
