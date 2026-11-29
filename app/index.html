@@ -206,7 +206,7 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .grid{display:grid;grid-template-columns:repeat(13,1fr);gap:2px;font-size:clamp(8px,2.3vw,11.5px);font-weight:600;margin-top:10px}
 .cell{aspect-ratio:1;display:grid;place-items:center;border-radius:3px;letter-spacing:-.3px;color:var(--on-color)}
 .cell.R,.cell.v3{background:var(--raise)}
-.cell.vC{background:var(--call)}
+.cell.vC,.cell.L{background:var(--call)}
 .cell.F,.cell.vF{background:var(--fold-cell);color:var(--fold-cell-ink)}
 .cell.M,.cell.v3F{background:linear-gradient(135deg,var(--raise) 50%,var(--fold-cell) 50%);color:var(--ink)}
 .cell.v3C{background:linear-gradient(135deg,var(--raise) 50%,var(--call) 50%)}
@@ -287,7 +287,7 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
 .table .herocards .card .cr{font-size:clamp(24px,7.4vw,32px)}.table .herocards .card .cs{font-size:clamp(16px,5vw,22px)}
 .table .board .card{width:clamp(30px,9.6vw,38px);height:clamp(42px,13.4vw,54px)}
 .table .board .card .cr{font-size:clamp(18px,5.8vw,23px)}.table .board .card .cs{font-size:clamp(12px,4vw,16px)}
-@media (max-width:360px){.top{gap:5px;padding:8px 10px}.top h1{font-size:21px}.pill{padding:4px 8px;font-size:14px}.iconbtn{width:34px;height:34px;font-size:15px}}
+@media (max-width:360px){.post-hero{top:65%}.top{gap:5px;padding:8px 10px}.top h1{font-size:21px}.pill{padding:4px 8px;font-size:14px}.iconbtn{width:34px;height:34px;font-size:15px}}
 @media (prefers-reduced-motion:no-preference){.result{animation:rise .22s ease-out}@keyframes rise{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}}
 </style>
 </head>
@@ -381,7 +381,7 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
     <div id="chartGrid"></div>
     <div class="legend" id="chartLegend"></div>
     <p class="note" id="chartInfo"></p>
-    <p class="note">How to read it: pairs run corner to corner. Same-suit hands are above that line, different-suit hands below it. The first two chart types are a simplified starting point, not exact solver output. The short-stack charts are calculated exactly (Nash equilibrium, Small Blind against Big Blind, no antes).</p>
+    <p class="note">How to read it: pairs run corner to corner. Same-suit hands are above that line, different-suit hands below it. <span id="chartSource">The first two chart types are a simplified starting point, not exact solver output.</span> The short-stack charts are calculated exactly (Nash equilibrium, Small Blind against Big Blind, no antes).</p>
   </section>
 
   <section class="view page" data-view="stats" hidden>
@@ -498,21 +498,27 @@ for (const p of POSITIONS) {
   m.forEach(k => r.delete(k));
   RANGES[p] = { r, m };
 }
+// "R" raise, "L" limp, "F" fold, "M" a mix (the solver data, when present, gives the exact split)
 function actionOf(pos, key) {
   const R = RANGES[pos];
-  return R.r.has(key) ? "R" : R.m.has(key) ? "M" : "F";
+  return R.r.has(key) ? "R" : R.m.has(key) ? "M" : R.l && R.l.has(key) ? "L" : "F";
 }
 function rangeStats(pos) {
-  let raise = 0, mixed = 0;
+  let raise = 0, mixed = 0, limp = 0;
+  if (RFI_FREQ[pos]) {
+    ALL_KEYS.forEach(k => { const f = RFI_FREQ[pos][k]; raise += combosOf(k) * f[0] / 100; limp += combosOf(k) * f[1] / 100; });
+    return { raise, mixed: 0, limp, pct: raise / 1326 * 100, limpPct: limp / 1326 * 100 };
+  }
   ALL_KEYS.forEach(k => {
     const a = actionOf(pos, k);
     if (a === "R") raise += combosOf(k);
     if (a === "M") mixed += combosOf(k);
   });
-  return { raise, mixed, pct: (raise + mixed / 2) / 1326 * 100 };
+  return { raise, mixed, limp: 0, pct: (raise + mixed / 2) / 1326 * 100, limpPct: 0 };
 }
 // hands on the border of the range teach the most
 const EDGES = {};
+function buildEdges() {
 for (const p of POSITIONS) {
   const list = [];
   for (let r = 0; r < 13; r++) for (let c = 0; c < 13; c++) {
@@ -526,6 +532,8 @@ for (const p of POSITIONS) {
   }
   EDGES[p] = list;
 }
+}
+buildEdges();
 function weightedKey(keys) {
   let tot = 0; keys.forEach(k => tot += combosOf(k));
   let x = Math.random() * tot;
@@ -665,6 +673,11 @@ for (const sp of VS_SPOTS) {
 }
 function vsAction(id, key) { return VS[id].map[key] || "F"; }
 function vsStats(id) {
+  if (VS_FREQ[id]) {
+    let three = 0, call = 0;
+    ALL_KEYS.forEach(k => { const f = VS_FREQ[id][k]; three += combosOf(k) * f[0] / 100; call += combosOf(k) * f[1] / 100; });
+    return { three: three / 1326 * 100, call: call / 1326 * 100, defend: (three + call) / 1326 * 100 };
+  }
   let three = 0, call = 0;
   ALL_KEYS.forEach(k => {
     const a = vsAction(id, k), w = combosOf(k) / a.length;
@@ -674,6 +687,8 @@ function vsStats(id) {
   return { three: three / 1326 * 100, call: call / 1326 * 100, defend: (three + call) / 1326 * 100 };
 }
 const VS_EDGES = {};
+function buildVsEdges() {
+for (const k in VS_EDGES) delete VS_EDGES[k];
 for (const sp of VS_SPOTS) {
   const list = [];
   for (let r = 0; r < 13; r++) for (let c = 0; c < 13; c++) {
@@ -687,15 +702,77 @@ for (const sp of VS_SPOTS) {
   }
   VS_EDGES[sp.id] = list;
 }
+}
+buildVsEdges();
 function sampleVs(ids) {
   const id = ids[Math.floor(Math.random() * ids.length)];
   const key = Math.random() < 0.6 ? weightedKey(VS_EDGES[id]) : weightedKey(ALL_KEYS);
   return { id, key };
 }
 
+// ===== Solver-based preflop (GTOpen, issues #8 and #9) =====
+// When app/src/preflop_data.js is embedded (PREFLOP), its frequencies replace the hand-written charts:
+// every hand keeps its exact percentages for grading, plus a category for the grid and Build mode.
+// A play the solver uses at least PRE_MIX percent of the time counts as correct.
+const PRE_MIX = 15;
+const SEAT_ORDER = ["UTG", "HJ", "CO", "BTN", "SB", "BB"];
+const RFI_FREQ = {};   // pos -> hand -> [raise, limp, fold] %
+const VS_FREQ = {};    // spot id -> hand -> [3-bet, call, fold] %
+// letters for the plays a hand takes at least PRE_MIX % of the time (the top two), in a fixed order
+function mixLetters(freqs, letters) {
+  const top = letters.map((x, i) => [x, freqs[i]]).filter(([, v]) => v >= PRE_MIX).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
+  const best = letters[freqs.indexOf(Math.max(...freqs))];
+  return letters.filter(x => top.includes(x) || (!top.length && x === best)).join("");
+}
+function applyPreflop(P) {
+  if (!P || !P.rfi) return false;
+  for (const p of POSITIONS) {
+    const t = P.rfi[p]; if (!t) continue;
+    const r = new Set(), m = new Set(), l = new Set();
+    RFI_FREQ[p] = {};
+    for (const k of ALL_KEYS) {
+      const f = t.hands[k] || [0, 0, 100];
+      RFI_FREQ[p][k] = f;
+      const L = mixLetters(f, ["R", "L", "F"]);
+      if (L === "R") r.add(k); else if (L === "L") l.add(k); else if (L.length > 1) m.add(k);
+    }
+    RANGES[p] = { r, m, l };
+  }
+  const ids = Object.keys(P.vs || {}).sort((a, b) => {
+    const A = P.vs[a], B = P.vs[b];
+    return SEAT_ORDER.indexOf(A.hero) - SEAT_ORDER.indexOf(B.hero) || SEAT_ORDER.indexOf(A.opener) - SEAT_ORDER.indexOf(B.opener);
+  });
+  if (ids.length) {
+    VS_SPOTS.length = 0;
+    for (const k in VS) delete VS[k];
+    for (const id of ids) {
+      const t = P.vs[id], map = {};
+      VS_FREQ[id] = {};
+      for (const k of ALL_KEYS) {
+        const f = t.hands[k] || [0, 0, 100];
+        VS_FREQ[id][k] = f;
+        map[k] = mixLetters(f, ["3", "C", "F"]);
+      }
+      const sp = { id, hero: t.hero, opener: t.opener, threeTo: t.threeTo, parts: [] };
+      VS_SPOTS.push(sp);
+      VS[id] = { ...sp, map };
+    }
+  }
+  buildEdges(); buildVsEdges();
+  return true;
+}
+
 
 const NASH = {"5":{"push":[2.99,1.93,1.85,1.75,1.66,1.52,1.44,1.35,1.26,1.24,1.2,1.15,1.11,1.82,2.72,1.54,1.44,1.36,1.22,1.08,1.02,0.94,0.88,0.81,0.76,0.72,1.72,1.42,2.47,1.19,1.11,0.95,0.82,0.7,0.63,0.58,0.5,0.48,0.42,1.62,1.32,1.04,2.25,0.87,0.75,0.61,0.47,0.36,0.32,0.26,0.21,0.17,1.53,1.23,0.96,0.72,2.07,0.61,0.49,0.35,0.25,0.14,0.12,0.08,0.04,1.37,1.06,0.8,0.56,0.43,1.87,0.42,0.33,0.22,0.11,0.02,-0.02,-0.04,1.29,0.92,0.66,0.42,0.3,0.23,1.68,0.3,0.23,0.13,0.04,-0.08,-0.11,1.2,0.85,0.51,0.28,0.16,0.11,0.11,1.5,0.25,0.15,0.06,-0.06,-0.14,1.11,0.76,0.45,0.15,0.04,0,0.01,0.04,1.33,0.19,0.1,-0.01,-0.12,1.09,0.69,0.37,0.09,-0.08,-0.1,-0.1,-0.07,-0.02,1.18,0.15,0.04,-0.07,1.02,0.62,0.31,0.05,-0.1,-0.22,-0.2,-0.17,-0.14,-0.08,1.03,0,-0.09,0.98,0.58,0.25,0.01,-0.16,-0.25,-0.31,-0.28,-0.24,-0.18,-0.23,0.89,-0.14,0.95,0.54,0.22,-0.04,-0.17,-0.27,-0.33,-0.39,-0.36,-0.29,-0.33,-0.37,0.75],"call":[4.51,2.69,2.58,2.44,2.31,2.08,1.98,1.85,1.72,1.68,1.62,1.51,1.43,2.52,4.1,2.14,2.01,1.89,1.67,1.48,1.38,1.26,1.15,1.06,0.97,0.88,2.38,1.94,3.75,1.66,1.54,1.3,1.11,0.92,0.83,0.73,0.63,0.57,0.47,2.24,1.8,1.42,3.39,1.22,1.03,0.83,0.6,0.43,0.35,0.26,0.17,0.11,2.1,1.68,1.29,0.98,3.07,0.79,0.61,0.4,0.24,0.05,0.01,-0.06,-0.11,1.85,1.41,1.05,0.74,0.51,2.76,0.49,0.33,0.16,0,-0.16,-0.23,-0.25,1.75,1.22,0.85,0.53,0.31,0.2,2.46,0.27,0.12,-0.03,-0.19,-0.37,-0.41,1.61,1.12,0.63,0.31,0.1,0,-0.04,2.15,0.09,-0.05,-0.2,-0.38,-0.5,1.49,0.98,0.55,0.11,-0.09,-0.19,-0.22,-0.24,1.84,0,-0.17,-0.33,-0.48,1.43,0.86,0.41,0.01,-0.3,-0.33,-0.39,-0.39,-0.35,1.59,-0.08,-0.23,-0.4,1.34,0.76,0.32,-0.06,-0.33,-0.53,-0.56,-0.57,-0.53,-0.44,1.33,-0.31,-0.44,1.25,0.68,0.23,-0.15,-0.43,-0.59,-0.73,-0.74,-0.69,-0.58,-0.67,1.08,-0.5,1.18,0.61,0.16,-0.22,-0.45,-0.61,-0.75,-0.89,-0.86,-0.73,-0.81,-0.86,0.88]},"8":{"push":[3.41,2.23,2.06,1.93,1.83,1.65,1.51,1.38,1.28,1.26,1.21,1.17,1.12,2.11,2.98,1.56,1.43,1.34,1.15,0.96,0.86,0.76,0.69,0.62,0.57,0.52,1.92,1.41,2.68,0.99,0.91,0.7,0.52,0.39,0.34,0.31,0.25,0.22,0.16,1.77,1.28,0.81,2.46,0.7,0.55,0.39,0.24,0.16,0.15,0.1,0.04,0,1.67,1.17,0.71,0.51,2.26,0.49,0.36,0.24,0.16,0.04,0.04,-0.01,-0.05,1.47,0.95,0.49,0.3,0.27,2.01,0.37,0.29,0.18,0.07,-0.04,-0.07,-0.09,1.34,0.76,0.3,0.13,0.13,0.14,1.79,0.31,0.23,0.12,0.01,-0.13,-0.17,1.21,0.64,0.14,0.01,0.01,0.02,0.08,1.62,0.27,0.16,0.04,-0.09,-0.19,1.09,0.53,0.11,-0.09,-0.09,-0.07,-0.03,0.01,1.45,0.22,0.09,-0.03,-0.15,1.09,0.46,0.05,-0.13,-0.22,-0.18,-0.14,-0.1,-0.04,1.31,0.16,0.05,-0.1,1.02,0.39,0,-0.16,-0.24,-0.32,-0.28,-0.22,-0.18,-0.11,1.15,-0.01,-0.12,0.96,0.34,-0.06,-0.2,-0.3,-0.36,-0.41,-0.36,-0.3,-0.22,-0.28,0.99,-0.17,0.92,0.3,-0.1,-0.25,-0.33,-0.39,-0.43,-0.49,-0.43,-0.35,-0.4,-0.44,0.82],"call":[6.56,3.67,3.43,3.17,2.98,2.62,2.41,2.19,1.91,1.86,1.74,1.59,1.48,3.4,5.81,2.61,2.36,2.18,1.83,1.48,1.31,1.06,0.9,0.73,0.6,0.48,3.08,2.27,5.16,1.69,1.52,1.11,0.79,0.5,0.31,0.19,0.04,-0.02,-0.18,2.82,2.02,1.28,4.63,1.05,0.76,0.42,0.05,-0.2,-0.28,-0.37,-0.5,-0.61,2.63,1.83,1.11,0.67,4.18,0.51,0.21,-0.14,-0.36,-0.65,-0.67,-0.77,-0.86,2.22,1.4,0.69,0.26,0.07,3.66,0.03,-0.22,-0.47,-0.72,-0.95,-1.04,-1.08,2.04,1.05,0.36,-0.08,-0.29,-0.43,3.14,-0.34,-0.51,-0.75,-0.98,-1.26,-1.33,1.79,0.86,0,-0.41,-0.61,-0.78,-0.83,2.59,-0.55,-0.81,-1.02,-1.29,-1.48,1.51,0.59,-0.16,-0.72,-0.89,-1.02,-1.05,-1.08,2.11,-0.7,-0.93,-1.17,-1.42,1.47,0.42,-0.35,-0.82,-1.2,-1.26,-1.33,-1.35,-1.23,1.71,-0.81,-1.03,-1.3,1.28,0.24,-0.47,-0.91,-1.24,-1.54,-1.58,-1.59,-1.52,-1.38,1.34,-1.12,-1.34,1.14,0.11,-0.61,-1.02,-1.37,-1.61,-1.83,-1.85,-1.73,-1.59,-1.71,0.99,-1.43,1.05,0.01,-0.71,-1.13,-1.42,-1.68,-1.87,-2.13,-2.01,-1.83,-1.92,-2,0.69]},"10":{"push":[3.5,2.29,2.11,1.96,1.85,1.62,1.46,1.32,1.22,1.2,1.12,1.1,1.03,2.17,3.04,1.46,1.32,1.21,1,0.8,0.69,0.61,0.54,0.47,0.42,0.37,1.96,1.29,2.74,0.89,0.79,0.53,0.38,0.29,0.25,0.22,0.17,0.15,0.09,1.81,1.15,0.68,2.51,0.62,0.47,0.33,0.19,0.11,0.09,0.05,-0.01,-0.06,1.67,1.03,0.57,0.42,2.3,0.45,0.35,0.24,0.14,0.02,0.02,-0.03,-0.07,1.45,0.75,0.32,0.21,0.22,2.03,0.37,0.29,0.18,0.06,-0.05,-0.08,-0.1,1.29,0.57,0.16,0.06,0.1,0.12,1.82,0.33,0.22,0.11,0.01,-0.13,-0.18,1.14,0.45,0.01,-0.05,0,0.02,0.08,1.64,0.28,0.15,0.05,-0.09,-0.2,1.02,0.35,0,-0.15,-0.12,-0.09,-0.03,0.01,1.47,0.22,0.09,-0.03,-0.16,1,0.29,-0.06,-0.2,-0.26,-0.21,-0.17,-0.12,-0.06,1.31,0.16,0.03,-0.11,0.92,0.22,-0.09,-0.23,-0.27,-0.36,-0.3,-0.23,-0.19,-0.12,1.14,-0.01,-0.13,0.87,0.17,-0.15,-0.26,-0.33,-0.38,-0.43,-0.37,-0.32,-0.24,-0.3,0.98,-0.18,0.82,0.12,-0.19,-0.32,-0.37,-0.41,-0.46,-0.51,-0.45,-0.37,-0.42,-0.47,0.82],"call":[7.93,4.33,3.95,3.66,3.42,2.97,2.69,2.37,2.01,1.96,1.81,1.64,1.51,3.97,6.93,2.87,2.57,2.35,1.9,1.44,1.2,0.88,0.7,0.49,0.32,0.19,3.52,2.44,6.08,1.67,1.47,0.94,0.55,0.17,0,-0.11,-0.31,-0.38,-0.57,3.21,2.14,1.15,5.49,0.99,0.62,0.19,-0.24,-0.49,-0.59,-0.73,-0.89,-1.03,2.99,1.9,0.93,0.51,4.95,0.36,-0.03,-0.42,-0.7,-1.04,-1.09,-1.21,-1.33,2.47,1.35,0.41,0,-0.2,4.27,-0.25,-0.54,-0.84,-1.16,-1.47,-1.57,-1.63,2.22,0.92,-0.01,-0.45,-0.65,-0.83,3.59,-0.69,-0.91,-1.19,-1.51,-1.86,-1.96,1.86,0.62,-0.47,-0.82,-1.01,-1.22,-1.3,2.9,-0.93,-1.26,-1.54,-1.88,-2.13,1.51,0.3,-0.59,-1.15,-1.35,-1.52,-1.57,-1.6,2.31,-1.11,-1.43,-1.71,-2.04,1.47,0.09,-0.8,-1.26,-1.73,-1.82,-1.91,-1.92,-1.78,1.85,-1.27,-1.54,-1.89,1.25,-0.12,-0.95,-1.4,-1.79,-2.2,-2.26,-2.25,-2.16,-2,1.39,-1.68,-1.96,1.07,-0.29,-1.12,-1.53,-1.95,-2.29,-2.58,-2.58,-2.43,-2.25,-2.4,0.95,-2.05,0.96,-0.42,-1.25,-1.68,-2.03,-2.38,-2.64,-2.93,-2.78,-2.55,-2.69,-2.77,0.56]},"12":{"push":[3.59,2.34,2.15,1.99,1.85,1.59,1.4,1.25,1.12,1.12,1.04,1.01,0.94,2.21,3.12,1.35,1.2,1.07,0.82,0.63,0.52,0.45,0.41,0.34,0.3,0.23,2,1.17,2.83,0.81,0.69,0.44,0.31,0.22,0.21,0.18,0.12,0.09,0.03,1.83,1.01,0.58,2.56,0.57,0.43,0.28,0.15,0.08,0.07,0.01,-0.06,-0.11,1.66,0.87,0.46,0.35,2.33,0.43,0.32,0.21,0.12,-0.01,-0.01,-0.07,-0.13,1.39,0.55,0.21,0.14,0.18,2.06,0.35,0.27,0.17,0.03,-0.1,-0.13,-0.14,1.23,0.37,0.07,0.01,0.07,0.09,1.85,0.3,0.21,0.09,-0.02,-0.17,-0.23,1.07,0.26,-0.07,-0.11,-0.03,-0.02,0.05,1.65,0.27,0.13,0.01,-0.13,-0.25,0.9,0.17,-0.06,-0.19,-0.16,-0.12,-0.06,-0.02,1.48,0.2,0.07,-0.06,-0.19,0.89,0.14,-0.12,-0.25,-0.3,-0.24,-0.2,-0.15,-0.08,1.32,0.14,0.01,-0.15,0.82,0.07,-0.16,-0.28,-0.32,-0.41,-0.35,-0.28,-0.24,-0.16,1.15,-0.05,-0.17,0.76,0.01,-0.23,-0.32,-0.39,-0.44,-0.49,-0.43,-0.37,-0.29,-0.35,0.97,-0.22,0.71,-0.03,-0.27,-0.39,-0.43,-0.47,-0.52,-0.57,-0.51,-0.42,-0.48,-0.52,0.8],"call":[9.31,4.96,4.47,4.11,3.79,3.21,2.86,2.38,2.01,1.97,1.76,1.57,1.39,4.53,8,3,2.63,2.35,1.78,1.22,0.86,0.55,0.37,0.1,-0.1,-0.23,3.94,2.47,6.95,1.51,1.26,0.6,0.12,-0.32,-0.46,-0.58,-0.82,-0.9,-1.09,3.57,2.12,0.87,6.2,0.72,0.26,-0.28,-0.78,-1.11,-1.2,-1.39,-1.57,-1.68,3.25,1.79,0.6,0.13,5.51,-0.1,-0.57,-0.95,-1.29,-1.68,-1.73,-1.9,-1.98,2.6,1.1,-0.06,-0.52,-0.78,4.71,-0.75,-0.99,-1.37,-1.74,-2.11,-2.25,-2.26,2.28,0.58,-0.57,-1.06,-1.32,-1.47,3.84,-1.11,-1.47,-1.79,-2.18,-2.59,-2.67,1.76,0.13,-1.1,-1.52,-1.69,-1.81,-1.86,3.08,-1.34,-1.73,-2.05,-2.47,-2.74,1.38,-0.18,-1.18,-1.89,-2.07,-2.19,-2.26,-2.16,2.47,-1.57,-1.96,-2.31,-2.66,1.36,-0.4,-1.42,-2.03,-2.51,-2.55,-2.66,-2.53,-2.39,1.92,-1.78,-2.13,-2.51,1.08,-0.67,-1.59,-2.2,-2.61,-3.01,-3.06,-2.91,-2.83,-2.65,1.36,-2.3,-2.59,0.87,-0.84,-1.81,-2.35,-2.78,-3.12,-3.46,-3.34,-3.18,-2.96,-3.15,0.84,-2.72,0.73,-1,-1.9,-2.47,-2.84,-3.18,-3.5,-3.69,-3.55,-3.28,-3.45,-3.58,0.39]},"15":{"push":[3.73,2.42,2.22,2.01,1.84,1.54,1.31,1.15,1.01,1,0.91,0.88,0.8,2.29,3.27,1.2,1.02,0.85,0.59,0.41,0.36,0.32,0.28,0.21,0.15,0.07,2.06,0.99,2.93,0.71,0.57,0.3,0.2,0.12,0.1,0.06,-0.01,-0.05,-0.12,1.85,0.79,0.45,2.67,0.48,0.36,0.25,0.1,0,-0.01,-0.07,-0.14,-0.21,1.64,0.63,0.31,0.23,2.41,0.38,0.28,0.16,0.06,-0.08,-0.1,-0.16,-0.23,1.34,0.26,0.05,0.05,0.11,2.09,0.32,0.23,0.11,-0.05,-0.19,-0.23,-0.25,1.12,0.11,-0.07,-0.06,0.01,0.03,1.89,0.28,0.16,0.04,-0.09,-0.26,-0.33,0.94,0.06,-0.21,-0.19,-0.11,-0.1,0,1.69,0.22,0.08,-0.05,-0.21,-0.35,0.77,-0.01,-0.19,-0.29,-0.24,-0.21,-0.13,-0.09,1.5,0.16,0,-0.15,-0.3,0.75,-0.03,-0.27,-0.36,-0.4,-0.35,-0.28,-0.23,-0.16,1.34,0.08,-0.06,-0.24,0.67,-0.1,-0.32,-0.39,-0.43,-0.54,-0.45,-0.37,-0.33,-0.24,1.16,-0.14,-0.28,0.61,-0.17,-0.39,-0.44,-0.51,-0.57,-0.6,-0.54,-0.48,-0.39,-0.46,0.93,-0.33,0.55,-0.22,-0.44,-0.52,-0.56,-0.6,-0.64,-0.7,-0.63,-0.54,-0.62,-0.66,0.76],"call":[11.32,5.75,5.17,4.65,4.25,3.43,2.8,2.21,1.66,1.59,1.32,1.14,0.94,5.19,9.41,2.85,2.38,2.01,1.27,0.51,0.12,-0.2,-0.38,-0.66,-0.87,-1.04,4.5,2.17,8.24,1.28,0.96,0.06,-0.51,-1,-1.12,-1.27,-1.52,-1.62,-1.87,3.96,1.69,0.46,7.31,0.34,-0.27,-0.85,-1.47,-1.82,-1.91,-2.11,-2.32,-2.51,3.55,1.26,0.08,-0.39,6.43,-0.61,-1.14,-1.72,-2.09,-2.56,-2.59,-2.77,-2.94,2.67,0.34,-0.77,-1.28,-1.47,5.24,-1.44,-1.83,-2.26,-2.7,-3.12,-3.24,-3.31,2.07,-0.38,-1.39,-1.8,-2.08,-2.37,4.11,-1.92,-2.28,-2.69,-3.12,-3.63,-3.8,1.44,-0.83,-2.01,-2.4,-2.6,-2.86,-2.84,3.14,-2.2,-2.65,-3.01,-3.54,-3.92,0.83,-1.17,-2.03,-2.79,-3.08,-3.28,-3.31,-3.24,2.35,-2.38,-2.81,-3.28,-3.73,0.8,-1.38,-2.33,-2.96,-3.59,-3.69,-3.77,-3.67,-3.44,1.7,-2.56,-3.01,-3.5,0.43,-1.69,-2.52,-3.13,-3.67,-4.25,-4.28,-4.1,-3.92,-3.65,1.1,-3.17,-3.59,0.23,-1.86,-2.76,-3.29,-3.89,-4.34,-4.75,-4.61,-4.37,-4.05,-4.23,0.55,-3.73,0.11,-2.04,-2.89,-3.5,-4.04,-4.49,-4.83,-5.13,-4.87,-4.49,-4.67,-4.81,0]},"20":{"push":[3.74,2.38,2.12,1.86,1.66,1.33,1.1,0.91,0.77,0.76,0.68,0.64,0.58,2.23,3.24,1.02,0.8,0.58,0.35,0.23,0.19,0.13,0.12,0.06,0,-0.08,1.95,0.8,2.93,0.58,0.49,0.3,0.19,0.08,0.04,0,-0.04,-0.08,-0.14,1.69,0.54,0.29,2.64,0.47,0.37,0.24,0.07,-0.02,-0.06,-0.1,-0.16,-0.21,1.44,0.34,0.21,0.22,2.37,0.41,0.27,0.15,0.01,-0.13,-0.13,-0.18,-0.26,1.11,0.03,0.03,0.07,0.12,2.05,0.32,0.2,0.07,-0.09,-0.21,-0.24,-0.26,0.87,-0.08,-0.11,-0.07,-0.01,0,1.82,0.24,0.11,-0.01,-0.12,-0.3,-0.36,0.7,-0.13,-0.25,-0.2,-0.13,-0.11,-0.04,1.61,0.16,0.01,-0.09,-0.24,-0.39,0.5,-0.19,-0.25,-0.33,-0.29,-0.23,-0.16,-0.14,1.39,0.1,-0.04,-0.2,-0.36,0.49,-0.22,-0.32,-0.39,-0.45,-0.4,-0.33,-0.3,-0.23,1.16,0.03,-0.13,-0.3,0.42,-0.26,-0.35,-0.41,-0.46,-0.57,-0.48,-0.41,-0.39,-0.31,0.98,-0.18,-0.32,0.36,-0.32,-0.45,-0.46,-0.54,-0.6,-0.63,-0.6,-0.55,-0.45,-0.51,0.72,-0.39,0.31,-0.38,-0.47,-0.54,-0.57,-0.62,-0.67,-0.73,-0.69,-0.6,-0.66,-0.71,0.63],"call":[14.75,7.17,6.44,5.66,5.02,3.88,2.8,2.04,1.42,1.3,0.97,0.75,0.41,6.41,11.9,2.87,2.23,1.64,0.67,-0.3,-0.58,-0.89,-1.16,-1.52,-1.79,-2.05,5.59,1.92,10.49,1.04,0.53,-0.71,-1.44,-2.01,-2.2,-2.44,-2.76,-2.93,-3.25,4.74,1.25,-0.05,9.11,-0.35,-1.24,-1.94,-2.7,-3.26,-3.33,-3.58,-3.87,-4.1,4.09,0.62,-0.62,-1.37,7.84,-1.71,-2.16,-2.89,-3.4,-4.02,-4.1,-4.35,-4.57,2.88,-0.67,-1.82,-2.61,-2.9,6.11,-2.49,-3.09,-3.7,-4.31,-4.9,-5.04,-5.14,1.8,-1.56,-2.64,-3.22,-3.44,-3.8,4.75,-2.91,-3.41,-3.96,-4.54,-5.25,-5.44,1.01,-1.88,-3.38,-3.97,-4.06,-4.5,-4.15,3.65,-3.26,-3.86,-4.33,-5.09,-5.6,0.3,-2.24,-3.47,-4.49,-4.73,-5.09,-4.76,-4.67,2.64,-3.6,-4.18,-4.82,-5.42,0.22,-2.5,-3.88,-4.77,-5.44,-5.66,-5.38,-5.24,-4.99,1.82,-3.84,-4.43,-5.13,-0.26,-2.9,-4.11,-4.96,-5.56,-6.39,-6.11,-5.82,-5.65,-5.28,0.99,-4.68,-5.26,-0.54,-3.15,-4.43,-5.15,-5.85,-6.54,-6.72,-6.53,-6.28,-5.84,-6.09,0.23,-5.41,-0.74,-3.35,-4.56,-5.43,-6.05,-6.69,-6.83,-7.18,-6.91,-6.41,-6.66,-6.86,-0.5]}};
 const POST_INDEX = [{"s":"BTN_BB","b":"4s3h2d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"4s4h3d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"5s3s2s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"5s4h3h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"5s5h3d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"6s3h2s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"6s4s2s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"6s5h2h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"6s5s3s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"6s6h2s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"7s2s2h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"7s4h2h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"7s4h4d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"7s5h3h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"7s5h5d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"7s6h3s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"7s6h5h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"7s7h3d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"8s2h2d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"8s4h2d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"8s4s3s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"8s5h3h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"8s5s4s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"8s6h3h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"8s6h5d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"8s7h2s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"8s7h4d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"8s7s5s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"8s8h2s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"8s8h7d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"9s3s2s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"9s4h3d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"9s5h2s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"9s5h4h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"9s6h4h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"9s6h6d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"9s6s2h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"9s7h3s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"9s7h5h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"9s7s6s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"9s8h3h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"9s8h5d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"9s8s6s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"9s9h2s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"9s9h6s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"As2s2h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"As4h2h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"As4h4d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"As5h3h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"As5h5d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"As6h3s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"As6h5h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"As7h4h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"As7h6d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"As7s2h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"As8h2s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"As8h4h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"As8s5s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"As8s7h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"As9h3d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"As9h8h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"As9s4s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"As9s6h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsAh5s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsAhAd","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsAhTd","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsJh3d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsJh8h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsJhTd","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsJs4s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsJs6h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsKh4h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsKh6d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsKhJh","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsKhKd","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsKs2h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsKs7s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsKs9h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsQh2s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsQh4h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsQh9s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsQhJh","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsQs5s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsQs7h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsTh4s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsTh6h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsTs2h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsTs7s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"AsTs9h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Js3s2s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Js4h3d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Js5h2s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Js5h4h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Js6h4s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Js6h6d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Js6s2h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Js7h3s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Js7h5h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Js7h7d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Js8h3h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Js8h5d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Js8s6s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Js9h2h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Js9h7s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Js9s3s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Js9s5h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Js9s9h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"JsJh2s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"JsJh6s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"JsJhJd","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"JsTh5h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"JsTh7d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"JsTs3h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"JsTs8s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ks3s2h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ks4h3d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ks5h2s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ks5h4h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ks6h2s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ks6h4h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ks6h6d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ks7h3s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ks7h5d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ks7s6s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ks8h3h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ks8h5d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ks8s6s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ks9h2d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ks9h7s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ks9h9d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ks9s3s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ks9s5h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"KsJh2d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"KsJh7s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"KsJh9d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"KsJs3s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"KsJs5h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"KsJsTs","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"KsKh5s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"KsKh9s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"KsQh3h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"KsQh5d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"KsQh8s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"KsQhQd","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"KsQhTh","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"KsQs6s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"KsTh3s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"KsTh5h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"KsTh7d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"KsTs8s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Qs3s3h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Qs4s3h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Qs5h3d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Qs5s4h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Qs6h3d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Qs6s4s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Qs7h2h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Qs7s3s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Qs7s5h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Qs8h2d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Qs8h7h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Qs8s3s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Qs8s5h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Qs9h4s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Qs9h6h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Qs9s2h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Qs9s7s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"QsJh4s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"QsJh6h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"QsJs2h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"QsJs7s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"QsJs9h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"QsQh2d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"QsQh6s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"QsQhTs","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"QsTh2h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"QsTh4d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"QsTh9h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"QsTs5s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"QsTs7h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ts3h2h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ts4s2h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ts5h2d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ts5s3h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ts6h2d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ts6s3s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ts6s5h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ts7h3d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ts7h6s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ts7s4h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ts8h6h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ts8h8d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ts8s2s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ts8s4h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ts9h3s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ts9h5h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ts9h7d","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"Ts9s8h","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"TsTh4s","k":["vsBet","vsCheck","vsRaise"]},{"s":"BTN_BB","b":"TsTh9d","k":["vsBet","vsCheck","vsRaise"]}];
+
+// ===== Solver preflop (GTOpen) =====
+// With app/src/preflop_data.js embedded, its frequencies replace the hand-written charts (core.js applyPreflop).
+const PRE_SOLVED = typeof PREFLOP !== "undefined" && applyPreflop(PREFLOP);
+const limpsFrom = pos => !!RFI_FREQ[pos] && ALL_KEYS.some(k => RFI_FREQ[pos][k][1] >= PRE_MIX);
+// spot texts for facing-a-raise spots without a hand-written explanation
+const vsReason = id => VS_REASON[id] || (() => { const sp = VS[id], st = vsStats(id);
+  return `${SEAT_NAME[sp.opener]} opened. You defend about ${Math.round(st.defend)}% of hands: 3-bet about ${Math.round(st.three)}%, call about ${Math.round(st.call)}%.`; })();
 
 // ===== Short-stack data (heads-up Nash, SB vs BB, no antes) =====
 const PF_STACKS = [5, 8, 10, 12, 15, 20];
@@ -983,10 +1060,13 @@ function renderActions() {
     h = `<button class="act fold" data-a="F">Fold</button><button class="act call" data-a="C">Call<small>${cost}bb more</small></button><button class="act raise" data-a="3">3-bet<small>to ${sp.threeTo}bb</small></button>`;
     $("#keysHint").textContent = "Keys: F fold, C call, R 3-bet";
   } else {
-    h = `<button class="act fold" data-a="F">Fold</button><button class="act raise" data-a="R">Raise<small>to ${spot.pos === "SB" ? 3 : 2.5}bb</small></button>`;
-    $("#keysHint").textContent = "Keys: F fold, R raise";
+    const openTo = PRE_SOLVED && PREFLOP.rfi[spot.pos] && PREFLOP.rfi[spot.pos].open || (spot.pos === "SB" ? 3 : 2.5);
+    const limp = limpsFrom(spot.pos);
+    h = `<button class="act fold" data-a="F">Fold</button>` + (limp ? `<button class="act call" data-a="L">Limp<small>complete to 1bb</small></button>` : "")
+      + `<button class="act raise" data-a="R">Raise<small>to ${openTo}bb</small></button>`;
+    $("#keysHint").textContent = limp ? "Keys: F fold, L limp, R raise" : "Keys: F fold, R raise";
   }
-  $("#actions").className = "actions" + (spot.vs && !spot.pf ? " three" : "");
+  $("#actions").className = "actions" + ((spot.vs && !spot.pf) || (!spot.vs && !spot.pf && limpsFrom(spot.pos)) ? " three" : "");
   $("#actions").innerHTML = h;
 }
 $("#actions").addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) answer(b.dataset.a); });
@@ -1044,7 +1124,7 @@ function showSpot(sp, tag) {
 
 function stratRows(rows, chosen) {
   return rows.map(([id, name, color, share]) => {
-    const word = share === 1 ? "Always" : share === 0 ? "Never" : "Sometimes";
+    const word = PRE_SOLVED && spot && !spot.pf ? Math.round(share * 100) + "%" : share === 1 ? "Always" : share === 0 ? "Never" : "Sometimes";
     return `<div class="srow ${id === chosen ? "you" : ""}"><span>${name}</span><div class="sbar"><i style="width:${share * 100}%;background:var(${color})"></i></div><em>${word}</em></div>`;
   }).join("");
 }
@@ -1067,12 +1147,26 @@ function answer(choice) {
     evText = mix ? `Both plays win about the same: the difference is only ${diff}bb.`
       : `${ev > 0 ? act : "Folding"} earns <span class="pos">${diff}bb more</span> than ${ev > 0 ? "folding" : act.toLowerCase() === "all-in" ? "going all-in" : "calling"}, on average.`;
   } else if (vs) {
-    const a = vsAction(vs, spot.key);
+    const a = vsAction(vs, spot.key), fq = VS_FREQ[vs] && VS_FREQ[vs][spot.key];
     allowed = a.split("");
-    const share = x => a.includes(x) ? 1 / a.length : 0;
+    const share = x => fq ? fq["3CF".indexOf(x)] / 100 : a.includes(x) ? 1 / a.length : 0;
     rows = [["3", "3-bet", "--raise", share("3")], ["C", "Call", "--call", share("C")], ["F", "Fold", "--fold", share("F")]];
     best = allowed.map(x => ({ "3": "3-bet", C: "Call", F: "Fold" })[x]).join(" or ");
-    reason = VS_REASON[vs];
+    reason = vsReason(vs);
+    if (fq) evText = `The solver: 3-bet ${fq[0]}%, call ${fq[1]}%, fold ${fq[2]}%.`;
+  } else if (RFI_FREQ[spot.pos]) {
+    const fq = RFI_FREQ[spot.pos][spot.key], L = mixLetters(fq, ["R", "L", "F"]);
+    allowed = L.split("");
+    const name = { R: "Raise", L: "Limp", F: "Fold" };
+    rows = [["R", "Raise", "--raise", fq[0] / 100]].concat(limpsFrom(spot.pos) ? [["L", "Limp", "--call", fq[1] / 100]] : []).concat([["F", "Fold", "--fold", fq[2] / 100]]);
+    best = allowed.map(x => name[x]).join(" or ");
+    const st = rangeStats(spot.pos);
+    reason = (L === "R" ? `${spot.key} is strong enough to open from the ${SEAT_NAME[spot.pos]}.`
+      : L === "F" ? `${spot.key} is too weak to play from the ${SEAT_NAME[spot.pos]}.`
+      : L === "L" ? `${spot.key} is a limp from the ${SEAT_NAME[spot.pos]}: it wants to see a cheap flop against the Big Blind.`
+      : `${spot.key} is a close call from the ${SEAT_NAME[spot.pos]}. The solver mixes it.`)
+      + ` From ${spot.pos} the solver raises about ${Math.round(st.pct)}% of hands` + (st.limpPct >= 1 ? ` and limps about ${Math.round(st.limpPct)}%.` : ".");
+    evText = `The solver: raise ${fq[0]}%` + (limpsFrom(spot.pos) ? `, limp ${fq[1]}%` : "") + `, fold ${fq[2]}%.`;
   } else {
     const a = actionOf(spot.pos, spot.key);
     allowed = a === "M" ? ["R", "F"] : [a];
@@ -1106,7 +1200,7 @@ function answer(choice) {
   $("#vSub").textContent = allowed.length > 1 ? `${best}. Both are fine here.` : `Best play: ${best}`;
   $("#reason").textContent = reason + (ok ? "" : " You’ll see this hand again soon.");
   $("#strat").innerHTML = stratRows(rows, choice === "R" && vs ? "3" : choice);
-  $("#fbChart").innerHTML = spot.pf ? pfGridHTML(spot.role, spot.stack, spot.key) + legendHTML("pf", spot.role) : gridHTML(spot.pos, spot.key, vs) + legendHTML(vs ? "vs" : "rfi");
+  $("#fbChart").innerHTML = spot.pf ? pfGridHTML(spot.role, spot.stack, spot.key) + legendHTML("pf", spot.role) : gridHTML(spot.pos, spot.key, vs) + legendHTML(vs ? "vs" : "rfi", !vs && limpsFrom(spot.pos) ? "limp" : "");
   const showNow = !!spot.daily;
   $("#fbChart").hidden = !showNow; $("#chartToggle").textContent = showNow ? "Hide the chart" : "Show the chart for this spot";
   $("#actionsWrap").hidden = true; $("#tip").hidden = true; $("#result").hidden = false;
@@ -1142,7 +1236,7 @@ function legendHTML(kind, role) {
   return `<div class="legend">` + (kind === "vs"
     ? `<span><i class="lg-r"></i>3-bet</span><span><i class="lg-c"></i>Call</span><span><i class="lg-f"></i>Fold</span>${either}`
     : kind === "pf" ? `<span><i class="lg-r"></i>${role === "push" ? "All-in" : "Call"}</span><span><i class="lg-f"></i>Fold</span>${either}`
-    : `<span><i class="lg-r"></i>Raise</span><span><i class="lg-f"></i>Fold</span>${either}`) + `</div>`;
+    : `<span><i class="lg-r"></i>Raise</span>${role === "limp" ? `<span><i class="lg-c"></i>Limp</span>` : ""}<span><i class="lg-f"></i>Fold</span>${either}`) + `</div>`;
 }
 
 // ===== After the flop (TexasSolver data in POST) =====
@@ -1546,6 +1640,7 @@ $("#oNext").onclick = newOdds;
 
 // ===== Charts =====
 function renderCharts() {
+  if (PRE_SOLVED) $("#chartSource").textContent = `The first two chart types come from a preflop solve (GTOpen, ${PREFLOP.meta.players}-max, ${PREFLOP.meta.stack}bb, ${PREFLOP.meta.rake_pct ? PREFLOP.meta.rake_pct + "% rake" : "no rake"}). A cell with two colors is a hand the solver mixes.`;
   document.querySelectorAll("#chartSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.chartMode));
   if (S.chartMode === "pf") {
     const c = (g, v, l, on) => `<button class="chip ${on ? "on" : ""}" data-g="${g}" data-p="${v}" aria-pressed="${on}">${l}</button>`;
@@ -1562,8 +1657,8 @@ function renderCharts() {
   const list = vs ? VS_SPOTS.map(x => x.id) : POSITIONS, cur = vs ? S.chartVs : S.chartPos;
   $("#chartChips").innerHTML = list.map(p => `<button class="chip ${cur === p ? "on" : ""}" data-p="${p}" aria-pressed="${cur === p}">${vs ? spotLabel(p) : p}</button>`).join("");
   $("#chartGrid").innerHTML = vs ? gridHTML(VS[cur].hero, null, cur) : gridHTML(cur);
-  $("#chartLegend").outerHTML = legendHTML(vs ? "vs" : "rfi").replace('<div class="legend">', '<div class="legend" id="chartLegend">');
-  if (vs) { const st = vsStats(cur); $("#chartInfo").textContent = `${VS_REASON[cur]} You 3-bet about ${Math.round(st.three)}% of hands and call about ${Math.round(st.call)}%.`; }
+  $("#chartLegend").outerHTML = legendHTML(vs ? "vs" : "rfi", !vs && limpsFrom(cur) ? "limp" : "").replace('<div class="legend">', '<div class="legend" id="chartLegend">');
+  if (vs) { const st = vsStats(cur); $("#chartInfo").textContent = VS_REASON[cur] ? `${VS_REASON[cur]} You 3-bet about ${Math.round(st.three)}% of hands and call about ${Math.round(st.call)}%.` : vsReason(cur); }
   else { $("#chartInfo").textContent = `${cur}: ${SEAT_TIP[cur]} You open about ${Math.round(rangeStats(cur).pct)}% of hands.`; }
 }
 $("#chartChips").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (!b) return;
@@ -1575,19 +1670,21 @@ $("#chartSeg").addEventListener("click", e => { const b = e.target.closest("[dat
 // ===== Build the range =====
 let paint = {}, painting = false, checked = false, showingAnswer = false, brush = "R", focusKey = ALL_KEYS[0];
 const bId = () => S.buildMode === "vs" ? S.buildVs : S.buildPos;
-const bTruth = k => S.buildMode === "vs" ? vsAction(S.buildVs, k) : ({ R: "R", M: "RF", F: "F" })[actionOf(S.buildPos, k)];
-const bCls = a => S.buildMode === "vs" ? "v" + a : ({ R: "R", F: "F", RF: "M" })[a];
+const bTruth = k => S.buildMode === "vs" ? vsAction(S.buildVs, k)
+  : RFI_FREQ[S.buildPos] ? mixLetters(RFI_FREQ[S.buildPos][k], ["R", "L", "F"]) : ({ R: "R", M: "RF", F: "F" })[actionOf(S.buildPos, k)];
+const bCls = a => S.buildMode === "vs" ? "v" + a : ({ R: "R", F: "F", L: "L" })[a] || "M";
 function resetPaint() { paint = {}; ALL_KEYS.forEach(k => paint[k] = "F"); checked = false; showingAnswer = false; $("#buildResult").hidden = true; }
 function renderBuild() {
   document.querySelectorAll("#buildSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.buildMode));
   const vs = S.buildMode === "vs", cur = bId();
   $("#buildChips").innerHTML = `<span>Spot:</span>` + (vs ? VS_SPOTS.map(x => x.id) : POSITIONS).map(p =>
     `<button class="chip ${cur === p ? "on" : ""}" data-p="${p}" aria-pressed="${cur === p}">${vs ? spotLabel(p) : p}</button>`).join("");
-  const bs = vs ? [["3", "3-bet", "r"], ["C", "Call", "c"], ["F", "Fold", "f"]] : [["R", "Raise", "r"], ["F", "Fold", "f"]];
+  const bs = vs ? [["3", "3-bet", "r"], ["C", "Call", "c"], ["F", "Fold", "f"]]
+    : [["R", "Raise", "r"]].concat(limpsFrom(S.buildPos) ? [["L", "Limp", "c"]] : []).concat([["F", "Fold", "f"]]);
   if (!bs.some(b => b[0] === brush)) brush = bs[0][0];
   $("#brushes").innerHTML = `<span class="note" style="margin:0">Brush:</span>` + bs.map(([a, l, c]) => `<button class="brush ${c}" data-b="${a}" aria-pressed="${brush === a}">${l}</button>`).join("");
   drawBuildGrid();
-  $("#buildLegend").innerHTML = legendHTML(vs ? "vs" : "rfi");
+  $("#buildLegend").innerHTML = legendHTML(vs ? "vs" : "rfi", !vs && limpsFrom(S.buildPos) ? "limp" : "");
 }
 function drawBuildGrid() {
   let h = `<div class="grid paint" id="paintGrid" role="grid" aria-label="Tap or drag to paint hands. Keyboard: arrow keys move, Space paints with the current brush">`;
@@ -1729,6 +1826,7 @@ document.addEventListener("keydown", e => {
     if (+k >= 1 && +k <= n) answer(String(+k - 1));
   } else if (!answered) {
     if (k === "f") answer("F");
+    else if (k === "l" && !spot.vs && !spot.pf && limpsFrom(spot.pos)) answer("L");
     else if (spot.pf) { if (k === "a" || k === "c" || k === "r") answer("A"); }
     else if (k === "r") answer(spot.vs ? "3" : "R");
     else if (k === "c" && spot.vs) answer("C");
