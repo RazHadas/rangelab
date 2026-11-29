@@ -1,7 +1,8 @@
 # How accurate is each part of RangeLab?
 
-Short version: **short stack is exact, the math drills are exact, the 100bb preflop charts are an informed
-approximation, and After the flop comes from a real solver with a deliberately small game tree.**
+Short version: **short stack is exact, the math drills are exact, the 100bb preflop charts come from a
+preflop solver (GTOpen) when its data is built in (otherwise hand-written approximations), and After the flop
+comes from a real solver (TexasSolver) with a deliberately small game tree.**
 Each section below says where the answers come from and what that means for you.
 
 | Part of the app | Source | Trust it for |
@@ -9,8 +10,8 @@ Each section below says where the answers come from and what that means for you.
 | Train → Short stack, Short-stack charts | Heads-up push/fold Nash equilibrium, computed | Exact answers and real EV per hand, in the spot it models |
 | Math → Who wins | Monte Carlo simulation, 12,000 deals | Usually within 1% of the true equity |
 | Math → Pot odds | Exact formulas | Exact |
-| Train → After the flop | TexasSolver (open-source GTO solver), simplified tree | Solid guide to the solver's strategy in this one spot |
-| Train → No raise yet, Facing a raise, Build, Charts | Hand-written charts | A reasonable starting point, not solver output |
+| Train → After the flop | TexasSolver (open-source GTO solver), small tree, EV per hand | Solid guide to the solver's strategy in the spots solved |
+| Train → No raise yet, Facing a raise, Build, Charts | GTOpen preflop solve (when built in); otherwise hand-written charts | Solver frequencies under its assumptions (see below) |
 
 ## Short stack: exact Nash
 
@@ -25,30 +26,37 @@ Each section below says where the answers come from and what that means for you.
 - **Note:** the `nash/` folder with the calculation scripts was lost when the project was first downloaded.
   The results in `app/src/nash_data.js` are intact and were checked in code review.
 
-## 100bb preflop charts: approximate
+## 100bb preflop charts: GTOpen solve
 
-- **Open-raise** (`RANGE_SRC` in `app/src/core.js`) and **facing a raise** (`VS_SPOTS`) are hand-written from
-  common 6-max cash-game baselines (2.5bb opens, 3-bets to 7.5–11bb).
-- "Mixed" hands (two colours on the grid) are hands strong players play both ways. **Either choice is graded
-  correct**, so the charts never punish a reasonable decision on a close hand.
-- **What they are not:** solver output. Real solver ranges use exact frequencies, depend on rake and sizes,
-  and often limp from the Small Blind (this app treats the SB as raise or fold).
-- Replacing them with solver-based ranges is tracked in issue #8; an SB limp strategy in #9.
+- **Source:** `app/src/preflop_data.js`, made by the *Preflop solve (GTOpen)* workflow: GTOpen
+  (Apache-2.0, github.com/MatthewPDingle/GTOpen) solves a 6-max, 100bb game with 2.5bb opens, 3-bets to 3x in
+  position and 4x out of position, limps allowed, and the rake shown under the charts. No openly licensed
+  dataset exists (issue #8 has the search), so RangeLab computes its own.
+- **What you get:** every hand's exact split (raise / limp / fold first in; 3-bet / call / fold facing an open),
+  for every opener and every seat behind it. The Small Blind limps where the solver limps (#9).
+- **Grading:** a play the solver uses **15% or more** of the time is correct; the result shows the full split.
+- **Limits:** GTOpen's preflop model prices the flop with an equity-realisation estimate over 169 hand classes,
+  not a full solve to the river, so flatting ranges and close mixes are approximate, and lines played under
+  0.1% of the time are not converged. Sizes other than the ones above are not represented.
+- **Without the data file** the app falls back to the original hand-written charts (`RANGE_SRC` and
+  `VS_SPOTS` in `app/src/core.js`), where "mixed" hands accept either play.
 
 ## After the flop: TexasSolver, small tree
 
-- **Spot:** single-raised pot, Button opens 2.5bb, Big Blind calls. Pot 5.5bb, stacks 97.5bb, no rake.
-- **Ranges:** taken from the app's own preflop charts, so preflop and postflop agree: BTN plays raise hands at
-  full weight and mixed hands at half; BB plays call hands at full weight and call-or-fold / 3-bet-or-call hands
-  at half (pure 3-bet hands are removed, since they would not be in a called pot).
-- **Tree:** the BB always checks the flop (no lead). The Button checks or bets about 33% or 75% of the pot
-  (the solver rounds to whole bb: 2bb or 4bb). The simple tree has no flop raises and one bet size on later
-  streets; the full tree adds check-raises, re-raises, all-ins and two sizes on the turn and river.
+- **Spots:** BTN vs BB single-raised pot (pot 5.5bb, stacks 97.5bb), and, as their solves arrive, CO vs BB,
+  SB vs BB and BB's 3-bet pot against the Button. No rake.
+- **Ranges:** BTN vs BB's first solves use the app's hand-written charts (raise hands at full weight, mixed at
+  half; BB calls at full weight, call-or-fold and 3-bet-or-call at half). The other spots use the GTOpen preflop
+  solve: each hand weighted by how often it takes that line (raise %, call %, 3-bet %, call-vs-3-bet %).
+- **Tree:** the preflop caller never leads the flop; the preflop raiser checks or bets about 33% or 75% of the
+  pot (the solver rounds to whole bb). The simple tree has no flop raises and one bet size on later streets;
+  the full tree adds check-raises and re-raises on the flop, and an all-in option on the turn and river.
 - **Accuracy:** each flop is solved until it is within about 0.5% of the pot of a perfect strategy
   ("exploitability"); the app shows the number for the flop you are playing.
-- **Grading:** by how often the solver picks your play. 40% or more, or its most common play, is **correct**;
-  15–40% is **okay**; under 15% is a **mistake**. When a flop was solved with the EV-export build
-  (`solver/ev-build`, issue #7), the app also shows how many bb your play gives up against the best one.
+- **Grading:** with EVs (every flop solved with the EV-export build, `solver/ev-build`, issue #7): losing
+  **0.05bb or less** against the best play, or a play the solver uses 40%+ of the time, is **correct**; up to
+  **0.25bb** (about 5% of a 5.5bb pot) is **okay**; more is a **mistake**, and the app says how many bb it cost.
+  Without EVs: 40%+ or the solver's most common play is correct, 15–40% okay, under 15% a mistake.
 - **Limits:** a small tree means the solver chooses only between the sizes it was given, so real-world
   strategies with other sizes (a 50% bet, a flop lead) are not represented. Only flops in the solved set appear.
 
