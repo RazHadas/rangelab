@@ -1191,8 +1191,15 @@ function samplePost(roles) {
   const x = Math.random() * tot, combo = combos[w.findIndex(v => v >= x)] || combos[0];
   return { post: true, flop: POST.indexOf(f), role, combo, key: comboKey(combo), pos: heroBtn(role) ? "BTN" : "BB" };
 }
-function postGrade(freqs, i) {
+// With EVs: grade by bb lost against the best play (a mixed play the solver uses 40%+ is always fine).
+// Without: by how often the solver picks the play.
+const EV_OK = 0.05, EV_CLOSE = 0.25;   // bb; 0.25bb is about 5% of the 5.5bb pot
+function postGrade(freqs, i, ev) {
   const f = freqs[i], top = Math.max(...freqs);
+  if (ev && ev.every(x => x !== null)) {
+    const loss = Math.max(...ev) - ev[i];
+    return f >= 40 || loss <= EV_OK ? "good" : loss <= EV_CLOSE ? "close" : "bad";
+  }
   return f >= 40 || f === top ? "good" : f >= 15 ? "close" : "bad";
 }
 // share of the range (weighted by preflop weight) that takes each action in a node
@@ -1290,7 +1297,8 @@ function postGridHTML(node, facing, wRole, markKey) {
 }
 function postAnswer(i) {
   const f = POST[spot.flop], node = postNode(f, spot.role), fr = node.s[spot.combo];
-  const grade = postGrade(fr, i), ok = grade !== "bad";
+  const evRow = node.e && node.e[spot.combo];
+  const grade = postGrade(fr, i, evRow), ok = grade !== "bad";
   const facing = facingOf(spot.role);
   const sk = postStatKey(f, spot.role);
   bump(S.stats.pre, ok); bump(S.stats.post[sk], ok); bump(session, ok);
@@ -1329,6 +1337,7 @@ function postAnswer(i) {
   }
   $("#evline").hidden = false;
   $("#evline").innerHTML = evHtml + `<small class="note">Graded by how often the solver (TexasSolver${f.exploit ? `, ${(+f.exploit).toFixed(2)}% from perfect` : ""}) picks each play: 40% or more, or its top play, is correct; 15–40% is okay.</small>`;
+  if (evRow && evRow.every(x => x !== null)) $("#evline").innerHTML = evHtml + `<small class="note">Graded by EV (TexasSolver${f.exploit ? `, ${(+f.exploit).toFixed(2)}% from perfect` : ""}): losing ${EV_OK}bb or less, or a play the solver uses 40%+ of the time, is correct; up to ${EV_CLOSE}bb is okay.</small>`;
   $("#fbChart").innerHTML = postGridHTML(node, facing, heroBtn(spot.role) ? "ip" : "bb", spot.key);
   $("#fbChart").hidden = true; $("#chartToggle").textContent = "Show the chart for this spot";
   $("#actionsWrap").hidden = true; $("#tip").hidden = true; $("#result").hidden = false;
