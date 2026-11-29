@@ -30,7 +30,7 @@ jobs:
       - name: Collect site files
         run: |
           mkdir site
-          cp app/index.html app/sw.js app/manifest.webmanifest app/icon-*.png site/
+          cp app/index.html app/sw.js app/manifest.webmanifest app/icon-*.png app/og-image.jpg app/sitemap.xml site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }

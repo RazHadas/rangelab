@@ -806,6 +806,7 @@ function route() {
 }
 window.addEventListener("hashchange", route);
 document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return; // Ctrl/Cmd+F, +R, +C are browser shortcuts, not answers
   if ($("#gloss").open || $("#welcome").open || (location.hash.slice(1) || "train") !== "train") return;
   const k = e.key.toLowerCase();
   if (!answered && spot.post) {
