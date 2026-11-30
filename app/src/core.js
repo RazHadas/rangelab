@@ -318,6 +318,25 @@ function applyPreflop(P) {
       VS[id] = { ...sp, map };
     }
   }
+  // the opener facing a 3-bet: same machinery, id "<hero>_vs_<3-bettor>_3B", "3" = 4-bet; opener = the 3-bettor
+  const ids3 = Object.keys(P.vs3 || {}).sort((a, b) => {
+    const A = P.vs3[a], B = P.vs3[b];
+    return SEAT_ORDER.indexOf(A.hero) - SEAT_ORDER.indexOf(B.hero) || SEAT_ORDER.indexOf(A.threebettor) - SEAT_ORDER.indexOf(B.threebettor);
+  });
+  for (const key of ids3) {
+    const t = P.vs3[key], id = key + "_3B", map = {};
+    if (!t.fourTo) continue;
+    VS_FREQ[id] = {};
+    for (const k of ALL_KEYS) {
+      const f = t.hands[k] || [0, 0, 100];
+      VS_FREQ[id][k] = f;
+      map[k] = mixLetters(f, ["3", "C", "F"]);
+    }
+    const openTo = (P.rfi[t.hero] && P.rfi[t.hero].open) || (t.hero === "SB" ? 3 : 2.5);
+    const sp = { id, hero: t.hero, opener: t.threebettor, re: true, openTo, facing: t.threeTo, threeTo: t.fourTo, parts: [] };
+    VS_SPOTS.push(sp);
+    VS[id] = { ...sp, map };
+  }
   buildEdges(); buildVsEdges();
   return true;
 }
