@@ -99,6 +99,7 @@ h1,h2,h3{margin:0}
 .daily .go{margin-inline-start:auto;font-weight:700;color:var(--ink);white-space:nowrap}
 .daily.done .dicon{background:var(--good);color:var(--on-color)}
 .daily.done .go{color:var(--good)}
+.daily.done{padding:6px 12px;box-shadow:none}.daily.done .dicon{width:28px;height:28px;border-radius:8px;font-size:15px}.daily.done small{display:none}
 .evline{margin-top:10px;font-weight:600}
 .evline .pos{color:var(--good)}.evline .neg{color:var(--bad)}
 .cell.pR{background:var(--raise)}
@@ -236,12 +237,12 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .guess{text-align:center;margin-top:16px}
 .guess .big{font-family:"Barlow Condensed",sans-serif;font-size:52px;line-height:1}
 .guess small{color:var(--muted)}
-input[type=range]{width:100%;accent-color:var(--raise);height:34px;margin-top:6px}
+input[type=range]{width:100%;accent-color:var(--ink);height:34px;margin-top:6px}
 .compare{position:relative;height:18px;background:var(--fold-cell);border-radius:999px;margin:16px 0 6px}
 .compare .real{position:absolute;inset:0 auto 0 0;background:var(--call);border-radius:999px}
 .compare .mk{position:absolute;top:-5px;width:3px;height:28px;background:var(--ink);border-radius:2px;transform:translateX(-50%)}
 .cmp-legend{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
-.primary{display:block;width:100%;border:0;border-radius:14px;padding:14px;margin-top:14px;font-weight:700;font-size:18px;background:var(--raise);color:var(--on-color)}
+.primary{display:block;width:100%;border:0;border-radius:14px;padding:14px;margin-top:14px;font-weight:700;font-size:18px;background:var(--ink);color:var(--bg)}
 /* odds */
 .qbig{font-size:20px;line-height:1.5}
 .qbig b{font-family:"Barlow Condensed",sans-serif;font-size:24px}
@@ -272,7 +273,9 @@ input[type=range]{width:100%;accent-color:var(--raise);height:34px;margin-top:6p
 /* tabs */
 .tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
 .tabs a{text-decoration:none;color:var(--muted);text-align:center;padding:8px 2px 9px;font-size:12.5px;font-weight:600}
-.tabs a i{display:block;font-style:normal;font-size:19px;line-height:1.3}
+.tabs a i{display:block;height:26px;padding-top:2px}
+.tabs a i .ico{width:22px;height:22px}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabs a[aria-current="page"]{color:var(--ink)}
 .tabs a[aria-current="page"] i{color:var(--raise)}
 
@@ -291,13 +294,14 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
 .gterm.hl{background:var(--surface2);border-color:var(--accent)}
 .wlist{list-style:none;padding:0;margin:10px 0}
 .wlist li{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.wlist.modes li{grid-template-columns:118px 1fr}.wlist.modes li b{font-size:17px;line-height:1.25}
 .wlist li b{font-family:"Barlow Condensed",sans-serif;font-size:20px}
 /* small phones: cards scale with the table so they don’t cover the seats (#10) */
 .table .herocards .card{width:clamp(40px,12.5vw,54px);height:clamp(56px,17.5vw,76px)}
 .table .herocards .card .cr{font-size:clamp(24px,7.4vw,32px)}.table .herocards .card .cs{font-size:clamp(16px,5vw,22px)}
 .table .board .card{width:clamp(30px,9.6vw,38px);height:clamp(42px,13.4vw,54px)}
 .table .board .card .cr{font-size:clamp(18px,5.8vw,23px)}.table .board .card .cs{font-size:clamp(12px,4vw,16px)}
-@media (max-width:360px){.post-hero{top:65%}.top{gap:5px;padding:8px 10px}.top h1{font-size:21px}.pill{padding:4px 8px;font-size:14px}.iconbtn{width:34px;height:34px;font-size:15px}}
+@media (max-width:360px){.post-hero{top:65%}.top{gap:5px;padding:8px 10px}.top h1{font-size:21px}.pill{padding:4px 8px;font-size:14px}.iconbtn{width:38px;height:38px;font-size:15px}}
 @media (min-width:900px){
   main{max-width:1040px;padding:16px 24px 24px}
   .top{padding-inline:max(24px,calc((100vw - 1040px) / 2 + 24px))}
@@ -322,9 +326,9 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
 <header class="top">
   <h1>Range<span>Lab</span></h1>
   <span class="pill" id="scorePill" aria-live="polite">0 hands</span>
-  <button class="iconbtn" id="tipsBtn" aria-pressed="true" aria-label="Turn tips on or off">💡</button>
+  <button class="iconbtn" id="tipsBtn" aria-pressed="true" aria-label="Turn tips on or off"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.1V16h5v-.1c0-.8.4-1.5 1.1-2.1A6 6 0 0 0 12 3z"/></svg></button>
   <button class="iconbtn" id="helpBtn" aria-label="Open the word list">?</button>
-  <button class="iconbtn" id="themeBtn" aria-label="Switch dark or light mode">◐</button>
+  <button class="iconbtn" id="themeBtn" aria-label="Switch dark or light mode"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
 </header>
 <main>
   <section class="view" data-view="train">
@@ -352,7 +356,7 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
 
   <section class="view page" data-view="build" hidden>
     <h2>Build the range</h2>
-    <p class="sub">Paint every hand you would play. Then check how close you got.</p>
+    <p class="sub">Pick a brush, then tap or drag across the grid to paint every hand you would play. Then check how close you got.</p>
     <div class="seg" id="buildSeg" role="group" aria-label="Spot type"><button data-m="rfi">No raise yet</button><button data-m="vs">Facing a raise</button></div>
     <div class="filter" id="buildChips"></div>
     <div class="brushes" id="brushes"></div>
@@ -431,11 +435,11 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
   </section>
 </main>
 <nav class="tabs" aria-label="Sections">
-  <a href="#train"><i>♠</i>Train</a>
-  <a href="#build"><i>✎</i>Build</a>
-  <a href="#math"><i>%</i>Math</a>
-  <a href="#charts"><i>▦</i>Charts</a>
-  <a href="#stats"><i>↗</i>Progress</a>
+  <a href="#train"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="11" height="15" rx="2"/><path d="M14.5 7.5l3.6 1a1.6 1.6 0 0 1 1.1 2L16.6 20"/><path d="M9 9.5c-1.6 1.4-2.5 2.2-2.5 3.2a1.3 1.3 0 0 0 2.5.5 1.3 1.3 0 0 0 2.5-.5c0-1-.9-1.8-2.5-3.2zM9 13.5v2"/></svg></i>Train</a>
+  <a href="#build"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/></svg></i>Build</a>
+  <a href="#math"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/><path d="M18.5 5.5l-13 13"/></svg></i>Math</a>
+  <a href="#charts"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 9.5h16M4 14.5h16M9.5 4v16M14.5 4v16"/></svg></i>Charts</a>
+  <a href="#stats"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l5-6 4 3 7-8"/><path d="M15 7h5v5"/></svg></i>Progress</a>
 </nav>
 
 <noscript><p style="padding:16px">RangeLab is a free poker trainer for 6-max No-Limit Hold’em: preflop range drills, exact push/fold Nash charts, solver-based flop spots, and equity and pot-odds quizzes. Turn on JavaScript to use it.</p></noscript>
@@ -454,10 +458,17 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
       <p>You get two cards. You decide what to do. The app tells you right away if it was a good choice.</p>
       <p>Four short words you’ll see all the time:</p>
       <ul class="wlist">
-        <li><b>BTN</b><span>Your seat at the table. Each seat has a short name. The 💡 tips explain them.</span></li>
+        <li><b>BTN</b><span>Your seat at the table. Each seat has a short name. The tips (bulb button) explain them.</span></li>
         <li><b>bb</b><span>Big blind. The unit for bets. “Raise to 2.5bb” means two and a half big blinds.</span></li>
         <li><b>AKs</b><span>Ace and King, <b>s</b>ame suit.</span></li>
         <li><b>AKo</b><span>Ace and King, different suits (<b>o</b>ffsuit). T means Ten.</span></li>
+      </ul>
+      <p>Four ways to train, at the top of the Train tab:</p>
+      <ul class="wlist modes">
+        <li><b>No raise yet</b><span>Everyone before you folded. Raise or fold?</span></li>
+        <li><b>Facing a raise</b><span>Someone raised. Fold, call or raise again?</span></li>
+        <li><b>Short stack</b><span>Few chips left: all-in or fold.</span></li>
+        <li><b>After the flop</b><span>Three cards are on the table. Play like a solver.</span></li>
       </ul>
       <p>Tap any dotted word to see what it means. The ? button shows all words.</p>
       <button class="primary" id="startBtn">Start</button>
