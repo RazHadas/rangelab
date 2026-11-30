@@ -590,7 +590,12 @@ function topUpPool(extra = 0) {
   const want = Math.max(0, POST_POOL - loadedWanted().length - postLoading) + extra;
   const cand = POST_LIST.map((x, i) => i).filter(i => POST[i] === undefined && postWanted(i));
   const jobs = [];
-  for (let n = 0; n < want && cand.length; n++) jobs.push(loadFlop(cand.splice(Math.floor(Math.random() * cand.length), 1)[0]));
+  // spot first, then a flop of it: BTN vs BB has far more solved flops than the other spots
+  for (let n = 0; n < want && cand.length; n++) {
+    const spots = [...new Set(cand.map(i => POST_LIST[i].s))], sp = spots[Math.floor(Math.random() * spots.length)];
+    const mine = cand.filter(i => POST_LIST[i].s === sp), pick = mine[Math.floor(Math.random() * mine.length)];
+    cand.splice(cand.indexOf(pick), 1); jobs.push(loadFlop(pick));
+  }
   return Promise.all(jobs);
 }
 const spotMeta = f => POST_SPOTS[f.spot] || { name: f.spot, ip: "BTN", oop: "BB" };
