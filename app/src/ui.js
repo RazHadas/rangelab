@@ -449,7 +449,7 @@ function answer(choice) {
       + ` From ${spot.pos} you open about ${pct}% of hands.`;
   }
   const ok = allowed.includes(choice);
-  bump(S.stats.pre, ok); bump(spot.pf ? S.stats.pf[spot.stack] : vs ? S.stats.vs[vs] : S.stats.pos[spot.pos], ok); bump(session, ok);
+  bump(S.stats.pre, ok); bump(spot.pf ? S.stats.pf[spot.stack] : vs ? S.stats.vs[vs] : S.stats.pos[spot.pos], ok); bump(session, ok); drillTick(ok);
   if (!ok) {
     const mk = (spot.pf ? `PF${spot.role}${spot.stack}` : vs || spot.pos) + "|" + spot.key; S.stats.miss[mk] = (S.stats.miss[mk] || 0) + 1;
     const q = { pos: spot.pos, vs, pf: spot.pf, role: spot.role, stack: spot.stack, key: spot.key, due: handNo + 4 };
@@ -821,7 +821,7 @@ function postAnswer(i) {
   const label = a => actLabel(a, f, path, node.p)[0];
   const sk = postStatKey(f, path);
   if (!S.stats.post[sk]) S.stats.post[sk] = { n: 0, c: 0 };
-  bump(S.stats.pre, ok); bump(S.stats.post[sk], ok); bump(session, ok);
+  bump(S.stats.pre, ok); bump(S.stats.post[sk], ok); bump(session, ok); drillTick(ok);
   if (!ok) {
     const mk = `POST${spot.flop}:${path}|${spot.combo}`; S.stats.miss[mk] = (S.stats.miss[mk] || 0) + 1;
     reviewQ.push({ post: true, flop: spot.flop, path, combo: spot.combo, key: spot.key, pos: spot.pos, due: handNo + 4 });

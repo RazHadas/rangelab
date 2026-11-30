@@ -260,7 +260,7 @@ function handAnswer(i) {
   const grade = postGrade(fr, i, hasEv ? ev : null), ok = grade !== "bad";
   const label = a => actLabel(a, ctx, h.path, node.p)[0];
   const hs = S.stats.handStreet = S.stats.handStreet || {};
-  bump(session, ok); bump(S.stats.pre, ok); bump(S.stats.hand, ok); bump(hs[h.street] = hs[h.street] || { n: 0, c: 0 }, ok); save();
+  bump(session, ok); drillTick(ok); bump(S.stats.pre, ok); bump(S.stats.hand, ok); bump(hs[h.street] = hs[h.street] || { n: 0, c: 0 }, ok); save();
   const top = fr.indexOf(Math.max(...fr)), topName = label(node.a[top]);
   h.decisions.push({ street: h.street, play: label(node.a[i]), grade });
   $("#result").className = "result " + grade;

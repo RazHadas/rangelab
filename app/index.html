@@ -201,6 +201,11 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 #optsBtn{flex:none}
 #optsBtn[aria-expanded="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .view[data-view="train"]:not(.opts-open)>#filter{display:none}
+.suggest{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--surface2);border:1px solid var(--accent);font-size:15.5px}
+.suggest b{display:block;margin-bottom:2px}
+.suggest .sbtns{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+.suggest .sbtns .primary,.suggest .sbtns .ghost{margin:0}
+.suggest a{display:inline-block;margin-top:8px;color:var(--ink);font-weight:700}
 /* learn */
 .lessons{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .lessons a{display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
@@ -401,6 +406,7 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
       <p class="evline" id="evline" hidden></p>
       <button class="linkbtn" id="chartToggle">Show the chart for this spot</button>
       <div id="fbChart" hidden></div>
+      <div class="suggest" id="suggest" hidden></div>
       <button class="next" id="nextBtn">Next hand</button>
     </div>
   </section>
@@ -1336,7 +1342,7 @@ function answer(choice) {
       + ` From ${spot.pos} you open about ${pct}% of hands.`;
   }
   const ok = allowed.includes(choice);
-  bump(S.stats.pre, ok); bump(spot.pf ? S.stats.pf[spot.stack] : vs ? S.stats.vs[vs] : S.stats.pos[spot.pos], ok); bump(session, ok);
+  bump(S.stats.pre, ok); bump(spot.pf ? S.stats.pf[spot.stack] : vs ? S.stats.vs[vs] : S.stats.pos[spot.pos], ok); bump(session, ok); drillTick(ok);
   if (!ok) {
     const mk = (spot.pf ? `PF${spot.role}${spot.stack}` : vs || spot.pos) + "|" + spot.key; S.stats.miss[mk] = (S.stats.miss[mk] || 0) + 1;
     const q = { pos: spot.pos, vs, pf: spot.pf, role: spot.role, stack: spot.stack, key: spot.key, due: handNo + 4 };
@@ -1708,7 +1714,7 @@ function postAnswer(i) {
   const label = a => actLabel(a, f, path, node.p)[0];
   const sk = postStatKey(f, path);
   if (!S.stats.post[sk]) S.stats.post[sk] = { n: 0, c: 0 };
-  bump(S.stats.pre, ok); bump(S.stats.post[sk], ok); bump(session, ok);
+  bump(S.stats.pre, ok); bump(S.stats.post[sk], ok); bump(session, ok); drillTick(ok);
   if (!ok) {
     const mk = `POST${spot.flop}:${path}|${spot.combo}`; S.stats.miss[mk] = (S.stats.miss[mk] || 0) + 1;
     reviewQ.push({ post: true, flop: spot.flop, path, combo: spot.combo, key: spot.key, pos: spot.pos, due: handNo + 4 });
@@ -2294,7 +2300,7 @@ function handAnswer(i) {
   const grade = postGrade(fr, i, hasEv ? ev : null), ok = grade !== "bad";
   const label = a => actLabel(a, ctx, h.path, node.p)[0];
   const hs = S.stats.handStreet = S.stats.handStreet || {};
-  bump(session, ok); bump(S.stats.pre, ok); bump(S.stats.hand, ok); bump(hs[h.street] = hs[h.street] || { n: 0, c: 0 }, ok); save();
+  bump(session, ok); drillTick(ok); bump(S.stats.pre, ok); bump(S.stats.hand, ok); bump(hs[h.street] = hs[h.street] || { n: 0, c: 0 }, ok); save();
   const top = fr.indexOf(Math.max(...fr)), topName = label(node.a[top]);
   h.decisions.push({ street: h.street, play: label(node.a[i]), grade });
   $("#result").className = "result " + grade;
@@ -2700,10 +2706,36 @@ function leavePicker() { trainView().classList.remove("picking"); }
 function startDrill(id) {
   if (!drillAvailable(id)) id = "rfi";
   S.drill = id; S.mode = id; save();
+  Object.assign(run, { drill: id, n: 0, c: 0, shown: false });
   leavePicker(); trainView().classList.remove("opts-open");
   renderTop(); nextSpot();
   try { window.scrollTo(0, 0); } catch (e) {}
 }
+// After 20 hands in a drill: 80%+ right suggests the next drill, under 60% the drill's lesson. Once per run.
+var run = { drill: "", n: 0, c: 0, shown: false };
+const SUGGEST_AT = 20;
+function drillTick(ok) {
+  if (run.drill !== S.mode) Object.assign(run, { drill: S.mode, n: 0, c: 0, shown: false });
+  run.n++; if (ok) run.c++;
+  const box = $("#suggest"); box.hidden = true;
+  if (run.n !== SUGGEST_AT || run.shown) return;
+  const pct = Math.round(run.c / run.n * 100), i = DRILLS.findIndex(d => d.id === S.mode), d = DRILLS[i];
+  if (pct >= 80) {
+    const next = DRILLS.slice(i + 1).find(x => drillAvailable(x.id));
+    if (!next) return;
+    box.innerHTML = `<b>${pct}% right over ${SUGGEST_AT} hands.</b>Ready for the next drill?<span class="sbtns"><button class="primary" data-switch="${next.id}">Try ${next.name} ›</button><button class="ghost" data-keep>Keep going</button></span>`;
+  } else if (pct < 60 && d && window.LESSONS) {
+    const l = LESSONS.find(x => x.id === d.lesson);
+    if (!l) return;
+    box.innerHTML = `<b>${pct}% right over ${SUGGEST_AT} hands.</b>This one is tricky. The lesson explains the idea behind the answers.<br><a href="#learn/${l.id}">Read: ${l.title} ›</a>`;
+  } else return;
+  run.shown = true; box.hidden = false;
+}
+$("#suggest").addEventListener("click", e => {
+  const s = e.target.closest("[data-switch]");
+  if (s) { startDrill(s.dataset.switch); return; }
+  if (e.target.closest("[data-keep]")) $("#suggest").hidden = true;
+});
 $("#drillList").addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b) startDrill(b.dataset.d); });
 $("#drillBack").onclick = showPicker;
 $("#optsBtn").onclick = () => {

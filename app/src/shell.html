@@ -201,6 +201,11 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 #optsBtn{flex:none}
 #optsBtn[aria-expanded="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .view[data-view="train"]:not(.opts-open)>#filter{display:none}
+.suggest{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--surface2);border:1px solid var(--accent);font-size:15.5px}
+.suggest b{display:block;margin-bottom:2px}
+.suggest .sbtns{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+.suggest .sbtns .primary,.suggest .sbtns .ghost{margin:0}
+.suggest a{display:inline-block;margin-top:8px;color:var(--ink);font-weight:700}
 /* learn */
 .lessons{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .lessons a{display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
@@ -401,6 +406,7 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
       <p class="evline" id="evline" hidden></p>
       <button class="linkbtn" id="chartToggle">Show the chart for this spot</button>
       <div id="fbChart" hidden></div>
+      <div class="suggest" id="suggest" hidden></div>
       <button class="next" id="nextBtn">Next hand</button>
     </div>
   </section>
