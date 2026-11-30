@@ -530,13 +530,15 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
         <li><b>AKs</b><span>Ace and King, <b>s</b>ame suit.</span></li>
         <li><b>AKo</b><span>Ace and King, different suits (<b>o</b>ffsuit). T means Ten.</span></li>
       </ul>
-      <p>Four ways to train, at the top of the Train tab:</p>
+      <p>Pick a drill on the Train tab. Start with the first and work down:</p>
       <ul class="wlist modes">
         <li><b>No raise yet</b><span>Everyone before you folded. Raise or fold?</span></li>
         <li><b>Facing a raise</b><span>Someone raised. Fold, call or raise again?</span></li>
+        <li><b>Facing a 3-bet</b><span>You raised and got re-raised.</span></li>
         <li><b>Short stack</b><span>Few chips left: all-in or fold.</span></li>
         <li><b>After the flop</b><span>Three cards are on the table. Play like a solver.</span></li>
       </ul>
+      <p>The Learn tab explains the ideas behind the answers.</p>
       <p>Tap any dotted word to see what it means. The ? button shows all words.</p>
       <button class="primary" id="startBtn">Start</button>
     </div>
@@ -947,7 +949,7 @@ try {
   const raw = localStorage.getItem(STORE_KEY);
   if (raw) {
     const d = JSON.parse(raw); S = Object.assign(freshState(), d);
-    if (!d.drill && d.mode) S.drill = d.mode;          // players from before the drill picker keep their drill
+    if (!("drill" in d) && d.mode) S.drill = d.mode;   // saves from before the drill picker (no "drill" key) keep their drill
     S.stats = Object.assign(freshStats(), d.stats || {});
     S.stats.vs = Object.assign(freshStats().vs, S.stats.vs || {});
     S.stats.pos = Object.assign(freshStats().pos, S.stats.pos || {});

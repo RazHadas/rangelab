@@ -54,7 +54,7 @@ try {
   const raw = localStorage.getItem(STORE_KEY);
   if (raw) {
     const d = JSON.parse(raw); S = Object.assign(freshState(), d);
-    if (!d.drill && d.mode) S.drill = d.mode;          // players from before the drill picker keep their drill
+    if (!("drill" in d) && d.mode) S.drill = d.mode;   // saves from before the drill picker (no "drill" key) keep their drill
     S.stats = Object.assign(freshStats(), d.stats || {});
     S.stats.vs = Object.assign(freshStats().vs, S.stats.vs || {});
     S.stats.pos = Object.assign(freshStats().pos, S.stats.pos || {});
