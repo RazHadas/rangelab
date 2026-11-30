@@ -4,7 +4,8 @@ const PRE_SOLVED = typeof PREFLOP !== "undefined" && applyPreflop(PREFLOP);
 const limpsFrom = pos => !!RFI_FREQ[pos] && ALL_KEYS.some(k => RFI_FREQ[pos][k][1] >= PRE_MIX);
 // spot texts for facing-a-raise spots without a hand-written explanation
 const vsReason = id => VS_REASON[id] || (() => { const sp = VS[id], st = vsStats(id);
-  return `${SEAT_NAME[sp.opener]} opened. You defend about ${Math.round(st.defend)}% of hands: 3-bet about ${Math.round(st.three)}%, call about ${Math.round(st.call)}%.`; })();
+  const who = SEAT_NAME[sp.opener];
+  return `${who[0].toUpperCase() + who.slice(1)} opened. You defend about ${Math.round(st.defend)}% of hands: 3-bet about ${Math.round(st.three)}%, call about ${Math.round(st.call)}%.`; })();
 
 // ===== Short-stack data (heads-up Nash, SB vs BB, no antes) =====
 const PF_STACKS = [5, 8, 10, 12, 15, 20];
@@ -228,7 +229,8 @@ const SLOTS = [[50, 90], [9, 69], [9, 26], [50, 7], [91, 26], [91, 69]];
 const CENTER = [50, 46];
 const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 // the hero sits at the bottom with the hole cards above: put their chips and dealer button beside the cards
-const chipPos = slot => slot === SLOTS[0] ? [72, 72] : lerp(slot, CENTER, 0.42);
+// hero's chips sit beside the cards; the top seat's sit off-centre so they clear the pot label
+const chipPos = slot => slot === SLOTS[0] ? [72, 72] : slot === SLOTS[3] ? [64, 21] : lerp(slot, CENTER, 0.42);
 function dealerHTML(slot) {
   const d = slot === SLOTS[0] ? [28, 72] : lerp(slot, CENTER, 0.3), dx = slot === SLOTS[0] ? 0 : slot[0] < 50 ? 6 : -6, dy = slot === SLOTS[0] ? 0 : -5;
   return `<div class="dealer" style="left:${d[0] + dx}%;top:${d[1] + dy}%">D</div>`;
@@ -270,14 +272,19 @@ function renderTip() {
     + (spot.role === "call" ? `<p>The Small Blind went all-in. Calling risks your whole stack.</p>` : "");
   box.innerHTML = h;
 }
+// Buttons and rows always run passive to aggressive: Fold, Check/Call, then bets and raises by size
+function postOrder(acts) {
+  const rank = a => { const w = a.split(" ")[0]; return w === "FOLD" ? -2 : w === "CHECK" || w === "CALL" ? -1 : amtOf(a); };
+  return acts.map((a, i) => i).sort((x, y) => rank(acts[x]) - rank(acts[y]));
+}
 function renderActions() {
   let h;
   if (spot.post) {
-    const f = POST[spot.flop], node = f.n[spot.path], lab = a => actLabel(a, f, spot.path, node.p);
-    h = node.a.map((a, i) => { const [name, sub, color] = lab(a);
+    const f = POST[spot.flop], node = f.n[spot.path], lab = a => actLabel(a, f, spot.path, node.p), ord = postOrder(node.a);
+    h = ord.map(i => { const a = node.a[i], [name, sub, color] = lab(a);
       const cls = color === "--fold" ? "fold" : color === "--call" ? "call" : color === "--close" ? "small" : "raise";
       return `<button class="act ${cls}" data-a="${i}">${name}${sub ? `<small>${sub}</small>` : ""}</button>`; }).join("");
-    $("#keysHint").textContent = "Keys: " + node.a.map((a, i) => `${i + 1} ${lab(a)[0].toLowerCase()}`).join(", ");
+    $("#keysHint").textContent = "Keys: " + ord.map((i, n) => `${n + 1} ${lab(node.a[i])[0].toLowerCase()}`).join(", ");
     $("#actions").className = "actions" + (node.a.length === 3 ? " three" : node.a.length >= 4 ? " four" : "");
     $("#actions").innerHTML = h;
     return;
@@ -438,7 +445,12 @@ function answer(choice) {
   $("#actionsWrap").hidden = true; $("#tip").hidden = true; $("#result").hidden = false;
   renderTop();
   $("#nextBtn").focus({ preventScroll: true });
-  $("#result").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  showResult();
+}
+// Bring the result into view above the tab bar: all of it when it fits, else its top
+function showResult() {
+  const r = $("#result"), fits = r.offsetHeight + 150 < innerHeight;
+  r.scrollIntoView({ block: fits ? "nearest" : "start", behavior: "smooth" });
 }
 $("#chartToggle").onclick = () => {
   const h = !$("#fbChart").hidden; $("#fbChart").hidden = h;
@@ -745,9 +757,9 @@ function postTipHTML(f, path) {
 }
 function postRows(f, node, path, fr, chosen, ev) {
   const best = ev ? Math.max(...ev) : 0;
-  return node.a.map((a, i) => {
-    const [name, , color] = actLabel(a, f, path, node.p);
-    const evTxt = !ev ? "" : fr[i] >= IN_MIX ? " · in mix" : ` · ${ev[i] - best < -0.005 ? (ev[i] - best).toFixed(2) : "best"}`;
+  return postOrder(node.a).map(i => {
+    const a = node.a[i], [name, , color] = actLabel(a, f, path, node.p);
+    const evTxt = !ev ? "" : fr[i] >= IN_MIX ? " · in mix" : ` · ${ev[i] - best < -0.005 ? (ev[i] - best).toFixed(2) + "bb" : "best"}`;
     return `<div class="srow ${i === chosen ? "you" : ""}"><span>${name}</span><div class="sbar"><i style="width:${fr[i]}%;background:var(${color})"></i></div><em>${fr[i]}%${evTxt}</em></div>`;
   }).join("");
 }
@@ -788,7 +800,8 @@ function postAnswer(i) {
   $("#vTitle").textContent = grade === "good" ? "Correct" : grade === "close" ? "Okay" : "Mistake";
   $("#vSub").textContent = grade === "good" && fr[i] < 90 ? `The solver mixes here. Most often: ${topName} (${fr[top]}%).`
     : grade === "good" ? `${topName}: the solver does this ${fr[top]}% of the time.`
-    : `The solver picks your play only ${fr[i]}% of the time. Most often: ${topName} (${fr[top]}%).`;
+    : grade === "close" ? `Close: the solver ${fr[i] < 1 ? "never picks this" : `picks this only ${fr[i]}% of the time`}, but it costs little. Most often: ${topName} (${fr[top]}%).`
+    : `The solver ${fr[i] < 1 ? "never picks this" : `picks your play only ${fr[i]}% of the time`}. Most often: ${topName} (${fr[top]}%).`;
   $("#reason").innerHTML = `You have ${hand}. ${rangeLine}` + (ok ? "" : " You’ll see this hand again soon.");
   $("#strat").innerHTML = postRows(f, node, path, fr, i, hasEv ? ev : null);
   const exploit = f.exploit ? `, ${(+f.exploit).toFixed(2)}% from perfect` : "";
@@ -803,13 +816,13 @@ function postAnswer(i) {
     note = `Graded with EVs (TexasSolver${exploit}): a play the solver uses ${IN_MIX}%+ of the time is correct; a play it rarely uses is correct if it loses ${EV_OK}bb or less, okay up to ${EV_CLOSE}bb, otherwise a mistake.`;
   } else note = `Graded by how often the solver (TexasSolver${exploit}) picks each play: 40% or more, or its top play, is correct; 15–40% is okay.`;
   $("#evline").hidden = false;
-  $("#evline").innerHTML = evHtml + `<small class="note">${note}</small>`;
+  $("#evline").innerHTML = evHtml + `<details class="how"><summary>How is this graded?</summary><p class="note">${note}</p></details>`;
   $("#fbChart").innerHTML = postGridHTML(f, node, path, spot.key);
   $("#fbChart").hidden = true; $("#chartToggle").textContent = "Show the chart for this spot";
   $("#actionsWrap").hidden = true; $("#tip").hidden = true; $("#result").hidden = false;
   renderTop();
   $("#nextBtn").focus({ preventScroll: true });
-  $("#result").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  showResult();
 }
 
 // ===== Math tab =====
@@ -1063,8 +1076,8 @@ document.addEventListener("keydown", e => {
   if ($("#gloss").open || $("#welcome").open || (location.hash.slice(1) || "train") !== "train") return;
   const k = e.key.toLowerCase();
   if (!answered && spot.post) {
-    const n = POST[spot.flop].n[spot.path].a.length;
-    if (+k >= 1 && +k <= n) answer(String(+k - 1));
+    const ord = postOrder(POST[spot.flop].n[spot.path].a);
+    if (+k >= 1 && +k <= ord.length) answer(String(ord[+k - 1]));
   } else if (!answered) {
     if (k === "f") answer("F");
     else if (k === "l" && !spot.vs && !spot.pf && limpsFrom(spot.pos)) answer("L");
