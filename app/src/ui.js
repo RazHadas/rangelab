@@ -5,6 +5,12 @@ const limpsFrom = pos => !!RFI_FREQ[pos] && ALL_KEYS.some(k => RFI_FREQ[pos][k][
 // spot texts for facing-a-raise spots without a hand-written explanation
 const vsReason = id => VS_REASON[id] || (() => { const sp = VS[id], st = vsStats(id);
   const who = SEAT_NAME[sp.opener];
+  if (sp.re) {                                          // shares of the hands the opener actually opened
+    let o = 0, four = 0, call = 0;
+    ALL_KEYS.forEach(k => { const w = combosOf(k) * ((RFI_FREQ[sp.hero] || {})[k] || [100])[0] / 100, f = VS_FREQ[id][k]; o += w; four += w * f[0] / 100; call += w * f[1] / 100; });
+    const pc = x => Math.round(o ? x / o * 100 : 0);
+    return `You opened to ${sp.openTo}bb and the ${who.replace(/ \(.*\)/, "")} 3-bet to ${sp.facing}bb. Of the hands you open here, the solver 4-bets about ${pc(four)}% and calls about ${pc(call)}%; the rest fold.`;
+  }
   return `${who[0].toUpperCase() + who.slice(1)} opened. You defend about ${Math.round(st.defend)}% of hands: 3-bet about ${Math.round(st.three)}%, call about ${Math.round(st.call)}%.`; })();
 
 // ===== Short-stack data (heads-up Nash, SB vs BB, no antes) =====
@@ -61,6 +67,7 @@ function sanitizeState() {
   const one = (v, valid, def) => valid.includes(v) ? v : def;
   S.positions = keep(S.positions, POSITIONS);
   S.vsSpots = keep(S.vsSpots, vsIds);
+  if (!S.seen3B) { S.vsSpots = [...new Set(S.vsSpots.concat(VS_SPOTS.filter(x => x.re).map(x => x.id)))]; S.seen3B = true; }
   S.pfRoles = keep(S.pfRoles, ["push", "call"]);
   S.pfStacks = keep(S.pfStacks, PF_STACKS);
   delete S.postRoles;   // replaced by postKinds / postSpots
@@ -72,7 +79,7 @@ function sanitizeState() {
   S.chartStack = one(S.chartStack, PF_STACKS, 10);
   S.buildMode = one(S.buildMode, ["rfi", "vs"], "rfi");
   S.buildPos = one(S.buildPos, POSITIONS, "BTN");
-  S.buildVs = one(S.buildVs, vsIds, "BB_vs_BTN");
+  S.buildVs = one(S.buildVs, vsIds.filter(x => !x.endsWith("_3B")), "BB_vs_BTN");
   S.mathMode = one(S.mathMode, ["eq", "odds"], "eq");
   S.theme = one(S.theme, ["light", "dark"], "");
   if (!S.daily || typeof S.daily !== "object") S.daily = freshState().daily;
@@ -122,7 +129,10 @@ const VS_REASON = {
   BB_vs_UTG: "Calling is cheap, but UTG plays only strong hands. Defend only good hands.",
   BB_vs_BTN: "A call costs only 1.5bb more, and the Button raises with many weak hands. So you defend a lot."
 };
-const spotLabel = id => id.replace("_vs_", " vs ");
+const spotLabel = id => id.endsWith("_3B") ? `${VS[id] ? VS[id].hero : id.split("_")[0]} vs ${VS[id] ? VS[id].opener : ""} 3-bet` : id.replace("_vs_", " vs ");
+const reName = id => VS[id] && VS[id].re ? "4-bet" : "3-bet";   // the re-raise in a facing-a-raise spot
+const isRe = id => !!(VS[id] && VS[id].re);
+const openIds = () => VS_SPOTS.filter(x => !x.re).map(x => x.id), reIds = () => VS_SPOTS.filter(x => x.re).map(x => x.id);
 
 // ===== Word list =====
 const GLOSSARY = [
@@ -207,13 +217,21 @@ function renderTop() {
   } else if (S.mode === "pf") {
     h += chip("pfRoles", "push", "SB all-in", S.pfRoles.includes("push")) + chip("pfRoles", "call", "BB call", S.pfRoles.includes("call"));
     h += PF_STACKS.map(x => chip("pfStacks", x, x + "bb", S.pfStacks.includes(x))).join("");
-  } else if (isVs()) h += VS_SPOTS.map(x => chip("vsSpots", x.id, spotLabel(x.id), S.vsSpots.includes(x.id))).join("");
+  } else if (isVs()) {
+    h += openIds().map(id => chip("vsSpots", id, spotLabel(id), S.vsSpots.includes(id))).join("");
+    if (reIds().length) h += chip("vs3all", "1", "After your open: 3-bets", reIds().some(id => S.vsSpots.includes(id)));
+  }
   else h += POSITIONS.map(p => chip("positions", p, p, S.positions.includes(p))).join("");
   $("#filter").innerHTML = h;
   renderDailyCard();
 }
 $("#filter").addEventListener("click", e => {
   const b = e.target.closest("[data-g]"); if (!b) return;
+  if (b.dataset.g === "vs3all") {                       // all facing-a-3-bet spots on or off together
+    const on = reIds().some(id => S.vsSpots.includes(id)), rest = S.vsSpots.filter(id => !isRe(id));
+    if (on) { if (rest.length) S.vsSpots = rest; } else S.vsSpots = rest.concat(reIds());
+    save(); renderTop(); return;
+  }
   const key = b.dataset.g, p = key === "pfStacks" ? +b.dataset.p : b.dataset.p;
   if (S[key].includes(p)) { if (S[key].length > 1) S[key] = S[key].filter(x => x !== p); } else S[key].push(p);
   save(); renderTop();
@@ -246,10 +264,11 @@ function renderTable() {
   SEATS.forEach((s, i) => {
     const slot = SLOTS[(i - hi + 6) % 6];
     const isHero = i === hi, isOp = s === op;
-    const state = isHero ? "hero" : isOp ? "opener" : i < hi ? "folded" : "";
-    const label = isHero ? "You" : isOp ? (spot.pf ? "All-in" : "Raised") : i < hi ? "Folded" : "";
+    const re = spot.vs && isRe(spot.vs), out = re ? !isHero && !isOp : i < hi;
+    const state = isHero ? "hero" : isOp ? "opener" : out ? "folded" : "";
+    const label = isHero ? (re ? "You raised" : "You") : isOp ? (spot.pf ? "All-in" : re ? "3-bet" : "Raised") : out ? "Folded" : "";
     html += `<div class="seat ${state}" style="left:${slot[0]}%;top:${slot[1]}%"><div class="disc"><b>${s}</b><small>${stack}bb</small></div><span class="st">${label}</span></div>`;
-    let bet = isOp ? (spot.pf ? stack : 2.5) : s === "SB" ? 0.5 : s === "BB" ? 1 : 0;
+    let bet = isOp ? (spot.pf ? stack : re ? VS[spot.vs].facing : 2.5) : isHero && re ? VS[spot.vs].openTo : s === "SB" ? 0.5 : s === "BB" ? 1 : 0;
     if (bet) {
       pot += bet;
       const p = chipPos(slot);
@@ -270,7 +289,7 @@ function renderTip() {
     return;
   }
   let h = `<p><b>${spot.pos}</b>: ${SEAT_TIP[spot.pos]}</p><p><b>${spot.key}</b>: ${handWords(spot.key)}.</p>`;
-  if (spot.vs) h += `<p>${T("call", "Call")} = match the raise. ${T("3-bet")} = raise again.</p>`;
+  if (spot.vs) h += isRe(spot.vs) ? `<p>${T("call", "Call")} = match the 3-bet. 4-bet = raise again.</p>` : `<p>${T("call", "Call")} = match the raise. ${T("3-bet")} = raise again.</p>`;
   if (spot.pf) h = `<p><b>Short stack</b>: you have only ${spot.stack}bb. With so few chips, the best play is ${T("all-in")} or fold.</p><p><b>${spot.key}</b>: ${handWords(spot.key)}.</p>`
     + (spot.role === "call" ? `<p>The Small Blind went all-in. Calling risks your whole stack.</p>` : "");
   box.innerHTML = h;
@@ -298,9 +317,9 @@ function renderActions() {
       : `<button class="act fold" data-a="F">Fold</button><button class="act call" data-a="A">Call<small>${spot.stack - 1}bb more</small></button>`;
     $("#keysHint").textContent = spot.role === "push" ? "Keys: F fold, A all-in" : "Keys: F fold, C call";
   } else if (spot.vs) {
-    const sp = VS[spot.vs], cost = sp.hero === "BB" ? 1.5 : sp.hero === "SB" ? 2 : 2.5;
-    h = `<button class="act fold" data-a="F">Fold</button><button class="act call" data-a="C">Call<small>${cost}bb more</small></button><button class="act raise" data-a="3">3-bet<small>to ${sp.threeTo}bb</small></button>`;
-    $("#keysHint").textContent = "Keys: F fold, C call, R 3-bet";
+    const sp = VS[spot.vs], cost = sp.re ? +(sp.facing - sp.openTo).toFixed(2) : sp.hero === "BB" ? 1.5 : sp.hero === "SB" ? 2 : 2.5;
+    h = `<button class="act fold" data-a="F">Fold</button><button class="act call" data-a="C">Call<small>${cost}bb more</small></button><button class="act raise" data-a="3">${reName(spot.vs)}<small>to ${sp.threeTo}bb</small></button>`;
+    $("#keysHint").textContent = `Keys: F fold, C call, R ${reName(spot.vs)}`;
   } else {
     const openTo = PRE_SOLVED && PREFLOP.rfi[spot.pos] && PREFLOP.rfi[spot.pos].open || (spot.pos === "SB" ? 3 : 2.5);
     const limp = limpsFrom(spot.pos);
@@ -313,9 +332,20 @@ function renderActions() {
 }
 $("#actions").addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) answer(b.dataset.a); });
 
+// facing a 3-bet: the hand must be one the hero opened (weighted by how often), mostly near the edges
+function vsSpot(v) {
+  const sp = VS[v.id];
+  if (sp.re && RFI_FREQ[sp.hero]) {
+    const opened = ALL_KEYS.filter(k => RFI_FREQ[sp.hero][k][0] >= PRE_MIX), edge = opened.filter(k => VS_EDGES[v.id].includes(k));
+    const pool = Math.random() < 0.6 && edge.length ? edge : opened;
+    let tot = 0; const acc = pool.map(k => (tot += combosOf(k) * RFI_FREQ[sp.hero][k][0]));
+    const x = Math.random() * tot; v.key = pool[acc.findIndex(a => a >= x)] || pool[0];
+  }
+  return { vs: v.id, pos: sp.hero, key: v.key };
+}
 function makeSpot(mode) {
   if (mode === "post") return samplePost();
-  if (mode === "vs") { const v = sampleVs(S.vsSpots); return { vs: v.id, pos: VS[v.id].hero, key: v.key }; }
+  if (mode === "vs") return vsSpot(sampleVs(S.vsSpots));
   if (mode === "pf") { const p = samplePf(S.pfRoles, S.pfStacks); return { pf: true, role: p.role, stack: p.stack, pos: p.role === "push" ? "SB" : "BB", key: p.key }; }
   return sampleSpot(S.positions);
 }
@@ -325,7 +355,7 @@ function dailySpot() {
     const t = Math.random();
     let sp;
     if (t < 0.4) sp = sampleSpot(POSITIONS);
-    else if (t < 0.75) { const v = sampleVs(VS_SPOTS.map(x => x.id)); sp = { vs: v.id, pos: VS[v.id].hero, key: v.key }; }
+    else if (t < 0.75) sp = vsSpot(sampleVs(openIds()));
     else { const p = samplePf(["push", "call"], PF_STACKS); sp = { pf: true, role: p.role, stack: p.stack, pos: p.role === "push" ? "SB" : "BB", key: p.key }; }
     sp.cards = cardsForKey(sp.key); sp.daily = true; return sp;
   });
@@ -361,7 +391,7 @@ function showSpot(sp, tag) {
     ? (() => { const f = POST[spot.flop], t = narrate(f, spot.path, f.n[spot.path].p); return t ? t + " Your turn." : "You act first."; })()
     : spot.pf
     ? (spot.role === "push" ? `You have ${spot.stack}bb. Everyone folded to you.` : `The SB went all-in for ${spot.stack}bb.`)
-    : spot.vs ? `${VS[spot.vs].opener} raised to 2.5bb. Your turn.` : SEATS.indexOf(spot.pos) === 0 ? "You’re first. What do you do?" : "Everyone folded to you.";
+    : spot.vs ? (isRe(spot.vs) ? `You raised to ${VS[spot.vs].openTo}bb. ${VS[spot.vs].opener} 3-bet to ${VS[spot.vs].facing}bb. Your turn.` : `${VS[spot.vs].opener} raised to 2.5bb. Your turn.`) : SEATS.indexOf(spot.pos) === 0 ? "You’re first. What do you do?" : "Everyone folded to you.";
   renderTip(); renderActions();
   $("#result").hidden = true; $("#actionsWrap").hidden = false;
 }
@@ -395,10 +425,10 @@ function answer(choice) {
     const a = vsAction(vs, spot.key), fq = VS_FREQ[vs] && VS_FREQ[vs][spot.key];
     allowed = a.split("");
     const share = x => fq ? fq["3CF".indexOf(x)] / 100 : a.includes(x) ? 1 / a.length : 0;
-    rows = [["3", "3-bet", "--raise", share("3")], ["C", "Call", "--call", share("C")], ["F", "Fold", "--fold", share("F")]];
-    best = allowed.map(x => ({ "3": "3-bet", C: "Call", F: "Fold" })[x]).join(" or ");
+    rows = [["3", reName(vs), "--raise", share("3")], ["C", "Call", "--call", share("C")], ["F", "Fold", "--fold", share("F")]];
+    best = allowed.map(x => ({ "3": reName(vs), C: "Call", F: "Fold" })[x]).join(" or ");
     reason = vsReason(vs);
-    if (fq) evText = `The solver: 3-bet ${fq[0]}%, call ${fq[1]}%, fold ${fq[2]}%.`;
+    if (fq) evText = `The solver: ${reName(vs).toLowerCase()} ${fq[0]}%, call ${fq[1]}%, fold ${fq[2]}%.`;
   } else if (RFI_FREQ[spot.pos]) {
     const fq = RFI_FREQ[spot.pos][spot.key], L = mixLetters(fq, ["R", "L", "F"]);
     allowed = L.split("");
@@ -445,7 +475,7 @@ function answer(choice) {
   $("#vSub").textContent = allowed.length > 1 ? `${best}. Both are fine here.` : `Best play: ${best}`;
   $("#reason").textContent = reason + (ok ? "" : " You’ll see this hand again soon.");
   $("#strat").innerHTML = stratRows(rows, choice === "R" && vs ? "3" : choice);
-  $("#fbChart").innerHTML = spot.pf ? pfGridHTML(spot.role, spot.stack, spot.key) + legendHTML("pf", spot.role) : gridHTML(spot.pos, spot.key, vs) + legendHTML(vs ? "vs" : "rfi", !vs && limpsFrom(spot.pos) ? "limp" : "");
+  $("#fbChart").innerHTML = spot.pf ? pfGridHTML(spot.role, spot.stack, spot.key) + legendHTML("pf", spot.role) : gridHTML(spot.pos, spot.key, vs) + legendHTML(vs ? "vs" : "rfi", vs ? vs : !vs && limpsFrom(spot.pos) ? "limp" : "");
   const showNow = !!spot.daily;
   $("#fbChart").hidden = !showNow; $("#chartToggle").textContent = showNow ? "Hide the chart" : "Show the chart for this spot";
   $("#actionsWrap").hidden = true; $("#tip").hidden = true; $("#result").hidden = false;
@@ -484,7 +514,7 @@ function pfGridHTML(role, st, mark) {
 function legendHTML(kind, role) {
   const either = `<span><i class="lg-m"></i>Two colors = either</span>`;
   return `<div class="legend">` + (kind === "vs"
-    ? `<span><i class="lg-r"></i>3-bet</span><span><i class="lg-c"></i>Call</span><span><i class="lg-f"></i>Fold</span>${either}`
+    ? `<span><i class="lg-r"></i>${role && isRe(role) ? "4-bet" : "3-bet"}</span><span><i class="lg-c"></i>Call</span><span><i class="lg-f"></i>Fold</span>${either}`
     : kind === "pf" ? `<span><i class="lg-r"></i>${role === "push" ? "All-in" : "Call"}</span><span><i class="lg-f"></i>Fold</span>${either}`
     : `<span><i class="lg-r"></i>Raise</span>${role === "limp" ? `<span><i class="lg-c"></i>Limp</span>` : ""}<span><i class="lg-f"></i>Fold</span>${either}`) + `</div>`;
 }
@@ -918,8 +948,8 @@ function renderCharts() {
   const list = vs ? VS_SPOTS.map(x => x.id) : POSITIONS, cur = vs ? S.chartVs : S.chartPos;
   $("#chartChips").innerHTML = list.map(p => `<button class="chip ${cur === p ? "on" : ""}" data-p="${p}" aria-pressed="${cur === p}">${vs ? spotLabel(p) : p}</button>`).join("");
   $("#chartGrid").innerHTML = vs ? gridHTML(VS[cur].hero, null, cur) : gridHTML(cur);
-  $("#chartLegend").outerHTML = legendHTML(vs ? "vs" : "rfi", !vs && limpsFrom(cur) ? "limp" : "").replace('<div class="legend">', '<div class="legend" id="chartLegend">');
-  if (vs) { const st = vsStats(cur); $("#chartInfo").textContent = VS_REASON[cur] ? `${VS_REASON[cur]} You 3-bet about ${Math.round(st.three)}% of hands and call about ${Math.round(st.call)}%.` : vsReason(cur); }
+  $("#chartLegend").outerHTML = legendHTML(vs ? "vs" : "rfi", vs ? cur : limpsFrom(cur) ? "limp" : "").replace('<div class="legend">', '<div class="legend" id="chartLegend">');
+  if (vs) { const st = vsStats(cur); $("#chartInfo").textContent = isRe(cur) ? vsReason(cur) : VS_REASON[cur] ? `${VS_REASON[cur]} You 3-bet about ${Math.round(st.three)}% of hands and call about ${Math.round(st.call)}%.` : vsReason(cur); }
   else { $("#chartInfo").textContent = `${cur}: ${SEAT_TIP[cur]} You open about ${Math.round(rangeStats(cur).pct)}% of hands.`; }
 }
 $("#chartChips").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (!b) return;
@@ -938,7 +968,7 @@ function resetPaint() { paint = {}; ALL_KEYS.forEach(k => paint[k] = "F"); check
 function renderBuild() {
   document.querySelectorAll("#buildSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.buildMode));
   const vs = S.buildMode === "vs", cur = bId();
-  $("#buildChips").innerHTML = `<span>Spot:</span>` + (vs ? VS_SPOTS.map(x => x.id) : POSITIONS).map(p =>
+  $("#buildChips").innerHTML = `<span>Spot:</span>` + (vs ? openIds() : POSITIONS).map(p =>
     `<button class="chip ${cur === p ? "on" : ""}" data-p="${p}" aria-pressed="${cur === p}">${vs ? spotLabel(p) : p}</button>`).join("");
   const bs = vs ? [["3", "3-bet", "r"], ["C", "Call", "c"], ["F", "Fold", "f"]]
     : [["R", "Raise", "r"]].concat(limpsFrom(S.buildPos) ? [["L", "Limp", "c"]] : []).concat([["F", "Fold", "f"]]);
@@ -1040,6 +1070,9 @@ function renderStats() {
   $("#postStats").hidden = !HAS_POST;
   const postKeys = [...new Set(POST_LIST.flatMap(x => x.k.map(k => `${x.s}:${k}`)))].sort();
   $("#postBars").innerHTML = bars(postKeys.map(x => [postStatName(x), st.post[x] || { n: 0, c: 0 }]));
+  const hs = st.handStreet || {};
+  $("#handStats").hidden = !(st.hand && st.hand.n) && !(window.FH && FH.index);
+  $("#handBars").innerHTML = bars([["Flop", hs.flop], ["Turn", hs.turn], ["River", hs.river]].map(([n, b]) => [n, b || { n: 0, c: 0 }]));
   const bb = Object.entries(S.buildBest);
   $("#buildBars").innerHTML = bb.length ? bb.map(([id, v]) => `<div class="bar"><span>${id.includes("_vs_") ? spotLabel(id) : id}</span><div class="track"><div class="fill" style="width:${v}%"></div></div><b>${v}%</b></div>`).join("")
     : `<p class="note" style="margin:0">Not tried yet. Go to Build.</p>`;
@@ -1059,7 +1092,7 @@ function renderStats() {
       const role = p.slice(2, 6), stk = +p.slice(6), ev = pfEV(role, stk, h);
       return `<li><b>${h}</b> ${stk}bb ${role === "push" ? "SB" : "BB"} <span>best: ${Math.abs(ev) < PF_CLOSE ? "either" : ev > 0 ? (role === "push" ? "all-in" : "call") : "fold"}</span><em>${n}×</em></li>`;
     }
-    const best = vs ? vsAction(p, h).split("").map(x => ({ "3": "3-bet", C: "call", F: "fold" })[x]).join(" or ") : ({ R: "raise", M: "raise or fold", F: "fold" })[actionOf(p, h)];
+    const best = vs ? vsAction(p, h).split("").map(x => ({ "3": reName(p), C: "call", F: "fold" })[x]).join(" or ") : ({ R: "raise", M: "raise or fold", F: "fold" })[actionOf(p, h)];
     return `<li><b>${h}</b> ${vs ? spotLabel(p) : "from " + p} <span>best: ${best}</span><em>${n}×</em></li>`;
   }).join("") : `<li class="empty">No mistakes yet. Go to Train to start.</li>`;
 }
