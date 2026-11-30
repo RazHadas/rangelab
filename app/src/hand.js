@@ -17,13 +17,11 @@ function fhInit() {
     const spots = [...new Set(ix.map(x => x.s))];
     S.handSpots = (S.handSpots || []).filter(s => spots.includes(s));
     if (!S.handSpots.length) S.handSpots = spots.slice();
-    const b = document.querySelector('#modeSeg [data-m="hand"]'); b.hidden = false;
-    $("#modeSeg").style.setProperty("--n", document.querySelectorAll("#modeSeg button:not([hidden])").length);
-    $("#modeSeg").classList.add("five");
+    if (document.querySelector('.view[data-view="train"]').classList.contains("picking")) renderPicker();
     if (S.mode === "hand") { renderTop(); nextSpot(); }
   }).catch(() => {
     FH.failed = "Full hands aren’t available right now.";
-    if (S.mode === "hand") { S.mode = HAS_POST ? "post" : "rfi"; save(); renderTop(); nextSpot(); }
+    if (S.mode === "hand") { S.mode = HAS_POST ? "post" : "rfi"; S.drill = ""; save(); showPicker(); }
   });
 }
 

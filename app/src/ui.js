@@ -54,6 +54,7 @@ try {
   const raw = localStorage.getItem(STORE_KEY);
   if (raw) {
     const d = JSON.parse(raw); S = Object.assign(freshState(), d);
+    if (!d.drill && d.mode) S.drill = d.mode;          // players from before the drill picker keep their drill
     S.stats = Object.assign(freshStats(), d.stats || {});
     S.stats.vs = Object.assign(freshStats().vs, S.stats.vs || {});
     S.stats.pos = Object.assign(freshStats().pos, S.stats.pos || {});
@@ -74,6 +75,7 @@ function sanitizeState() {
   S.pfStacks = keep(S.pfStacks, PF_STACKS);
   delete S.postRoles;   // replaced by postKinds / postSpots
   S.mode = one(S.mode, ["rfi", "vs", "vs3", "pf", "post", "hand"], "rfi");
+  S.drill = one(S.drill, ["rfi", "vs", "vs3", "pf", "post", "hand"], "");
   S.chartMode = one(S.chartMode, ["rfi", "vs", "pf"], "rfi");
   S.chartPos = one(S.chartPos, POSITIONS, "BTN");
   S.chartVs = one(S.chartVs, vsIds, "BB_vs_BTN");
@@ -207,7 +209,7 @@ const tipsOn = () => S[TIPK[S.mode][0]];
 function renderTop() {
   $("#scorePill").innerHTML = session.n ? `<b>${session.c}</b>/${session.n} right` : "0 hands";
   $("#tipsBtn").setAttribute("aria-pressed", tipsOn());
-  document.querySelectorAll("#modeSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.mode));
+  $("#drillName").textContent = spot && spot.daily ? "Today’s hand" : ((window.DRILLS || []).find(d => d.id === S.mode) || { name: "" }).name;   // DRILLS is defined later in the script
   const chip = (group, val, label, on) => `<button class="chip ${on ? "on" : ""}" data-g="${group}" data-p="${val}" aria-pressed="${on}">${label}</button>`;
   let h = `<span>Practice:</span>`;
   if (S.mode === "hand") {
@@ -230,10 +232,6 @@ $("#filter").addEventListener("click", e => {
   const key = b.dataset.g, p = key === "pfStacks" ? +b.dataset.p : b.dataset.p;
   if (S[key].includes(p)) { if (S[key].length > 1) S[key] = S[key].filter(x => x !== p); } else S[key].push(p);
   save(); renderTop();
-});
-$("#modeSeg").addEventListener("click", e => {
-  const b = e.target.closest("[data-m]"); if (!b || b.dataset.m === S.mode) return;
-  S.mode = b.dataset.m; save(); renderTop(); nextSpot();
 });
 $("#tipsBtn").onclick = () => {
   const [a, b] = TIPK[S.mode]; S[a] = !S[a]; S[b] = 0;
@@ -361,7 +359,7 @@ function renderDailyCard() {
   c.className = "daily" + (done ? " done" : "");
   c.innerHTML = `<span class="dicon">${done ? "✓" : "★"}</span><span><b>Today’s hand</b><small>${S.daily.streak ? `Streak: ${S.daily.streak} day${S.daily.streak > 1 ? "s" : ""}` : "One hand a day builds a streak"}</small></span><span class="go">${done ? "Done" : "Play"}</span>`;
 }
-$("#dailyCard").onclick = () => { if (location.hash !== "#train" && location.hash !== "") location.hash = "#train"; showSpot(dailySpot(), "Today’s hand"); };
+$("#dailyCard").onclick = () => { if (location.hash !== "#train" && location.hash !== "") location.hash = "#train"; leavePicker(); showSpot(dailySpot(), "Today’s hand"); };
 function nextSpot() {
   handNo++;
   $("#chartToggle").hidden = false; $("#nextBtn").textContent = "Next hand";
@@ -1116,6 +1114,7 @@ window.addEventListener("hashchange", route);
 document.addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; // Ctrl/Cmd+F, +R, +C are browser shortcuts, not answers
   if ($("#gloss").open || $("#welcome").open || (location.hash.slice(1) || "train") !== "train") return;
+  if (document.querySelector('.view[data-view="train"]').classList.contains("picking")) return;   // no answers on the picker
   const k = e.key.toLowerCase();
   if (!answered && spot && spot.hand) {
     if (hand && hand.ord && +k >= 1 && +k <= hand.ord.length) answer(String(hand.ord[+k - 1]));
@@ -1140,7 +1139,7 @@ $("#themeBtn").onclick = () => {
 };
 if (S.theme) document.documentElement.dataset.theme = S.theme;
 
-if (!HAS_POST) { document.querySelector('#modeSeg [data-m="post"]').hidden = true; $("#modeSeg").style.setProperty("--n", 3); if (S.mode === "post") S.mode = "rfi"; }
+if (!HAS_POST) { if (S.mode === "post") S.mode = "rfi"; }
 renderGlossary(); resetPaint(); nextSpot(); newEquity(); newOdds(); route();
 if (!S.welcomed) $("#welcome").showModal();
 

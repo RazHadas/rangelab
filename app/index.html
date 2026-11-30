@@ -181,6 +181,26 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .board{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);display:flex;gap:4px}
 .board .card{width:38px;height:54px;border-radius:6px}.board .card .cr{font-size:23px}.board .card .cs{font-size:16px}
 .cell.out{opacity:.45}
+/* drill picker */
+#picker{display:none}
+.view[data-view="train"].picking>#picker{display:block}
+.view[data-view="train"].picking>:not(#picker){display:none!important}
+.ptitle{font-family:"Barlow Condensed",sans-serif;font-size:28px;line-height:1.1;margin:2px 0 12px}
+.dgroup{font-size:14px;font-weight:700;color:var(--muted);text-transform:none;margin:18px 0 8px}
+#drillList{display:grid;gap:8px}
+.drill{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink)}
+.drill:hover{border-color:var(--ink)}
+.drill.rec{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.drill .dn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px}
+.drill .dt{flex:1;min-width:0}.drill .dt b{display:block;font-size:17px}.drill .dt small{display:block;color:var(--muted);font-size:14px;margin-top:1px}
+.drill .ds{flex:none;text-align:end;color:var(--muted);font-size:13.5px;font-weight:600;white-space:nowrap}
+.drill .ds em{display:block;font-style:normal;color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:1px 8px;margin-bottom:3px;font-size:12px}
+.drillbar{display:flex;align-items:center;gap:10px;min-height:44px}
+.drillbar .back{margin:0;padding:8px 2px;background:none;border:0;font:inherit;font-weight:600;font-size:16px;color:var(--muted);cursor:pointer}
+.drillbar b{flex:1;font-family:"Barlow Condensed",sans-serif;font-size:22px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#optsBtn{flex:none}
+#optsBtn[aria-expanded="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.view[data-view="train"]:not(.opts-open)>#filter{display:none}
 /* learn */
 .lessons{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .lessons a{display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
@@ -201,7 +221,7 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .nextlesson{display:block;margin-top:18px;text-align:end;color:var(--ink);font-weight:700;text-decoration:none;padding:10px 0}
 .practice{margin-top:18px}
 /* full hand */
-@media (max-width:560px){#modeSeg.five{grid-template-columns:repeat(6,1fr)}#modeSeg.five button{grid-column:span 2;padding:8px 4px}#modeSeg.five button:nth-child(n+4){grid-column:span 3}}
+@media (max-width:0px){#modeSeg.five{grid-template-columns:repeat(6,1fr)}#modeSeg.five button{grid-column:span 2;padding:8px 4px}#modeSeg.five button:nth-child(n+4){grid-column:span 3}}
 .board.wide{gap:3px}
 .ci{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:700;font-size:.92em;background:var(--card-bg);border:1px solid var(--card-line);border-radius:4px;padding:0 3px;margin:0 1px;white-space:nowrap}
 .ci.sp{color:var(--s-sp)}.ci.he{color:var(--s-he)}.ci.di{color:var(--s-di)}.ci.cl{color:var(--s-cl)}
@@ -333,7 +353,8 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
   .top{padding-inline:max(24px,calc((100vw - 1040px) / 2 + 24px))}
   .view[data-view="train"]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start}
   .view[data-view="train"]>*{grid-column:1}
-  .view[data-view="train"]>#dailyCard,.view[data-view="train"]>#modeSeg,.view[data-view="train"]>#filter{grid-column:1/-1}
+  .view[data-view="train"]>#picker,.view[data-view="train"]>#drillBar,.view[data-view="train"]>#filter{grid-column:1/-1}
+  #picker{max-width:640px;margin:0 auto;width:100%}
   .view[data-view="train"]>#table{grid-row:4/span 5}
   .view[data-view="train"]>#reviewTag{grid-column:2;grid-row:4;margin:24px 0 0}
   .view[data-view="train"]>#situation{grid-column:2;grid-row:5;text-align:start;margin-top:24px}
@@ -358,8 +379,12 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
 </header>
 <main>
   <section class="view" data-view="train">
-    <button class="daily" id="dailyCard"></button>
-    <div class="seg" id="modeSeg" style="--n:4" role="group" aria-label="Training mode"><button data-m="rfi">No raise yet</button><button data-m="vs">Facing a raise</button><button data-m="pf">Short stack</button><button data-m="post">After the flop</button><button data-m="hand" hidden>Full hand</button></div>
+    <div id="picker">
+      <h2 class="ptitle">Choose a drill</h2>
+      <button class="daily" id="dailyCard"></button>
+      <div id="drillList"></div>
+    </div>
+    <div class="drillbar" id="drillBar"><button class="back" id="drillBack">‹ Drills</button><b id="drillName"></b><button class="chip" id="optsBtn" aria-expanded="false" aria-controls="filter">Options</button></div>
     <div class="filter" id="filter"></div>
     <div class="table" id="table"></div>
     <span class="review" id="reviewTag" hidden></span>
@@ -916,6 +941,7 @@ try {
   const raw = localStorage.getItem(STORE_KEY);
   if (raw) {
     const d = JSON.parse(raw); S = Object.assign(freshState(), d);
+    if (!d.drill && d.mode) S.drill = d.mode;          // players from before the drill picker keep their drill
     S.stats = Object.assign(freshStats(), d.stats || {});
     S.stats.vs = Object.assign(freshStats().vs, S.stats.vs || {});
     S.stats.pos = Object.assign(freshStats().pos, S.stats.pos || {});
@@ -936,6 +962,7 @@ function sanitizeState() {
   S.pfStacks = keep(S.pfStacks, PF_STACKS);
   delete S.postRoles;   // replaced by postKinds / postSpots
   S.mode = one(S.mode, ["rfi", "vs", "vs3", "pf", "post", "hand"], "rfi");
+  S.drill = one(S.drill, ["rfi", "vs", "vs3", "pf", "post", "hand"], "");
   S.chartMode = one(S.chartMode, ["rfi", "vs", "pf"], "rfi");
   S.chartPos = one(S.chartPos, POSITIONS, "BTN");
   S.chartVs = one(S.chartVs, vsIds, "BB_vs_BTN");
@@ -1069,7 +1096,7 @@ const tipsOn = () => S[TIPK[S.mode][0]];
 function renderTop() {
   $("#scorePill").innerHTML = session.n ? `<b>${session.c}</b>/${session.n} right` : "0 hands";
   $("#tipsBtn").setAttribute("aria-pressed", tipsOn());
-  document.querySelectorAll("#modeSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.mode));
+  $("#drillName").textContent = spot && spot.daily ? "Today’s hand" : ((window.DRILLS || []).find(d => d.id === S.mode) || { name: "" }).name;   // DRILLS is defined later in the script
   const chip = (group, val, label, on) => `<button class="chip ${on ? "on" : ""}" data-g="${group}" data-p="${val}" aria-pressed="${on}">${label}</button>`;
   let h = `<span>Practice:</span>`;
   if (S.mode === "hand") {
@@ -1092,10 +1119,6 @@ $("#filter").addEventListener("click", e => {
   const key = b.dataset.g, p = key === "pfStacks" ? +b.dataset.p : b.dataset.p;
   if (S[key].includes(p)) { if (S[key].length > 1) S[key] = S[key].filter(x => x !== p); } else S[key].push(p);
   save(); renderTop();
-});
-$("#modeSeg").addEventListener("click", e => {
-  const b = e.target.closest("[data-m]"); if (!b || b.dataset.m === S.mode) return;
-  S.mode = b.dataset.m; save(); renderTop(); nextSpot();
 });
 $("#tipsBtn").onclick = () => {
   const [a, b] = TIPK[S.mode]; S[a] = !S[a]; S[b] = 0;
@@ -1223,7 +1246,7 @@ function renderDailyCard() {
   c.className = "daily" + (done ? " done" : "");
   c.innerHTML = `<span class="dicon">${done ? "✓" : "★"}</span><span><b>Today’s hand</b><small>${S.daily.streak ? `Streak: ${S.daily.streak} day${S.daily.streak > 1 ? "s" : ""}` : "One hand a day builds a streak"}</small></span><span class="go">${done ? "Done" : "Play"}</span>`;
 }
-$("#dailyCard").onclick = () => { if (location.hash !== "#train" && location.hash !== "") location.hash = "#train"; showSpot(dailySpot(), "Today’s hand"); };
+$("#dailyCard").onclick = () => { if (location.hash !== "#train" && location.hash !== "") location.hash = "#train"; leavePicker(); showSpot(dailySpot(), "Today’s hand"); };
 function nextSpot() {
   handNo++;
   $("#chartToggle").hidden = false; $("#nextBtn").textContent = "Next hand";
@@ -1978,6 +2001,7 @@ window.addEventListener("hashchange", route);
 document.addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; // Ctrl/Cmd+F, +R, +C are browser shortcuts, not answers
   if ($("#gloss").open || $("#welcome").open || (location.hash.slice(1) || "train") !== "train") return;
+  if (document.querySelector('.view[data-view="train"]').classList.contains("picking")) return;   // no answers on the picker
   const k = e.key.toLowerCase();
   if (!answered && spot && spot.hand) {
     if (hand && hand.ord && +k >= 1 && +k <= hand.ord.length) answer(String(hand.ord[+k - 1]));
@@ -2002,7 +2026,7 @@ $("#themeBtn").onclick = () => {
 };
 if (S.theme) document.documentElement.dataset.theme = S.theme;
 
-if (!HAS_POST) { document.querySelector('#modeSeg [data-m="post"]').hidden = true; $("#modeSeg").style.setProperty("--n", 3); if (S.mode === "post") S.mode = "rfi"; }
+if (!HAS_POST) { if (S.mode === "post") S.mode = "rfi"; }
 renderGlossary(); resetPaint(); nextSpot(); newEquity(); newOdds(); route();
 if (!S.welcomed) $("#welcome").showModal();
 
@@ -2027,13 +2051,11 @@ function fhInit() {
     const spots = [...new Set(ix.map(x => x.s))];
     S.handSpots = (S.handSpots || []).filter(s => spots.includes(s));
     if (!S.handSpots.length) S.handSpots = spots.slice();
-    const b = document.querySelector('#modeSeg [data-m="hand"]'); b.hidden = false;
-    $("#modeSeg").style.setProperty("--n", document.querySelectorAll("#modeSeg button:not([hidden])").length);
-    $("#modeSeg").classList.add("five");
+    if (document.querySelector('.view[data-view="train"]').classList.contains("picking")) renderPicker();
     if (S.mode === "hand") { renderTop(); nextSpot(); }
   }).catch(() => {
     FH.failed = "Full hands aren’t available right now.";
-    if (S.mode === "hand") { S.mode = HAS_POST ? "post" : "rfi"; save(); renderTop(); nextSpot(); }
+    if (S.mode === "hand") { S.mode = HAS_POST ? "post" : "rfi"; S.drill = ""; save(); showPicker(); }
   });
 }
 
@@ -2617,16 +2639,79 @@ $("#learnBody").addEventListener("click", e => {
   const set = JSON.parse(b.dataset.set);
   if (set.tab) { if (set.mathMode) S.mathMode = set.mathMode; save(); location.hash = "#" + set.tab; return; }
   if (set.mode === "hand" && !(window.FH && FH.index)) set.mode = "post";
-  S.mode = set.mode;
   if (set.postKinds) S.postKinds = set.postKinds.filter(k => POST_KINDS_PRESENT.includes(k));
   if (set.postSpots) S.postSpots = set.postSpots.filter(k => POST_SPOTS_PRESENT.includes(k));
   if (!S.postSpots.length) S.postSpots = POST_SPOTS_PRESENT.slice();
   if (!S.postKinds.length) S.postKinds = POST_KINDS_PRESENT.slice();
-  save(); location.hash = "#train"; renderTop(); nextSpot();
+  location.hash = "#train"; startDrill(set.mode);
 });
 $("#learnSeg").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (b && b.dataset.m === "charts") location.hash = "#charts"; else if (b) location.hash = "#learn"; });
 $("#chartsSeg").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (b && b.dataset.m === "lessons") location.hash = "#learn"; });
 if ((location.hash.slice(1).split("/")[0]) === "learn") renderLearn();
+
+// ===== Train: the drill picker =====
+// Train opens on the last drill you played (S.drill); new players, and anyone who taps "‹ Drills", see the picker:
+// one card per drill in a suggested order, with your accuracy. Inside a drill the filter chips sit behind Options.
+var DRILLS = [
+  { id: "rfi", group: "Preflop", name: "No raise yet", blurb: "Everyone folded to you: raise, limp or fold.", lesson: "raise-first" },
+  { id: "vs", group: "Preflop", name: "Facing a raise", blurb: "Someone opened: 3-bet, call or fold.", lesson: "three-or-fold" },
+  { id: "vs3", group: "Preflop", name: "Facing a 3-bet", blurb: "You opened and got re-raised: 4-bet, call or fold.", lesson: "facing-3bet" },
+  { id: "pf", group: "Preflop", name: "Short stack", blurb: "15bb or less: all-in or fold, with exact answers.", lesson: "push-fold" },
+  { id: "post", group: "After the flop", name: "After the flop", blurb: "Solver flop spots: check, bet, call or raise.", lesson: "cbet" },
+  { id: "hand", group: "After the flop", name: "Full hand", blurb: "Play flop, turn and river against the solver.", lesson: "full-hand" },
+];
+const trainView = () => document.querySelector('.view[data-view="train"]');
+const drillOf = id => DRILLS.find(d => d.id === id);
+function drillAvailable(id) {
+  return id === "post" ? HAS_POST : id === "hand" ? !!(window.FH && FH.index) : id === "vs3" ? reIds().length > 0 : true;
+}
+// hands played and right in a drill, from the saved stats
+function drillStats(id) {
+  const st = S.stats, sum = list => list.reduce((a, b) => ({ n: a.n + (b ? b.n : 0), c: a.c + (b ? b.c : 0) }), { n: 0, c: 0 });
+  if (id === "rfi") return sum(POSITIONS.map(p => st.pos[p]));
+  if (id === "vs") return sum(openIds().map(i => st.vs[i]));
+  if (id === "vs3") return sum(reIds().map(i => st.vs[i]));
+  if (id === "pf") return sum(PF_STACKS.map(x => st.pf[x]));
+  if (id === "post") return sum(Object.values(st.post || {}));
+  return st.hand || { n: 0, c: 0 };
+}
+const drillPct = s => (s.n ? Math.round(s.c / s.n * 100) : null);
+// the first drill you haven't settled yet: under 20 hands, or under 80% right
+const recommendedDrill = () => (DRILLS.find(d => drillAvailable(d.id) && (drillStats(d.id).n < 20 || drillPct(drillStats(d.id)) < 80)) || {}).id;
+
+function renderPicker() {
+  const rec = recommendedDrill();
+  let h = "", group = "";
+  DRILLS.filter(d => drillAvailable(d.id)).forEach((d, i) => {
+    if (d.group !== group) { group = d.group; h += `<h3 class="dgroup">${group}</h3>`; }
+    const s = drillStats(d.id), pct = drillPct(s);
+    h += `<button class="drill${d.id === rec ? " rec" : ""}" data-d="${d.id}"><span class="dn">${i + 1}</span>`
+      + `<span class="dt"><b>${d.name}</b><small>${d.blurb}</small></span>`
+      + `<span class="ds">${d.id === rec ? `<em>Recommended</em>` : ""}${s.n ? `${pct}% · ${s.n} hand${s.n > 1 ? "s" : ""}` : "New"}</span></button>`;
+  });
+  $("#drillList").innerHTML = h;
+}
+function showPicker() {
+  trainView().classList.add("picking");
+  renderPicker(); renderDailyCard();
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+function leavePicker() { trainView().classList.remove("picking"); }
+function startDrill(id) {
+  if (!drillAvailable(id)) id = "rfi";
+  S.drill = id; S.mode = id; save();
+  leavePicker(); trainView().classList.remove("opts-open");
+  renderTop(); nextSpot();
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+$("#drillList").addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b) startDrill(b.dataset.d); });
+$("#drillBack").onclick = showPicker;
+$("#optsBtn").onclick = () => {
+  const open = trainView().classList.toggle("opts-open");
+  $("#optsBtn").setAttribute("aria-expanded", open);
+};
+if (!S.drill) showPicker();
+if (S.drill) renderTop();   // the drill name in the header needs DRILLS, defined just above
 
 </script>
 </body>
