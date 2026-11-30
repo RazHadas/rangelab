@@ -10,9 +10,14 @@ python app/build.py
 |---|---|
 | `src/shell.html` | Page structure and all CSS (light and dark themes) |
 | `src/core.js` | Poker logic with no UI: range charts, hand sampling, 7-card evaluator, Monte Carlo equity, odds questions. Also runs in Node, which the solver scripts use |
-| `src/nash_data.js` | Push/fold EVs per hand and stack size (from `nash/`) |
-| `src/post_data.js` | Postflop solver data (created by `solver/process.py`; optional) |
-| `src/ui.js` | Everything on screen: trainer, table drawing, Build mode, Today’s hand, Math, Charts, Progress, word list |
+| `src/nash_data.js` | Push/fold EVs per hand and stack size (from `nash/compute.js`) |
+| `src/preflop_data.js` | GTOpen preflop frequencies (from `solver/preflop/to_app.py`; optional) |
+| `src/post_index.js` | List of solved flops; the flops are `post/<SPOT>/<board>.json` (from `solver/process.py`) |
+| `src/ui.js` | Everything on screen: drills, table drawing, Build mode, Today’s hand, Math, Charts, Progress, word list |
+| `src/hand.js` | Full hand mode (flop and turn from `fh/`, river through `river/worker.js`) |
+| `src/learn.js` | The Learn tab: lessons and their worked hands |
+| `src/drills.js` | The drill picker and the 20-hand suggestion |
+| `river/` | River solver compiled to WebAssembly (MIT) and its Web Worker |
 
 ## Where to change things
 - **A range chart:** `RANGE_SRC` (open-raise) and `VS_SPOTS` (facing a raise) in `core.js`. Notation: `22+`, `A2s+`, `KTo`, `JJ`.
