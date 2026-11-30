@@ -181,6 +181,25 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .board{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);display:flex;gap:4px}
 .board .card{width:38px;height:54px;border-radius:6px}.board .card .cr{font-size:23px}.board .card .cs{font-size:16px}
 .cell.out{opacity:.45}
+/* learn */
+.lessons{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.lessons a{display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.lessons a:hover{border-color:var(--ink)}
+.lessons .ln{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px}
+.lessons b{display:block;font-size:17px}.lessons small{display:block;color:var(--muted);font-size:14.5px;margin-top:2px}
+.lesson{font-size:16.5px;line-height:1.55;max-width:68ch}
+.lesson h3{font-size:18px;margin:22px 0 6px}
+.lesson ul{padding-inline-start:20px;margin:8px 0}.lesson li{margin:6px 0}
+.ex{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:14px 0;box-shadow:var(--shadow)}
+.ex-head{display:flex;gap:12px;align-items:center}
+.ex-head b{display:block;font-size:16.5px}.ex-head small{display:block;color:var(--muted);font-size:14px;line-height:1.35}
+.ex-cards{display:flex;gap:4px;flex:none}
+.ex-cards .card{width:34px;height:48px;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.25)}.ex-cards .card .cr{font-size:20px}.ex-cards .card .cs{font-size:14px}
+.ex p{margin:10px 0 0;font-size:15.5px}
+.pbars{margin:10px 0}
+.back{display:inline-block;color:var(--muted);text-decoration:none;font-weight:600;margin-bottom:8px;padding:6px 0}
+.nextlesson{display:block;margin-top:18px;text-align:end;color:var(--ink);font-weight:700;text-decoration:none;padding:10px 0}
+.practice{margin-top:18px}
 /* full hand */
 @media (max-width:560px){#modeSeg.five{grid-template-columns:repeat(6,1fr)}#modeSeg.five button{grid-column:span 2;padding:8px 4px}#modeSeg.five button:nth-child(n+4){grid-column:span 3}}
 .board.wide{gap:3px}
@@ -411,7 +430,15 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
     </div>
   </section>
 
+  <section class="view page" data-view="learn" hidden>
+    <div class="seg" id="learnSeg" role="group" aria-label="Learn" style="margin-bottom:14px"><button data-m="lessons">Lessons</button><button data-m="charts">Charts</button></div>
+    <h2 id="learnTitle">Learn</h2>
+    <p class="sub" id="learnSub">Short lessons on the ideas behind the solver’s answers, each with worked hands and a drill to practise.</p>
+    <div id="learnBody"></div>
+  </section>
+
   <section class="view page" data-view="charts" hidden>
+    <div class="seg" id="chartsSeg" role="group" aria-label="Learn" style="margin-bottom:14px"><button data-m="lessons" aria-pressed="false">Lessons</button><button data-m="charts" aria-pressed="true">Charts</button></div>
     <h2>Charts</h2>
     <p class="sub">Every starting hand, and what to do with it.</p>
     <div class="seg" id="chartSeg" style="--n:3" role="group" aria-label="Chart type"><button data-m="rfi">No raise yet</button><button data-m="vs">Facing a raise</button><button data-m="pf">Short stack</button></div>
@@ -447,7 +474,7 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
   <a href="#train"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="11" height="15" rx="2"/><path d="M14.5 7.5l3.6 1a1.6 1.6 0 0 1 1.1 2L16.6 20"/><path d="M9 9.5c-1.6 1.4-2.5 2.2-2.5 3.2a1.3 1.3 0 0 0 2.5.5 1.3 1.3 0 0 0 2.5-.5c0-1-.9-1.8-2.5-3.2zM9 13.5v2"/></svg></i>Train</a>
   <a href="#build"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/></svg></i>Build</a>
   <a href="#math"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/><path d="M18.5 5.5l-13 13"/></svg></i>Math</a>
-  <a href="#charts"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 9.5h16M4 14.5h16M9.5 4v16M14.5 4v16"/></svg></i>Charts</a>
+  <a href="#learn"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg></i>Learn</a>
   <a href="#stats"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l5-6 4 3 7-8"/><path d="M15 7h5v5"/></svg></i>Progress</a>
 </nav>
 
