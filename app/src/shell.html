@@ -169,6 +169,7 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 /* actions */
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .actions.three{grid-template-columns:1fr 1fr 1fr}
+.actions.four{grid-template-columns:1fr 1fr}
 .act{border:0;border-radius:14px;padding:14px 6px 12px;font-weight:700;font-size:18px;color:var(--on-color);line-height:1.15;box-shadow:var(--shadow)}
 .act small{display:block;font-weight:500;font-size:13px;opacity:.9}
 .act.fold{background:var(--fold)}.act.call{background:var(--call)}.act.raise{background:var(--raise)}.act.small{background:var(--close)}
@@ -192,7 +193,7 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .vrow small{color:var(--muted);font-size:15px}
 .reason{margin:10px 0 0}
 .strat{margin-top:12px;display:grid;gap:7px}
-.srow{display:grid;grid-template-columns:62px 1fr 78px;align-items:center;gap:8px;font-size:15px;font-weight:600}
+.srow{display:grid;grid-template-columns:62px 1fr minmax(78px,auto);align-items:center;gap:8px;font-size:15px;font-weight:600}
 .sbar{height:12px;background:var(--fold-cell);border-radius:999px;overflow:hidden}
 .sbar i{display:block;height:100%;border-radius:999px}
 .srow em{font-style:normal;color:var(--muted);font-size:14px;text-align:end}
@@ -205,7 +206,7 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .grid{display:grid;grid-template-columns:repeat(13,1fr);gap:2px;font-size:clamp(8px,2.3vw,11.5px);font-weight:600;margin-top:10px}
 .cell{aspect-ratio:1;display:grid;place-items:center;border-radius:3px;letter-spacing:-.3px;color:var(--on-color)}
 .cell.R,.cell.v3{background:var(--raise)}
-.cell.vC{background:var(--call)}
+.cell.vC,.cell.L{background:var(--call)}
 .cell.F,.cell.vF{background:var(--fold-cell);color:var(--fold-cell-ink)}
 .cell.M,.cell.v3F{background:linear-gradient(135deg,var(--raise) 50%,var(--fold-cell) 50%);color:var(--ink)}
 .cell.v3C{background:linear-gradient(135deg,var(--raise) 50%,var(--call) 50%)}
@@ -286,7 +287,7 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
 .table .herocards .card .cr{font-size:clamp(24px,7.4vw,32px)}.table .herocards .card .cs{font-size:clamp(16px,5vw,22px)}
 .table .board .card{width:clamp(30px,9.6vw,38px);height:clamp(42px,13.4vw,54px)}
 .table .board .card .cr{font-size:clamp(18px,5.8vw,23px)}.table .board .card .cs{font-size:clamp(12px,4vw,16px)}
-@media (max-width:360px){.top{gap:5px;padding:8px 10px}.top h1{font-size:21px}.pill{padding:4px 8px;font-size:14px}.iconbtn{width:34px;height:34px;font-size:15px}}
+@media (max-width:360px){.post-hero{top:65%}.top{gap:5px;padding:8px 10px}.top h1{font-size:21px}.pill{padding:4px 8px;font-size:14px}.iconbtn{width:34px;height:34px;font-size:15px}}
 @media (prefers-reduced-motion:no-preference){.result{animation:rise .22s ease-out}@keyframes rise{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}}
 </style>
 </head>
@@ -380,7 +381,7 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
     <div id="chartGrid"></div>
     <div class="legend" id="chartLegend"></div>
     <p class="note" id="chartInfo"></p>
-    <p class="note">How to read it: pairs run corner to corner. Same-suit hands are above that line, different-suit hands below it. The first two chart types are a simplified starting point, not exact solver output. The short-stack charts are calculated exactly (Nash equilibrium, Small Blind against Big Blind, no antes).</p>
+    <p class="note">How to read it: pairs run corner to corner. Same-suit hands are above that line, different-suit hands below it. <span id="chartSource">The first two chart types are a simplified starting point, not exact solver output.</span> The short-stack charts are calculated exactly (Nash equilibrium, Small Blind against Big Blind, no antes).</p>
   </section>
 
   <section class="view page" data-view="stats" hidden>

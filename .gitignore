@@ -2,3 +2,7 @@ solver/results/
 *.in
 node_modules/
 .DS_Store
+solver/results_*/
+!solver/results_simple/
+solver/bench/
+solver/one.txt

@@ -1,0 +1,58 @@
+# Solves the extra postflop spots (CO vs BB, SB vs BB, BTN vs BB 3-bet pot) on GitHub runners, with
+# ranges from the GTOpen preflop solve (app/src/preflop_data.js). Runs when that file changes on the
+# preflop-solver branch, or by hand. 3 spots x 6 shards; each shard solves ~33 of the 200 flops.
+name: Solve postflop spots in the cloud
+on:
+  workflow_dispatch:
+  push:
+    branches: [preflop-solver]
+    paths: ["app/src/preflop_data.js", ".github/workflows/solve-spots.yml"]
+permissions:
+  contents: read
+env:
+  UPSTREAM_SHA: 02c8021ee1307c18aa1e76b772c6ae1451601bc6   # TexasSolver branch "console"
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: bupticybee/TexasSolver, ref: "${{ env.UPSTREAM_SHA }}", path: solver/ev-build/upstream }
+      - name: Patch and build (Linux)
+        run: |
+          python3 solver/ev-build/patch_upstream.py solver/ev-build/upstream
+          cmake -S solver/ev-build -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+          cmake --build build --parallel
+          mkdir dist && cp build/console_solver dist/ && cp -r solver/ev-build/upstream/resources dist/
+      - uses: actions/upload-artifact@v4
+        with: { name: solver-linux-spots, path: dist }
+
+  shard:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        spot: [CO_BB, SB_BB, BTN_BB_3B]
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: solver-linux-spots, path: ts }
+      - name: Solve
+        run: |
+          [ -f app/src/preflop_data.js ] || { echo "app/src/preflop_data.js missing"; exit 1; }
+          chmod +x ts/console_solver
+          awk -v n=6 -v k=${{ matrix.shard }} '(NR-1)%n==k' solver/flops_200.txt > mine.txt
+          node solver/mkinput.js $(head -1 mine.txt) x.json --spot ${{ matrix.spot }} --tree simple | head -2
+          ./solver/run_batch.sh mine.txt "$PWD/ts" simple "$(nproc)" 300 0.5 "$PWD/results_spot" ${{ matrix.spot }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: spot-${{ matrix.spot }}-${{ matrix.shard }}
+          path: |
+            results_spot/*.json
+            results_spot/*.in
+            results_spot/*.log
+            results_spot/progress.txt
