@@ -8,6 +8,8 @@ on:
       tree: { description: "simple or full", default: "full" }
       accuracy: { description: "target exploitability, % of pot", default: "1.0" }
       shards: { description: "parallel jobs (max 20)", default: "20" }
+      todo: { description: "flop list file (empty = every flop not in flops_200.txt)", default: "" }
+      ranges: { description: "auto, charts or solver (charts matches the BTN vs BB flops already in the app)", default: "charts" }
   push:
     branches: [solver-ev]
     paths: [".github/workflows/solve-flops-all.yml"]
@@ -30,7 +32,8 @@ jobs:
           mkdir dist && cp build/console_solver dist/ && cp -r solver/ev-build/upstream/resources dist/
       - name: Flop list
         run: |
-          cut -d" " -f1 solver/flops_all.txt | grep -vxF -f solver/flops_200.txt > dist/flops_todo.txt
+          if [ -n "${{ github.event.inputs.todo }}" ]; then cut -d" " -f1 "${{ github.event.inputs.todo }}" > dist/flops_todo.txt
+          else cut -d" " -f1 solver/flops_all.txt | grep -vxF -f solver/flops_200.txt > dist/flops_todo.txt; fi
           wc -l dist/flops_todo.txt
       - uses: actions/upload-artifact@v4
         with: { retention-days: 7, name: solver-linux-all, path: dist }
@@ -58,7 +61,7 @@ jobs:
           [ "${{ matrix.shard }}" -ge "$SHARDS" ] && { echo "shard not used"; exit 0; }
           awk -v n="$SHARDS" -v k="${{ matrix.shard }}" '(NR-1)%n==k' ts/flops_todo.txt > mine.txt
           echo "flops: $(tr '\n' ' ' < mine.txt)"; nproc; free -g
-          ./solver/run_batch.sh mine.txt "$PWD/ts" "$TREE" "$(nproc)" 300 "$ACC" "$PWD/results_cloud"
+          ./solver/run_batch.sh mine.txt "$PWD/ts" "$TREE" "$(nproc)" 300 "$ACC" "$PWD/results_cloud" BTN_BB "${{ github.event.inputs.ranges || 'charts' }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
