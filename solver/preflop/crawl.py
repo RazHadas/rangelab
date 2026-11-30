@@ -31,6 +31,7 @@ ap.add_argument("name"); ap.add_argument("out")
 ap.add_argument("--server", default="http://127.0.0.1:3737")
 ap.add_argument("--rake", type=float, default=0.0); ap.add_argument("--cap", type=float, default=0.0)
 ap.add_argument("--open", type=float, default=2.5)
+ap.add_argument("--stack", type=float, default=100.0, help="starting stack in bb")
 ap.add_argument("--no-limp", action="store_true")
 ap.add_argument("--players", default="UTG,HJ,CO,BTN,SB,BB", help="seats, e.g. SB,BB for the blind battle alone")
 ap.add_argument("--max-raises", type=int, default=4)
@@ -57,7 +58,7 @@ def call(method, path, body=None, timeout=600):
 
 config = {
     "positions": args.players.split(","),
-    "stack": 100.0,
+    "stack": args.stack,
     "posts": [0] * (len(args.players.split(",")) - 2) + [0.5, 1],
     "limp": not args.no_limp,
     "open_raises": [args.open],
