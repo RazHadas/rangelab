@@ -27,7 +27,10 @@ Each section below says where the answers come from and what that means for you.
   modelled, so near a pay jump the right play can be tighter than shown.
 - **Scripts:** the original calculation scripts were lost when the project was first downloaded. `nash/compute.js`
   rebuilds them from the method above (equities by Monte Carlo with a fixed seed), and the **Push/fold Nash check**
-  workflow compares its output with `app/src/nash_data.js` whenever `nash/` changes.
+  workflow compares its output with `app/src/nash_data.js` whenever `nash/` changes. Latest check (20,000 boards per
+  class pair): every all-in decision agrees, and every call decision except one borderline hand (Q8s at 12bb, the
+  two EVs straddle zero by under 0.4bb). The all-in EVs agree closely; call EVs for hands that are clear folds can
+  differ by up to about 1bb, which never changes the right play. The app keeps the stored data.
 
 ## 100bb preflop charts: GTOpen solve
 
