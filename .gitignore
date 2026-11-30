@@ -7,3 +7,4 @@ solver/results_*/
 solver/bench/
 solver/one.txt
 app/fh/
+.superpowers/
