@@ -17,13 +17,11 @@ function fhInit() {
     const spots = [...new Set(ix.map(x => x.s))];
     S.handSpots = (S.handSpots || []).filter(s => spots.includes(s));
     if (!S.handSpots.length) S.handSpots = spots.slice();
-    const b = document.querySelector('#modeSeg [data-m="hand"]'); b.hidden = false;
-    $("#modeSeg").style.setProperty("--n", document.querySelectorAll("#modeSeg button:not([hidden])").length);
-    $("#modeSeg").classList.add("five");
+    if (document.querySelector('.view[data-view="train"]').classList.contains("picking")) renderPicker();
     if (S.mode === "hand") { renderTop(); nextSpot(); }
   }).catch(() => {
     FH.failed = "Full hands aren’t available right now.";
-    if (S.mode === "hand") { S.mode = HAS_POST ? "post" : "rfi"; save(); renderTop(); nextSpot(); }
+    if (S.mode === "hand") { S.mode = HAS_POST ? "post" : "rfi"; S.drill = ""; save(); showPicker(); }
   });
 }
 
@@ -262,7 +260,7 @@ function handAnswer(i) {
   const grade = postGrade(fr, i, hasEv ? ev : null), ok = grade !== "bad";
   const label = a => actLabel(a, ctx, h.path, node.p)[0];
   const hs = S.stats.handStreet = S.stats.handStreet || {};
-  bump(session, ok); bump(S.stats.pre, ok); bump(S.stats.hand, ok); bump(hs[h.street] = hs[h.street] || { n: 0, c: 0 }, ok); save();
+  bump(session, ok); drillTick(ok); bump(S.stats.pre, ok); bump(S.stats.hand, ok); bump(hs[h.street] = hs[h.street] || { n: 0, c: 0 }, ok); save();
   const top = fr.indexOf(Math.max(...fr)), topName = label(node.a[top]);
   h.decisions.push({ street: h.street, play: label(node.a[i]), grade });
   $("#result").className = "result " + grade;

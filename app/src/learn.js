@@ -150,7 +150,7 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
       ${vsEx("UTG_vs_BTN_3B", "AKo", "Strong, but from the first seat the solver mostly calls with AKo and 4-bets only some of the time. That keeps its 4-bets strong and its calling range protected.")}
       ${vsEx("UTG_vs_BTN_3B", "AJo", "A fine opening hand that does badly against a 3-bet: the hands that 3-bet often have AQ or AK. Fold.")}
       ${vsEx("BTN_vs_BB_3B", "76s", "With position for the rest of the hand, a suited connector is a good call. It makes straights and flushes that win big pots.")}
-      ${practice("Practice: facing a 3-bet", { mode: "vs", vs3: true })}`;
+      ${practice("Practice: facing a 3-bet", { mode: "vs3" })}`;
     } },
   { id: "mixing", title: "Why the solver mixes", blurb: "Some hands are played two ways. How RangeLab grades them.",
     body: () => `<p>A ${T("solver")} sometimes plays the same hand two ways: raise 65% of the time and fold 35%, for example.
@@ -273,13 +273,11 @@ $("#learnBody").addEventListener("click", e => {
   const set = JSON.parse(b.dataset.set);
   if (set.tab) { if (set.mathMode) S.mathMode = set.mathMode; save(); location.hash = "#" + set.tab; return; }
   if (set.mode === "hand" && !(window.FH && FH.index)) set.mode = "post";
-  S.mode = set.mode;
-  if (set.vs3) S.vsSpots = reIds();   // only the 3-bet spots; the chips turn the others back on
   if (set.postKinds) S.postKinds = set.postKinds.filter(k => POST_KINDS_PRESENT.includes(k));
   if (set.postSpots) S.postSpots = set.postSpots.filter(k => POST_SPOTS_PRESENT.includes(k));
   if (!S.postSpots.length) S.postSpots = POST_SPOTS_PRESENT.slice();
   if (!S.postKinds.length) S.postKinds = POST_KINDS_PRESENT.slice();
-  save(); location.hash = "#train"; renderTop(); nextSpot();
+  location.hash = "#train"; startDrill(set.mode);
 });
 $("#learnSeg").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (b && b.dataset.m === "charts") location.hash = "#charts"; else if (b) location.hash = "#learn"; });
 $("#chartsSeg").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (b && b.dataset.m === "lessons") location.hash = "#learn"; });

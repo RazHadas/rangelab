@@ -181,6 +181,31 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .board{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);display:flex;gap:4px}
 .board .card{width:38px;height:54px;border-radius:6px}.board .card .cr{font-size:23px}.board .card .cs{font-size:16px}
 .cell.out{opacity:.45}
+/* drill picker */
+#picker{display:none}
+.view[data-view="train"].picking>#picker{display:block}
+.view[data-view="train"].picking>:not(#picker){display:none!important}
+.ptitle{font-family:"Barlow Condensed",sans-serif;font-size:28px;line-height:1.1;margin:2px 0 12px}
+.dgroup{font-size:14px;font-weight:700;color:var(--muted);text-transform:none;margin:18px 0 8px}
+#drillList{display:grid;gap:8px}
+.drill{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink)}
+.drill:hover{border-color:var(--ink)}
+.drill.rec{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.drill .dn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px}
+.drill .dt{flex:1;min-width:0}.drill .dt b{display:block;font-size:17px}.drill .dt small{display:block;color:var(--muted);font-size:14px;margin-top:1px}
+.drill .ds{flex:none;text-align:end;color:var(--muted);font-size:13.5px;font-weight:600;white-space:nowrap}
+.drill .ds em{display:block;font-style:normal;color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:1px 8px;margin-bottom:3px;font-size:12px}
+.drillbar{display:flex;align-items:center;gap:10px;min-height:44px}
+.drillbar .back{margin:0;padding:8px 2px;background:none;border:0;font:inherit;font-weight:600;font-size:16px;color:var(--muted);cursor:pointer}
+.drillbar b{flex:1;font-family:"Barlow Condensed",sans-serif;font-size:22px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#optsBtn{flex:none}
+#optsBtn[aria-expanded="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.view[data-view="train"]:not(.opts-open)>#filter{display:none}
+.suggest{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--surface2);border:1px solid var(--accent);font-size:15.5px}
+.suggest b{display:block;margin-bottom:2px}
+.suggest .sbtns{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+.suggest .sbtns .primary,.suggest .sbtns .ghost{margin:0}
+.suggest a{display:inline-block;margin-top:8px;color:var(--ink);font-weight:700}
 /* learn */
 .lessons{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .lessons a{display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
@@ -201,7 +226,7 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .nextlesson{display:block;margin-top:18px;text-align:end;color:var(--ink);font-weight:700;text-decoration:none;padding:10px 0}
 .practice{margin-top:18px}
 /* full hand */
-@media (max-width:560px){#modeSeg.five{grid-template-columns:repeat(6,1fr)}#modeSeg.five button{grid-column:span 2;padding:8px 4px}#modeSeg.five button:nth-child(n+4){grid-column:span 3}}
+@media (max-width:0px){#modeSeg.five{grid-template-columns:repeat(6,1fr)}#modeSeg.five button{grid-column:span 2;padding:8px 4px}#modeSeg.five button:nth-child(n+4){grid-column:span 3}}
 .board.wide{gap:3px}
 .ci{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:700;font-size:.92em;background:var(--card-bg);border:1px solid var(--card-line);border-radius:4px;padding:0 3px;margin:0 1px;white-space:nowrap}
 .ci.sp{color:var(--s-sp)}.ci.he{color:var(--s-he)}.ci.di{color:var(--s-di)}.ci.cl{color:var(--s-cl)}
@@ -333,7 +358,8 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
   .top{padding-inline:max(24px,calc((100vw - 1040px) / 2 + 24px))}
   .view[data-view="train"]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start}
   .view[data-view="train"]>*{grid-column:1}
-  .view[data-view="train"]>#dailyCard,.view[data-view="train"]>#modeSeg,.view[data-view="train"]>#filter{grid-column:1/-1}
+  .view[data-view="train"]>#picker,.view[data-view="train"]>#drillBar,.view[data-view="train"]>#filter{grid-column:1/-1}
+  #picker{max-width:640px;margin:0 auto;width:100%}
   .view[data-view="train"]>#table{grid-row:4/span 5}
   .view[data-view="train"]>#reviewTag{grid-column:2;grid-row:4;margin:24px 0 0}
   .view[data-view="train"]>#situation{grid-column:2;grid-row:5;text-align:start;margin-top:24px}
@@ -358,8 +384,12 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
 </header>
 <main>
   <section class="view" data-view="train">
-    <button class="daily" id="dailyCard"></button>
-    <div class="seg" id="modeSeg" style="--n:4" role="group" aria-label="Training mode"><button data-m="rfi">No raise yet</button><button data-m="vs">Facing a raise</button><button data-m="pf">Short stack</button><button data-m="post">After the flop</button><button data-m="hand" hidden>Full hand</button></div>
+    <div id="picker">
+      <h2 class="ptitle">Choose a drill</h2>
+      <button class="daily" id="dailyCard"></button>
+      <div id="drillList"></div>
+    </div>
+    <div class="drillbar" id="drillBar"><button class="back" id="drillBack">‹ Drills</button><b id="drillName"></b><button class="chip" id="optsBtn" aria-expanded="false" aria-controls="filter">Options</button></div>
     <div class="filter" id="filter"></div>
     <div class="table" id="table"></div>
     <span class="review" id="reviewTag" hidden></span>
@@ -376,6 +406,7 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
       <p class="evline" id="evline" hidden></p>
       <button class="linkbtn" id="chartToggle">Show the chart for this spot</button>
       <div id="fbChart" hidden></div>
+      <div class="suggest" id="suggest" hidden></div>
       <button class="next" id="nextBtn">Next hand</button>
     </div>
   </section>
@@ -499,13 +530,15 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
         <li><b>AKs</b><span>Ace and King, <b>s</b>ame suit.</span></li>
         <li><b>AKo</b><span>Ace and King, different suits (<b>o</b>ffsuit). T means Ten.</span></li>
       </ul>
-      <p>Four ways to train, at the top of the Train tab:</p>
+      <p>Pick a drill on the Train tab. Start with the first and work down:</p>
       <ul class="wlist modes">
         <li><b>No raise yet</b><span>Everyone before you folded. Raise or fold?</span></li>
         <li><b>Facing a raise</b><span>Someone raised. Fold, call or raise again?</span></li>
+        <li><b>Facing a 3-bet</b><span>You raised and got re-raised.</span></li>
         <li><b>Short stack</b><span>Few chips left: all-in or fold.</span></li>
         <li><b>After the flop</b><span>Three cards are on the table. Play like a solver.</span></li>
       </ul>
+      <p>The Learn tab explains the ideas behind the answers.</p>
       <p>Tap any dotted word to see what it means. The ? button shows all words.</p>
       <button class="primary" id="startBtn">Start</button>
     </div>

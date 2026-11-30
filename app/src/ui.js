@@ -54,6 +54,7 @@ try {
   const raw = localStorage.getItem(STORE_KEY);
   if (raw) {
     const d = JSON.parse(raw); S = Object.assign(freshState(), d);
+    if (!("drill" in d) && d.mode) S.drill = d.mode;   // saves from before the drill picker (no "drill" key) keep their drill
     S.stats = Object.assign(freshStats(), d.stats || {});
     S.stats.vs = Object.assign(freshStats().vs, S.stats.vs || {});
     S.stats.pos = Object.assign(freshStats().pos, S.stats.pos || {});
@@ -66,12 +67,15 @@ function sanitizeState() {
   const keep = (list, valid) => { const v = Array.isArray(list) ? list.filter(x => valid.includes(x)) : []; return v.length ? v : valid.slice(); };
   const one = (v, valid, def) => valid.includes(v) ? v : def;
   S.positions = keep(S.positions, POSITIONS);
-  S.vsSpots = keep(S.vsSpots, vsIds);
-  if (!S.seen3B) { S.vsSpots = [...new Set(S.vsSpots.concat(VS_SPOTS.filter(x => x.re).map(x => x.id)))]; S.seen3B = true; }
+  const open = vsIds.filter(x => !x.endsWith("_3B")), re = vsIds.filter(x => x.endsWith("_3B"));
+  S.vsSpots = keep(S.vsSpots, open);                    // facing an open raise
+  S.vs3Spots = keep(S.vs3Spots, re);                    // facing a 3-bet after your open (own drill)
+  delete S.seen3B;
   S.pfRoles = keep(S.pfRoles, ["push", "call"]);
   S.pfStacks = keep(S.pfStacks, PF_STACKS);
   delete S.postRoles;   // replaced by postKinds / postSpots
-  S.mode = one(S.mode, ["rfi", "vs", "pf", "post", "hand"], "rfi");
+  S.mode = one(S.mode, ["rfi", "vs", "vs3", "pf", "post", "hand"], "rfi");
+  S.drill = one(S.drill, ["rfi", "vs", "vs3", "pf", "post", "hand"], "");
   S.chartMode = one(S.chartMode, ["rfi", "vs", "pf"], "rfi");
   S.chartPos = one(S.chartPos, POSITIONS, "BTN");
   S.chartVs = one(S.chartVs, vsIds, "BB_vs_BTN");
@@ -199,13 +203,13 @@ $("#welcome").addEventListener("close", () => { S.welcomed = true; save(); }); /
 // ===== Trainer =====
 let spot = null, answered = false, handNo = 0, session = { n: 0, c: 0 };
 const reviewQ = [];
-const isVs = () => S.mode === "vs";
-const TIPK = { rfi: ["tips", "tipCount"], vs: ["vsTips", "vsTipCount"], pf: ["pfTips", "pfTipCount"], post: ["postTips", "postTipCount"], hand: ["postTips", "postTipCount"] };
+const isVs = () => S.mode === "vs" || S.mode === "vs3";
+const TIPK = { rfi: ["tips", "tipCount"], vs: ["vsTips", "vsTipCount"], pf: ["pfTips", "pfTipCount"], vs3: ["vsTips", "vsTipCount"], post: ["postTips", "postTipCount"], hand: ["postTips", "postTipCount"] };
 const tipsOn = () => S[TIPK[S.mode][0]];
 function renderTop() {
   $("#scorePill").innerHTML = session.n ? `<b>${session.c}</b>/${session.n} right` : "0 hands";
   $("#tipsBtn").setAttribute("aria-pressed", tipsOn());
-  document.querySelectorAll("#modeSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.mode));
+  $("#drillName").textContent = spot && spot.daily ? "Today’s hand" : ((window.DRILLS || []).find(d => d.id === S.mode) || { name: "" }).name;   // DRILLS is defined later in the script
   const chip = (group, val, label, on) => `<button class="chip ${on ? "on" : ""}" data-g="${group}" data-p="${val}" aria-pressed="${on}">${label}</button>`;
   let h = `<span>Practice:</span>`;
   if (S.mode === "hand") {
@@ -217,28 +221,17 @@ function renderTop() {
   } else if (S.mode === "pf") {
     h += chip("pfRoles", "push", "SB all-in", S.pfRoles.includes("push")) + chip("pfRoles", "call", "BB call", S.pfRoles.includes("call"));
     h += PF_STACKS.map(x => chip("pfStacks", x, x + "bb", S.pfStacks.includes(x))).join("");
-  } else if (isVs()) {
-    h += openIds().map(id => chip("vsSpots", id, spotLabel(id), S.vsSpots.includes(id))).join("");
-    if (reIds().length) h += chip("vs3all", "1", "After your open: 3-bets", reIds().some(id => S.vsSpots.includes(id)));
-  }
+  } else if (S.mode === "vs3") h += reIds().map(id => chip("vs3Spots", id, spotLabel(id), S.vs3Spots.includes(id))).join("");
+  else if (isVs()) h += openIds().map(id => chip("vsSpots", id, spotLabel(id), S.vsSpots.includes(id))).join("");
   else h += POSITIONS.map(p => chip("positions", p, p, S.positions.includes(p))).join("");
   $("#filter").innerHTML = h;
   renderDailyCard();
 }
 $("#filter").addEventListener("click", e => {
   const b = e.target.closest("[data-g]"); if (!b) return;
-  if (b.dataset.g === "vs3all") {                       // all facing-a-3-bet spots on or off together
-    const on = reIds().some(id => S.vsSpots.includes(id)), rest = S.vsSpots.filter(id => !isRe(id));
-    if (on) { if (rest.length) S.vsSpots = rest; } else S.vsSpots = rest.concat(reIds());
-    save(); renderTop(); return;
-  }
   const key = b.dataset.g, p = key === "pfStacks" ? +b.dataset.p : b.dataset.p;
   if (S[key].includes(p)) { if (S[key].length > 1) S[key] = S[key].filter(x => x !== p); } else S[key].push(p);
   save(); renderTop();
-});
-$("#modeSeg").addEventListener("click", e => {
-  const b = e.target.closest("[data-m]"); if (!b || b.dataset.m === S.mode) return;
-  S.mode = b.dataset.m; save(); renderTop(); nextSpot();
 });
 $("#tipsBtn").onclick = () => {
   const [a, b] = TIPK[S.mode]; S[a] = !S[a]; S[b] = 0;
@@ -345,7 +338,8 @@ function vsSpot(v) {
 }
 function makeSpot(mode) {
   if (mode === "post") return samplePost();
-  if (mode === "vs") return vsSpot(sampleVs(S.vsSpots));
+  if (mode === "vs") return vsSpot(sampleVs(S.vsSpots.filter(id => !isRe(id)).length ? S.vsSpots.filter(id => !isRe(id)) : openIds()));
+  if (mode === "vs3") return vsSpot(sampleVs(S.vs3Spots.length ? S.vs3Spots : reIds()));
   if (mode === "pf") { const p = samplePf(S.pfRoles, S.pfStacks); return { pf: true, role: p.role, stack: p.stack, pos: p.role === "push" ? "SB" : "BB", key: p.key }; }
   return sampleSpot(S.positions);
 }
@@ -365,7 +359,7 @@ function renderDailyCard() {
   c.className = "daily" + (done ? " done" : "");
   c.innerHTML = `<span class="dicon">${done ? "✓" : "★"}</span><span><b>Today’s hand</b><small>${S.daily.streak ? `Streak: ${S.daily.streak} day${S.daily.streak > 1 ? "s" : ""}` : "One hand a day builds a streak"}</small></span><span class="go">${done ? "Done" : "Play"}</span>`;
 }
-$("#dailyCard").onclick = () => { if (location.hash !== "#train" && location.hash !== "") location.hash = "#train"; showSpot(dailySpot(), "Today’s hand"); };
+$("#dailyCard").onclick = () => { if (location.hash !== "#train" && location.hash !== "") location.hash = "#train"; leavePicker(); showSpot(dailySpot(), "Today’s hand"); };
 function nextSpot() {
   handNo++;
   $("#chartToggle").hidden = false; $("#nextBtn").textContent = "Next hand";
@@ -375,7 +369,7 @@ function nextSpot() {
     S[b]++; if (S[b] > TIP_HANDS) S[a] = false;
     save();
   }
-  const fits = q => S.mode === "post" ? q.post && q.path !== undefined && POST[q.flop] && S.postKinds.includes(nodeKind(q.path)) && S.postSpots.includes(POST_LIST[q.flop].s) : q.post ? false : S.mode === "vs" ? q.vs && S.vsSpots.includes(q.vs) : S.mode === "pf" ? q.pf && S.pfRoles.includes(q.role) && S.pfStacks.includes(q.stack) : !q.vs && !q.pf && S.positions.includes(q.pos);
+  const fits = q => S.mode === "post" ? q.post && q.path !== undefined && POST[q.flop] && S.postKinds.includes(nodeKind(q.path)) && S.postSpots.includes(POST_LIST[q.flop].s) : q.post ? false : S.mode === "vs" ? q.vs && !isRe(q.vs) && S.vsSpots.includes(q.vs) : S.mode === "vs3" ? q.vs && isRe(q.vs) && S.vs3Spots.includes(q.vs) : S.mode === "pf" ? q.pf && S.pfRoles.includes(q.role) && S.pfStacks.includes(q.stack) : !q.vs && !q.pf && S.positions.includes(q.pos);
   const di = reviewQ.findIndex(q => q.due <= handNo && fits(q));
   if (di >= 0) { const q = reviewQ.splice(di, 1)[0]; const sp = Object.assign({}, q); sp.cards = cardsForKey(sp.key); showSpot(sp, "Second try at a past mistake"); return; }
   const sp = makeSpot(S.mode);
@@ -455,7 +449,7 @@ function answer(choice) {
       + ` From ${spot.pos} you open about ${pct}% of hands.`;
   }
   const ok = allowed.includes(choice);
-  bump(S.stats.pre, ok); bump(spot.pf ? S.stats.pf[spot.stack] : vs ? S.stats.vs[vs] : S.stats.pos[spot.pos], ok); bump(session, ok);
+  bump(S.stats.pre, ok); bump(spot.pf ? S.stats.pf[spot.stack] : vs ? S.stats.vs[vs] : S.stats.pos[spot.pos], ok); bump(session, ok); drillTick(ok);
   if (!ok) {
     const mk = (spot.pf ? `PF${spot.role}${spot.stack}` : vs || spot.pos) + "|" + spot.key; S.stats.miss[mk] = (S.stats.miss[mk] || 0) + 1;
     const q = { pos: spot.pos, vs, pf: spot.pf, role: spot.role, stack: spot.stack, key: spot.key, due: handNo + 4 };
@@ -827,7 +821,7 @@ function postAnswer(i) {
   const label = a => actLabel(a, f, path, node.p)[0];
   const sk = postStatKey(f, path);
   if (!S.stats.post[sk]) S.stats.post[sk] = { n: 0, c: 0 };
-  bump(S.stats.pre, ok); bump(S.stats.post[sk], ok); bump(session, ok);
+  bump(S.stats.pre, ok); bump(S.stats.post[sk], ok); bump(session, ok); drillTick(ok);
   if (!ok) {
     const mk = `POST${spot.flop}:${path}|${spot.combo}`; S.stats.miss[mk] = (S.stats.miss[mk] || 0) + 1;
     reviewQ.push({ post: true, flop: spot.flop, path, combo: spot.combo, key: spot.key, pos: spot.pos, due: handNo + 4 });
@@ -1120,6 +1114,7 @@ window.addEventListener("hashchange", route);
 document.addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; // Ctrl/Cmd+F, +R, +C are browser shortcuts, not answers
   if ($("#gloss").open || $("#welcome").open || (location.hash.slice(1) || "train") !== "train") return;
+  if (document.querySelector('.view[data-view="train"]').classList.contains("picking")) return;   // no answers on the picker
   const k = e.key.toLowerCase();
   if (!answered && spot && spot.hand) {
     if (hand && hand.ord && +k >= 1 && +k <= hand.ord.length) answer(String(hand.ord[+k - 1]));
@@ -1144,7 +1139,7 @@ $("#themeBtn").onclick = () => {
 };
 if (S.theme) document.documentElement.dataset.theme = S.theme;
 
-if (!HAS_POST) { document.querySelector('#modeSeg [data-m="post"]').hidden = true; $("#modeSeg").style.setProperty("--n", 3); if (S.mode === "post") S.mode = "rfi"; }
+if (!HAS_POST) { if (S.mode === "post") S.mode = "rfi"; }
 renderGlossary(); resetPaint(); nextSpot(); newEquity(); newOdds(); route();
 if (!S.welcomed) $("#welcome").showModal();
 
