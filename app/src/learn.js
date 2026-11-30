@@ -273,12 +273,11 @@ $("#learnBody").addEventListener("click", e => {
   const set = JSON.parse(b.dataset.set);
   if (set.tab) { if (set.mathMode) S.mathMode = set.mathMode; save(); location.hash = "#" + set.tab; return; }
   if (set.mode === "hand" && !(window.FH && FH.index)) set.mode = "post";
-  S.mode = set.mode;
   if (set.postKinds) S.postKinds = set.postKinds.filter(k => POST_KINDS_PRESENT.includes(k));
   if (set.postSpots) S.postSpots = set.postSpots.filter(k => POST_SPOTS_PRESENT.includes(k));
   if (!S.postSpots.length) S.postSpots = POST_SPOTS_PRESENT.slice();
   if (!S.postKinds.length) S.postKinds = POST_KINDS_PRESENT.slice();
-  save(); location.hash = "#train"; renderTop(); nextSpot();
+  location.hash = "#train"; startDrill(set.mode);
 });
 $("#learnSeg").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (b && b.dataset.m === "charts") location.hash = "#charts"; else if (b) location.hash = "#learn"; });
 $("#chartsSeg").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (b && b.dataset.m === "lessons") location.hash = "#learn"; });
