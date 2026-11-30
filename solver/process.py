@@ -133,6 +133,9 @@ for r in out:
     f = os.path.join(d, r["b"] + ".json")
     open(f, "w", newline="\n").write(json.dumps(r, separators=(",", ":")))
     total += os.path.getsize(f)
+# The index lists every flop file on disk, so re-processing one spot keeps the other spots in the app.
+for f in sorted(glob.glob(os.path.join(post_dir, "*", "*.json"))):
+    r = json.load(open(f))
     kinds = sorted({("first" if not k else {"CHECK": "vsCheck", "BET": "vsBet"}.get(k.split("/")[-1].split(" ")[0], "vsRaise"))
                     for k, n in r["n"].items() if len(n["a"]) > 1})
     index.append({"s": r["spot"], "b": r["b"], "k": kinds})
