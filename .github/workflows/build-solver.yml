@@ -1,0 +1,70 @@
+# Builds a Windows console_solver.exe that also writes per-hand EVs (issue #7).
+# Source: TexasSolver (AGPL-3.0) "console" branch at a pinned commit + solver/ev-build/patch_upstream.py.
+# The zip (artifact "console_solver-ev-windows") contains the exe, its DLLs and the resources folder.
+name: Build TexasSolver with EV export
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["solver/ev-build/**", ".github/workflows/build-solver.yml"]
+  pull_request:
+    paths: ["solver/ev-build/**", ".github/workflows/build-solver.yml"]
+permissions:
+  contents: read
+env:
+  UPSTREAM_SHA: 02c8021ee1307c18aa1e76b772c6ae1451601bc6   # branch "console"
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: bupticybee/TexasSolver
+          ref: ${{ env.UPSTREAM_SHA }}
+          path: solver/ev-build/upstream
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: false
+          install: >-
+            python
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-libgomp
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ninja
+      - name: Patch upstream
+        run: python solver/ev-build/patch_upstream.py solver/ev-build/upstream
+      - name: Build
+        run: |
+          cmake -S solver/ev-build -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++ -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+          cmake --build build --parallel
+      - name: Package exe, DLLs and resources
+        run: |
+          mkdir -p dist
+          cp build/console_solver.exe dist/
+          ldd build/console_solver.exe | awk '/mingw64/ {print $3}' | xargs -r cp -t dist/
+          cp -r solver/ev-build/upstream/resources dist/
+          cp solver/ev-build/upstream/LICENSE dist/LICENSE-TexasSolver-AGPL.txt
+          printf 'TexasSolver console branch %s with the RangeLab EV-export patch\n(see solver/ev-build in https://github.com/%s).\n' "$UPSTREAM_SHA" "$GITHUB_REPOSITORY" > dist/SOURCE.txt
+          ls -la dist
+      - name: Smoke test (sample solve must write evs)
+        run: |
+          cd dist
+          sed -e 's/set_max_iteration 200/set_max_iteration 20/' resources/text/commandline_sample_input.txt > sample.txt
+          set +e
+          timeout 600 ./console_solver.exe -i sample.txt > solve.log 2>&1
+          echo "exit code: $?"
+          set -e
+          tr '\b' '\n' < solve.log | grep -a -v "^\s*$" | tail -8
+          tr '\b' '\n' < solve.log | grep -a "Total exploit" | tail -1 | grep . || { echo "no exploitability line in the output"; exit 1; }
+          ls -la output_result.json
+          python -c "import json; d=json.load(open('output_result.json')); n=d; assert 'evs' in n, 'no evs at root'; e=n['evs']; print('actions', e['actions']); print('first hand', next(iter(e['evs'].items())))"
+          rm -f sample.txt output_result.json solve.log tmp_log.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: console_solver-ev-windows
+          path: dist

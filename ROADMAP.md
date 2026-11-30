@@ -7,25 +7,29 @@
 - **v0.3** Facing-a-raise mode with fold / call / 3-bet in 5 spots
 - **v0.4** Redesign: oval table with seats, chips and pot, short plain-English text, strategy bars
 - **v0.5** Short-stack push/fold with exact Nash and real EV, Build-the-range mode, Today’s hand, merged Math tab
-- **Solver pipeline** TexasSolver builds and runs; simple-tree batch for 20 flops started (BTN vs BB single-raised pot)
+- **v0.6** Live on GitHub Pages, installable, works offline, own fonts, link preview and SEO (#11, #21)
+- **v0.7 Postflop**
+  - TexasSolver set up and benchmarked; a smaller full tree that solves in ~7 min per flop in the cloud (#1, #2)
+  - EV-export build of TexasSolver (console branch + patch), built on GitHub Actions (#7)
+  - **After the flop**: BTN vs BB single-raised pot, 200 flops with the full tree, graded by real EV loss:
+    after a check, facing a bet, facing a check-raise (#3, #4, #5, #6)
+  - Flops load on demand, so the set can grow to all 1,755 flops
+- **v0.8 Preflop from a solver** (in progress): GTOpen (Apache-2.0) 6-max 100bb solve in the cloud, exact
+  frequencies for every open and facing-an-open spot, SB limps (#8, #9)
 
-## Next: postflop (needs your computer)
+## Running now (cloud)
 
-1. Install TexasSolver locally and benchmark the full tree (#01, #02)
-2. Solve 200 representative flops overnight (#03)
-3. Process the results and add the **After the flop** mode: BTN c-bet decision, BB facing a bet (#04, #05)
-4. Add check-raise spots once the full tree is solved (#06)
+- All 1,755 distinct flops for BTN vs BB with the full tree (overnight)
+- New postflop spots, once the preflop solve gives their ranges: CO vs BB, SB vs BB, BB's 3-bet pot vs BTN
 
-## After that
+## Next
 
-- Real EV loss for postflop decisions (#07)
-- Solver-based preflop ranges to replace the approximate charts (#08)
-- SB limp strategy (#09)
-- Phone testing and layout fixes (#10)
-- Hosting on GitHub Pages and installing as a phone app (PWA) (#11)
+- Phone testing on real devices (#10)
+- Re-solve BTN vs BB with the GTOpen ranges, so preflop and postflop match exactly
+- Facing a 3-bet and 4-bet drills from the preflop solve
 
 ## Later
 
 - Full-hand mode through turn and river (#12)
-- More postflop spots: CO vs BTN, 3-bet pots
+- More postflop spots: BTN vs SB/BB 3-bet pots, CO vs BTN
 - Tournament ICM spots beyond heads-up push/fold

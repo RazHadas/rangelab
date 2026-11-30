@@ -1,3 +1,11 @@
+// ===== Solver preflop (GTOpen) =====
+// With app/src/preflop_data.js embedded, its frequencies replace the hand-written charts (core.js applyPreflop).
+const PRE_SOLVED = typeof PREFLOP !== "undefined" && applyPreflop(PREFLOP);
+const limpsFrom = pos => !!RFI_FREQ[pos] && ALL_KEYS.some(k => RFI_FREQ[pos][k][1] >= PRE_MIX);
+// spot texts for facing-a-raise spots without a hand-written explanation
+const vsReason = id => VS_REASON[id] || (() => { const sp = VS[id], st = vsStats(id);
+  return `${SEAT_NAME[sp.opener]} opened. You defend about ${Math.round(st.defend)}% of hands: 3-bet about ${Math.round(st.three)}%, call about ${Math.round(st.call)}%.`; })();
+
 // ===== Short-stack data (heads-up Nash, SB vs BB, no antes) =====
 const PF_STACKS = [5, 8, 10, 12, 15, 20];
 const PF_CLOSE = 0.08; // bb; closer than this, both plays count as fine
@@ -24,12 +32,12 @@ function freshStats() {
     pos: Object.fromEntries(POSITIONS.map(p => [p, { n: 0, c: 0 }])),
     vs: Object.fromEntries(VS_SPOTS.map(x => [x.id, { n: 0, c: 0 }])),
     pf: Object.fromEntries(PF_STACKS.map(x => [x, { n: 0, c: 0 }])),
-    post: { ip: { n: 0, c: 0 }, vsS: { n: 0, c: 0 }, vsL: { n: 0, c: 0 } }, miss: {} };
+    post: {}, miss: {} };   // post: "SPOT:kind" -> {n, c}, created as decisions are played
 }
 function freshState() {
   return { mode: "rfi", positions: POSITIONS.slice(), vsSpots: VS_SPOTS.map(x => x.id), chartMode: "rfi", chartPos: "BTN", chartVs: "BB_vs_BTN",
     welcomed: false, tips: true, tipCount: 0, vsTips: true, vsTipCount: 0, pfTips: true, pfTipCount: 0, postTips: true, postTipCount: 0,
-    postRoles: ["ip", "bb"],
+    postKinds: [], postSpots: [],   // filled from the data on load
     pfRoles: ["push", "call"], pfStacks: PF_STACKS.slice(), chartPf: "push", chartStack: 10,
     buildMode: "rfi", buildPos: "BTN", buildVs: "BB_vs_BTN", buildBest: {}, mathMode: "eq",
     daily: { last: "", streak: 0, best: 0 }, stats: freshStats() };
@@ -43,7 +51,7 @@ try {
     S.stats.vs = Object.assign(freshStats().vs, S.stats.vs || {});
     S.stats.pos = Object.assign(freshStats().pos, S.stats.pos || {});
     S.stats.pf = Object.assign(freshStats().pf, S.stats.pf || {});
-    S.stats.post = Object.assign(freshStats().post, S.stats.post || {});
+    S.stats.post = Object.fromEntries(Object.entries(S.stats.post || {}).filter(([k, v]) => k.includes(":") && v && typeof v.n === "number"));
   }
 } catch (e) {}
 function sanitizeState() {
@@ -54,7 +62,7 @@ function sanitizeState() {
   S.vsSpots = keep(S.vsSpots, vsIds);
   S.pfRoles = keep(S.pfRoles, ["push", "call"]);
   S.pfStacks = keep(S.pfStacks, PF_STACKS);
-  S.postRoles = keep(S.postRoles, ["ip", "bb"]);
+  delete S.postRoles;   // replaced by postKinds / postSpots
   S.mode = one(S.mode, ["rfi", "vs", "pf", "post"], "rfi");
   S.chartMode = one(S.chartMode, ["rfi", "vs", "pf"], "rfi");
   S.chartPos = one(S.chartPos, POSITIONS, "BTN");
@@ -158,7 +166,8 @@ const GLOSSARY = [
   ["flop texture", "What the three flop cards look like together. Dry: unconnected, different suits (K♠7♦2♣). Wet: connected or same suit, with many draws (9♥8♥6♣)."],
   ["top pair", "One of your cards pairs the highest card on the board."],
   ["overpair", "A pocket pair higher than every card on the board, like QQ on J♠7♦2♣."],
-  ["draw", "A hand that isn’t strong yet but can become strong on the next card, like four cards to a flush."]
+  ["draw", "A hand that isn’t strong yet but can become strong on the next card, like four cards to a flush."],
+  ["check-raise", "Checking, then raising after the opponent bets. It shows strength: a strong hand or a big draw."]
 ];
 function renderGlossary() {
   $("#glossList").innerHTML = GLOSSARY.map(([t, d]) => d === null ? `<h3>${t}</h3>`
@@ -189,7 +198,8 @@ function renderTop() {
   const chip = (group, val, label, on) => `<button class="chip ${on ? "on" : ""}" data-g="${group}" data-p="${val}" aria-pressed="${on}">${label}</button>`;
   let h = `<span>Practice:</span>`;
   if (S.mode === "post") {
-    h += chip("postRoles", "ip", "BTN after a check", S.postRoles.includes("ip")) + chip("postRoles", "bb", "BB facing a bet", S.postRoles.includes("bb"));
+    h += POST_KINDS_PRESENT.map(k => chip("postKinds", k, KIND_NAME[k][0].toUpperCase() + KIND_NAME[k].slice(1), S.postKinds.includes(k))).join("");
+    if (POST_SPOTS_PRESENT.length > 1) h += POST_SPOTS_PRESENT.map(sp => chip("postSpots", sp, (POST_SPOTS[sp] || { name: sp }).name, S.postSpots.includes(sp))).join("");
   } else if (S.mode === "pf") {
     h += chip("pfRoles", "push", "SB all-in", S.pfRoles.includes("push")) + chip("pfRoles", "call", "BB call", S.pfRoles.includes("call"));
     h += PF_STACKS.map(x => chip("pfStacks", x, x + "bb", S.pfStacks.includes(x))).join("");
@@ -224,7 +234,7 @@ function dealerHTML(slot) {
   return `<div class="dealer" style="left:${d[0] + dx}%;top:${d[1] + dy}%">D</div>`;
 }
 function renderTable() {
-  if (spot.post) { $("#table").innerHTML = postTableHTML(POST[spot.flop], spot.role, spot.combo); return; }
+  if (spot.post) { $("#table").innerHTML = postTableHTML(POST[spot.flop], spot.path, spot.combo); return; }
   const hi = SEATS.indexOf(spot.pos), op = spot.vs ? VS[spot.vs].opener : spot.pf && spot.role === "call" ? "SB" : null;
   const stack = spot.pf ? spot.stack : 100;
   let html = `<div class="oval"></div>`, pot = 0;
@@ -251,9 +261,7 @@ function renderTip() {
   if (!tipsOn() || !spot || answered) { box.hidden = true; return; }
   box.hidden = false;
   if (spot.post) {
-    box.innerHTML = spot.role === "ip"
-      ? `<p><b>After the flop</b>: the Button raised, the Big Blind called. Three cards are out and the Big Blind checked to you.</p><p>Betting now is a ${T("c-bet")}. Small bets work on dry boards, big bets with strong hands and good ${T("draw", "draws")}.</p>`
-      : `<p><b>After the flop</b>: you called the Button’s raise and checked. The Button bet ${betAmt(spot.role)}bb into ${POST_POT}bb.</p><p>${T("pot odds", "Pot odds")}: you need to win about ${Math.round(betAmt(spot.role) / (POST_POT + 2 * betAmt(spot.role)) * 100)}% of the time for a call to pay off.</p>`;
+    box.innerHTML = postTipHTML(POST[spot.flop], spot.path);
     return;
   }
   let h = `<p><b>${spot.pos}</b>: ${SEAT_TIP[spot.pos]}</p><p><b>${spot.key}</b>: ${handWords(spot.key)}.</p>`;
@@ -265,12 +273,12 @@ function renderTip() {
 function renderActions() {
   let h;
   if (spot.post) {
-    const node = postNode(POST[spot.flop], spot.role), facing = spot.role === "ip" ? null : spot.role;
-    h = node.a.map((a, i) => { const [name, sub, color] = actLabel(a, facing);
+    const f = POST[spot.flop], node = f.n[spot.path], lab = a => actLabel(a, f, spot.path, node.p);
+    h = node.a.map((a, i) => { const [name, sub, color] = lab(a);
       const cls = color === "--fold" ? "fold" : color === "--call" ? "call" : color === "--close" ? "small" : "raise";
       return `<button class="act ${cls}" data-a="${i}">${name}${sub ? `<small>${sub}</small>` : ""}</button>`; }).join("");
-    $("#keysHint").textContent = "Keys: " + node.a.map((a, i) => `${i + 1} ${actLabel(a, facing)[0].toLowerCase()}`).join(", ");
-    $("#actions").className = "actions" + (node.a.length === 3 ? " three" : "");
+    $("#keysHint").textContent = "Keys: " + node.a.map((a, i) => `${i + 1} ${lab(a)[0].toLowerCase()}`).join(", ");
+    $("#actions").className = "actions" + (node.a.length === 3 ? " three" : node.a.length >= 4 ? " four" : "");
     $("#actions").innerHTML = h;
     return;
   }
@@ -284,16 +292,19 @@ function renderActions() {
     h = `<button class="act fold" data-a="F">Fold</button><button class="act call" data-a="C">Call<small>${cost}bb more</small></button><button class="act raise" data-a="3">3-bet<small>to ${sp.threeTo}bb</small></button>`;
     $("#keysHint").textContent = "Keys: F fold, C call, R 3-bet";
   } else {
-    h = `<button class="act fold" data-a="F">Fold</button><button class="act raise" data-a="R">Raise<small>to ${spot.pos === "SB" ? 3 : 2.5}bb</small></button>`;
-    $("#keysHint").textContent = "Keys: F fold, R raise";
+    const openTo = PRE_SOLVED && PREFLOP.rfi[spot.pos] && PREFLOP.rfi[spot.pos].open || (spot.pos === "SB" ? 3 : 2.5);
+    const limp = limpsFrom(spot.pos);
+    h = `<button class="act fold" data-a="F">Fold</button>` + (limp ? `<button class="act call" data-a="L">Limp<small>complete to 1bb</small></button>` : "")
+      + `<button class="act raise" data-a="R">Raise<small>to ${openTo}bb</small></button>`;
+    $("#keysHint").textContent = limp ? "Keys: F fold, L limp, R raise" : "Keys: F fold, R raise";
   }
-  $("#actions").className = "actions" + (spot.vs && !spot.pf ? " three" : "");
+  $("#actions").className = "actions" + ((spot.vs && !spot.pf) || (!spot.vs && !spot.pf && limpsFrom(spot.pos)) ? " three" : "");
   $("#actions").innerHTML = h;
 }
 $("#actions").addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) answer(b.dataset.a); });
 
 function makeSpot(mode) {
-  if (mode === "post") return samplePost(S.postRoles);
+  if (mode === "post") return samplePost();
   if (mode === "vs") { const v = sampleVs(S.vsSpots); return { vs: v.id, pos: VS[v.id].hero, key: v.key }; }
   if (mode === "pf") { const p = samplePf(S.pfRoles, S.pfStacks); return { pf: true, role: p.role, stack: p.stack, pos: p.role === "push" ? "SB" : "BB", key: p.key }; }
   return sampleSpot(S.positions);
@@ -322,17 +333,20 @@ function nextSpot() {
     S[b]++; if (S[b] > TIP_HANDS) S[a] = false;
     save();
   }
-  const fits = q => S.mode === "post" ? q.post && S.postRoles.includes(q.role === "ip" ? "ip" : "bb") : q.post ? false : S.mode === "vs" ? q.vs && S.vsSpots.includes(q.vs) : S.mode === "pf" ? q.pf && S.pfRoles.includes(q.role) && S.pfStacks.includes(q.stack) : !q.vs && !q.pf && S.positions.includes(q.pos);
+  const fits = q => S.mode === "post" ? q.post && q.path !== undefined && POST[q.flop] && S.postKinds.includes(nodeKind(q.path)) && S.postSpots.includes(POST_LIST[q.flop].s) : q.post ? false : S.mode === "vs" ? q.vs && S.vsSpots.includes(q.vs) : S.mode === "pf" ? q.pf && S.pfRoles.includes(q.role) && S.pfStacks.includes(q.stack) : !q.vs && !q.pf && S.positions.includes(q.pos);
   const di = reviewQ.findIndex(q => q.due <= handNo && fits(q));
   if (di >= 0) { const q = reviewQ.splice(di, 1)[0]; const sp = Object.assign({}, q); sp.cards = cardsForKey(sp.key); showSpot(sp, "Second try at a past mistake"); return; }
-  const sp = makeSpot(S.mode); sp.cards = cardsForKey(sp.key); showSpot(sp, "");
+  const sp = makeSpot(S.mode);
+  if (!sp) { spot = null; showPostLoading(); return; }
+  if (sp.post) topUpPool(1);
+  sp.cards = cardsForKey(sp.key); showSpot(sp, "");
 }
 function showSpot(sp, tag) {
   spot = sp; answered = false;
   renderTop(); renderTable();
   $("#reviewTag").hidden = !tag; $("#reviewTag").textContent = tag;
   $("#situation").textContent = spot.post
-    ? (spot.role === "ip" ? "The Big Blind checked. Your turn." : `The Button bet ${betAmt(spot.role)}bb. Your turn.`)
+    ? (() => { const f = POST[spot.flop], t = narrate(f, spot.path, f.n[spot.path].p); return t ? t + " Your turn." : "You act first."; })()
     : spot.pf
     ? (spot.role === "push" ? `You have ${spot.stack}bb. Everyone folded to you.` : `The SB went all-in for ${spot.stack}bb.`)
     : spot.vs ? `${VS[spot.vs].opener} raised to 2.5bb. Your turn.` : SEATS.indexOf(spot.pos) === 0 ? "You’re first. What do you do?" : "Everyone folded to you.";
@@ -342,7 +356,7 @@ function showSpot(sp, tag) {
 
 function stratRows(rows, chosen) {
   return rows.map(([id, name, color, share]) => {
-    const word = share === 1 ? "Always" : share === 0 ? "Never" : "Sometimes";
+    const word = PRE_SOLVED && spot && !spot.pf ? Math.round(share * 100) + "%" : share === 1 ? "Always" : share === 0 ? "Never" : "Sometimes";
     return `<div class="srow ${id === chosen ? "you" : ""}"><span>${name}</span><div class="sbar"><i style="width:${share * 100}%;background:var(${color})"></i></div><em>${word}</em></div>`;
   }).join("");
 }
@@ -365,12 +379,26 @@ function answer(choice) {
     evText = mix ? `Both plays win about the same: the difference is only ${diff}bb.`
       : `${ev > 0 ? act : "Folding"} earns <span class="pos">${diff}bb more</span> than ${ev > 0 ? "folding" : act.toLowerCase() === "all-in" ? "going all-in" : "calling"}, on average.`;
   } else if (vs) {
-    const a = vsAction(vs, spot.key);
+    const a = vsAction(vs, spot.key), fq = VS_FREQ[vs] && VS_FREQ[vs][spot.key];
     allowed = a.split("");
-    const share = x => a.includes(x) ? 1 / a.length : 0;
+    const share = x => fq ? fq["3CF".indexOf(x)] / 100 : a.includes(x) ? 1 / a.length : 0;
     rows = [["3", "3-bet", "--raise", share("3")], ["C", "Call", "--call", share("C")], ["F", "Fold", "--fold", share("F")]];
     best = allowed.map(x => ({ "3": "3-bet", C: "Call", F: "Fold" })[x]).join(" or ");
-    reason = VS_REASON[vs];
+    reason = vsReason(vs);
+    if (fq) evText = `The solver: 3-bet ${fq[0]}%, call ${fq[1]}%, fold ${fq[2]}%.`;
+  } else if (RFI_FREQ[spot.pos]) {
+    const fq = RFI_FREQ[spot.pos][spot.key], L = mixLetters(fq, ["R", "L", "F"]);
+    allowed = L.split("");
+    const name = { R: "Raise", L: "Limp", F: "Fold" };
+    rows = [["R", "Raise", "--raise", fq[0] / 100]].concat(limpsFrom(spot.pos) ? [["L", "Limp", "--call", fq[1] / 100]] : []).concat([["F", "Fold", "--fold", fq[2] / 100]]);
+    best = allowed.map(x => name[x]).join(" or ");
+    const st = rangeStats(spot.pos);
+    reason = (L === "R" ? `${spot.key} is strong enough to open from the ${SEAT_NAME[spot.pos]}.`
+      : L === "F" ? `${spot.key} is too weak to play from the ${SEAT_NAME[spot.pos]}.`
+      : L === "L" ? `${spot.key} is a limp from the ${SEAT_NAME[spot.pos]}: it wants to see a cheap flop against the Big Blind.`
+      : `${spot.key} is a close call from the ${SEAT_NAME[spot.pos]}. The solver mixes it.`)
+      + ` From ${spot.pos} the solver raises about ${Math.round(st.pct)}% of hands` + (st.limpPct >= 1 ? ` and limps about ${Math.round(st.limpPct)}%.` : ".");
+    evText = `The solver: raise ${fq[0]}%` + (limpsFrom(spot.pos) ? `, limp ${fq[1]}%` : "") + `, fold ${fq[2]}%.`;
   } else {
     const a = actionOf(spot.pos, spot.key);
     allowed = a === "M" ? ["R", "F"] : [a];
@@ -404,7 +432,7 @@ function answer(choice) {
   $("#vSub").textContent = allowed.length > 1 ? `${best}. Both are fine here.` : `Best play: ${best}`;
   $("#reason").textContent = reason + (ok ? "" : " You’ll see this hand again soon.");
   $("#strat").innerHTML = stratRows(rows, choice === "R" && vs ? "3" : choice);
-  $("#fbChart").innerHTML = spot.pf ? pfGridHTML(spot.role, spot.stack, spot.key) + legendHTML("pf", spot.role) : gridHTML(spot.pos, spot.key, vs) + legendHTML(vs ? "vs" : "rfi");
+  $("#fbChart").innerHTML = spot.pf ? pfGridHTML(spot.role, spot.stack, spot.key) + legendHTML("pf", spot.role) : gridHTML(spot.pos, spot.key, vs) + legendHTML(vs ? "vs" : "rfi", !vs && limpsFrom(spot.pos) ? "limp" : "");
   const showNow = !!spot.daily;
   $("#fbChart").hidden = !showNow; $("#chartToggle").textContent = showNow ? "Hide the chart" : "Show the chart for this spot";
   $("#actionsWrap").hidden = true; $("#tip").hidden = true; $("#result").hidden = false;
@@ -440,13 +468,85 @@ function legendHTML(kind, role) {
   return `<div class="legend">` + (kind === "vs"
     ? `<span><i class="lg-r"></i>3-bet</span><span><i class="lg-c"></i>Call</span><span><i class="lg-f"></i>Fold</span>${either}`
     : kind === "pf" ? `<span><i class="lg-r"></i>${role === "push" ? "All-in" : "Call"}</span><span><i class="lg-f"></i>Fold</span>${either}`
-    : `<span><i class="lg-r"></i>Raise</span><span><i class="lg-f"></i>Fold</span>${either}`) + `</div>`;
+    : `<span><i class="lg-r"></i>Raise</span>${role === "limp" ? `<span><i class="lg-c"></i>Limp</span>` : ""}<span><i class="lg-f"></i>Fold</span>${either}`) + `</div>`;
 }
 
 // ===== After the flop (TexasSolver data in POST) =====
-// Spot: BTN opened 2.5bb, BB called. Pot 5.5bb. BB checks; BTN checks or bets; BB faces the bet.
-const HAS_POST = typeof POST !== "undefined" && POST.length > 0;
-const POST_POT = 5.5;
+// Each flop: { b: board, spot, pot, stack, exploit, n: { path: node }, R: [IP weights, OOP weights] }.
+// A path is the flop action so far, out-of-position player first, joined by "/": "" = OOP to act,
+// "CHECK" = IP after a check, "CHECK/BET 2.000000" = OOP facing that bet, and so on.
+// A node is { a: actions, p: 0 (IP) or 1 (OOP) to act, s: {combo: [freq %]}, e: {combo: [EV]} }.
+// post_data.js is stored compactly (compact() in solver/process.py) and expanded here on load;
+// EVs come back as minus the loss against the best play, so differences between actions are exact.
+// pot and stacks come with each flop (from the solver input); "pre" describes the preflop action
+const POST_SPOTS = {
+  BTN_BB:    { name: "BTN vs BB", ip: "BTN", oop: "BB", pot: 5.5, stack: 97.5, pre: f => `The Button raised to ${(f.pot - 0.5) / 2}bb and the Big Blind called.` },
+  CO_BB:     { name: "CO vs BB", ip: "CO", oop: "BB", pot: 5.5, stack: 97.5, pre: f => `The Cutoff raised to ${(f.pot - 0.5) / 2}bb and the Big Blind called.` },
+  SB_BB:     { name: "SB vs BB", ip: "BB", oop: "SB", pot: 6, stack: 97, pre: f => `The Small Blind raised to ${f.pot / 2}bb and the Big Blind called.` },
+  BTN_BB_3B: { name: "3-bet pot", ip: "BTN", oop: "BB", pot: 22.5, stack: 89, pre: f => `The Button raised, the Big Blind 3-bet to ${(f.pot - 0.5) / 2}bb and the Button called.` },
+};
+function expandPost(f) {
+  let r;
+  if (f.H) {                                            // compact format
+    const lists = f.H.map(h => h.match(/..../g));
+    const node = n => {
+      const hands = lists[n.h], k = n.a.length, s = {}, e = n.e ? {} : null;
+      hands.forEach((c, j) => {
+        s[c] = n.s.slice(j * k, j * k + k);
+        if (e) { const l = n.e.slice(j * k, j * k + k); e[c] = l[0] < 0 ? l.map(() => null) : l.map(x => -x / 100); }
+      });
+      return e ? { a: n.a, p: n.p, s, e } : { a: n.a, p: n.p, s };
+    };
+    r = { b: f.b, spot: f.spot, pot: f.pot, stack: f.stack, exploit: f.exploit, R: f.R, n: {} };
+    for (const path in f.n) r.n[path] = node(f.n[path]);
+  } else if (f.n) r = f;
+  else {                                                // first format: BTN vs BB, { ip, vsBet, vsRaise }
+    r = { b: f.b, exploit: f.exploit, n: {} };
+    if (f.ip) r.n.CHECK = Object.assign({ p: 0 }, f.ip);
+    for (const k in f.vsBet || {}) r.n["CHECK/" + k] = Object.assign({ p: 1 }, f.vsBet[k]);
+    for (const k in f.vsRaise || {}) r.n["CHECK/" + k.replace("|", "/")] = Object.assign({ p: 0 }, f.vsRaise[k]);
+  }
+  r.spot = r.spot || "BTN_BB";
+  const m = POST_SPOTS[r.spot] || {};
+  r.pot = r.pot || m.pot || 5.5; r.stack = r.stack || m.stack || 97.5;
+  return r;
+}
+// Flops are fetched when needed from post/<SPOT>/<board>.json (written by solver/process.py) and listed
+// in POST_INDEX, which is embedded: [{s: spot, b: board, k: [node kinds]}]. POST[i] holds flop i of the
+// index once loaded (null while loading); a pool of loaded flops feeds the drills, topped up every hand.
+const POST_LIST = typeof POST_INDEX !== "undefined" ? POST_INDEX : [];
+const POST = [];
+const HAS_POST = POST_LIST.length > 0;
+const POST_POOL = 12, POST_KEEP = 40;
+let postLoading = 0, postLoadError = "";
+const postWanted = i => S.postSpots.includes(POST_LIST[i].s) && POST_LIST[i].k.some(k => S.postKinds.includes(k));
+function loadFlop(i) {
+  if (POST[i] !== undefined) return Promise.resolve(POST[i]);
+  POST[i] = null; postLoading++;
+  return fetch(`post/${POST_LIST[i].s}/${POST_LIST[i].b}.json`)
+    .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(f => { POST[i] = expandPost(f); postLoadError = ""; return POST[i]; })
+    .catch(() => {
+      delete POST[i];
+      postLoadError = location.protocol === "file:" ? "Open RangeLab from its web address (not as a saved file) to load the flops."
+        : "Couldn’t load the flop data. Check your connection and try again.";
+    })
+    .finally(() => { postLoading--; });
+}
+const loadedWanted = () => POST.map((f, i) => (f ? i : -1)).filter(i => i >= 0 && postWanted(i));
+function topUpPool(extra = 0) {
+  // forget the oldest flops beyond POST_KEEP, except the current one and those waiting for a second try
+  const loaded = POST.map((f, i) => (f ? i : -1)).filter(i => i >= 0);
+  const pinned = new Set(reviewQ.filter(q => q.post).map(q => q.flop).concat(spot && spot.post ? [spot.flop] : []));
+  for (const i of loaded.slice(0, Math.max(0, loaded.length - POST_KEEP))) if (!pinned.has(i)) delete POST[i];
+  const want = Math.max(0, POST_POOL - loadedWanted().length - postLoading) + extra;
+  const cand = POST_LIST.map((x, i) => i).filter(i => POST[i] === undefined && postWanted(i));
+  const jobs = [];
+  for (let n = 0; n < want && cand.length; n++) jobs.push(loadFlop(cand.splice(Math.floor(Math.random() * cand.length), 1)[0]));
+  return Promise.all(jobs);
+}
+const spotMeta = f => POST_SPOTS[f.spot] || { name: f.spot, ip: "BTN", oop: "BB" };
+const seatOf = (f, p) => p === 0 ? spotMeta(f).ip : spotMeta(f).oop;
 const cardOf = s => RANKS.indexOf(s[0]) * 4 + "shdc".indexOf(s[1]);
 const comboCards = c => [cardOf(c.slice(0, 2)), cardOf(c.slice(2, 4))];
 const boardCards = b => [0, 2, 4].map(i => cardOf(b.slice(i, i + 2)));
@@ -455,44 +555,119 @@ function comboKey(c) {
   if (ra === rb) return RANKS[ra] + RANKS[rb];
   return RANKS[Math.max(ra, rb)] + RANKS[Math.min(ra, rb)] + ((a & 3) === (b & 3) ? "s" : "o");
 }
-// preflop weights, the same ones the solver input used (solver/mkinput.js)
-const postW = (role, key) => role === "ip" ? ({ R: 1, M: 0.5 })[actionOf("BTN", key)] || 0
-  : ({ C: 1, CF: 0.5, "3C": 0.5 })[vsAction("BB_vs_BTN", key)] || 0;
-const betAmt = a => +a.split(" ")[1];
-const betKeys = f => f.ip.a.filter(a => a.startsWith("BET"));
-// node for a spot: role "ip" = BTN after BB checks; otherwise the BET action BB is facing
-const postNode = (f, role) => role === "ip" ? f.ip : f.vsBet[role];
-const postStatKey = (f, role) => role === "ip" ? "ip" : betKeys(f).indexOf(role) === 0 ? "vsS" : "vsL";
-const POST_STAT_NAME = { ip: "BTN after a check", vsS: "BB vs small bet", vsL: "BB vs big bet" };
-function actLabel(a, facing) {
-  const [w, x] = a.split(" "), amt = +x;
+// preflop weight of a hand in the range of player p (from the solver input; first data: the app charts)
+function weightOf(f, p, combo) {
+  const k = comboKey(combo);
+  if (f.R) { const w = f.R[p][k]; return w === undefined ? 1 : w; }
+  return p === 0 ? ({ R: 1, M: 0.5 })[actionOf("BTN", k)] || 0 : ({ C: 1, CF: 0.5, "3C": 0.5 })[vsAction("BB_vs_BTN", k)] || 0;
+}
+const pathActs = path => path ? path.split("/") : [];
+const amtOf = a => +a.split(" ")[1];
+// chips each player has put in on the flop so far: [IP, OOP]; RAISE amounts are "raise to" totals
+function streetCommits(path) {
+  const c = [0, 0]; let actor = 1;
+  for (const a of pathActs(path)) {
+    const w = a.split(" ")[0];
+    if (w === "BET" || w === "RAISE") c[actor] = amtOf(a);
+    else if (w === "CALL") c[actor] = c[1 - actor];
+    actor = 1 - actor;
+  }
+  return c;
+}
+const toCallAt = (path, p) => { const c = streetCommits(path); return Math.max(0, c[1 - p] - c[p]); };
+const potAt = (f, path) => { const c = streetCommits(path); return f.pot + c[0] + c[1]; };
+function nodeKind(path) {
+  const acts = pathActs(path);
+  if (!acts.length) return "first";
+  const w = acts[acts.length - 1].split(" ")[0];
+  return w === "CHECK" ? "vsCheck" : w === "BET" ? "vsBet" : "vsRaise";
+}
+const KIND_NAME = { first: "first to act", vsCheck: "after a check", vsBet: "facing a bet", vsRaise: "facing a raise" };
+const KINDS = ["first", "vsCheck", "vsBet", "vsRaise"];
+const postPaths = f => Object.keys(f.n).filter(k => f.n[k].a.length > 1);
+const POST_KINDS_PRESENT = KINDS.filter(k => POST_LIST.some(x => x.k.includes(k)));
+const POST_SPOTS_PRESENT = [...new Set(POST_LIST.map(x => x.s))];
+if (HAS_POST) {
+  S.postKinds = (S.postKinds || []).filter(k => POST_KINDS_PRESENT.includes(k));
+  if (!S.postKinds.length) S.postKinds = POST_KINDS_PRESENT.slice();
+  S.postSpots = (S.postSpots || []).filter(k => POST_SPOTS_PRESENT.includes(k));
+  if (!S.postSpots.length) S.postSpots = POST_SPOTS_PRESENT.slice();
+}
+const postStatKey = (f, path) => `${f.spot}:${nodeKind(path)}`;
+const postStatName = key => { const [s, k] = key.split(":"), name = KIND_NAME[k][0].toUpperCase() + KIND_NAME[k].slice(1);
+  return POST_SPOTS_PRESENT.length > 1 ? `${(POST_SPOTS[s] || { name: s }).name}: ${KIND_NAME[k]}` : name; };
+function actLabel(a, f, path, p) {
+  const w = a.split(" ")[0], amt = amtOf(a);
   if (w === "CHECK") return ["Check", "", "--call"];
   if (w === "FOLD") return ["Fold", "", "--fold"];
-  if (w === "CALL") return ["Call", `${betAmt(facing)}bb`, "--call"];
-  if (w === "BET") return [`Bet ${amt}bb`, `${Math.round(amt / POST_POT * 100)}% of pot`, amt / POST_POT < 0.5 ? "--close" : "--raise"];
+  if (w === "CALL") return ["Call", `${+toCallAt(path, p).toFixed(2)}bb more`, "--call"];
+  if (w === "BET") { const pot = potAt(f, path); return [`Bet ${amt}bb`, `${Math.round(amt / pot * 100)}% of pot`, amt / pot < 0.5 ? "--close" : "--raise"]; }
+  if (amt >= f.stack - 0.01) return ["All-in", `${amt}bb`, "--raise"];
   return [`Raise to ${amt}bb`, "", "--raise"];
 }
-function samplePost(roles) {
-  const f = POST[Math.floor(Math.random() * POST.length)];
-  const opts = [];
-  if (roles.includes("ip")) opts.push("ip");
-  if (roles.includes("bb")) opts.push(...Object.keys(f.vsBet));
-  const role = opts[Math.floor(Math.random() * opts.length)];
-  const node = postNode(f, role), wRole = role === "ip" ? "ip" : "bb";
-  let combos = Object.keys(node.s);
-  if (Math.random() < 0.5) { const mixed = combos.filter(c => Math.max(...node.s[c]) < 85); if (mixed.length) combos = mixed; }
-  let tot = 0; const w = combos.map(c => (tot += postW(wRole, comboKey(c))));
-  const x = Math.random() * tot, combo = combos[w.findIndex(v => v >= x)] || combos[0];
-  return { post: true, flop: POST.indexOf(f), role, combo, key: comboKey(combo), pos: role === "ip" ? "BTN" : "BB" };
+// "The Big Blind checked. You bet 2bb. The Big Blind raised to 7bb."
+function narrate(f, path, p) {
+  const m = spotMeta(f), seats = [m.ip, m.oop], out = []; let actor = 1;
+  for (const a of pathActs(path)) {
+    const w = a.split(" ")[0], who = actor === p ? "You" : `The ${SEAT_NAME[seats[actor]].replace(/ \(.*\)/, "")}`;
+    if (w === "CHECK") out.push(`${who} checked.`);
+    else if (w === "BET") out.push(`${who} bet ${amtOf(a)}bb.`);
+    else if (w === "RAISE") out.push(`${who} raised to ${amtOf(a)}bb.`);
+    actor = 1 - actor;
+  }
+  return out.join(" ");
 }
-function postGrade(freqs, i) {
+function samplePost() {
+  const pool = loadedWanted();
+  if (!pool.length) return null;                      // nothing loaded yet: the caller shows "Loading"
+  for (let tries = 0; tries < 40; tries++) {
+    const fi = pool[Math.floor(Math.random() * pool.length)], f = POST[fi];
+    // pick the kind of decision first (evenly), then a node of that kind: a full-tree flop has more
+    // raise nodes than anything else, and picking nodes directly would make most hands raise spots
+    const byKind = {};
+    for (const k of postPaths(f)) if (S.postKinds.includes(nodeKind(k))) (byKind[nodeKind(k)] = byKind[nodeKind(k)] || []).push(k);
+    const kinds = Object.keys(byKind);
+    if (!kinds.length) continue;
+    const paths = byKind[kinds[Math.floor(Math.random() * kinds.length)]];
+    const path = paths[Math.floor(Math.random() * paths.length)], node = f.n[path];
+    let combos = Object.keys(node.s).filter(c => weightOf(f, node.p, c) > 0);
+    if (!combos.length) continue;
+    if (Math.random() < 0.5) { const mixed = combos.filter(c => Math.max(...node.s[c]) < 85); if (mixed.length) combos = mixed; }
+    let tot = 0; const w = combos.map(c => (tot += weightOf(f, node.p, c)));
+    const x = Math.random() * tot, combo = combos[w.findIndex(v => v >= x)] || combos[0];
+    return { post: true, flop: fi, path, combo, key: comboKey(combo), pos: seatOf(f, node.p) };
+  }
+  return null;
+}
+function showPostLoading() {
+  $("#table").innerHTML = `<div class="oval"></div>`;
+  $("#situation").textContent = postLoadError || "Loading flops…";
+  $("#actionsWrap").hidden = true; $("#result").hidden = true; $("#tip").hidden = true; $("#reviewTag").hidden = true;
+  if (postLoadError && !postLoading) return;
+  topUpPool().then(() => { if (S.mode === "post" && (!spot || !spot.post)) nextSpot(); });
+}
+// With EVs: grade by bb lost against the best play (a mixed play the solver uses 40%+ is always fine).
+// Without: by how often the solver picks the play.
+// In equilibrium every play the solver mixes in has the same EV, but TexasSolver's per-action EVs come from
+// its current iteration, not the averaged strategy we show, so they are noisy for plays it does use. So:
+// a play used IN_MIX % or more is part of the solver's mix (correct; 40%+ or its top play, otherwise okay
+// without EVs); a play it rarely uses is graded by how many bb it gives up, which is where EVs are informative.
+const EV_OK = 0.05, EV_CLOSE = 0.25, IN_MIX = 15;   // bb; 0.25bb is about 5% of a 5.5bb pot
+const evOf = ev => ev && ev.every(x => x !== null) ? ev : null;
+function postGrade(freqs, i, ev) {
   const f = freqs[i], top = Math.max(...freqs);
-  return f >= 40 || f === top ? "good" : f >= 15 ? "close" : "bad";
+  ev = evOf(ev);
+  if (ev) {
+    if (f >= IN_MIX) return "good";
+    const loss = Math.max(...ev) - ev[i];
+    return loss <= EV_OK ? "good" : loss <= EV_CLOSE ? "close" : "bad";
+  }
+  return f >= 40 || f === top ? "good" : f >= IN_MIX ? "close" : "bad";
 }
-// share of the range (weighted by preflop weight) that takes each action in a node
-function rangeShares(node, wRole) {
+// share of the actor's range (weighted by preflop weight) that takes each action at a node
+function rangeShares(f, node) {
   const sums = node.a.map(() => 0); let tot = 0;
-  for (const [c, fr] of Object.entries(node.s)) { const w = postW(wRole, comboKey(c)); tot += w; fr.forEach((p, i) => sums[i] += p * w); }
+  for (const [c, fr] of Object.entries(node.s)) { const w = weightOf(f, node.p, c); tot += w; fr.forEach((x, i) => sums[i] += x * w); }
   return sums.map(s => tot ? s / tot : 0);
 }
 
@@ -539,66 +714,75 @@ function describeHand(hole, board) {
   if (!made) made = draws.length ? null : `${N(h1)} high, nothing yet`;
   return [made, draws.join(" and ")].filter(Boolean).join(" with ");
 }
-function postTableHTML(f, role, combo) {
-  const heroIsBtn = role === "ip", hi = SEATS.indexOf(heroIsBtn ? "BTN" : "BB");
+function postTableHTML(f, path, combo) {
+  const m = spotMeta(f), hero = f.n[path].p, hi = SEATS.indexOf(seatOf(f, hero)), c = streetCommits(path);
+  // each player's last flop action, and whether it was a check-raise
+  const last = [null, null], checked = [false, false]; let actor = 1;
+  for (const a of pathActs(path)) { const w = a.split(" ")[0]; if (w === "CHECK") checked[actor] = true; last[actor] = w; actor = 1 - actor; }
   let html = `<div class="oval"></div>`;
   SEATS.forEach((s, i) => {
-    const slot = SLOTS[(i - hi + 6) % 6], isHero = i === hi, active = s === "BTN" || s === "BB";
-    const state = isHero ? "hero" : active ? (role !== "ip" && s === "BTN" ? "opener" : "") : "folded";
-    const label = isHero ? "You" : !active ? "Folded" : s === "BB" ? "Checked" : role !== "ip" ? "Bet" : "";
-    html += `<div class="seat ${state}" style="left:${slot[0]}%;top:${slot[1]}%"><div class="disc"><b>${s}</b><small>97.5bb</small></div><span class="st">${label}</span></div>`;
-    if (s === "BTN") {
-      html += dealerHTML(slot);
-      if (role !== "ip") { const p = chipPos(slot); html += `<div class="bet raise" style="left:${p[0]}%;top:${p[1]}%"><i></i>${betAmt(role)}</div>`; }
-    }
+    const slot = SLOTS[(i - hi + 6) % 6], isHero = i === hi, pl = s === m.ip ? 0 : s === m.oop ? 1 : -1, active = pl >= 0;
+    const w = active ? last[pl] : null, aggr = w === "BET" || w === "RAISE";
+    const state = isHero ? "hero" : active ? (aggr ? "opener" : "") : "folded";
+    const label = isHero ? "You" : !active ? "Folded" : w === "CHECK" ? "Checked" : w === "BET" ? "Bet" : w === "RAISE" ? (checked[pl] ? "Check-raised" : "Raised") : "";
+    html += `<div class="seat ${state}" style="left:${slot[0]}%;top:${slot[1]}%"><div class="disc"><b>${s}</b><small>${f.stack}bb</small></div><span class="st">${label}</span></div>`;
+    if (s === "BTN") html += dealerHTML(slot);
+    if (active && c[pl] > 0) { const p = chipPos(slot); html += `<div class="bet ${aggr ? "raise" : ""}" style="left:${p[0]}%;top:${p[1]}%"><i></i>${c[pl]}</div>`; }
   });
-  html += `<div class="pot post">Pot<b>${POST_POT}bb</b></div>`;
+  html += `<div class="pot post">Pot<b>${f.pot}bb</b></div>`;
   html += `<div class="board">${boardCards(f.b).map(cardHTML).join("")}</div>`;
   html += `<div class="herocards post-hero">${comboCards(combo).map(cardHTML).join("")}</div>`;
   return html;
 }
-function postRows(node, fr, chosen, facing) {
+function postTipHTML(f, path) {
+  const m = spotMeta(f), p = f.n[path].p, kind = nodeKind(path), call = toCallAt(path, p), pot = potAt(f, path);
+  let h = `<p><b>After the flop</b>: ${m.pre ? m.pre(f) : ""} ${narrate(f, path, p)}</p>`;
+  if (kind === "first") h += `<p>You act first. You raised before the flop, so a bet now is a ${T("c-bet")}; checking keeps the pot small.</p>`;
+  else if (kind === "vsCheck") h += `<p>Betting now is a ${T("c-bet")}. Small bets work on dry boards, big bets with strong hands and good ${T("draw", "draws")}.</p>`;
+  else if (kind === "vsRaise" && pathActs(path).filter(a => a === "CHECK").length) h += `<p>A ${T("check-raise")} usually means a strong hand or a big ${T("draw")}. Calling costs ${+call.toFixed(2)}bb more.</p>`;
+  if (call > 0) h += `<p>${T("pot odds", "Pot odds")}: you need to win about ${Math.round(call / (pot + call) * 100)}% of the time for a call to pay off.</p>`;
+  return h;
+}
+function postRows(f, node, path, fr, chosen, ev) {
+  const best = ev ? Math.max(...ev) : 0;
   return node.a.map((a, i) => {
-    const [name, , color] = actLabel(a, facing);
-    return `<div class="srow ${i === chosen ? "you" : ""}"><span>${name}</span><div class="sbar"><i style="width:${fr[i]}%;background:var(${color})"></i></div><em>${fr[i]}%</em></div>`;
+    const [name, , color] = actLabel(a, f, path, node.p);
+    const evTxt = !ev ? "" : fr[i] >= IN_MIX ? " · in mix" : ` · ${ev[i] - best < -0.005 ? (ev[i] - best).toFixed(2) : "best"}`;
+    return `<div class="srow ${i === chosen ? "you" : ""}"><span>${name}</span><div class="sbar"><i style="width:${fr[i]}%;background:var(${color})"></i></div><em>${fr[i]}%${evTxt}</em></div>`;
   }).join("");
 }
 // 13x13 chart: each cell split by action share, averaged over the hand's suit combos in the range
-function postGridHTML(node, facing, wRole, markKey) {
+function postGridHTML(f, node, path, markKey) {
   const per = {};
-  for (const [c, fr] of Object.entries(node.s)) { const k = comboKey(c); (per[k] = per[k] || []).push(fr); }
-  const colors = node.a.map(a => actLabel(a, facing)[2]);
+  for (const [c, fr] of Object.entries(node.s)) if (weightOf(f, node.p, c) > 0) { const k = comboKey(c); (per[k] = per[k] || []).push(fr); }
+  const colors = node.a.map(a => actLabel(a, f, path, node.p)[2]);
   let h = '<div class="grid postgrid" role="img" aria-label="Solver strategy for every starting hand">';
   for (let r = 0; r < 13; r++) for (let c = 0; c < 13; c++) {
     const k = cellKey(r, c), list = per[k];
-    if (!list || !postW(wRole, k)) { h += `<div class="cell F out${k === markKey ? " mark" : ""}">${k}</div>`; continue; }
+    if (!list) { h += `<div class="cell F out${k === markKey ? " mark" : ""}">${k}</div>`; continue; }
     const avg = node.a.map((_, i) => list.reduce((s, fr) => s + fr[i], 0) / list.length);
-    let at = 0; const stops = avg.map((p, i) => { const a = at; at += p; return `var(${colors[i]}) ${a}% ${at}%`; });
+    let at = 0; const stops = avg.map((x, i) => { const a = at; at += x; return `var(${colors[i]}) ${a}% ${at}%`; });
     h += `<div class="cell${k === markKey ? " mark" : ""}" style="background:linear-gradient(to right,${stops.join(",")})">${k}</div>`;
   }
-  return h + "</div>" + `<div class="legend">${node.a.map((a, i) => `<span><i style="background:var(${colors[i]})"></i>${actLabel(a, facing)[0]}</span>`).join("")}</div>`;
+  return h + "</div>" + `<div class="legend">${node.a.map((a, i) => `<span><i style="background:var(${colors[i]})"></i>${actLabel(a, f, path, node.p)[0]}</span>`).join("")}</div>`;
 }
 function postAnswer(i) {
-  const f = POST[spot.flop], node = postNode(f, spot.role), fr = node.s[spot.combo];
-  const grade = postGrade(fr, i), ok = grade !== "bad";
-  const facing = spot.role === "ip" ? null : spot.role;
-  const sk = postStatKey(f, spot.role);
+  const f = POST[spot.flop], path = spot.path, node = f.n[path], fr = node.s[spot.combo];
+  const ev = node.e && node.e[spot.combo], hasEv = !!evOf(ev);
+  const grade = postGrade(fr, i, ev), ok = grade !== "bad";
+  const label = a => actLabel(a, f, path, node.p)[0];
+  const sk = postStatKey(f, path);
+  if (!S.stats.post[sk]) S.stats.post[sk] = { n: 0, c: 0 };
   bump(S.stats.pre, ok); bump(S.stats.post[sk], ok); bump(session, ok);
   if (!ok) {
-    const mk = `POST${spot.flop}:${spot.role}|${spot.combo}`; S.stats.miss[mk] = (S.stats.miss[mk] || 0) + 1;
-    reviewQ.push({ post: true, flop: spot.flop, role: spot.role, combo: spot.combo, key: spot.key, pos: spot.pos, due: handNo + 4 });
+    const mk = `POST${spot.flop}:${path}|${spot.combo}`; S.stats.miss[mk] = (S.stats.miss[mk] || 0) + 1;
+    reviewQ.push({ post: true, flop: spot.flop, path, combo: spot.combo, key: spot.key, pos: spot.pos, due: handNo + 4 });
   }
   save();
-  const top = fr.indexOf(Math.max(...fr)), topName = actLabel(node.a[top], facing)[0];
+  const top = fr.indexOf(Math.max(...fr)), topName = label(node.a[top]);
   const hand = describeHand(comboCards(spot.combo), boardCards(f.b));
-  const sh = rangeShares(f.ip, "ip"), bets = f.ip.a.map((a, j) => a.startsWith("BET") ? Math.round(sh[j]) : null);
-  const betTot = bets.reduce((s, x) => s + (x || 0), 0);
-  let rangeLine = `On this flop the Button bets ${betTot}% of its range after a check`
-    + ` (${f.ip.a.map((a, j) => bets[j] !== null ? `${bets[j]}% ${actLabel(a)[0].toLowerCase()}` : null).filter(Boolean).join(", ")}).`;
-  if (facing) {
-    const vs = rangeShares(node, "bb"), fi = node.a.indexOf("FOLD");
-    if (fi >= 0) rangeLine += ` Against this bet the Big Blind folds ${Math.round(vs[fi])}% of its range.`;
-  }
+  const sh = rangeShares(f, node);
+  const rangeLine = `Here the solver plays its whole range: ${node.a.map((a, j) => `${Math.round(sh[j])}% ${label(a).toLowerCase()}`).join(", ")}.`;
   $("#result").className = "result " + grade;
   $("#vIcon").textContent = grade === "good" ? "✓" : grade === "close" ? "≈" : "✕";
   $("#vTitle").textContent = grade === "good" ? "Correct" : grade === "close" ? "Okay" : "Mistake";
@@ -606,10 +790,21 @@ function postAnswer(i) {
     : grade === "good" ? `${topName}: the solver does this ${fr[top]}% of the time.`
     : `The solver picks your play only ${fr[i]}% of the time. Most often: ${topName} (${fr[top]}%).`;
   $("#reason").innerHTML = `You have ${hand}. ${rangeLine}` + (ok ? "" : " You’ll see this hand again soon.");
-  $("#strat").innerHTML = postRows(node, fr, i, facing);
+  $("#strat").innerHTML = postRows(f, node, path, fr, i, hasEv ? ev : null);
+  const exploit = f.exploit ? `, ${(+f.exploit).toFixed(2)}% from perfect` : "";
+  let evHtml = "", note;
+  if (hasEv) {
+    const top2 = fr.indexOf(Math.max(...fr));
+    const best = ev.indexOf(Math.max(...ev)), loss = ev[best] - ev[i], bestName = (fr[best] >= IN_MIX ? label(node.a[best]) : label(node.a[top2])).toLowerCase();
+    evHtml = fr[i] >= 99 ? `This is the solver’s play here.<br>` : fr[i] >= IN_MIX ? `Part of the solver’s mix: it plays this ${fr[i]}% of the time.<br>`
+      : loss < 0.005 ? `This is the play that earns the most here.<br>`
+      : loss <= EV_OK + 1e-9 ? `Almost free: only <span class="pos">${loss.toFixed(2)}bb</span> less than ${bestName}.<br>`
+      : `You lost <span class="neg">${loss.toFixed(2)}bb</span> compared with ${bestName}.<br>`;
+    note = `Graded with EVs (TexasSolver${exploit}): a play the solver uses ${IN_MIX}%+ of the time is correct; a play it rarely uses is correct if it loses ${EV_OK}bb or less, okay up to ${EV_CLOSE}bb, otherwise a mistake.`;
+  } else note = `Graded by how often the solver (TexasSolver${exploit}) picks each play: 40% or more, or its top play, is correct; 15–40% is okay.`;
   $("#evline").hidden = false;
-  $("#evline").innerHTML = `<small class="note">Graded by how often the solver (TexasSolver${f.exploit ? `, ${(+f.exploit).toFixed(2)}% from perfect` : ""}) picks each play: 40% or more, or its top play, is correct; 15–40% is okay.</small>`;
-  $("#fbChart").innerHTML = postGridHTML(node, facing, spot.role === "ip" ? "ip" : "bb", spot.key);
+  $("#evline").innerHTML = evHtml + `<small class="note">${note}</small>`;
+  $("#fbChart").innerHTML = postGridHTML(f, node, path, spot.key);
   $("#fbChart").hidden = true; $("#chartToggle").textContent = "Show the chart for this spot";
   $("#actionsWrap").hidden = true; $("#tip").hidden = true; $("#result").hidden = false;
   renderTop();
@@ -686,6 +881,7 @@ $("#oNext").onclick = newOdds;
 
 // ===== Charts =====
 function renderCharts() {
+  if (PRE_SOLVED) $("#chartSource").textContent = `The first two chart types come from a preflop solve (GTOpen, ${PREFLOP.meta.players}-max, ${PREFLOP.meta.stack}bb, ${PREFLOP.meta.rake_pct ? PREFLOP.meta.rake_pct + "% rake" : "no rake"}). A cell with two colors is a hand the solver mixes.`;
   document.querySelectorAll("#chartSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.chartMode));
   if (S.chartMode === "pf") {
     const c = (g, v, l, on) => `<button class="chip ${on ? "on" : ""}" data-g="${g}" data-p="${v}" aria-pressed="${on}">${l}</button>`;
@@ -702,8 +898,8 @@ function renderCharts() {
   const list = vs ? VS_SPOTS.map(x => x.id) : POSITIONS, cur = vs ? S.chartVs : S.chartPos;
   $("#chartChips").innerHTML = list.map(p => `<button class="chip ${cur === p ? "on" : ""}" data-p="${p}" aria-pressed="${cur === p}">${vs ? spotLabel(p) : p}</button>`).join("");
   $("#chartGrid").innerHTML = vs ? gridHTML(VS[cur].hero, null, cur) : gridHTML(cur);
-  $("#chartLegend").outerHTML = legendHTML(vs ? "vs" : "rfi").replace('<div class="legend">', '<div class="legend" id="chartLegend">');
-  if (vs) { const st = vsStats(cur); $("#chartInfo").textContent = `${VS_REASON[cur]} You 3-bet about ${Math.round(st.three)}% of hands and call about ${Math.round(st.call)}%.`; }
+  $("#chartLegend").outerHTML = legendHTML(vs ? "vs" : "rfi", !vs && limpsFrom(cur) ? "limp" : "").replace('<div class="legend">', '<div class="legend" id="chartLegend">');
+  if (vs) { const st = vsStats(cur); $("#chartInfo").textContent = VS_REASON[cur] ? `${VS_REASON[cur]} You 3-bet about ${Math.round(st.three)}% of hands and call about ${Math.round(st.call)}%.` : vsReason(cur); }
   else { $("#chartInfo").textContent = `${cur}: ${SEAT_TIP[cur]} You open about ${Math.round(rangeStats(cur).pct)}% of hands.`; }
 }
 $("#chartChips").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (!b) return;
@@ -715,19 +911,21 @@ $("#chartSeg").addEventListener("click", e => { const b = e.target.closest("[dat
 // ===== Build the range =====
 let paint = {}, painting = false, checked = false, showingAnswer = false, brush = "R", focusKey = ALL_KEYS[0];
 const bId = () => S.buildMode === "vs" ? S.buildVs : S.buildPos;
-const bTruth = k => S.buildMode === "vs" ? vsAction(S.buildVs, k) : ({ R: "R", M: "RF", F: "F" })[actionOf(S.buildPos, k)];
-const bCls = a => S.buildMode === "vs" ? "v" + a : ({ R: "R", F: "F", RF: "M" })[a];
+const bTruth = k => S.buildMode === "vs" ? vsAction(S.buildVs, k)
+  : RFI_FREQ[S.buildPos] ? mixLetters(RFI_FREQ[S.buildPos][k], ["R", "L", "F"]) : ({ R: "R", M: "RF", F: "F" })[actionOf(S.buildPos, k)];
+const bCls = a => S.buildMode === "vs" ? "v" + a : ({ R: "R", F: "F", L: "L" })[a] || "M";
 function resetPaint() { paint = {}; ALL_KEYS.forEach(k => paint[k] = "F"); checked = false; showingAnswer = false; $("#buildResult").hidden = true; }
 function renderBuild() {
   document.querySelectorAll("#buildSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.buildMode));
   const vs = S.buildMode === "vs", cur = bId();
   $("#buildChips").innerHTML = `<span>Spot:</span>` + (vs ? VS_SPOTS.map(x => x.id) : POSITIONS).map(p =>
     `<button class="chip ${cur === p ? "on" : ""}" data-p="${p}" aria-pressed="${cur === p}">${vs ? spotLabel(p) : p}</button>`).join("");
-  const bs = vs ? [["3", "3-bet", "r"], ["C", "Call", "c"], ["F", "Fold", "f"]] : [["R", "Raise", "r"], ["F", "Fold", "f"]];
+  const bs = vs ? [["3", "3-bet", "r"], ["C", "Call", "c"], ["F", "Fold", "f"]]
+    : [["R", "Raise", "r"]].concat(limpsFrom(S.buildPos) ? [["L", "Limp", "c"]] : []).concat([["F", "Fold", "f"]]);
   if (!bs.some(b => b[0] === brush)) brush = bs[0][0];
   $("#brushes").innerHTML = `<span class="note" style="margin:0">Brush:</span>` + bs.map(([a, l, c]) => `<button class="brush ${c}" data-b="${a}" aria-pressed="${brush === a}">${l}</button>`).join("");
   drawBuildGrid();
-  $("#buildLegend").innerHTML = legendHTML(vs ? "vs" : "rfi");
+  $("#buildLegend").innerHTML = legendHTML(vs ? "vs" : "rfi", !vs && limpsFrom(S.buildPos) ? "limp" : "");
 }
 function drawBuildGrid() {
   let h = `<div class="grid paint" id="paintGrid" role="grid" aria-label="Tap or drag to paint hands. Keyboard: arrow keys move, Space paints with the current brush">`;
@@ -820,7 +1018,8 @@ function renderStats() {
     + `<div class="tile"><span>Daily streak</span><b>${S.daily.streak}</b><small>best ${S.daily.best}</small></div>`;
   $("#pfBars").innerHTML = bars(PF_STACKS.map(x => [x + "bb", st.pf[x]]));
   $("#postStats").hidden = !HAS_POST;
-  $("#postBars").innerHTML = bars(Object.keys(POST_STAT_NAME).map(x => [POST_STAT_NAME[x], st.post[x]]));
+  const postKeys = [...new Set(POST_LIST.flatMap(x => x.k.map(k => `${x.s}:${k}`)))].sort();
+  $("#postBars").innerHTML = bars(postKeys.map(x => [postStatName(x), st.post[x] || { n: 0, c: 0 }]));
   const bb = Object.entries(S.buildBest);
   $("#buildBars").innerHTML = bb.length ? bb.map(([id, v]) => `<div class="bar"><span>${id.includes("_vs_") ? spotLabel(id) : id}</span><div class="track"><div class="fill" style="width:${v}%"></div></div><b>${v}%</b></div>`).join("")
     : `<p class="note" style="margin:0">Not tried yet. Go to Build.</p>`;
@@ -830,10 +1029,11 @@ function renderStats() {
   $("#missList").innerHTML = miss.length ? miss.map(([k, n]) => {
     const [p, h] = k.split("|"), vs = p.includes("_vs_");
     if (p.startsWith("POST")) {
-      const [fi, role] = p.slice(4).split(":"), f = HAS_POST && POST[+fi], node = f && postNode(f, role);
-      if (!node || !node.s[h]) return "";
-      const fr = node.s[h], top = node.a[fr.indexOf(Math.max(...fr))];
-      return `<li><b>${comboCards(h).map(c => RANKS[c >> 2] + SUIT_CH[c & 3]).join("")}</b> on ${f.b.replace(/(..)(?=.)/g, "$1 ")}, ${role === "ip" ? "BTN" : "BB vs " + betAmt(role) + "bb"} <span>best: ${actLabel(top, role === "ip" ? null : role)[0].toLowerCase()}</span><em>${n}×</em></li>`;
+      const ci = p.indexOf(":"), fi = +p.slice(4, ci), path = p.slice(ci + 1), x = POST_LIST[fi];
+      if (!x) return "";
+      const f = POST[fi], node = f && f.n[path], fr = node && node.s[h];
+      const best = fr ? ` <span>best: ${actLabel(node.a[fr.indexOf(Math.max(...fr))], f, path, node.p)[0].toLowerCase()}</span>` : "";
+      return `<li><b>${comboCards(h).map(c => RANKS[c >> 2] + SUIT_CH[c & 3]).join("")}</b> on ${x.b.replace(/(..)(?=.)/g, "$1 ")}, ${(POST_SPOTS[x.s] || { name: x.s }).name}, ${KIND_NAME[nodeKind(path)]}${best}<em>${n}×</em></li>`;
     }
     if (p.startsWith("PF")) {
       const role = p.slice(2, 6), stk = +p.slice(6), ev = pfEV(role, stk, h);
@@ -863,10 +1063,11 @@ document.addEventListener("keydown", e => {
   if ($("#gloss").open || $("#welcome").open || (location.hash.slice(1) || "train") !== "train") return;
   const k = e.key.toLowerCase();
   if (!answered && spot.post) {
-    const n = postNode(POST[spot.flop], spot.role).a.length;
+    const n = POST[spot.flop].n[spot.path].a.length;
     if (+k >= 1 && +k <= n) answer(String(+k - 1));
   } else if (!answered) {
     if (k === "f") answer("F");
+    else if (k === "l" && !spot.vs && !spot.pf && limpsFrom(spot.pos)) answer("L");
     else if (spot.pf) { if (k === "a" || k === "c" || k === "r") answer("A"); }
     else if (k === "r") answer(spot.vs ? "3" : "R");
     else if (k === "c" && spot.vs) answer("C");

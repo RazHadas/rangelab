@@ -1,0 +1,65 @@
+# Quick version of preflop-solve.yml: 300 iterations, rake config only, so data arrives sooner.
+# Solves 6-max 100bb preflop with GTOpen (Apache-2.0, github.com/MatthewPDingle/GTOpen) and uploads
+# the spots RangeLab trains (issues #8 and #9). Run it from the Actions tab; each config is one job.
+name: Preflop solve (GTOpen, quick)
+on:
+  workflow_dispatch:
+    inputs:
+      iterations:
+        description: "DCFR iterations per config"
+        default: "2000"
+  push:
+    branches: [preflop-solver]
+    paths: [".github/workflows/preflop-quick.yml"]
+permissions:
+  contents: read
+env:
+  GTOPEN_SHA: 1e6604a026e1bc4440b647734e0c7c1d15d261e5
+jobs:
+  solve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: cash100_rake5        # typical online micro/small stakes: 5% rake, 3bb cap
+            flags: --rake 5 --cap 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get GTOpen (pinned)
+        run: |
+          # full tree: the solver crate embeds data files from cache/ and research/ at compile time
+          git init -q gtopen && cd gtopen
+          git remote add origin https://github.com/MatthewPDingle/GTOpen.git
+          git fetch -q --depth 1 origin "$GTOPEN_SHA" && git checkout -q FETCH_HEAD
+          du -sh .
+      - name: Rust toolchain
+        run: rustup update stable && rustup default stable && cargo --version
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            gtopen/target
+          key: gtopen-${{ env.GTOPEN_SHA }}-${{ runner.os }}
+      - name: Build server (CPU)
+        working-directory: gtopen
+        run: cargo build --release -p server
+      - name: Start server
+        working-directory: gtopen
+        run: |
+          nohup ./target/release/gto-server > ../server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:3737/api/preflop/capabilities > /dev/null && break; sleep 2; done
+          curl -s http://127.0.0.1:3737/api/preflop/capabilities | head -c 600; echo
+          nproc; free -g
+      - name: Solve and crawl
+        run: python3 solver/preflop/crawl.py ${{ matrix.name }} out ${{ matrix.flags }} --iterations 300 --timeout-min 150
+      - name: Server log (tail)
+        if: always()
+        run: tail -40 server.log || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preflopquick-${{ matrix.name }}
+          path: out
