@@ -1,7 +1,7 @@
 // Offline support. The app is one HTML file plus icons, so cache them on install.
 // Pages: network first (so a new build shows up as soon as you're online), cache as fallback.
 // Fonts (hosted with the app) and icons: cache first.
-const CACHE = "rangelab-v2";
+const CACHE = "rangelab-v3";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
   "./fonts/barlow-400.woff2", "./fonts/barlow-500.woff2", "./fonts/barlow-600.woff2", "./fonts/barlow-700.woff2",
   "./fonts/barlow-condensed-600.woff2", "./fonts/barlow-condensed-700.woff2"];
@@ -19,6 +19,13 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   const isPage = req.mode === "navigate" || url.pathname.endsWith(".html");
+  // the full-hand list and the river solver: network first too, so new data and builds show up
+  if (url.origin === location.origin && (url.pathname.endsWith("/fh/index.json") || url.pathname.includes("/river/"))) {
+    e.respondWith(fetch(req)
+      .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; })
+      .catch(() => caches.match(req)));
+    return;
+  }
   if (isPage) {
     e.respondWith(fetch(req)
       .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./index.html", copy)); } return res; })

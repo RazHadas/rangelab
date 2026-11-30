@@ -2,7 +2,7 @@
 // Writes the TexasSolver input for one flop to stdout.
 //
 // Usage: node mkinput.js <board, e.g. Kd,7s,2c> <result json path> [--spot BTN_BB] [--tree simple|full]
-//                        [--threads N] [--iters N] [--accuracy X] [--ranges auto|charts|solver]
+//                        [--threads N] [--iters N] [--accuracy X] [--ranges auto|charts|solver] [--dump-rounds 1|2]
 // Spots (the out-of-position player acts first on the flop):
 //   BTN_BB     BTN opens, BB calls                      (BB has no lead: the root is always CHECK)
 //   CO_BB      CO opens, BB calls                       (same shape)
@@ -36,6 +36,7 @@ if (!board || !out || !/^([2-9TJQKA][shdc],){2}[2-9TJQKA][shdc]$/.test(board))
 const spot = opt("spot", "BTN_BB"), tree = opt("tree", "full"), rangesOpt = opt("ranges", "auto");
 if (!["simple", "full"].includes(tree)) fail("--tree must be simple or full");
 const threads = +opt("threads", 8), iters = +opt("iters", 300), accuracy = +opt("accuracy", 0.5);
+const dumpRounds = +opt("dump-rounds", 1);   // 1 = flop decisions only; 2 adds every turn card (full-hand mode, #12)
 
 // preflop solve data (app/src/preflop_data.js: "const PREFLOP = {...};")
 let PRE = null;
@@ -116,7 +117,7 @@ L.push(
   "set_print_interval 10",
   "set_use_isomorphism 1",
   "start_solve",
-  "set_dump_rounds 1",          // flop decisions only; the app does not use turn/river yet (#12)
+  `set_dump_rounds ${dumpRounds}`,
   `dump_result ${out.replace(/\\/g, "/")}`,
 );
 process.stdout.write(L.join("\n") + "\n");
