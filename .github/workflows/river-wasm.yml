@@ -29,9 +29,9 @@ jobs:
       - name: WebAssembly build
         run: |
           mkdir -p wasm
-          emcc -O3 -DNDEBUG -ffast-math -std=c++17 -Ips/cpp/src ps/cpp/src/*.cpp -o wasm/river_solver.js \
+          em++ -O3 -DNDEBUG -ffast-math -fexceptions -std=c++17 -Ips/cpp/src ps/cpp/src/*.cpp -o wasm/river_solver.js \
             -sMODULARIZE=1 -sEXPORT_ES6=1 -sINVOKE_RUN=0 -sALLOW_MEMORY_GROWTH=1 -sENVIRONMENT=web,worker,node \
-            -sEXPORTED_RUNTIME_METHODS=callMain,FS -sEXIT_RUNTIME=0
+            -sEXPORTED_RUNTIME_METHODS=callMain,FS -sEXIT_RUNTIME=0 -fexceptions
           ls -la wasm
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
