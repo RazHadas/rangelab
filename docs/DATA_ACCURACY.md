@@ -11,6 +11,7 @@ Each section below says where the answers come from and what that means for you.
 | Math → Who wins | Monte Carlo simulation, 12,000 deals | Usually within 1% of the true equity |
 | Math → Pot odds | Exact formulas | Exact |
 | Train → After the flop | TexasSolver (open-source GTO solver), small tree, EV per hand | Solid guide to the solver's strategy in the spots solved |
+| Train → Full hand | Flop and turn: TexasSolver, simplest tree; river: solved on your device | Practising whole hands; sizes are simplified (see below) |
 | Train → No raise yet, Facing a raise, Build, Charts | GTOpen preflop solve (when built in); otherwise hand-written charts | Solver frequencies under its assumptions (see below) |
 
 ## Short stack: exact Nash
@@ -64,6 +65,20 @@ Each section below says where the answers come from and what that means for you.
   top play correct, 15-40% okay).
 - **Limits:** a small tree means the solver chooses only between the sizes it was given, so real-world
   strategies with other sizes (a 50% bet, a flop lead) are not represented. Only flops in the solved set appear.
+
+## Full hand: flop, turn and river
+
+- **Flop and turn** come from TexasSolver on the simplest tree (flop bets of 33% and 75% of the pot, turn
+  bets of 66%, no raises after the flop except all-in), solved to about 0.5% of the pot for every flop in
+  the app (4 spots × 200 flops). These are separate solves from *After the flop*, which uses a bigger tree.
+- **River** is solved on your device the moment it is dealt, with Noam Brown's open-source river solver
+  (MIT, compiled to WebAssembly): 150 iterations, one bet size of 66% of the pot plus all-in, usually
+  within 0.1–0.3% of the pot of perfect play. It starts from both players' ranges as the flop and turn
+  actions left them (every hand weighted by how often the solver would have played it that way).
+- **The opponent** plays by sampling the solver's strategy for the cards it holds. You are graded at every
+  decision the same way as *After the flop* (frequency, plus EV loss on the flop and turn).
+- **Limits:** the caller can't lead the turn (no donk bets) and nobody raises on the turn or river except
+  all-in, because the tree is small. Bet sizes are the ones listed above.
 
 ## Hand descriptions
 
