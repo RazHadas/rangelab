@@ -206,6 +206,14 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .suggest .sbtns{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
 .suggest .sbtns .primary,.suggest .sbtns .ghost{margin:0}
 .suggest a{display:inline-block;margin-top:8px;color:var(--ink);font-weight:700}
+/* the two numbers that matter, big */
+.kstats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.kstats:empty{display:none}
+.kstat{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:center}
+.kstat b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:34px;line-height:1.05;color:var(--ink)}
+.kstat small{display:block;color:var(--muted);font-size:13.5px;line-height:1.3;margin-top:2px}
+.kstat.good b{color:var(--good)}.kstat.close b{color:var(--close)}.kstat.bad b{color:var(--bad)}
+.kstat.good{border-color:color-mix(in srgb,var(--good) 45%,var(--line))}.kstat.bad{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}.kstat.close{border-color:color-mix(in srgb,var(--close) 45%,var(--line))}
 /* learn */
 .lessons{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .lessons a{display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
@@ -400,8 +408,9 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
     </div>
     <div class="result" id="result" hidden>
       <div class="vrow"><span class="vicon" id="vIcon"></span><div><b id="vTitle"></b><small id="vSub"></small></div></div>
-      <p class="reason" id="reason"></p>
+      <div class="kstats" id="kstats"></div>
       <div class="strat" id="strat"></div>
+      <p class="reason" id="reason"></p>
       <p class="evline" id="evline" hidden></p>
       <button class="linkbtn" id="chartToggle">Show the chart for this spot</button>
       <div id="fbChart" hidden></div>
