@@ -25,7 +25,7 @@ jobs:
           cmake --build build --parallel
           mkdir dist && cp build/console_solver dist/ && cp -r solver/ev-build/upstream/resources dist/
       - uses: actions/upload-artifact@v4
-        with: { name: solver-linux-spots, path: dist }
+        with: { retention-days: 7, name: solver-linux-spots, path: dist }
 
   shard:
     needs: build
@@ -50,6 +50,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: 7
           name: spot-${{ matrix.spot }}-${{ matrix.shard }}
           path: |
             results_spot/*.json
