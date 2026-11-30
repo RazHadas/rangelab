@@ -98,9 +98,9 @@ meta = {
     "source": "GTOpen (Apache-2.0) preflop solve, run by RangeLab's preflop-solve workflow",
     "players": len(SEATS), "stack": cfg["stack"], "open": cfg["open_raises"], "rake_pct": cfg["rake_pct"],
     "rake_cap": cfg["rake_cap"], "limp": cfg["limp"], "realization": cfg["realization"],
-    "iterations": d["status"].get("iteration"), "gap": d["status"].get("gap"),
+    "iterations": d["status"].get("iteration"), "gap": d["status"].get("gap_total", d["status"].get("gap")),
     "solves": [{"positions": c["config"]["positions"], "limp": c["config"]["limp"], "max_raises": c["config"]["max_raises"],
-                "iterations": c["status"].get("iteration"), "gap": c["status"].get("gap"), "stop": c["status"].get("stop_reason")}
+                "iterations": c["status"].get("iteration"), "gap": c["status"].get("gap_total", c["status"].get("gap")), "stop": c["status"].get("stop_reason")}
                for c in crawls],
     "limp": any(c["config"]["limp"] for c in crawls),
 }
