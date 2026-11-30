@@ -23,7 +23,7 @@
 
 ## Running now (cloud)
 
-- All 1,755 distinct flops for BTN vs BB with the full tree (overnight)
+- Last 117 of the 1,755 BTN vs BB flops (1,638 are in the app)
 - New postflop spots, once the preflop solve gives their ranges: CO vs BB, SB vs BB, BB's 3-bet pot vs BTN
 
 ## Next
