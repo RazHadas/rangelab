@@ -4,6 +4,9 @@
 name: Solve postflop spots in the cloud
 on:
   workflow_dispatch:
+    inputs:
+      tree: { description: "simple or full (full adds raises facing a bet and check-raises)", default: "simple" }
+      accuracy: { description: "target exploitability, % of pot", default: "0.5" }
   push:
     branches: [preflop-solver]
     paths: ["app/src/preflop_data.js", ".github/workflows/solve-spots.yml"]
@@ -45,8 +48,8 @@ jobs:
           [ -f app/src/preflop_data.js ] || { echo "app/src/preflop_data.js missing"; exit 1; }
           chmod +x ts/console_solver
           awk -v n=6 -v k=${{ matrix.shard }} '(NR-1)%n==k' solver/flops_200.txt > mine.txt
-          node solver/mkinput.js $(head -1 mine.txt) x.json --spot ${{ matrix.spot }} --tree simple | head -2
-          ./solver/run_batch.sh mine.txt "$PWD/ts" simple "$(nproc)" 300 0.5 "$PWD/results_spot" ${{ matrix.spot }}
+          node solver/mkinput.js $(head -1 mine.txt) x.json --spot ${{ matrix.spot }} --tree "${{ github.event.inputs.tree || 'simple' }}" | head -2
+          ./solver/run_batch.sh mine.txt "$PWD/ts" "${{ github.event.inputs.tree || 'simple' }}" "$(nproc)" 300 "${{ github.event.inputs.accuracy || '0.5' }}" "$PWD/results_spot" ${{ matrix.spot }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
