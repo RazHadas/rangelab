@@ -6,3 +6,4 @@ solver/results_*/
 !solver/results_simple/
 solver/bench/
 solver/one.txt
+app/fh/
