@@ -7,19 +7,20 @@ It runs as a single HTML page, works on phones, and keeps progress in the browse
 
 ## What’s in the app today
 
+Train opens on a **drill picker** (one card per drill, with your accuracy) and resumes your last drill.
+
 | Area | What it does | Where the answers come from |
 |---|---|---|
-| Train → No raise yet | Open-raise or fold from UTG, HJ, CO, BTN, SB | Simplified baseline charts (approximate) |
-| Train → Facing a raise | Fold, call or 3-bet in 5 common spots | Simplified baseline charts (approximate) |
-| Train → Short stack | SB all-in or fold, BB call or fold, 5–20bb | **Exact** heads-up Nash equilibrium, with real EV per hand |
-| Build | Paint a range on the 13×13 grid, get a score | Same charts as above |
-| Today’s hand | One fixed hand per day, streak counter | Same charts as above |
-| Math | Guess equity (Monte Carlo) and pot-odds / outs quiz | Exact math |
-| Charts, Progress | Every chart, accuracy by seat and spot, most-missed hands | — |
+| Train → No raise yet | Raise, limp (SB) or fold, from every seat | GTOpen 6-max 100bb preflop solve |
+| Train → Facing a raise | 3-bet, call or fold against an open, 15 spots | GTOpen preflop solve |
+| Train → Facing a 3-bet | 4-bet, call or fold after your open is 3-bet, 15 spots | GTOpen preflop solve |
+| Train → Short stack | SB all-in or fold, BB call or fold, 5–20bb | Heads-up Nash equilibrium, with EV per hand |
+| Train → After the flop | Flop decisions in 4 spots: BTN vs BB (1,713 flops), CO vs BB, SB vs BB, 3-bet pot (200 each) | TexasSolver, EV per hand |
+| Train → Full hand | Play flop, turn and river against the solver | TexasSolver (flop, turn) + river solved in the browser |
+| Learn | 15 lessons with worked hands from the solver data; all the charts | Same data as the drills |
+| Build, Math, Progress | Paint a range; equity and pot-odds quizzes; accuracy by drill and spot | Same data; exact math |
 
-Read [docs/DATA_ACCURACY.md](docs/DATA_ACCURACY.md) before trusting any chart. In short: the short-stack
-mode is exact, the 100bb preflop charts are an informed approximation, and the postflop data (in progress)
-comes from TexasSolver with a simplified game tree.
+Read [docs/DATA_ACCURACY.md](docs/DATA_ACCURACY.md) for what each source assumes and how far to trust it.
 
 ## Repository layout
 
@@ -48,3 +49,6 @@ To run the solver on your own computer: see [solver/README.md](solver/README.md)
 
 - [TexasSolver](https://github.com/bupticybee/TexasSolver) (AGPL-3.0) is used as an external tool.
   It is not bundled here; the scripts call it from wherever you install it.
+- [GTOpen](https://github.com/MatthewPDingle/GTOpen) (Apache-2.0) computes the preflop data (`solver/preflop/`).
+- [poker_solver](https://github.com/noambrown/poker_solver) by Noam Brown (MIT) solves the river in Full hand,
+  compiled to WebAssembly (`app/river/`, with its license).
