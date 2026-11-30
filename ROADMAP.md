@@ -21,11 +21,10 @@
   deploy); river solved live in the browser in about 0.2 s (WebAssembly river solver)
 - **v0.10 Learning**: UI review fixes (buttons above the tab bar, desktop two-column Train, contrast, icons);
   Facing a 3-bet drill; Learn tab with 15 lessons built on the solver data; drill picker with a suggested
-  order and a "what next" prompt after 20 hands; 1,713 BTN vs BB flops; push/fold Nash scripts rebuilt (`nash/`)
+  order and a "what next" prompt after 20 hands; all 1,755 BTN vs BB flops; push/fold Nash scripts rebuilt (`nash/`)
 
 ## Running now (cloud)
 
-- The last 42 BTN vs BB flops (1,713 of 1,755 are in the app)
 - CO vs BB, SB vs BB and the 3-bet pot re-solved with the full tree, so facing a bet you can also raise
 
 ## Next
