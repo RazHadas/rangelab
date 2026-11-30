@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>River solver in the browser</title>
+<pre id="out">running…</pre>
+<script type="module">
+// Solves each river config in a Web Worker-free page (main thread is fine for a timing test).
+import factory from "./river_solver.js";
+const out = document.getElementById("out");
+const results = [];
+for (const [name, iters, noeval] of [["narrowed_srp_1size", 50, 0], ["narrowed_srp_1size", 100, 0], ["narrowed_srp_1size", 200, 0], ["narrowed_srp", 100, 0], ["narrowed_3bet", 100, 0]]) {
+  const cfg = await (await fetch(name + ".json")).text();
+  let log = "";
+  const mod = await factory({ print: s => { log += s + "\n"; }, printErr: s => { log += s + "\n"; } });
+  mod.FS.writeFile("/cfg.json", cfg);
+  const t0 = performance.now();
+  mod.callMain(["--config", "/cfg.json", "--algo", "dcfr", "--iters", String(iters)].concat(noeval ? ["--no-eval"] : ["--eval-interval", String(iters)]).concat(["--dump-strategy", "/out.json"]));
+  const ms = performance.now() - t0;
+  const exp = (log.match(/Exploitability \(% of pot\):\s*([\d.]+)%/) || [])[1];
+  results.push({ name: name + (noeval ? "/noeval" : ""), iters, seconds: +(ms / 1000).toFixed(2), exploitability_pct: exp && +(+exp).toFixed(3) });
+}
+out.textContent = JSON.stringify(results, null, 1);
+window.__results = results;
+</script>
