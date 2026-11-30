@@ -226,7 +226,6 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .nextlesson{display:block;margin-top:18px;text-align:end;color:var(--ink);font-weight:700;text-decoration:none;padding:10px 0}
 .practice{margin-top:18px}
 /* full hand */
-@media (max-width:0px){#modeSeg.five{grid-template-columns:repeat(6,1fr)}#modeSeg.five button{grid-column:span 2;padding:8px 4px}#modeSeg.five button:nth-child(n+4){grid-column:span 3}}
 .board.wide{gap:3px}
 .ci{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:700;font-size:.92em;background:var(--card-bg);border:1px solid var(--card-line);border-radius:4px;padding:0 3px;margin:0 1px;white-space:nowrap}
 .ci.sp{color:var(--s-sp)}.ci.he{color:var(--s-he)}.ci.di{color:var(--s-di)}.ci.cl{color:var(--s-cl)}
@@ -1256,6 +1255,7 @@ function renderDailyCard() {
 }
 $("#dailyCard").onclick = () => { if (location.hash !== "#train" && location.hash !== "") location.hash = "#train"; leavePicker(); showSpot(dailySpot(), "Today’s hand"); };
 function nextSpot() {
+  if (!S.drill) return;                                  // the picker is showing: nothing to deal yet
   handNo++;
   $("#chartToggle").hidden = false; $("#nextBtn").textContent = "Next hand";
   if (S.mode === "hand") { handNew(); return; }
@@ -2034,7 +2034,7 @@ $("#themeBtn").onclick = () => {
 };
 if (S.theme) document.documentElement.dataset.theme = S.theme;
 
-if (!HAS_POST) { if (S.mode === "post") S.mode = "rfi"; }
+if (!HAS_POST) { if (S.mode === "post") S.mode = "rfi"; if (S.drill === "post") S.drill = "rfi"; }
 renderGlossary(); resetPaint(); nextSpot(); newEquity(); newOdds(); route();
 if (!S.welcomed) $("#welcome").showModal();
 
@@ -2302,7 +2302,7 @@ function handAnswer(i) {
   const grade = postGrade(fr, i, hasEv ? ev : null), ok = grade !== "bad";
   const label = a => actLabel(a, ctx, h.path, node.p)[0];
   const hs = S.stats.handStreet = S.stats.handStreet || {};
-  bump(session, ok); drillTick(ok); bump(S.stats.pre, ok); bump(S.stats.hand, ok); bump(hs[h.street] = hs[h.street] || { n: 0, c: 0 }, ok); save();
+  bump(session, ok); bump(S.stats.pre, ok); bump(S.stats.hand, ok); bump(hs[h.street] = hs[h.street] || { n: 0, c: 0 }, ok); save();
   const top = fr.indexOf(Math.max(...fr)), topName = label(node.a[top]);
   h.decisions.push({ street: h.street, play: label(node.a[i]), grade });
   $("#result").className = "result " + grade;
@@ -2368,6 +2368,8 @@ function handEnd() {
   $("#chartToggle").hidden = true; $("#fbChart").hidden = true;
   $("#nextBtn").textContent = "Next hand";
   $("#actionsWrap").hidden = true; $("#tip").hidden = true; $("#result").hidden = false;
+  const handOk = h.decisions.length > 0 && h.decisions.every(d => d.grade !== "bad");
+  if (h.decisions.length) { S.stats.hands = S.stats.hands || { n: 0, c: 0 }; bump(S.stats.hands, handOk); drillTick(handOk); }   // a hand counts once, right if no mistakes
   renderTop(); save();
   showResult();
 }
@@ -2669,7 +2671,6 @@ var DRILLS = [
   { id: "hand", group: "After the flop", name: "Full hand", blurb: "Play flop, turn and river against the solver.", lesson: "full-hand" },
 ];
 const trainView = () => document.querySelector('.view[data-view="train"]');
-const drillOf = id => DRILLS.find(d => d.id === id);
 function drillAvailable(id) {
   return id === "post" ? HAS_POST : id === "hand" ? !!(window.FH && FH.index) : id === "vs3" ? reIds().length > 0 : true;
 }
@@ -2681,7 +2682,7 @@ function drillStats(id) {
   if (id === "vs3") return sum(reIds().map(i => st.vs[i]));
   if (id === "pf") return sum(PF_STACKS.map(x => st.pf[x]));
   if (id === "post") return sum(Object.values(st.post || {}));
-  return st.hand || { n: 0, c: 0 };
+  return st.hands || { n: 0, c: 0 };                     // full hands played (right = no mistakes)
 }
 const drillPct = s => (s.n ? Math.round(s.c / s.n * 100) : null);
 // the first drill you haven't settled yet: under 20 hands, or under 80% right
@@ -2717,6 +2718,7 @@ function startDrill(id) {
 var run = { drill: "", n: 0, c: 0, shown: false };
 const SUGGEST_AT = 20;
 function drillTick(ok) {
+  if (spot && spot.daily) return;                      // today's hand belongs to no drill
   if (run.drill !== S.mode) Object.assign(run, { drill: S.mode, n: 0, c: 0, shown: false });
   run.n++; if (ok) run.c++;
   const box = $("#suggest"); box.hidden = true;

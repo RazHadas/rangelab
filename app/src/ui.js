@@ -361,6 +361,7 @@ function renderDailyCard() {
 }
 $("#dailyCard").onclick = () => { if (location.hash !== "#train" && location.hash !== "") location.hash = "#train"; leavePicker(); showSpot(dailySpot(), "Today’s hand"); };
 function nextSpot() {
+  if (!S.drill) return;                                  // the picker is showing: nothing to deal yet
   handNo++;
   $("#chartToggle").hidden = false; $("#nextBtn").textContent = "Next hand";
   if (S.mode === "hand") { handNew(); return; }
@@ -1139,7 +1140,7 @@ $("#themeBtn").onclick = () => {
 };
 if (S.theme) document.documentElement.dataset.theme = S.theme;
 
-if (!HAS_POST) { if (S.mode === "post") S.mode = "rfi"; }
+if (!HAS_POST) { if (S.mode === "post") S.mode = "rfi"; if (S.drill === "post") S.drill = "rfi"; }
 renderGlossary(); resetPaint(); nextSpot(); newEquity(); newOdds(); route();
 if (!S.welcomed) $("#welcome").showModal();
 
