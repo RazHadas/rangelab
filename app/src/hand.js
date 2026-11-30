@@ -176,7 +176,7 @@ function solveRiver() {
   const h = hand;
   h.solving = true;
   handRender(null);
-  $("#situation").textContent = "River dealt. Working out the solver’s play…";
+  $("#situation").textContent = "River dealt. Working out perfect play…";
   $("#actionsWrap").hidden = true; $("#result").hidden = true;
   const blocked = new Set(h.board);
   const players = [1, 0].map(p => {                     // solver order: out of position first
@@ -266,23 +266,20 @@ function handAnswer(i) {
   $("#result").className = "result " + grade;
   $("#vIcon").textContent = grade === "good" ? "✓" : grade === "close" ? "≈" : "✕";
   $("#vTitle").textContent = grade === "good" ? "Correct" : grade === "close" ? "Okay" : "Mistake";
-  $("#vSub").textContent = grade === "good" && fr[i] < 90 ? `The solver mixes here. Most often: ${topName} (${fr[top]}%).`
-    : grade === "good" ? `${topName}: the solver does this ${fr[top]}% of the time.`
-    : `The solver ${fr[i] < 1 ? "never picks this" : `picks your play only ${fr[i]}% of the time`}. Most often: ${topName} (${fr[top]}%).`;
+  const loss = hasEv ? Math.max(...ev) - ev[i] : null;
+  kstats([{ big: `${fr[i]}%`, label: "how often perfect play does this", tone: grade },
+    hasEv ? { big: `${loss < 0.005 ? "0.00" : loss.toFixed(2)}bb`, label: "what your play cost", tone: loss <= EV_OK ? "good" : loss <= EV_CLOSE ? "close" : "bad" }
+      : { big: topName, label: `perfect play's choice · ${fr[top]}%` }]);
+  $("#vSub").textContent = grade === "good" && fr[i] < 90 ? "Perfect play mixes here." : "";
   $("#reason").innerHTML = `You have ${describeHand(comboCards(combo), h.board)}.`;
   $("#strat").innerHTML = postOrder(node.a).map(j => {
     const [name, , color] = actLabel(node.a[j], ctx, h.path, node.p);
     return `<div class="srow ${j === i ? "you" : ""}"><span>${name}</span><div class="sbar"><i style="width:${fr[j]}%;background:var(${color})"></i></div><em>${fr[j]}%</em></div>`;
   }).join("");
-  let evHtml = "";
-  if (hasEv && fr[i] < IN_MIX) {
-    const best = ev.indexOf(Math.max(...ev)), loss = ev[best] - ev[i];
-    evHtml = loss < 0.005 ? "This is the play that earns the most here." : `You lost <span class="${loss <= EV_OK ? "pos" : "neg"}">${loss.toFixed(2)}bb</span> compared with ${label(node.a[best]).toLowerCase()}.`;
-  }
-  const how = node.river ? `River strategy solved on your device just now (${RIVER_ITERS} iterations, one bet size of two thirds of the pot plus all-in).`
-    : `Graded with the precomputed solver strategy (TexasSolver${h.f.exploit ? `, ${(+h.f.exploit).toFixed(2)}% from perfect` : ""}): a play it uses ${IN_MIX}%+ of the time is correct${hasEv ? `; a rare play is correct if it loses ${EV_OK}bb or less, okay up to ${EV_CLOSE}bb` : ""}.`;
+  const how = node.river ? `The river is worked out on your device as it is dealt (${RIVER_ITERS} rounds of the river solver, one bet size of two thirds of the pot plus all-in).`
+    : `Flop and turn come from TexasSolver${h.f.exploit ? ` (${(+h.f.exploit).toFixed(2)}% from perfect)` : ""}: a play it uses ${IN_MIX}%+ of the time is correct${hasEv ? `; a rarer play is correct if it costs ${EV_OK}bb or less, okay up to ${EV_CLOSE}bb` : ""}.`;
   $("#evline").hidden = false;
-  $("#evline").innerHTML = (evHtml ? evHtml + "<br>" : "") + `<details class="how"><summary>How is this graded?</summary><p class="note">${how}</p></details>`;
+  $("#evline").innerHTML = moreHTML(how);
   $("#chartToggle").hidden = true; $("#fbChart").hidden = true;
   $("#nextBtn").textContent = "Continue";
   h.choice = i;
@@ -319,8 +316,8 @@ function handEnd() {
   $("#result").className = "result " + cls;
   $("#vIcon").textContent = cls === "good" ? "✓" : cls === "bad" ? "✕" : "•";
   $("#vTitle").textContent = title;
-  $("#vSub").innerHTML = sub;
-  $("#reason").innerHTML = h.decisions.length ? `Your decisions: ${good} of ${h.decisions.length} matched the solver. Winning or losing the pot is luck; the grades are what count.` : "You had no decisions this hand.";
+  $("#vSub").innerHTML = sub; kstats([]);
+  $("#reason").innerHTML = h.decisions.length ? `Your decisions: ${good} of ${h.decisions.length} matched perfect play. Winning or losing the pot is luck; the decisions are what count.` : "You had no decisions this hand.";
   $("#strat").innerHTML = h.decisions.map(d => `<div class="srow"><span>${{ flop: "Flop", turn: "Turn", river: "River" }[d.street]}</span><div>${d.play}</div><em class="g-${d.grade}">${d.grade === "good" ? "Correct" : d.grade === "close" ? "Okay" : "Mistake"}</em></div>`).join("");
   $("#evline").hidden = false; $("#evline").innerHTML = `<div class="story">${handStoryHTML()}</div>`;
   $("#chartToggle").hidden = true; $("#fbChart").hidden = true;

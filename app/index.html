@@ -206,6 +206,14 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .suggest .sbtns{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
 .suggest .sbtns .primary,.suggest .sbtns .ghost{margin:0}
 .suggest a{display:inline-block;margin-top:8px;color:var(--ink);font-weight:700}
+/* the two numbers that matter, big */
+.kstats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.kstats:empty{display:none}
+.kstat{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:center}
+.kstat b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:34px;line-height:1.05;color:var(--ink)}
+.kstat small{display:block;color:var(--muted);font-size:13.5px;line-height:1.3;margin-top:2px}
+.kstat.good b{color:var(--good)}.kstat.close b{color:var(--close)}.kstat.bad b{color:var(--bad)}
+.kstat.good{border-color:color-mix(in srgb,var(--good) 45%,var(--line))}.kstat.bad{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}.kstat.close{border-color:color-mix(in srgb,var(--close) 45%,var(--line))}
 /* learn */
 .lessons{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .lessons a{display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
@@ -400,8 +408,9 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
     </div>
     <div class="result" id="result" hidden>
       <div class="vrow"><span class="vicon" id="vIcon"></span><div><b id="vTitle"></b><small id="vSub"></small></div></div>
-      <p class="reason" id="reason"></p>
+      <div class="kstats" id="kstats"></div>
       <div class="strat" id="strat"></div>
+      <p class="reason" id="reason"></p>
       <p class="evline" id="evline" hidden></p>
       <button class="linkbtn" id="chartToggle">Show the chart for this spot</button>
       <div id="fbChart" hidden></div>
@@ -903,7 +912,7 @@ const vsReason = id => VS_REASON[id] || (() => { const sp = VS[id], st = vsStats
     let o = 0, four = 0, call = 0;
     ALL_KEYS.forEach(k => { const w = combosOf(k) * ((RFI_FREQ[sp.hero] || {})[k] || [100])[0] / 100, f = VS_FREQ[id][k]; o += w; four += w * f[0] / 100; call += w * f[1] / 100; });
     const pc = x => Math.round(o ? x / o * 100 : 0);
-    return `You opened to ${sp.openTo}bb and the ${who.replace(/ \(.*\)/, "")} 3-bet to ${sp.facing}bb. Of the hands you open here, the solver 4-bets about ${pc(four)}% and calls about ${pc(call)}%; the rest fold.`;
+    return `You opened to ${sp.openTo}bb and the ${who.replace(/ \(.*\)/, "")} 3-bet to ${sp.facing}bb. Of the hands you open here, perfect play 4-bets about ${pc(four)}% and calls about ${pc(call)}%; the rest fold.`;
   }
   return `${who[0].toUpperCase() + who.slice(1)} opened. You defend about ${Math.round(st.defend)}% of hands: 3-bet about ${Math.round(st.three)}%, call about ${Math.round(st.call)}%.`; })();
 
@@ -1285,6 +1294,11 @@ function showSpot(sp, tag) {
   $("#result").hidden = true; $("#actionsWrap").hidden = false;
 }
 
+// the two big numbers on the answer card: [{ big, label, tone: "good" | "close" | "bad" | "" }]
+function kstats(tiles) {
+  $("#kstats").innerHTML = tiles.filter(Boolean).map(t => `<div class="kstat ${t.tone || ""}"><b>${t.big}</b><small>${t.label}</small></div>`).join("");
+}
+const moreHTML = html => `<details class="how"><summary>More details</summary><p class="note">${html}</p></details>`;
 function stratRows(rows, chosen) {
   return rows.map(([id, name, color, share]) => {
     const word = PRE_SOLVED && spot && !spot.pf ? Math.round(share * 100) + "%" : share === 1 ? "Always" : share === 0 ? "Never" : "Sometimes";
@@ -1317,7 +1331,6 @@ function answer(choice) {
     rows = [["3", reName(vs), "--raise", share("3")], ["C", "Call", "--call", share("C")], ["F", "Fold", "--fold", share("F")]];
     best = allowed.map(x => ({ "3": reName(vs), C: "Call", F: "Fold" })[x]).join(" or ");
     reason = vsReason(vs);
-    if (fq) evText = `The solver: ${reName(vs).toLowerCase()} ${fq[0]}%, call ${fq[1]}%, fold ${fq[2]}%.`;
   } else if (RFI_FREQ[spot.pos]) {
     const fq = RFI_FREQ[spot.pos][spot.key], L = mixLetters(fq, ["R", "L", "F"]);
     allowed = L.split("");
@@ -1328,9 +1341,8 @@ function answer(choice) {
     reason = (L === "R" ? `${spot.key} is strong enough to open from the ${SEAT_NAME[spot.pos]}.`
       : L === "F" ? `${spot.key} is too weak to play from the ${SEAT_NAME[spot.pos]}.`
       : L === "L" ? `${spot.key} is a limp from the ${SEAT_NAME[spot.pos]}: it wants to see a cheap flop against the Big Blind.`
-      : `${spot.key} is a close call from the ${SEAT_NAME[spot.pos]}. The solver mixes it.`)
-      + ` From ${spot.pos} the solver raises about ${Math.round(st.pct)}% of hands` + (st.limpPct >= 1 ? ` and limps about ${Math.round(st.limpPct)}%.` : ".");
-    evText = `The solver: raise ${fq[0]}%` + (limpsFrom(spot.pos) ? `, limp ${fq[1]}%` : "") + `, fold ${fq[2]}%.`;
+      : `${spot.key} is a close call from the ${SEAT_NAME[spot.pos]}: perfect play mixes it.`)
+      + ` From ${spot.pos}, perfect play raises about ${Math.round(st.pct)}% of hands` + (st.limpPct >= 1 ? ` and limps about ${Math.round(st.limpPct)}%.` : ".");
   } else {
     const a = actionOf(spot.pos, spot.key);
     allowed = a === "M" ? ["R", "F"] : [a];
@@ -1356,12 +1368,22 @@ function answer(choice) {
     S.daily.best = Math.max(S.daily.best, S.daily.streak); S.daily.last = dayStr();
   }
   save();
-  if (!ok && spot.pf) evText = `You gave up about ${Math.abs(pfEV(spot.role, spot.stack, spot.key)).toFixed(2)}bb. ` + evText.replace('class="pos"', 'class="neg"');
+  const chosenId = choice === "R" && vs ? "3" : choice, mine = rows.find(r => r[0] === chosenId), top = rows.reduce((a, r) => (r[3] > a[3] ? r : a), rows[0]);
+  if (spot.pf) {
+    const ev = pfEV(spot.role, spot.stack, spot.key), diff = Math.abs(ev).toFixed(2), mix = allowed.length > 1;
+    kstats([{ big: ok ? (mix ? `${diff}bb` : `+${diff}bb`) : `−${diff}bb`, label: mix ? "difference: either play is fine" : ok ? "you won vs the other play" : "you gave up", tone: ok ? (mix ? "close" : "good") : "bad" },
+      { big: best, label: "perfect play" }]);
+    evText = "";
+  } else {
+    const pc = Math.round(mine[3] * 100);
+    kstats([{ big: `${pc}%`, label: "how often perfect play does this", tone: ok ? "good" : "bad" },
+      { big: top[1], label: `perfect play's choice · ${Math.round(top[3] * 100)}%` }]);
+  }
   $("#evline").hidden = !evText; $("#evline").innerHTML = evText;
   $("#result").className = "result " + (ok ? "good" : "bad");
   $("#vIcon").textContent = ok ? "✓" : "✕";
   $("#vTitle").textContent = ok ? "Correct" : "Not the best play";
-  $("#vSub").textContent = allowed.length > 1 ? `${best}. Both are fine here.` : `Best play: ${best}`;
+  $("#vSub").textContent = allowed.length > 1 ? "Both plays are fine here." : "";
   $("#reason").textContent = reason + (ok ? "" : " You’ll see this hand again soon.");
   $("#strat").innerHTML = stratRows(rows, choice === "R" && vs ? "3" : choice);
   $("#fbChart").innerHTML = spot.pf ? pfGridHTML(spot.role, spot.stack, spot.key) + legendHTML("pf", spot.role) : gridHTML(spot.pos, spot.key, vs) + legendHTML(vs ? "vs" : "rfi", vs ? vs : !vs && limpsFrom(spot.pos) ? "limp" : "");
@@ -1690,8 +1712,7 @@ function postRows(f, node, path, fr, chosen, ev) {
   const best = ev ? Math.max(...ev) : 0;
   return postOrder(node.a).map(i => {
     const a = node.a[i], [name, , color] = actLabel(a, f, path, node.p);
-    const evTxt = !ev ? "" : fr[i] >= IN_MIX ? " · in mix" : ` · ${ev[i] - best < -0.005 ? (ev[i] - best).toFixed(2) + "bb" : "best"}`;
-    return `<div class="srow ${i === chosen ? "you" : ""}"><span>${name}</span><div class="sbar"><i style="width:${fr[i]}%;background:var(${color})"></i></div><em>${fr[i]}%${evTxt}</em></div>`;
+    return `<div class="srow ${i === chosen ? "you" : ""}"><span>${name}</span><div class="sbar"><i style="width:${fr[i]}%;background:var(${color})"></i></div><em>${fr[i]}%</em></div>`;
   }).join("");
 }
 // 13x13 chart: each cell split by action share, averaged over the hand's suit combos in the range
@@ -1725,29 +1746,23 @@ function postAnswer(i) {
   const top = fr.indexOf(Math.max(...fr)), topName = label(node.a[top]);
   const hand = describeHand(comboCards(spot.combo), boardCards(f.b));
   const sh = rangeShares(f, node);
-  const rangeLine = `Here the solver plays its whole range: ${node.a.map((a, j) => `${Math.round(sh[j])}% ${label(a).toLowerCase()}`).join(", ")}.`;
+  const rangeLine = `With all the hands it could have here, perfect play goes: ${node.a.map((a, j) => `${Math.round(sh[j])}% ${label(a).toLowerCase()}`).join(", ")}.`;
   $("#result").className = "result " + grade;
   $("#vIcon").textContent = grade === "good" ? "✓" : grade === "close" ? "≈" : "✕";
   $("#vTitle").textContent = grade === "good" ? "Correct" : grade === "close" ? "Okay" : "Mistake";
-  $("#vSub").textContent = grade === "good" && fr[i] < 90 ? `The solver mixes here. Most often: ${topName} (${fr[top]}%).`
-    : grade === "good" ? `${topName}: the solver does this ${fr[top]}% of the time.`
-    : grade === "close" ? `Close: the solver ${fr[i] < 1 ? "never picks this" : `picks this only ${fr[i]}% of the time`}, but it costs little. Most often: ${topName} (${fr[top]}%).`
-    : `The solver ${fr[i] < 1 ? "never picks this" : `picks your play only ${fr[i]}% of the time`}. Most often: ${topName} (${fr[top]}%).`;
-  $("#reason").innerHTML = `You have ${hand}. ${rangeLine}` + (ok ? "" : " You’ll see this hand again soon.");
+  const loss = hasEv ? Math.max(...ev) - ev[i] : null;
+  kstats([{ big: `${fr[i]}%`, label: "how often perfect play does this", tone: grade },
+    hasEv ? { big: `${loss < 0.005 ? "0.00" : loss.toFixed(2)}bb`, label: "what your play cost", tone: loss <= EV_OK ? "good" : loss <= EV_CLOSE ? "close" : "bad" }
+      : { big: topName, label: `perfect play's choice · ${fr[top]}%` }]);
+  $("#vSub").textContent = grade === "good" && fr[i] < 90 ? "Perfect play mixes here." : "";
+  $("#reason").innerHTML = `You have ${hand}.` + (ok ? "" : " You’ll see this hand again soon.");
   $("#strat").innerHTML = postRows(f, node, path, fr, i, hasEv ? ev : null);
   const exploit = f.exploit ? `, ${(+f.exploit).toFixed(2)}% from perfect` : "";
-  let evHtml = "", note;
-  if (hasEv) {
-    const top2 = fr.indexOf(Math.max(...fr));
-    const best = ev.indexOf(Math.max(...ev)), loss = ev[best] - ev[i], bestName = (fr[best] >= IN_MIX ? label(node.a[best]) : label(node.a[top2])).toLowerCase();
-    evHtml = fr[i] >= 99 ? `This is the solver’s play here.<br>` : fr[i] >= IN_MIX ? `Part of the solver’s mix: it plays this ${fr[i]}% of the time.<br>`
-      : loss < 0.005 ? `This is the play that earns the most here.<br>`
-      : loss <= EV_OK + 1e-9 ? `Almost free: only <span class="pos">${loss.toFixed(2)}bb</span> less than ${bestName}.<br>`
-      : `You lost <span class="neg">${loss.toFixed(2)}bb</span> compared with ${bestName}.<br>`;
-    note = `Graded with EVs (TexasSolver${exploit}): a play the solver uses ${IN_MIX}%+ of the time is correct; a play it rarely uses is correct if it loses ${EV_OK}bb or less, okay up to ${EV_CLOSE}bb, otherwise a mistake.`;
-  } else note = `Graded by how often the solver (TexasSolver${exploit}) picks each play: 40% or more, or its top play, is correct; 15–40% is okay.`;
+  const note = hasEv
+    ? `Grading (TexasSolver${exploit}): a play perfect play uses ${IN_MIX}% of the time or more is correct; a rarer play is correct if it costs ${EV_OK}bb or less, okay up to ${EV_CLOSE}bb, otherwise a mistake.`
+    : `Grading (TexasSolver${exploit}): 40% or more, or the top play, is correct; ${IN_MIX}–40% is okay.`;
   $("#evline").hidden = false;
-  $("#evline").innerHTML = evHtml + `<details class="how"><summary>How is this graded?</summary><p class="note">${note}</p></details>`;
+  $("#evline").innerHTML = moreHTML(`${rangeLine}<br>${note}`);
   $("#fbChart").innerHTML = postGridHTML(f, node, path, spot.key);
   $("#fbChart").hidden = true; $("#chartToggle").textContent = "Show the chart for this spot";
   $("#actionsWrap").hidden = true; $("#tip").hidden = true; $("#result").hidden = false;
@@ -2218,7 +2233,7 @@ function solveRiver() {
   const h = hand;
   h.solving = true;
   handRender(null);
-  $("#situation").textContent = "River dealt. Working out the solver’s play…";
+  $("#situation").textContent = "River dealt. Working out perfect play…";
   $("#actionsWrap").hidden = true; $("#result").hidden = true;
   const blocked = new Set(h.board);
   const players = [1, 0].map(p => {                     // solver order: out of position first
@@ -2308,23 +2323,20 @@ function handAnswer(i) {
   $("#result").className = "result " + grade;
   $("#vIcon").textContent = grade === "good" ? "✓" : grade === "close" ? "≈" : "✕";
   $("#vTitle").textContent = grade === "good" ? "Correct" : grade === "close" ? "Okay" : "Mistake";
-  $("#vSub").textContent = grade === "good" && fr[i] < 90 ? `The solver mixes here. Most often: ${topName} (${fr[top]}%).`
-    : grade === "good" ? `${topName}: the solver does this ${fr[top]}% of the time.`
-    : `The solver ${fr[i] < 1 ? "never picks this" : `picks your play only ${fr[i]}% of the time`}. Most often: ${topName} (${fr[top]}%).`;
+  const loss = hasEv ? Math.max(...ev) - ev[i] : null;
+  kstats([{ big: `${fr[i]}%`, label: "how often perfect play does this", tone: grade },
+    hasEv ? { big: `${loss < 0.005 ? "0.00" : loss.toFixed(2)}bb`, label: "what your play cost", tone: loss <= EV_OK ? "good" : loss <= EV_CLOSE ? "close" : "bad" }
+      : { big: topName, label: `perfect play's choice · ${fr[top]}%` }]);
+  $("#vSub").textContent = grade === "good" && fr[i] < 90 ? "Perfect play mixes here." : "";
   $("#reason").innerHTML = `You have ${describeHand(comboCards(combo), h.board)}.`;
   $("#strat").innerHTML = postOrder(node.a).map(j => {
     const [name, , color] = actLabel(node.a[j], ctx, h.path, node.p);
     return `<div class="srow ${j === i ? "you" : ""}"><span>${name}</span><div class="sbar"><i style="width:${fr[j]}%;background:var(${color})"></i></div><em>${fr[j]}%</em></div>`;
   }).join("");
-  let evHtml = "";
-  if (hasEv && fr[i] < IN_MIX) {
-    const best = ev.indexOf(Math.max(...ev)), loss = ev[best] - ev[i];
-    evHtml = loss < 0.005 ? "This is the play that earns the most here." : `You lost <span class="${loss <= EV_OK ? "pos" : "neg"}">${loss.toFixed(2)}bb</span> compared with ${label(node.a[best]).toLowerCase()}.`;
-  }
-  const how = node.river ? `River strategy solved on your device just now (${RIVER_ITERS} iterations, one bet size of two thirds of the pot plus all-in).`
-    : `Graded with the precomputed solver strategy (TexasSolver${h.f.exploit ? `, ${(+h.f.exploit).toFixed(2)}% from perfect` : ""}): a play it uses ${IN_MIX}%+ of the time is correct${hasEv ? `; a rare play is correct if it loses ${EV_OK}bb or less, okay up to ${EV_CLOSE}bb` : ""}.`;
+  const how = node.river ? `The river is worked out on your device as it is dealt (${RIVER_ITERS} rounds of the river solver, one bet size of two thirds of the pot plus all-in).`
+    : `Flop and turn come from TexasSolver${h.f.exploit ? ` (${(+h.f.exploit).toFixed(2)}% from perfect)` : ""}: a play it uses ${IN_MIX}%+ of the time is correct${hasEv ? `; a rarer play is correct if it costs ${EV_OK}bb or less, okay up to ${EV_CLOSE}bb` : ""}.`;
   $("#evline").hidden = false;
-  $("#evline").innerHTML = (evHtml ? evHtml + "<br>" : "") + `<details class="how"><summary>How is this graded?</summary><p class="note">${how}</p></details>`;
+  $("#evline").innerHTML = moreHTML(how);
   $("#chartToggle").hidden = true; $("#fbChart").hidden = true;
   $("#nextBtn").textContent = "Continue";
   h.choice = i;
@@ -2361,8 +2373,8 @@ function handEnd() {
   $("#result").className = "result " + cls;
   $("#vIcon").textContent = cls === "good" ? "✓" : cls === "bad" ? "✕" : "•";
   $("#vTitle").textContent = title;
-  $("#vSub").innerHTML = sub;
-  $("#reason").innerHTML = h.decisions.length ? `Your decisions: ${good} of ${h.decisions.length} matched the solver. Winning or losing the pot is luck; the grades are what count.` : "You had no decisions this hand.";
+  $("#vSub").innerHTML = sub; kstats([]);
+  $("#reason").innerHTML = h.decisions.length ? `Your decisions: ${good} of ${h.decisions.length} matched perfect play. Winning or losing the pot is luck; the decisions are what count.` : "You had no decisions this hand.";
   $("#strat").innerHTML = h.decisions.map(d => `<div class="srow"><span>${{ flop: "Flop", turn: "Turn", river: "River" }[d.street]}</span><div>${d.play}</div><em class="g-${d.grade}">${d.grade === "good" ? "Correct" : d.grade === "close" ? "Okay" : "Mistake"}</em></div>`).join("");
   $("#evline").hidden = false; $("#evline").innerHTML = `<div class="story">${handStoryHTML()}</div>`;
   $("#chartToggle").hidden = true; $("#fbChart").hidden = true;
