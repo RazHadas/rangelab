@@ -15,4 +15,5 @@ node nash/compare.js nash/out.js app/src/nash_data.js
 
 The **Push/fold Nash check** workflow (`.github/workflows/nash.yml`) runs both in the cloud whenever this
 folder changes. The original scripts were lost when the project was first downloaded; these were rewritten
-from the method notes and checked against the stored data (see the workflow log for the latest comparison).
+from the method notes and checked against the stored data: all-in decisions all agree, call decisions agree except one borderline hand
+(Q8s at 12bb). See the workflow log for the latest comparison.
