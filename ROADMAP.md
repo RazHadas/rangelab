@@ -17,6 +17,10 @@
 - **v0.8 Preflop from a solver** (in progress): GTOpen (Apache-2.0) 6-max 100bb solve in the cloud, exact
   frequencies for every open and facing-an-open spot, SB limps (#8, #9)
 
+- **v0.9 Full hand** (#12): play flop, turn and river against the solver. Flop + turn precomputed for all
+  800 app flops (simple tree, ~0.25 MB per flop gzipped, published as a release and unpacked by the Pages
+  deploy); river solved live in the browser in about 0.2 s (WebAssembly river solver)
+
 ## Running now (cloud)
 
 - All 1,755 distinct flops for BTN vs BB with the full tree (overnight)
@@ -30,6 +34,6 @@
 
 ## Later
 
-- Full-hand mode through turn and river (#12)
+- Full hand with bigger trees (turn raises, donk bets), stored on Cloudflare R2 if Pages gets too small
 - More postflop spots: BTN vs SB/BB 3-bet pots, CO vs BTN
 - Tournament ICM spots beyond heads-up push/fold
