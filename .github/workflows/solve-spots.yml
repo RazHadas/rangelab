@@ -7,6 +7,9 @@ on:
     inputs:
       tree: { description: "simple or full (full adds raises facing a bet and check-raises)", default: "simple" }
       accuracy: { description: "target exploitability, % of pot", default: "0.5" }
+      spots: { description: "spots to solve, comma-separated", default: "CO_BB,SB_BB,BTN_BB_3B" }
+      todo: { description: "flop list file (default solver/flops_200.txt)", default: "solver/flops_200.txt" }
+      shards: { description: "parallel jobs per spot (max 20)", default: "6" }
   push:
     branches: [preflop-solver]
     paths: ["app/src/preflop_data.js", ".github/workflows/solve-spots.yml"]
@@ -38,7 +41,7 @@ jobs:
       fail-fast: false
       matrix:
         spot: [CO_BB, SB_BB, BTN_BB_3B]
-        shard: [0, 1, 2, 3, 4, 5]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -47,7 +50,11 @@ jobs:
         run: |
           [ -f app/src/preflop_data.js ] || { echo "app/src/preflop_data.js missing"; exit 1; }
           chmod +x ts/console_solver
-          awk -v n=6 -v k=${{ matrix.shard }} '(NR-1)%n==k' solver/flops_200.txt > mine.txt
+          SPOTS="${{ github.event.inputs.spots || 'CO_BB,SB_BB,BTN_BB_3B' }}"; SHARDS="${{ github.event.inputs.shards || '6' }}"
+          case ",$SPOTS," in *",${{ matrix.spot }},"*) ;; *) echo "spot not requested"; exit 0;; esac
+          [ "${{ matrix.shard }}" -ge "$SHARDS" ] && { echo "shard not used"; exit 0; }
+          awk -v n="$SHARDS" -v k=${{ matrix.shard }} '(NR-1)%n==k' "${{ github.event.inputs.todo || 'solver/flops_200.txt' }}" > mine.txt
+          [ -s mine.txt ] || { echo "no flops for this shard"; exit 0; }
           node solver/mkinput.js $(head -1 mine.txt) x.json --spot ${{ matrix.spot }} --tree "${{ github.event.inputs.tree || 'simple' }}" | head -2
           ./solver/run_batch.sh mine.txt "$PWD/ts" "${{ github.event.inputs.tree || 'simple' }}" "$(nproc)" 300 "${{ github.event.inputs.accuracy || '0.5' }}" "$PWD/results_spot" ${{ matrix.spot }}
       - uses: actions/upload-artifact@v4
