@@ -33,7 +33,7 @@ jobs:
           grep -vxF -f solver/flops_40.txt solver/flops_200.txt > dist/flops_todo.txt
           wc -l dist/flops_todo.txt
       - uses: actions/upload-artifact@v4
-        with: { name: solver-linux, path: dist }
+        with: { retention-days: 7, name: solver-linux, path: dist }
 
   shard:
     needs: build
@@ -61,6 +61,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: 7
           name: flops-shard-${{ matrix.shard }}
           path: |
             results_cloud/*.json

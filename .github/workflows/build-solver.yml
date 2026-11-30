@@ -66,5 +66,6 @@ jobs:
           rm -f sample.txt output_result.json solve.log tmp_log.txt
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 7
           name: console_solver-ev-windows
           path: dist
