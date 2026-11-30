@@ -27,18 +27,41 @@ function vsEx(id, key, explain) {
   return exHTML({ title: `${key} in the ${sp.hero}`, cards: cardsForKey(key), spotText,
     rows: [[reName(id), "--raise", f[0]], ["Call", "--call", f[1]], ["Fold", "--fold", f[2]]], explain });
 }
+// a flop for a lesson, even when the drill is already loading it (loadFlop gives null while a load is running)
+function lessonFlop(i) {
+  if (POST[i]) return Promise.resolve(POST[i]);
+  if (POST[i] === undefined) return loadFlop(i).then(f => f || POST[i]);
+  return new Promise(res => { let n = 0; const t = setInterval(() => { if (POST[i] || ++n > 100) { clearInterval(t); res(POST[i] || null); } }, 100); });
+}
 // postflop examples load their flop file first; the box fills in when it arrives
 function flopEx(spot, board, path, explain, opts = {}) {
   const id = "fx" + Math.random().toString(36).slice(2, 8);
   const i = POST_LIST.findIndex(x => x.s === spot && x.b === board);
   if (i < 0) return "";
-  loadFlop(i).then(f => {
+  lessonFlop(i).then(f => {
     const el = document.getElementById(id); if (!el || !f || !f.n[path]) return;
     const node = f.n[path], sh = rangeShares(f, node), ord = postOrder(node.a);
     const rows = ord.map(j => { const [name, , color] = actLabel(node.a[j], f, path, node.p); return [name, color, sh[j]]; });
     const m = spotMeta(f), who = seatOf(f, node.p);
     el.outerHTML = exHTML({ title: `${m.name}, flop ${boardCards(f.b).map(c => RANKS[c >> 2] + SUIT_CH[c & 3]).join(" ")}`,
       cards: boardCards(f.b), spotText: `${narrate(f, path, -1) || "First to act."} How the ${who}'s whole range plays:`, rows, explain: explain(sh, node, f) });
+  });
+  return `<div class="ex" id="${id}"><p class="note">Loading the solver's flop…</p></div>`;
+}
+// one specific hand on a solved flop: the hand's own mix, not the whole range
+function flopHandEx(spot, board, path, combo, explain) {
+  const id = "fh" + Math.random().toString(36).slice(2, 8);
+  const i = POST_LIST.findIndex(x => x.s === spot && x.b === board);
+  if (i < 0) return "";
+  lessonFlop(i).then(f => {
+    const el = document.getElementById(id); if (!el || !f || !f.n[path]) return;
+    const node = f.n[path], want = comboCards(combo).sort().join();
+    const key = Object.keys(node.s).find(c => comboCards(c).sort().join() === want);
+    if (!key) { el.remove(); return; }
+    const fr = node.s[key], rows = postOrder(node.a).map(j => { const [name, , color] = actLabel(node.a[j], f, path, node.p); return [name, color, fr[j]]; });
+    const bd = boardCards(f.b).map(c => RANKS[c >> 2] + SUIT_CH[c & 3]).join(" ");
+    el.outerHTML = exHTML({ title: `${comboCards(key).map(c => RANKS[c >> 2] + SUIT_CH[c & 3]).join(" ")} on ${bd}`, cards: comboCards(key),
+      spotText: `${spotMeta(f).name}. ${narrate(f, path, -1) || "First to act."} You have ${describeHand(comboCards(key), boardCards(f.b))}.`, rows, explain });
   });
   return `<div class="ex" id="${id}"><p class="note">Loading the solver's flop…</p></div>`;
 }
@@ -163,6 +186,51 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
       ${flopEx("BTN_BB", "9s8h7d", "CHECK", (sh, node) => `Here the Button checks about ${fq(sh[node.a.indexOf("CHECK")])} of its range. Compare with the king-high board above.`)}
       ${practice("Practice: after the flop", { mode: "post" })}` },
   { id: "defend", title: "Facing a c-bet: how often to defend", blurb: "If you fold too much, any bet wins. Minimum defense, explained.", body: null },
+  { id: "bet-size", title: "Bet sizing: small or big?", blurb: "Why the solver bets a third of the pot on some boards and three quarters on others.",
+    body: () => `<p>The flop drills give the raiser two sizes: about a third of the pot and about three quarters. Which one the solver picks
+      depends on how far ahead its range is, and how much of that lead is made of very strong hands.</p>
+      <ul>
+        <li><b>Small bets</b> win when your whole range is ahead. You bet many hands, cheaply, and the opponent's weak hands have to fold or pay.
+        Typical boards: high cards, dry, paired (K-7-2, K-K-5).</li>
+        <li><b>Big bets</b> are for a <i>polarized</i> range: very strong hands and draws or bluffs, while medium hands check. Typical boards:
+        connected middle cards (8-7-4, 9-8-5), where the caller has many good hands too.</li>
+      </ul>
+      ${flopEx("BTN_BB", "KsKh5s", "CHECK", (sh, node) => `On K-K-5 the Button bets about ${fq(node.a.reduce((t, a, j) => t + (a.startsWith("BET") ? sh[j] : 0), 0))} of its range, mostly small: the Big Blind rarely has a king here.`)}
+      ${flopEx("BTN_BB", "8s7h4d", "CHECK", (sh, node) => { const b = node.a.map((a, j) => [a, sh[j]]).filter(x => x[0].startsWith("BET")); return `On 8-7-4 the Button checks about ${fq(sh[node.a.indexOf("CHECK")])}. Its bets lean big: ${fq(b.length > 1 ? b[1][1] : 0)} of the range bets big and ${fq(b[0] ? b[0][1] : 0)} bets small.`; })}
+      ${practice("Practice: after a check", { mode: "post", postKinds: ["vsCheck"] })}` },
+  { id: "which-hands", title: "Which hands bet: value, bluffs and checks", blurb: "The same board, four hands, four different reasons.",
+    body: () => `<p>A good betting range has two kinds of hands: <b>value bets</b> that want to be called by worse, and <b>bluffs</b> that want better hands to fold.
+      The best bluffs have a draw (a semi-bluff): if they are called, they can still improve. Medium hands, not good enough to bet for value and
+      too good to turn into a bluff, often check.</p>
+      ${flopHandEx("BTN_BB", "Ks7h2d", "CHECK", "KdQd", "Top pair with a good kicker. Worse kings and sevens will call, so it bets for value, mostly small.")}
+      ${flopHandEx("BTN_BB", "Ks7h2d", "CHECK", "JsTs", "No pair, but two overcards to the seven, a backdoor straight draw and, with the K♠ on board, a backdoor flush draw. It always bets: a bluff that can still improve.")}
+      ${flopHandEx("BTN_BB", "Ks7h2d", "CHECK", "AcQc", "Ace high beats many of the hands that would fold to a bet. The solver checks it about half the time to keep it as a showdown hand, and bets small the other half.")}
+      ${flopHandEx("BTN_BB", "Ks7h2d", "CHECK", "5c4c", "Little showdown value and little to hit. Most of the time it checks and gives up; sometimes it bets big as a pure bluff.")}
+      ${practice("Practice: after a check", { mode: "post", postKinds: ["vsCheck"] })}` },
+  { id: "check-raise", title: "The Big Blind's check-raise", blurb: "How often the defender fights back, and on which boards.",
+    body: () => `<p>Out of position, the Big Blind checks to the raiser and then can fold, call or raise when the raiser bets. A ${T("check-raise")}
+      is its strongest weapon: strong made hands and good draws raise, so the raiser can't bet freely.</p>
+      <p>It raises most on <b>low, connected boards</b>, which hit the Big Blind's wide range (two pairs, sets, straight draws), and least on
+      <b>high boards</b>, where the raiser has the big pairs.</p>
+      ${flopEx("BTN_BB", "6s5h2h", "CHECK/BET 2.000000", (sh, node) => `On 6-5-2 the Big Blind raises about ${fq(sh[node.a.findIndex(a => a.startsWith("RAISE"))] || 0)} of its range against the small bet.`)}
+      ${flopEx("BTN_BB", "AsKh6d", "CHECK/BET 2.000000", (sh, node) => `On A-K-6 it raises only about ${fq(sh[node.a.findIndex(a => a.startsWith("RAISE"))] || 0)}: the Button has most of the aces and kings.`)}
+      ${practice("Practice: facing a bet", { mode: "post", postKinds: ["vsBet"] })}` },
+  { id: "three-bet-pots", title: "3-bet pots: the 3-bettor leads", blurb: "When the Big Blind 3-bets and is called, it bets first and often.",
+    body: () => `<p>In a 3-bet pot the player who made the last raise before the flop has the stronger range, even when it is out of position.
+      When the Big Blind 3-bets the Button and gets called, the Big Blind usually bets the flop itself instead of checking to the Button.</p>
+      <p>The pot is also big compared with the stacks: about 22bb in the middle and about 89bb behind. A small bet already puts on real pressure,
+      and one or two more bets get all the chips in.</p>
+      ${flopEx("BTN_BB_3B", "Ks7h3s", "", (sh, node) => `On K-7-3 the Big Blind bets about ${fq(node.a.reduce((t, a, j) => t + (a.startsWith("BET") ? sh[j] : 0), 0))} of its range.`)}
+      ${flopEx("BTN_BB_3B", "9s8h5d", "", (sh, node) => `Even on 9-8-5, a board that is better for the caller, it still bets about ${fq(node.a.reduce((t, a, j) => t + (a.startsWith("BET") ? sh[j] : 0), 0))}, more often with the big size.`)}
+      ${practice("Practice: 3-bet pots", { mode: "post", postSpots: ["BTN_BB_3B"] })}` },
+  { id: "textures", title: "Paired and one-suit boards", blurb: "Two board types that change the c-bet a lot.",
+    body: () => `<p><b>Paired boards</b> like K-K-5 or 9-9-2 rarely help either player, so whoever had the stronger range before the flop keeps it.
+      The raiser bets often, and small.</p>
+      <p><b>One-suit boards</b> (three cards of the same suit) are different: anyone holding that suit has a flush draw, and some hands already have
+      a flush. The ranges are closer, so the raiser checks more.</p>
+      ${flopEx("BTN_BB", "9s9h2s", "CHECK", (sh, node) => `On 9-9-2 the Button bets about ${fq(node.a.reduce((t, a, j) => t + (a.startsWith("BET") ? sh[j] : 0), 0))} of its range, almost all of it with the small size.`)}
+      ${flopEx("BTN_BB", "Js9s3s", "CHECK", (sh, node) => `On J-9-3 all spades it checks about ${fq(sh[node.a.indexOf("CHECK")])}.`)}
+      ${practice("Practice: after the flop", { mode: "post" })}` },
   { id: "full-hand", title: "Turn and river: ranges get narrower", blurb: "How every action tells you something, and how the full-hand mode works.",
     body: () => `<p>Every action narrows a range. A player who calls a flop bet rarely has nothing at all; a player who checks twice rarely has a monster.
       By the river, each player's range is much narrower than before the flop.</p>
@@ -208,6 +276,8 @@ $("#learnBody").addEventListener("click", e => {
   S.mode = set.mode;
   if (set.vs3) S.vsSpots = reIds();   // only the 3-bet spots; the chips turn the others back on
   if (set.postKinds) S.postKinds = set.postKinds.filter(k => POST_KINDS_PRESENT.includes(k));
+  if (set.postSpots) S.postSpots = set.postSpots.filter(k => POST_SPOTS_PRESENT.includes(k));
+  if (!S.postSpots.length) S.postSpots = POST_SPOTS_PRESENT.slice();
   if (!S.postKinds.length) S.postKinds = POST_KINDS_PRESENT.slice();
   save(); location.hash = "#train"; renderTop(); nextSpot();
 });
