@@ -2554,7 +2554,7 @@ $("#learnBody").addEventListener("click", e => {
   if (set.tab) { if (set.mathMode) S.mathMode = set.mathMode; save(); location.hash = "#" + set.tab; return; }
   if (set.mode === "hand" && !(window.FH && FH.index)) set.mode = "post";
   S.mode = set.mode;
-  if (set.vs3) S.vsSpots = [...new Set(S.vsSpots.concat(reIds()))];
+  if (set.vs3) S.vsSpots = reIds();   // only the 3-bet spots; the chips turn the others back on
   if (set.postKinds) S.postKinds = set.postKinds.filter(k => POST_KINDS_PRESENT.includes(k));
   if (!S.postKinds.length) S.postKinds = POST_KINDS_PRESENT.slice();
   save(); location.hash = "#train"; renderTop(); nextSpot();
