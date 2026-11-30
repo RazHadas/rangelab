@@ -54,8 +54,8 @@ Each section below says where the answers come from and what that means for you.
 ## After the flop: TexasSolver, small tree
 
 - **Spots:** BTN vs BB (all 1,755 distinct flops, full tree: raises facing a bet, check-raises and
-  re-raises), CO vs BB, SB vs BB and the BB's 3-bet pot against the Button (200 flops each; being re-solved with the
-  full tree, until then facing a bet is call or fold only). No rake postflop.
+  re-raises), CO vs BB and the BB's 3-bet pot against the Button (200 flops each, full tree), and SB vs BB (200 flops;
+  being re-solved with the full tree, until then facing a bet is call or fold only). No rake postflop.
 - **Ranges:** BTN vs BB's first solves use the app's hand-written charts (raise hands at full weight, mixed at
   half; BB calls at full weight, call-or-fold and 3-bet-or-call at half). The other spots use the GTOpen preflop
   solve: each hand weighted by how often it takes that line (raise %, call %, 3-bet %, call-vs-3-bet %).
