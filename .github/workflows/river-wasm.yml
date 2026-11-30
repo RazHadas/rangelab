@@ -1,0 +1,43 @@
+# Feasibility test for full-hand mode (#12): build Noam Brown's MIT river solver
+# (github.com/noambrown/poker_solver, C++) natively and as WebAssembly, and time river subgames.
+name: River solver WebAssembly feasibility
+on:
+  workflow_dispatch:
+  push:
+    branches: [river-poc]
+    paths: ["solver/river/**", ".github/workflows/river-wasm.yml"]
+permissions:
+  contents: read
+env:
+  SOLVER_SHA: 6a10442
+jobs:
+  build-and-bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the river solver (pinned)
+        run: |
+          git clone -q https://github.com/noambrown/poker_solver.git ps && git -C ps checkout -q "$SOLVER_SHA"
+          git -C ps log -1 --format='%h %ad %s'
+      - name: Native build and timing
+        run: |
+          cmake -S ps/cpp -B native -DCMAKE_BUILD_TYPE=Release > /dev/null && cmake --build native -j > /dev/null
+          for c in solver/river/*.json; do
+            /usr/bin/time -f "  native wall %e s, max RSS %M KB" ./native/river_solver_optimized --config "$c" --algo dcfr --iters 500 --eval-interval 500 2>&1 | grep -E "Exploit|wall" | sed "s|^|$(basename $c): |"
+          done
+      - uses: mymindstorm/setup-emsdk@v14
+      - name: WebAssembly build
+        run: |
+          mkdir -p wasm
+          emcc -O3 -DNDEBUG -ffast-math -std=c++17 -Ips/cpp/src ps/cpp/src/*.cpp -o wasm/river_solver.js \
+            -sMODULARIZE=1 -sEXPORT_ES6=1 -sINVOKE_RUN=0 -sALLOW_MEMORY_GROWTH=1 -sENVIRONMENT=web,worker,node \
+            -sEXPORTED_RUNTIME_METHODS=callMain,FS -sEXIT_RUNTIME=0
+          ls -la wasm
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: WebAssembly timing (Node)
+        run: node solver/river/bench.mjs "$PWD/wasm" 500 solver/river/*.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: river-solver-wasm
+          path: wasm
