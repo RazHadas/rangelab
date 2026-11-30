@@ -1,0 +1,24 @@
+# Recomputes the push/fold Nash data (nash/compute.js) and checks it against app/src/nash_data.js.
+name: Push/fold Nash check
+on:
+  workflow_dispatch:
+    inputs:
+      boards: { description: "sampled boards per hand-class pair", default: "20000" }
+  push:
+    paths: ["nash/**", ".github/workflows/nash.yml"]
+permissions:
+  contents: read
+jobs:
+  nash:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Compute and compare
+        run: |
+          node nash/compute.js "${{ github.event.inputs.boards || '20000' }}" > nash/out.js
+          node nash/compare.js nash/out.js app/src/nash_data.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { retention-days: 7, name: nash-out, path: nash/out.js }
