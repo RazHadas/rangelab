@@ -50,10 +50,36 @@ function leavePicker() { trainView().classList.remove("picking"); }
 function startDrill(id) {
   if (!drillAvailable(id)) id = "rfi";
   S.drill = id; S.mode = id; save();
+  Object.assign(run, { drill: id, n: 0, c: 0, shown: false });
   leavePicker(); trainView().classList.remove("opts-open");
   renderTop(); nextSpot();
   try { window.scrollTo(0, 0); } catch (e) {}
 }
+// After 20 hands in a drill: 80%+ right suggests the next drill, under 60% the drill's lesson. Once per run.
+var run = { drill: "", n: 0, c: 0, shown: false };
+const SUGGEST_AT = 20;
+function drillTick(ok) {
+  if (run.drill !== S.mode) Object.assign(run, { drill: S.mode, n: 0, c: 0, shown: false });
+  run.n++; if (ok) run.c++;
+  const box = $("#suggest"); box.hidden = true;
+  if (run.n !== SUGGEST_AT || run.shown) return;
+  const pct = Math.round(run.c / run.n * 100), i = DRILLS.findIndex(d => d.id === S.mode), d = DRILLS[i];
+  if (pct >= 80) {
+    const next = DRILLS.slice(i + 1).find(x => drillAvailable(x.id));
+    if (!next) return;
+    box.innerHTML = `<b>${pct}% right over ${SUGGEST_AT} hands.</b>Ready for the next drill?<span class="sbtns"><button class="primary" data-switch="${next.id}">Try ${next.name} ›</button><button class="ghost" data-keep>Keep going</button></span>`;
+  } else if (pct < 60 && d && window.LESSONS) {
+    const l = LESSONS.find(x => x.id === d.lesson);
+    if (!l) return;
+    box.innerHTML = `<b>${pct}% right over ${SUGGEST_AT} hands.</b>This one is tricky. The lesson explains the idea behind the answers.<br><a href="#learn/${l.id}">Read: ${l.title} ›</a>`;
+  } else return;
+  run.shown = true; box.hidden = false;
+}
+$("#suggest").addEventListener("click", e => {
+  const s = e.target.closest("[data-switch]");
+  if (s) { startDrill(s.dataset.switch); return; }
+  if (e.target.closest("[data-keep]")) $("#suggest").hidden = true;
+});
 $("#drillList").addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b) startDrill(b.dataset.d); });
 $("#drillBack").onclick = showPicker;
 $("#optsBtn").onclick = () => {
