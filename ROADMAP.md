@@ -25,7 +25,7 @@
 
 ## Running now (cloud)
 
-- CO vs BB, SB vs BB and the 3-bet pot re-solved with the full tree, so facing a bet you can also raise
+- Nothing
 
 ## Next
 
