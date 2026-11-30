@@ -1104,11 +1104,12 @@ function renderStats() {
 $("#resetBtn").onclick = () => { if (!confirm("Reset all progress?")) return; S.stats = freshStats(); save(); renderStats(); };
 
 // ===== Routing, keys, theme =====
-const VIEWS = ["train", "build", "math", "charts", "stats"];
+const VIEWS = ["train", "build", "math", "learn", "charts", "stats"];
 function route() {
-  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "train";
+  const h = location.hash.slice(1).split("/")[0], v = VIEWS.includes(h) ? h : "train", tab = v === "charts" ? "learn" : v;
   document.querySelectorAll(".view").forEach(el => el.hidden = el.dataset.view !== v);
-  document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + v ? "page" : "false"));
+  document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + tab ? "page" : "false"));
+  if (v === "learn" && window.LESSONS) renderLearn();
   if (v === "charts") renderCharts();
   if (v === "build") renderBuild();
   if (v === "math") renderMath();
