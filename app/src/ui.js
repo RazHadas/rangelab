@@ -33,12 +33,12 @@ function freshStats() {
     pos: Object.fromEntries(POSITIONS.map(p => [p, { n: 0, c: 0 }])),
     vs: Object.fromEntries(VS_SPOTS.map(x => [x.id, { n: 0, c: 0 }])),
     pf: Object.fromEntries(PF_STACKS.map(x => [x, { n: 0, c: 0 }])),
-    post: {}, miss: {} };   // post: "SPOT:kind" -> {n, c}, created as decisions are played
+    post: {}, miss: {}, hand: { n: 0, c: 0 } };   // post: "SPOT:kind" -> {n, c}, created as decisions are played
 }
 function freshState() {
   return { mode: "rfi", positions: POSITIONS.slice(), vsSpots: VS_SPOTS.map(x => x.id), chartMode: "rfi", chartPos: "BTN", chartVs: "BB_vs_BTN",
     welcomed: false, tips: true, tipCount: 0, vsTips: true, vsTipCount: 0, pfTips: true, pfTipCount: 0, postTips: true, postTipCount: 0,
-    postKinds: [], postSpots: [],   // filled from the data on load
+    postKinds: [], postSpots: [], handSpots: [],   // filled from the data on load
     pfRoles: ["push", "call"], pfStacks: PF_STACKS.slice(), chartPf: "push", chartStack: 10,
     buildMode: "rfi", buildPos: "BTN", buildVs: "BB_vs_BTN", buildBest: {}, mathMode: "eq",
     daily: { last: "", streak: 0, best: 0 }, stats: freshStats() };
@@ -64,7 +64,7 @@ function sanitizeState() {
   S.pfRoles = keep(S.pfRoles, ["push", "call"]);
   S.pfStacks = keep(S.pfStacks, PF_STACKS);
   delete S.postRoles;   // replaced by postKinds / postSpots
-  S.mode = one(S.mode, ["rfi", "vs", "pf", "post"], "rfi");
+  S.mode = one(S.mode, ["rfi", "vs", "pf", "post", "hand"], "rfi");
   S.chartMode = one(S.chartMode, ["rfi", "vs", "pf"], "rfi");
   S.chartPos = one(S.chartPos, POSITIONS, "BTN");
   S.chartVs = one(S.chartVs, vsIds, "BB_vs_BTN");
@@ -190,7 +190,7 @@ $("#welcome").addEventListener("close", () => { S.welcomed = true; save(); }); /
 let spot = null, answered = false, handNo = 0, session = { n: 0, c: 0 };
 const reviewQ = [];
 const isVs = () => S.mode === "vs";
-const TIPK = { rfi: ["tips", "tipCount"], vs: ["vsTips", "vsTipCount"], pf: ["pfTips", "pfTipCount"], post: ["postTips", "postTipCount"] };
+const TIPK = { rfi: ["tips", "tipCount"], vs: ["vsTips", "vsTipCount"], pf: ["pfTips", "pfTipCount"], post: ["postTips", "postTipCount"], hand: ["postTips", "postTipCount"] };
 const tipsOn = () => S[TIPK[S.mode][0]];
 function renderTop() {
   $("#scorePill").innerHTML = session.n ? `<b>${session.c}</b>/${session.n} right` : "0 hands";
@@ -198,7 +198,10 @@ function renderTop() {
   document.querySelectorAll("#modeSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.mode));
   const chip = (group, val, label, on) => `<button class="chip ${on ? "on" : ""}" data-g="${group}" data-p="${val}" aria-pressed="${on}">${label}</button>`;
   let h = `<span>Practice:</span>`;
-  if (S.mode === "post") {
+  if (S.mode === "hand") {
+    const spots = FH.index ? [...new Set(FH.index.map(x => x.s))] : [];
+    h += spots.map(sp => chip("handSpots", sp, (POST_SPOTS[sp] || { name: sp }).name, S.handSpots.includes(sp))).join("");
+  } else if (S.mode === "post") {
     h += POST_KINDS_PRESENT.map(k => chip("postKinds", k, KIND_NAME[k][0].toUpperCase() + KIND_NAME[k].slice(1), S.postKinds.includes(k))).join("");
     if (POST_SPOTS_PRESENT.length > 1) h += POST_SPOTS_PRESENT.map(sp => chip("postSpots", sp, (POST_SPOTS[sp] || { name: sp }).name, S.postSpots.includes(sp))).join("");
   } else if (S.mode === "pf") {
@@ -335,6 +338,8 @@ function renderDailyCard() {
 $("#dailyCard").onclick = () => { if (location.hash !== "#train" && location.hash !== "") location.hash = "#train"; showSpot(dailySpot(), "Today’s hand"); };
 function nextSpot() {
   handNo++;
+  $("#chartToggle").hidden = false; $("#nextBtn").textContent = "Next hand";
+  if (S.mode === "hand") { handNew(); return; }
   if (tipsOn()) {
     const [a, b] = TIPK[S.mode];
     S[b]++; if (S[b] > TIP_HANDS) S[a] = false;
@@ -369,6 +374,7 @@ function stratRows(rows, chosen) {
 }
 function answer(choice) {
   if (answered) return; answered = true;
+  if (spot.hand) { handAnswer(+choice); return; }
   if (spot.post) { postAnswer(+choice); return; }
   const vs = spot.vs;
   let allowed, rows, best, reason, evText = "";
@@ -456,7 +462,7 @@ $("#chartToggle").onclick = () => {
   const h = !$("#fbChart").hidden; $("#fbChart").hidden = h;
   $("#chartToggle").textContent = h ? "Show the chart for this spot" : "Hide the chart";
 };
-$("#nextBtn").onclick = () => { nextSpot(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+$("#nextBtn").onclick = () => { if (spot && spot.hand && hand && !hand.finished) { handContinue(); return; } nextSpot(); window.scrollTo({ top: 0, behavior: "smooth" }); };
 
 function gridHTML(pos, mark, vs) {
   let h = '<div class="grid" role="img" aria-label="Chart of all starting hands">';
@@ -613,6 +619,7 @@ function actLabel(a, f, path, p) {
   if (w === "CHECK") return ["Check", "", "--call"];
   if (w === "FOLD") return ["Fold", "", "--fold"];
   if (w === "CALL") return ["Call", `${+toCallAt(path, p).toFixed(2)}bb more`, "--call"];
+  if (w === "BET" && amt >= f.stack - 0.01) return ["All-in", `${amt}bb`, "--raise"];
   if (w === "BET") { const pot = potAt(f, path); return [`Bet ${amt}bb`, `${Math.round(amt / pot * 100)}% of pot`, amt / pot < 0.5 ? "--close" : "--raise"]; }
   if (amt >= f.stack - 0.01) return ["All-in", `${amt}bb`, "--raise"];
   return [`Raise to ${amt}bb`, "", "--raise"];
@@ -1075,7 +1082,9 @@ document.addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; // Ctrl/Cmd+F, +R, +C are browser shortcuts, not answers
   if ($("#gloss").open || $("#welcome").open || (location.hash.slice(1) || "train") !== "train") return;
   const k = e.key.toLowerCase();
-  if (!answered && spot.post) {
+  if (!answered && spot && spot.hand) {
+    if (hand && hand.ord && +k >= 1 && +k <= hand.ord.length) answer(String(hand.ord[+k - 1]));
+  } else if (!answered && spot.post) {
     const ord = postOrder(POST[spot.flop].n[spot.path].a);
     if (+k >= 1 && +k <= ord.length) answer(String(ord[+k - 1]));
   } else if (!answered) {
@@ -1086,7 +1095,7 @@ document.addEventListener("keydown", e => {
     else if (k === "c" && spot.vs) answer("C");
   } else if (e.key === " " || e.key === "Enter") {
     if (e.target.closest && e.target.closest("button, a, input, [tabindex]")) return; // let the focused control handle it
-    e.preventDefault(); nextSpot();
+    e.preventDefault(); $("#nextBtn").onclick();
   }
 });
 $("#themeBtn").onclick = () => {

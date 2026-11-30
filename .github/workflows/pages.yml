@@ -33,6 +33,15 @@ jobs:
           cp app/index.html app/sw.js app/manifest.webmanifest app/icon-*.png app/og-image.jpg app/sitemap.xml site/
           cp -r app/fonts site/
           [ -d app/post ] && cp -r app/post site/ || true
+          cp -r app/river site/
+      - name: Full-hand data (flop + turn) from the fullhand-data release, if there is one
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if gh release download fullhand-data -R ${{ github.repository }} -p fullhand-data.tar -D /tmp 2>/dev/null; then
+            mkdir -p site/fh && tar -xf /tmp/fullhand-data.tar -C site/fh
+            python3 -c "import json,glob,os; ix=[{'s':p.split(os.sep)[-2],'b':os.path.basename(p)[:-8]} for p in sorted(glob.glob('site/fh/*/*.json.gz'))]; json.dump(ix,open('site/fh/index.json','w'),separators=(',',':')); print(len(ix),'full-hand flops')"
+            du -sh site/fh
+          else echo "no fullhand-data release yet; full-hand mode stays hidden"; fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
