@@ -11,7 +11,6 @@ var DRILLS = [
   { id: "hand", group: "After the flop", name: "Full hand", blurb: "Play flop, turn and river against the solver.", lesson: "full-hand" },
 ];
 const trainView = () => document.querySelector('.view[data-view="train"]');
-const drillOf = id => DRILLS.find(d => d.id === id);
 function drillAvailable(id) {
   return id === "post" ? HAS_POST : id === "hand" ? !!(window.FH && FH.index) : id === "vs3" ? reIds().length > 0 : true;
 }
@@ -23,7 +22,7 @@ function drillStats(id) {
   if (id === "vs3") return sum(reIds().map(i => st.vs[i]));
   if (id === "pf") return sum(PF_STACKS.map(x => st.pf[x]));
   if (id === "post") return sum(Object.values(st.post || {}));
-  return st.hand || { n: 0, c: 0 };
+  return st.hands || { n: 0, c: 0 };                     // full hands played (right = no mistakes)
 }
 const drillPct = s => (s.n ? Math.round(s.c / s.n * 100) : null);
 // the first drill you haven't settled yet: under 20 hands, or under 80% right
@@ -59,6 +58,7 @@ function startDrill(id) {
 var run = { drill: "", n: 0, c: 0, shown: false };
 const SUGGEST_AT = 20;
 function drillTick(ok) {
+  if (spot && spot.daily) return;                      // today's hand belongs to no drill
   if (run.drill !== S.mode) Object.assign(run, { drill: S.mode, n: 0, c: 0, shown: false });
   run.n++; if (ok) run.c++;
   const box = $("#suggest"); box.hidden = true;
