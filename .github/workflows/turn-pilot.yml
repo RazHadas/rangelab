@@ -1,0 +1,62 @@
+# Turn pilot for full-hand mode (#12): solve 10 BTN-vs-BB flops with the turn dumped
+# (set_dump_rounds 2), full and simple tree, and measure solve time, raw size and compact size.
+name: Turn pilot (10 flops)
+on:
+  workflow_dispatch:
+  push:
+    branches: [turn-pilot]
+    paths: ["solver/turn/**", ".github/workflows/turn-pilot.yml"]
+permissions:
+  contents: read
+env:
+  UPSTREAM_SHA: 02c8021ee1307c18aa1e76b772c6ae1451601bc6   # TexasSolver branch "console"
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: bupticybee/TexasSolver, ref: "${{ env.UPSTREAM_SHA }}", path: solver/ev-build/upstream }
+      - name: Patch and build (Linux)
+        run: |
+          python3 solver/ev-build/patch_upstream.py solver/ev-build/upstream
+          cmake -S solver/ev-build -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+          cmake --build build --parallel
+          mkdir dist && cp build/console_solver dist/ && cp -r solver/ev-build/upstream/resources dist/
+      - uses: actions/upload-artifact@v4
+        with: { retention-days: 7, name: solver-linux-turn, path: dist }
+
+  flop:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        idx: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        tree: [full, simple]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: solver-linux-turn, path: ts }
+      - name: Solve with the turn dumped, then pack it
+        run: |
+          chmod +x ts/console_solver
+          B=$(sed -n "$(( ${{ matrix.idx }} * 20 + 1 ))p" solver/flops_200.txt | cut -d' ' -f1); N=$(echo $B | tr -d ,)
+          echo "flop $B, tree ${{ matrix.tree }}"; mkdir -p out
+          node solver/mkinput.js "$B" "$PWD/out/$N.json" --spot BTN_BB --tree ${{ matrix.tree }} --threads $(nproc) --accuracy 1.0 --dump-rounds 2 > out/$N.in
+          S=$(date +%s)
+          (cd ts && ./console_solver -i "../out/$N.in" > "../out/$N.out" 2>&1)
+          T=$(( $(date +%s) - S ))
+          tr '\b' '\n' < out/$N.out | grep -a "Total exploit" | tail -1
+          python3 solver/turn/turn_pack.py out/$N.json out/$N.turn.json | tee out/$N.stats.txt
+          echo "$N ${{ matrix.tree }} solve ${T}s raw $(du -m out/$N.json | cut -f1)MB" >> out/$N.stats.txt
+          rm out/$N.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          retention-days: 7
+          name: turn-${{ matrix.tree }}-${{ matrix.idx }}
+          path: |
+            out/*.turn.json
+            out/*.stats.txt
