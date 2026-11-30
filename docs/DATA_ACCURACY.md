@@ -7,12 +7,13 @@ Each section below says where the answers come from and what that means for you.
 
 | Part of the app | Source | Trust it for |
 |---|---|---|
-| Train → Short stack, Short-stack charts | Heads-up push/fold Nash equilibrium, computed | Exact answers and real EV per hand, in the spot it models |
+| Train → Short stack, Short-stack charts | Heads-up push/fold Nash equilibrium, computed (`nash/`) | Exact answers and real EV per hand, in the spot it models |
 | Math → Who wins | Monte Carlo simulation, 12,000 deals | Usually within 1% of the true equity |
 | Math → Pot odds | Exact formulas | Exact |
 | Train → After the flop | TexasSolver (open-source GTO solver), small tree, EV per hand | Solid guide to the solver's strategy in the spots solved |
 | Train → Full hand | Flop and turn: TexasSolver, simplest tree; river: solved on your device | Practising whole hands; sizes are simplified (see below) |
-| Train → No raise yet, Facing a raise, Build, Charts | GTOpen preflop solve (when built in); otherwise hand-written charts | Solver frequencies under its assumptions (see below) |
+| Train → No raise yet, Facing a raise, Facing a 3-bet, Build, Charts | GTOpen preflop solve (when built in); otherwise hand-written charts | Solver frequencies under its assumptions (see below) |
+| Learn | The same solver data as the drills, read live when a lesson opens | The numbers always match the drills; the prose explains typical reasons |
 
 ## Short stack: exact Nash
 
@@ -24,8 +25,9 @@ Each section below says where the answers come from and what that means for you.
   count as "either", because the difference is too small to matter at the table.
 - **Limits:** antes, rake and more than two players change these charts. Tournament ICM (prize money) is not
   modelled, so near a pay jump the right play can be tighter than shown.
-- **Note:** the `nash/` folder with the calculation scripts was lost when the project was first downloaded.
-  The results in `app/src/nash_data.js` are intact and were checked in code review.
+- **Scripts:** the original calculation scripts were lost when the project was first downloaded. `nash/compute.js`
+  rebuilds them from the method above (equities by Monte Carlo with a fixed seed), and the **Push/fold Nash check**
+  workflow compares its output with `app/src/nash_data.js` whenever `nash/` changes.
 
 ## 100bb preflop charts: GTOpen solve
 
@@ -36,8 +38,9 @@ Each section below says where the answers come from and what that means for you.
   RangeLab computes its own; `solver/preflop/` has the scripts.
 - **Limps:** only the Small Blind limps in practice (35% of hands). Seats that limp under 2% of hands are shown as
   raise-or-fold: those rare limps are unconverged lines, and they are counted as raises.
-- **What you get:** every hand's exact split (raise / limp / fold first in; 3-bet / call / fold facing an open),
-  for every opener and every seat behind it. The Small Blind limps where the solver limps (#9).
+- **What you get:** every hand's exact split (raise / limp / fold first in; 3-bet / call / fold facing an open;
+  4-bet / call / fold when your open is 3-bet), for every opener and every seat behind it. In *Facing a 3-bet* the
+  hands dealt are the ones you would have opened, weighted by how often. The Small Blind limps where the solver limps (#9).
 - **Grading:** a play the solver uses **15% or more** of the time is correct; the result shows the full split.
 - **Limits:** GTOpen's preflop model prices the flop with an equity-realisation estimate over 169 hand classes,
   not a full solve to the river, so flatting ranges and close mixes are approximate, and lines played under
@@ -47,8 +50,9 @@ Each section below says where the answers come from and what that means for you.
 
 ## After the flop: TexasSolver, small tree
 
-- **Spots:** BTN vs BB (200 flops, full tree: check-raises and re-raises), CO vs BB, SB vs BB and the BB's
-  3-bet pot against the Button (200 flops each, simple tree). No rake postflop.
+- **Spots:** BTN vs BB (1,713 of the 1,755 distinct flops, full tree: raises facing a bet, check-raises and
+  re-raises), CO vs BB, SB vs BB and the BB's 3-bet pot against the Button (200 flops each; being re-solved with the
+  full tree, until then facing a bet is call or fold only). No rake postflop.
 - **Ranges:** BTN vs BB's first solves use the app's hand-written charts (raise hands at full weight, mixed at
   half; BB calls at full weight, call-or-fold and 3-bet-or-call at half). The other spots use the GTOpen preflop
   solve: each hand weighted by how often it takes that line (raise %, call %, 3-bet %, call-vs-3-bet %).
