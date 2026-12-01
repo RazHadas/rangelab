@@ -3,7 +3,7 @@
 Talks to a running GTOpen server (crates/server, default http://127.0.0.1:3737):
   1. POST /api/preflop/estimate and /api/preflop/spot with a PreflopConfig
   2. POST /api/preflop/solve, poll GET /api/preflop/status until it stops
-  3. walk the tree with POST /api/preflop/node and keep every node with at most two raises,
+  3. walk the tree with POST /api/preflop/node and keep every node with at most two raises (--walk-raises),
      one limp and one flat call before it (opens, facing an open, facing a 3-bet, SB limp lines)
 Writes <out>/<name>.json: {config, status, nodes: [{path, line, actor, actions, strategy: {class: [freq]}, reach}]}
 
@@ -40,6 +40,7 @@ ap.add_argument("--iterations", type=int, default=2000)
 ap.add_argument("--target-gap", type=float, default=None)
 ap.add_argument("--realization", default="balanced")
 ap.add_argument("--max-nodes", type=int, default=600)
+ap.add_argument("--walk-raises", type=int, default=2, help="keep nodes with up to this many raises (3 adds the 3-bettor facing a 4-bet)")
 ap.add_argument("--timeout-min", type=float, default=300)
 ap.add_argument("--attach", action="store_true", help="don't build or start a solve: wait for the running one, then crawl")
 args = ap.parse_args()
@@ -113,7 +114,9 @@ while queue and len(nodes) < args.max_nodes:
     raises = sum(k in ("raise", "jam") for k in kinds)
     limps = sum(1 for i, k in enumerate(kinds) if k == "call" and not any(x in ("raise", "jam") for x in kinds[:i]))
     calls = sum(1 for i, k in enumerate(kinds) if k == "call" and any(x in ("raise", "jam") for x in kinds[:i]))
-    if raises > 2 or limps > 1 or calls > 1:
+    if raises > args.walk_raises or limps > 1 or calls > 1:
+        continue
+    if raises > 2 and (limps or calls):                 # beyond two raises only raise-or-fold lines (4-bet pots)
         continue
     na = len(v["actions"])
     strat = v["strategy"]
