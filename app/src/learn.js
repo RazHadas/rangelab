@@ -231,6 +231,36 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
       ${flopEx("BTN_BB", "9s9h2s", "CHECK", (sh, node) => `On 9-9-2 the Button bets about ${fq(node.a.reduce((t, a, j) => t + (a.startsWith("BET") ? sh[j] : 0), 0))} of its range, almost all of it with the small size.`)}
       ${flopEx("BTN_BB", "Js9s3s", "CHECK", (sh, node) => `On J-9-3 all spades it checks about ${fq(sh[node.a.indexOf("CHECK")])}.`)}
       ${practice("Practice: after the flop", { mode: "post" })}` },
+  { id: "slowplay", title: "Slowplay: when to hide a strong hand", blurb: "Should you just call with aces to let more players in? What perfect play does.",
+    body: () => `<p>A slowplay means playing a strong hand weakly (a limp, a call, a check) so that more players come in or your opponent bets for you.
+      It sounds clever, but it costs money most of the time: every chip you don't put in with the best hand is a chip you can't win.</p>
+      <h3>Before the flop: almost never</h3>
+      <p>From every seat but the Small Blind, perfect play raises AA and KK every time, although it was allowed to limp. A raise still gets called by
+      worse hands, players behind you can re-raise for you, and if you only limp your aces, observant players will notice.</p>
+      ${rfiEx("UTG", "AA", "Raise every time. Being first to act with five players behind, you want the pot big with the best hand.")}
+      <p>The exception is the Small Blind when everyone else folded. Only the Big Blind is left, it already has 1bb in, and the Small Blind's
+      limping range needs strong hands too, or the Big Blind could attack every limp.</p>
+      ${rfiEx("SB", "AA", "Here perfect play limps about half the time. The limps are protected: if the Big Blind raises, aces are happy to re-raise.")}
+      <h3>After the flop: bet your monsters on dry boards</h3>
+      <p>On a dry board like K♠7♥2♦ almost nothing can catch up, so you might think checking is free. But the opponent has few strong hands to bet
+      for you, so perfect play bets its sets for value.</p>
+      ${flopHandEx("BTN_BB", "Ks7h2d", "CHECK", "7s7d", "A set of sevens. The Button bets it every time: worse kings and sevens will pay.")}
+      ${flopHandEx("BTN_BB", "Ks7h2d", "CHECK/BET 2.000000", "2s2c", "In the Big Blind facing a small bet, a set doesn't just call. It raises to build the pot while the Button still has hands that pay.")}
+      <p><b>When slowplaying makes sense:</b> very strong hands on boards where your opponent has many bluffs or medium hands that will bet,
+      and against players who bet too much. Perfect play does this in small doses, mixed with its other checks.</p>
+      ${practice("Practice: after the flop", { mode: "post" })}` },
+  { id: "weak-players", title: "Against weaker players", blurb: "Perfect play is a safe default. How to adjust when the table plays badly.",
+    body: () => `<p>Everything in RangeLab assumes the opponent plays perfectly too. That makes it a safe default: nobody can beat it in the long run.
+      Real tables are full of mistakes, and the biggest profits come from adjusting to them. These adjustments are <b>not</b> solver output;
+      they are standard advice, and you should only use them once you have seen a player repeat the mistake.</p>
+      <ul>
+        <li><b>Calls too much (a "calling station"):</b> stop bluffing, bet your good hands bigger and more often. They pay with worse.</li>
+        <li><b>Folds too much:</b> bluff more, especially with small c-bets on dry boards. Give up quickly when they do fight back.</li>
+        <li><b>Bets and raises too much:</b> check your strong hands more and let them bet for you; call down lighter with medium hands.</li>
+        <li><b>Plays too many hands before the flop:</b> raise bigger with your strong hands (isolate them), and play fewer speculative hands.</li>
+        <li><b>Too tight before the flop:</b> steal their blinds more often, and fold medium hands when they finally raise.</li>
+      </ul>
+      <p>Rule of thumb: start from perfect play, change <i>one</i> thing to attack the mistake you see, and go back to perfect play when you are not sure.</p>` },
   { id: "full-hand", title: "Turn and river: ranges get narrower", blurb: "How every action tells you something, and how the full-hand mode works.",
     body: () => `<p>Every action narrows a range. A player who calls a flop bet rarely has nothing at all; a player who checks twice rarely has a monster.
       By the river, each player's range is much narrower than before the flop.</p>

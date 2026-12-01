@@ -20,7 +20,7 @@
   800 app flops (simple tree, ~0.25 MB per flop gzipped, published as a release and unpacked by the Pages
   deploy); river solved live in the browser in about 0.2 s (WebAssembly river solver)
 - **v0.10 Learning**: UI review fixes (buttons above the tab bar, desktop two-column Train, contrast, icons);
-  Facing a 3-bet drill; Learn tab with 15 lessons built on the solver data; drill picker with a suggested
+  Facing a 3-bet drill; Learn tab with 17 lessons built on the solver data (incl. slowplay and adjusting to weaker players); drill picker with a suggested
   order and a "what next" prompt after 20 hands; all 1,755 BTN vs BB flops; push/fold Nash scripts rebuilt (`nash/`)
 
 ## Running now (cloud)
