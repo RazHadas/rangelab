@@ -920,6 +920,14 @@ const vsReason = id => VS_REASON[id] || (() => { const sp = VS[id], st = vsStats
 const PF_STACKS = [5, 8, 10, 12, 15, 20];
 const PF_CLOSE = 0.08; // bb; closer than this, both plays count as fine
 const pfEV = (role, st, key) => NASH[st][role][ALL_KEYS.indexOf(key)];
+// where a borderline hand stops being borderline: "65o is right on the edge at 8bb: a clear fold at 12bb or more."
+function pfEdge(role, st, key) {
+  const act = role === "push" ? "all-in" : "call", evs = PF_STACKS.map(x => [x, pfEV(role, x, key)]);
+  const yes = evs.filter(([, e]) => e >= PF_CLOSE).map(([x]) => x), no = evs.filter(([, e]) => e <= -PF_CLOSE).map(([x]) => x), parts = []; // same line as grading: within PF_CLOSE is "either"
+  if (yes.length) parts.push(`a clear ${act} at ${Math.max(...yes)}bb or less`);
+  if (no.length) parts.push(`a clear fold at ${Math.min(...no)}bb or more`);
+  return `${key} is right on the edge at ${st}bb` + (parts.length ? `: ${parts.join(", ")}.` : ".");
+}
 function pfPct(role, st) { let c = 0; ALL_KEYS.forEach(k => { if (pfEV(role, st, k) > 0) c += combosOf(k); }); return c / 1326 * 100; }
 function samplePf(roles, stacks) {
   const role = roles[Math.floor(Math.random() * roles.length)], st = stacks[Math.floor(Math.random() * stacks.length)];
@@ -1371,7 +1379,7 @@ function answer(choice) {
   const chosenId = choice === "R" && vs ? "3" : choice, mine = rows.find(r => r[0] === chosenId), top = rows.reduce((a, r) => (r[3] > a[3] ? r : a), rows[0]);
   if (spot.pf) {
     const ev = pfEV(spot.role, spot.stack, spot.key), diff = Math.abs(ev).toFixed(2), mix = allowed.length > 1;
-    kstats([{ big: ok ? (mix ? `${diff}bb` : `+${diff}bb`) : `−${diff}bb`, label: mix ? "difference: either play is fine" : ok ? "you won vs the other play" : "you gave up", tone: ok ? (mix ? "close" : "good") : "bad" },
+    kstats([{ big: ok ? (mix ? `≈ ${diff}bb` : `+${diff}bb`) : `−${diff}bb`, label: mix ? "between the two plays: almost nothing" : ok ? "you won vs the other play" : "you gave up", tone: ok ? (mix ? "close" : "good") : "bad" },
       { big: best, label: "perfect play" }]);
     evText = "";
   } else {
@@ -1383,8 +1391,11 @@ function answer(choice) {
   $("#result").className = "result " + (ok ? "good" : "bad");
   $("#vIcon").textContent = ok ? "✓" : "✕";
   $("#vTitle").textContent = ok ? "Correct" : "Not the best play";
-  $("#vSub").textContent = allowed.length > 1 ? "Both plays are fine here." : "";
+  $("#vSub").textContent = !(allowed.length > 1) ? "" : spot.pf
+    ? `${spot.role === "push" ? "All-in" : "Call"} and fold earn almost the same here (${Math.abs(pfEV(spot.role, spot.stack, spot.key)).toFixed(2)}bb apart). Both count as correct.`
+    : "Both plays are fine here.";
   $("#reason").textContent = reason + (ok ? "" : " You’ll see this hand again soon.");
+  if (spot.pf && allowed.length > 1) $("#reason").textContent += " " + pfEdge(spot.role, spot.stack, spot.key);
   $("#strat").innerHTML = stratRows(rows, choice === "R" && vs ? "3" : choice);
   $("#fbChart").innerHTML = spot.pf ? pfGridHTML(spot.role, spot.stack, spot.key) + legendHTML("pf", spot.role) : gridHTML(spot.pos, spot.key, vs) + legendHTML(vs ? "vs" : "rfi", vs ? vs : !vs && limpsFrom(spot.pos) ? "limp" : "");
   const showNow = !!spot.daily;
