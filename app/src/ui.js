@@ -1,6 +1,14 @@
 // ===== Solver preflop (GTOpen) =====
 // With app/src/preflop_data.js embedded, its frequencies replace the hand-written charts (core.js applyPreflop).
-const PRE_SOLVED = typeof PREFLOP !== "undefined" && applyPreflop(PREFLOP);
+// Two solves can be embedded: with 5% rake (PREFLOP) and without (PREFLOP_NORAKE); the player picks in Options.
+const PRE_SETS = { "5": typeof PREFLOP !== "undefined" ? PREFLOP : null, "0": typeof PREFLOP_NORAKE !== "undefined" ? PREFLOP_NORAKE : null };
+const savedRake = (() => { try { return JSON.parse(localStorage.getItem("rangelab.v1") || "{}").rake; } catch (e) { return null; } })();
+let PRE_DATA = PRE_SETS[savedRake] || PRE_SETS["5"];
+const PRE_SOLVED = !!PRE_DATA && applyPreflop(PRE_DATA);
+function setRake(r) {
+  if (!PRE_SETS[r] || PRE_DATA === PRE_SETS[r]) return;
+  PRE_DATA = PRE_SETS[r]; S.rake = r; applyPreflop(PRE_DATA); save();
+}
 const limpsFrom = pos => !!RFI_FREQ[pos] && ALL_KEYS.some(k => RFI_FREQ[pos][k][1] >= PRE_MIX);
 // spot texts for facing-a-raise spots without a hand-written explanation
 const vsReason = id => VS_REASON[id] || (() => { const sp = VS[id], st = vsStats(id);
@@ -232,11 +240,14 @@ function renderTop() {
   } else if (S.mode === "vs3") h += reIds().map(id => chip("vs3Spots", id, spotLabel(id), S.vs3Spots.includes(id))).join("");
   else if (isVs()) h += openIds().map(id => chip("vsSpots", id, spotLabel(id), S.vsSpots.includes(id))).join("");
   else h += POSITIONS.map(p => chip("positions", p, p, S.positions.includes(p))).join("");
+  if (PRE_SETS["0"] && PRE_SETS["5"] && ["rfi", "vs", "vs3"].includes(S.mode))
+    h += `<span>Rake:</span>` + chip("rake", "5", "5% rake", PRE_DATA === PRE_SETS["5"]) + chip("rake", "0", "No rake", PRE_DATA === PRE_SETS["0"]);
   $("#filter").innerHTML = h;
   renderDailyCard();
 }
 $("#filter").addEventListener("click", e => {
   const b = e.target.closest("[data-g]"); if (!b) return;
+  if (b.dataset.g === "rake") { setRake(b.dataset.p); renderTop(); nextSpot(); return; }
   const key = b.dataset.g, p = key === "pfStacks" ? +b.dataset.p : b.dataset.p;
   if (S[key].includes(p)) { if (S[key].length > 1) S[key] = S[key].filter(x => x !== p); } else S[key].push(p);
   save(); renderTop();
@@ -322,7 +333,7 @@ function renderActions() {
     h = `<button class="act fold" data-a="F">Fold</button><button class="act call" data-a="C">Call<small>${cost}bb more</small></button><button class="act raise" data-a="3">${reName(spot.vs)}<small>to ${sp.threeTo}bb</small></button>`;
     $("#keysHint").textContent = `Keys: F fold, C call, R ${reName(spot.vs)}`;
   } else {
-    const openTo = PRE_SOLVED && PREFLOP.rfi[spot.pos] && PREFLOP.rfi[spot.pos].open || (spot.pos === "SB" ? 3 : 2.5);
+    const openTo = PRE_SOLVED && PRE_DATA.rfi[spot.pos] && PRE_DATA.rfi[spot.pos].open || (spot.pos === "SB" ? 3 : 2.5);
     const limp = limpsFrom(spot.pos);
     h = `<button class="act fold" data-a="F">Fold</button>` + (limp ? `<button class="act call" data-a="L">Limp<small>complete to 1bb</small></button>` : "")
       + `<button class="act raise" data-a="R">Raise<small>to ${openTo}bb</small></button>`;
@@ -948,7 +959,7 @@ $("#oNext").onclick = newOdds;
 
 // ===== Charts =====
 function renderCharts() {
-  if (PRE_SOLVED) $("#chartSource").textContent = `The first two chart types come from a preflop solve (GTOpen, ${PREFLOP.meta.players}-max, ${PREFLOP.meta.stack}bb, ${PREFLOP.meta.rake_pct ? PREFLOP.meta.rake_pct + "% rake" : "no rake"}). A cell with two colors is a hand the solver mixes.`;
+  if (PRE_SOLVED) $("#chartSource").textContent = `The first two chart types come from a preflop solve (GTOpen, ${PRE_DATA.meta.players}-max, ${PRE_DATA.meta.stack}bb, ${PRE_DATA.meta.rake_pct ? PRE_DATA.meta.rake_pct + "% rake" : "no rake"}). A cell with two colors is a hand the solver mixes.`;
   document.querySelectorAll("#chartSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.chartMode));
   if (S.chartMode === "pf") {
     const c = (g, v, l, on) => `<button class="chip ${on ? "on" : ""}" data-g="${g}" data-p="${v}" aria-pressed="${on}">${l}</button>`;

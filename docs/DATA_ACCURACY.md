@@ -45,6 +45,8 @@ Each section below says where the answers come from and what that means for you.
   4-bet / call / fold when your open is 3-bet), for every opener and every seat behind it. In *Facing a 3-bet* the
   hands dealt are the ones you would have opened, weighted by how often. The Small Blind limps where the solver limps (#9).
 - **Grading:** a play the solver uses **15% or more** of the time is correct; the result shows the full split.
+- **No-rake option:** Options in the preflop drills switches to a second solve of the same game without rake (gap
+  0.0088bb). Without rake the solver opens a little tighter and limps 2–4% from the early seats; the SB limps more.
 - **Limits:** GTOpen's preflop model prices the flop with an equity-realisation estimate over 169 hand classes,
   not a full solve to the river, so flatting ranges and close mixes are approximate, and lines played under
   0.1% of the time are not converged. Sizes other than the ones above are not represented.
