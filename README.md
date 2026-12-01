@@ -17,7 +17,7 @@ Train opens on a **drill picker** (one card per drill, with your accuracy) and r
 | Train → Short stack | SB all-in or fold, BB call or fold, 5–20bb | Heads-up Nash equilibrium, with EV per hand |
 | Train → After the flop | Flop decisions in 4 spots: BTN vs BB (all 1,755 flops), CO vs BB, SB vs BB, 3-bet pot (200 each) | TexasSolver, EV per hand |
 | Train → Full hand | Play flop, turn and river against the solver | TexasSolver (flop, turn) + river solved in the browser |
-| Learn | 15 lessons with worked hands from the solver data; all the charts | Same data as the drills |
+| Learn | 17 lessons with worked hands from the solver data; all the charts | Same data as the drills |
 | Build, Math, Progress | Paint a range; equity and pot-odds quizzes; accuracy by drill and spot | Same data; exact math |
 
 Read [docs/DATA_ACCURACY.md](docs/DATA_ACCURACY.md) for what each source assumes and how far to trust it.
