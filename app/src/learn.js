@@ -3,7 +3,7 @@
 // Every number in a lesson is read from the app's solver data when the lesson opens, so the lessons always
 // agree with the drills. Each lesson ends with a button that opens the matching drill.
 const fq = n => `${Math.round(n)}%`;
-const PRE = () => (PRE_SOLVED ? PREFLOP : null);
+const PRE = () => (PRE_SOLVED ? PRE_DATA : null);
 const rfiF = p => (PRE() && PRE().rfi[p] ? PRE().rfi[p].freq : { raise: rangeStats(p).pct, limp: 0 });
 const vsF = id => (PRE() && PRE().vs[id] ? PRE().vs[id].freq : null);
 const vs3F = id => (PRE() && PRE().vs3[id] ? PRE().vs3[id].freq : null);
@@ -73,7 +73,7 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
     body: () => {
       const seats = ["UTG", "HJ", "CO", "BTN"].map(p => `${p} ${fq(rfiF(p).raise)}`).join(", "), sb = rfiF("SB");
       return `<p>When everyone folds to you, there are three things you can do: fold, call the big blind (a ${T("limp")}), or raise.
-      From the first four seats the solver <b>never limps</b>. It raises or it folds. It opens ${seats} of hands.</p>
+      ${(() => { const m = Math.max(...["UTG", "HJ", "CO", "BTN"].map(p => rfiF(p).limp)); return m < 1 ? "From the first four seats the solver <b>never limps</b>. It raises or it folds." : `From the first four seats the solver <b>almost never limps</b> (at most ${fq(m)} of hands, ${PRE().meta.rake_pct ? "with" : "without"} rake). It raises or it folds.`; })()} It opens ${seats} of hands.</p>
       <h3>Why a raise beats a limp</h3>
       <ul>
         <li><b>You can win right away.</b> A raise to 2.5bb often makes everyone fold, and you take the 1.5bb of blinds without a flop. A limp almost never wins the pot before the flop.</li>

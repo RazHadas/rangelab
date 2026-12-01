@@ -12,6 +12,9 @@ post_path = os.path.join(here, "src", "post_index.js")
 post = open(post_path, encoding="utf-8").read() if os.path.exists(post_path) else "const POST_INDEX = [];\n"
 pre_path = os.path.join(here, "src", "preflop_data.js")
 pre = open(pre_path, encoding="utf-8").read() if os.path.exists(pre_path) else ""
+# optional second preflop solve without rake (PREFLOP_NORAKE), offered as an option in the preflop drills
+norake_path = os.path.join(here, "src", "preflop_norake.js")
+pre += open(norake_path, encoding="utf-8").read() if os.path.exists(norake_path) else ""
 html = src("shell.html").replace("/*CORE*/", core).replace("/*NASH*/", nash + post + pre).replace("/*UI*/", src("ui.js") + src("hand.js") + src("learn.js") + src("drills.js"))
 open(os.path.join(here, "index.html"), "w", encoding="utf-8", newline="\n").write(html)
 print("Built app/index.html,", len(html) // 1024, "KB")
