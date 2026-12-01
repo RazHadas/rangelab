@@ -65,6 +65,31 @@ function flopHandEx(spot, board, path, combo, explain) {
   });
   return `<div class="ex" id="${id}"><p class="note">Loading the solver's flop…</p></div>`;
 }
+// how often a player bets the turn, card by card, after the flop was checked through (full-hand data);
+// each hand is weighted by its preflop weight and by how often it took the flop line
+function turnEx(spot, board, path, cards, title, explain) {
+  const id = "tx" + Math.random().toString(36).slice(2, 8);
+  // the full-hand list loads after the page; wait for it (up to 8 s) before deciding the example exists
+  const ready = new Promise((res, rej) => { let n = 0; const t = setInterval(() => {
+    if (window.FH && FH.index) { clearInterval(t); FH.index.some(x => x.s === spot && x.b === board) ? res() : rej(); }
+    else if ((window.FH && FH.failed) || ++n > 80) { clearInterval(t); rej(); } }, 100); });
+  ready.then(() => fhLoad(spot, board)).then(f => {
+    const el = document.getElementById(id); if (!el) return;
+    const flop = f.n.CHECK, ci = flop ? flop.a.indexOf("CHECK") : -1;
+    const rows = cards.map(card => {
+      const n = f.turn("CHECK/CHECK", card, path); if (!n) return null;
+      let W = 0, B = 0;
+      for (const c in n.s) {
+        let w = f.R && f.R[n.p][comboKey(c)] !== undefined ? f.R[n.p][comboKey(c)] : 1;
+        if (n.p === 0) { const fr = flop && flop.s[c]; w *= fr ? fr[ci] / 100 : 0; }
+        W += w; n.a.forEach((a, i) => { if (a.startsWith("BET")) B += w * n.s[c][i]; });
+      }
+      return [`Turn ${RANKS.indexOf(card[0]) >= 0 ? (card[0] === "T" ? "10" : card[0]) : card[0]}${SUIT_CH["shdc".indexOf(card[1])]}`, "--raise", W ? B / W : 0];
+    }).filter(Boolean);
+    el.outerHTML = exHTML({ title, cards: boardCards(f.b), spotText: "Flop checked through. Share of the range that bets, by turn card:", rows, explain: explain(rows) });
+  }).catch(() => { const el = document.getElementById(id); if (el) el.remove(); });
+  return `<div class="ex" id="${id}"><p class="note">Loading the solver's turn…</p></div>`;
+}
 const practice = (label, set) => `<button class="primary practice" data-set='${JSON.stringify(set)}'>${label}</button>`;
 
 var LESSONS = [   // var: ui.js may route to #learn before this part of the script has run
@@ -261,6 +286,16 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
         <li><b>Too tight before the flop:</b> steal their blinds more often, and fold medium hands when they finally raise.</li>
       </ul>
       <p>Rule of thumb: start from perfect play, change <i>one</i> thing to attack the mistake you see, and go back to perfect play when you are not sure.</p>` },
+  { id: "turn-cards", title: "The turn: which cards help whom", blurb: "A new card changes who is ahead. How betting changes card by card.",
+    body: () => `<p>After the flop is checked through, both players still have wide ranges. The turn card decides who gains: high cards (kings, aces)
+      mostly help the preflop raiser, who holds more of them, while low and middle cards, and cards that complete straights and flushes, help the
+      caller, who has more small pairs, suited connectors and draws.</p>
+      <p>Perfect play follows that: the player a card helps bets more on it.</p>
+      ${turnEx("BTN_BB", "Ks7h3s", "", ["Ts", "9s", "5h", "Kd", "Ad"], "Big Blind leads the turn on K♠ 7♥ 3♠", rows => `The Big Blind bets about ${fq(rows[0][2])} on the 10♠ but only about ${fq(rows[rows.length - 1][2])} on the A♦: aces and kings belong to the Button.`)}
+      ${turnEx("BTN_BB", "Ks7h3s", "CHECK", ["Kh", "As", "5h", "7s"], "Button bets after the Big Blind checks", rows => `The Button bets about ${fq(rows[0][2])} when another king arrives, and about ${fq(rows[rows.length - 1][2])} when the turn pairs the 7.`)}
+      <p>Notice that the bettor changes with the card. That is why playing the turn well means asking "who does this card help?" before
+      thinking about your own two cards.</p>
+      ${practice("Play a full hand", { mode: "hand" })}` },
   { id: "full-hand", title: "Turn and river: ranges get narrower", blurb: "How every action tells you something, and how the full-hand mode works.",
     body: () => `<p>Every action narrows a range. A player who calls a flop bet rarely has nothing at all; a player who checks twice rarely has a monster.
       By the river, each player's range is much narrower than before the flop.</p>
