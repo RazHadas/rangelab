@@ -337,6 +337,20 @@ function applyPreflop(P) {
     VS_SPOTS.push(sp);
     VS[id] = { ...sp, map };
   }
+    // the 3-bettor facing the opener's 4-bet: id "<hero>_vs_<opener>_4B", "3" = 5-bet; opener = the 4-bettor
+  for (const key of Object.keys(P.vs4 || {}).sort()) {
+    const t = P.vs4[key], id = key + "_4B", map = {};
+    if (!t.fiveTo) continue;
+    VS_FREQ[id] = {};
+    for (const k of ALL_KEYS) {
+      const f = t.hands[k] || [0, 0, 100];
+      VS_FREQ[id][k] = f;
+      map[k] = mixLetters(f, ["3", "C", "F"]);
+    }
+    const sp = { id, hero: t.hero, opener: t.opener, re4: true, openTo: t.openTo, heroTo: t.threeTo, facing: t.fourTo, threeTo: t.fiveTo, parts: [] };
+    VS_SPOTS.push(sp);
+    VS[id] = { ...sp, map };
+  }
   buildEdges(); buildVsEdges();
   return true;
 }

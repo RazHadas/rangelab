@@ -14,6 +14,7 @@ Train opens on a **drill picker** (one card per drill, with your accuracy) and r
 | Train → No raise yet | Raise, limp (SB) or fold, from every seat | GTOpen 6-max 100bb preflop solve |
 | Train → Facing a raise | 3-bet, call or fold against an open, 15 spots | GTOpen preflop solve |
 | Train → Facing a 3-bet | 4-bet, call or fold after your open is 3-bet, 15 spots | GTOpen preflop solve |
+| Train → Facing a 4-bet | 5-bet, call or fold after your 3-bet is 4-bet, 15 spots | GTOpen preflop solve |
 | Train → Short stack | SB all-in or fold, BB call or fold, 5–20bb | Heads-up Nash equilibrium, with EV per hand |
 | Train → After the flop | Flop decisions in 4 spots: BTN vs BB (all 1,755 flops), CO vs BB, SB vs BB, 3-bet pot (200 each) | TexasSolver, EV per hand |
 | Train → Full hand | Play flop, turn and river against the solver | TexasSolver (flop, turn) + river solved in the browser |

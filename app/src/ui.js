@@ -13,6 +13,13 @@ const limpsFrom = pos => !!RFI_FREQ[pos] && ALL_KEYS.some(k => RFI_FREQ[pos][k][
 // spot texts for facing-a-raise spots without a hand-written explanation
 const vsReason = id => VS_REASON[id] || (() => { const sp = VS[id], st = vsStats(id);
   const who = SEAT_NAME[sp.opener];
+  if (sp.re4) {                                         // shares of the hands the hero 3-bet
+    const b3 = VS_FREQ[sp.hero + "_vs_" + sp.opener] || {};
+    let o = 0, five = 0, call = 0;
+    ALL_KEYS.forEach(k => { const w = combosOf(k) * ((b3[k] || [0])[0]) / 100, f = VS_FREQ[id][k]; o += w; five += w * f[0] / 100; call += w * f[1] / 100; });
+    const pc = x => Math.round(o ? x / o * 100 : 0);
+    return `The ${who.replace(/ \(.*\)/, "")} opened to ${sp.openTo}bb, you 3-bet to ${sp.heroTo}bb, and it 4-bet to ${sp.facing}bb. Of the hands you 3-bet here, perfect play 5-bets about ${pc(five)}% and calls about ${pc(call)}%; the rest fold.`;
+  }
   if (sp.re) {                                          // shares of the hands the opener actually opened
     let o = 0, four = 0, call = 0;
     ALL_KEYS.forEach(k => { const w = combosOf(k) * ((RFI_FREQ[sp.hero] || {})[k] || [100])[0] / 100, f = VS_FREQ[id][k]; o += w; four += w * f[0] / 100; call += w * f[1] / 100; });
@@ -83,15 +90,16 @@ function sanitizeState() {
   const keep = (list, valid) => { const v = Array.isArray(list) ? list.filter(x => valid.includes(x)) : []; return v.length ? v : valid.slice(); };
   const one = (v, valid, def) => valid.includes(v) ? v : def;
   S.positions = keep(S.positions, POSITIONS);
-  const open = vsIds.filter(x => !x.endsWith("_3B")), re = vsIds.filter(x => x.endsWith("_3B"));
+  const open = vsIds.filter(x => !x.endsWith("_3B") && !x.endsWith("_4B")), re = vsIds.filter(x => x.endsWith("_3B")), re4 = vsIds.filter(x => x.endsWith("_4B"));
   S.vsSpots = keep(S.vsSpots, open);                    // facing an open raise
   S.vs3Spots = keep(S.vs3Spots, re);                    // facing a 3-bet after your open (own drill)
+  S.vs4Spots = keep(S.vs4Spots, re4);                   // facing a 4-bet after your 3-bet (own drill)
   delete S.seen3B;
   S.pfRoles = keep(S.pfRoles, ["push", "call"]);
   S.pfStacks = keep(S.pfStacks, PF_STACKS);
   delete S.postRoles;   // replaced by postKinds / postSpots
-  S.mode = one(S.mode, ["rfi", "vs", "vs3", "pf", "post", "hand"], "rfi");
-  S.drill = one(S.drill, ["rfi", "vs", "vs3", "pf", "post", "hand"], "");
+  S.mode = one(S.mode, ["rfi", "vs", "vs3", "vs4", "pf", "post", "hand"], "rfi");
+  S.drill = one(S.drill, ["rfi", "vs", "vs3", "vs4", "pf", "post", "hand"], "");
   S.chartMode = one(S.chartMode, ["rfi", "vs", "pf"], "rfi");
   S.chartPos = one(S.chartPos, POSITIONS, "BTN");
   S.chartVs = one(S.chartVs, vsIds, "BB_vs_BTN");
@@ -99,7 +107,7 @@ function sanitizeState() {
   S.chartStack = one(S.chartStack, PF_STACKS, 10);
   S.buildMode = one(S.buildMode, ["rfi", "vs"], "rfi");
   S.buildPos = one(S.buildPos, POSITIONS, "BTN");
-  S.buildVs = one(S.buildVs, vsIds.filter(x => !x.endsWith("_3B")), "BB_vs_BTN");
+  S.buildVs = one(S.buildVs, vsIds.filter(x => !x.endsWith("_3B") && !x.endsWith("_4B")), "BB_vs_BTN");
   S.mathMode = one(S.mathMode, ["eq", "odds"], "eq");
   S.theme = one(S.theme, ["light", "dark"], "");
   if (!S.daily || typeof S.daily !== "object") S.daily = freshState().daily;
@@ -149,10 +157,11 @@ const VS_REASON = {
   BB_vs_UTG: "Calling is cheap, but UTG plays only strong hands. Defend only good hands.",
   BB_vs_BTN: "A call costs only 1.5bb more, and the Button raises with many weak hands. So you defend a lot."
 };
-const spotLabel = id => id.endsWith("_3B") ? `${VS[id] ? VS[id].hero : id.split("_")[0]} vs ${VS[id] ? VS[id].opener : ""} 3-bet` : id.replace("_vs_", " vs ");
-const reName = id => VS[id] && VS[id].re ? "4-bet" : "3-bet";   // the re-raise in a facing-a-raise spot
+const spotLabel = id => id.endsWith("_4B") ? `${VS[id] ? VS[id].hero : id.split("_")[0]} vs ${VS[id] ? VS[id].opener : ""} 4-bet` : id.endsWith("_3B") ? `${VS[id] ? VS[id].hero : id.split("_")[0]} vs ${VS[id] ? VS[id].opener : ""} 3-bet` : id.replace("_vs_", " vs ");
+const reName = id => VS[id] && VS[id].re4 ? "5-bet" : VS[id] && VS[id].re ? "4-bet" : "3-bet";   // the re-raise in a facing-a-raise spot
 const isRe = id => !!(VS[id] && VS[id].re);
-const openIds = () => VS_SPOTS.filter(x => !x.re).map(x => x.id), reIds = () => VS_SPOTS.filter(x => x.re).map(x => x.id);
+const isRe4 = id => !!(VS[id] && VS[id].re4);
+const openIds = () => VS_SPOTS.filter(x => !x.re && !x.re4).map(x => x.id), reIds = () => VS_SPOTS.filter(x => x.re).map(x => x.id), re4Ids = () => VS_SPOTS.filter(x => x.re4).map(x => x.id);
 
 // ===== Word list =====
 const GLOSSARY = [
@@ -219,8 +228,8 @@ $("#welcome").addEventListener("close", () => { S.welcomed = true; save(); }); /
 // ===== Trainer =====
 let spot = null, answered = false, handNo = 0, session = { n: 0, c: 0 };
 const reviewQ = [];
-const isVs = () => S.mode === "vs" || S.mode === "vs3";
-const TIPK = { rfi: ["tips", "tipCount"], vs: ["vsTips", "vsTipCount"], pf: ["pfTips", "pfTipCount"], vs3: ["vsTips", "vsTipCount"], post: ["postTips", "postTipCount"], hand: ["postTips", "postTipCount"] };
+const isVs = () => S.mode === "vs" || S.mode === "vs3" || S.mode === "vs4";
+const TIPK = { rfi: ["tips", "tipCount"], vs: ["vsTips", "vsTipCount"], pf: ["pfTips", "pfTipCount"], vs3: ["vsTips", "vsTipCount"], vs4: ["vsTips", "vsTipCount"], post: ["postTips", "postTipCount"], hand: ["postTips", "postTipCount"] };
 const tipsOn = () => S[TIPK[S.mode][0]];
 function renderTop() {
   $("#scorePill").innerHTML = session.n ? `<b>${session.c}</b>/${session.n} right` : "0 hands";
@@ -238,6 +247,7 @@ function renderTop() {
     h += chip("pfRoles", "push", "SB all-in", S.pfRoles.includes("push")) + chip("pfRoles", "call", "BB call", S.pfRoles.includes("call"));
     h += PF_STACKS.map(x => chip("pfStacks", x, x + "bb", S.pfStacks.includes(x))).join("");
   } else if (S.mode === "vs3") h += reIds().map(id => chip("vs3Spots", id, spotLabel(id), S.vs3Spots.includes(id))).join("");
+  else if (S.mode === "vs4") h += re4Ids().map(id => chip("vs4Spots", id, spotLabel(id), S.vs4Spots.includes(id))).join("");
   else if (isVs()) h += openIds().map(id => chip("vsSpots", id, spotLabel(id), S.vsSpots.includes(id))).join("");
   else h += POSITIONS.map(p => chip("positions", p, p, S.positions.includes(p))).join("");
   if (PRE_SETS["0"] && PRE_SETS["5"] && ["rfi", "vs", "vs3"].includes(S.mode))
@@ -276,11 +286,11 @@ function renderTable() {
   SEATS.forEach((s, i) => {
     const slot = SLOTS[(i - hi + 6) % 6];
     const isHero = i === hi, isOp = s === op;
-    const re = spot.vs && isRe(spot.vs), out = re ? !isHero && !isOp : i < hi;
+    const re = spot.vs && (isRe(spot.vs) || isRe4(spot.vs)), re4 = spot.vs && isRe4(spot.vs), out = re ? !isHero && !isOp : i < hi;
     const state = isHero ? "hero" : isOp ? "opener" : out ? "folded" : "";
-    const label = isHero ? (re ? "You raised" : "You") : isOp ? (spot.pf ? "All-in" : re ? "3-bet" : "Raised") : out ? "Folded" : "";
+    const label = isHero ? (re4 ? "You 3-bet" : re ? "You raised" : "You") : isOp ? (spot.pf ? "All-in" : re4 ? "4-bet" : re ? "3-bet" : "Raised") : out ? "Folded" : "";
     html += `<div class="seat ${state}" style="left:${slot[0]}%;top:${slot[1]}%"><div class="disc"><b>${s}</b><small>${stack}bb</small></div><span class="st">${label}</span></div>`;
-    let bet = isOp ? (spot.pf ? stack : re ? VS[spot.vs].facing : 2.5) : isHero && re ? VS[spot.vs].openTo : s === "SB" ? 0.5 : s === "BB" ? 1 : 0;
+    let bet = isOp ? (spot.pf ? stack : re ? VS[spot.vs].facing : 2.5) : isHero && re ? (re4 ? VS[spot.vs].heroTo : VS[spot.vs].openTo) : s === "SB" ? 0.5 : s === "BB" ? 1 : 0;
     if (bet) {
       pot += bet;
       const p = chipPos(slot);
@@ -301,7 +311,7 @@ function renderTip() {
     return;
   }
   let h = `<p><b>${spot.pos}</b>: ${SEAT_TIP[spot.pos]}</p><p><b>${spot.key}</b>: ${handWords(spot.key)}.</p>`;
-  if (spot.vs) h += isRe(spot.vs) ? `<p>${T("call", "Call")} = match the 3-bet. 4-bet = raise again.</p>` : `<p>${T("call", "Call")} = match the raise. ${T("3-bet")} = raise again.</p>`;
+  if (spot.vs) h += isRe4(spot.vs) ? `<p>${T("call", "Call")} = match the 4-bet. 5-bet = raise again; it usually means all the chips go in soon.</p>` : isRe(spot.vs) ? `<p>${T("call", "Call")} = match the 3-bet. 4-bet = raise again.</p>` : `<p>${T("call", "Call")} = match the raise. ${T("3-bet")} = raise again.</p>`;
   if (spot.pf) h = `<p><b>Short stack</b>: you have only ${spot.stack}bb. With so few chips, the best play is ${T("all-in")} or fold.</p><p><b>${spot.key}</b>: ${handWords(spot.key)}.</p>`
     + (spot.role === "call" ? `<p>The Small Blind went all-in. Calling risks your whole stack.</p>` : "");
   box.innerHTML = h;
@@ -329,7 +339,7 @@ function renderActions() {
       : `<button class="act fold" data-a="F">Fold</button><button class="act call" data-a="A">Call<small>${spot.stack - 1}bb more</small></button>`;
     $("#keysHint").textContent = spot.role === "push" ? "Keys: F fold, A all-in" : "Keys: F fold, C call";
   } else if (spot.vs) {
-    const sp = VS[spot.vs], cost = sp.re ? +(sp.facing - sp.openTo).toFixed(2) : sp.hero === "BB" ? 1.5 : sp.hero === "SB" ? 2 : 2.5;
+    const sp = VS[spot.vs], cost = sp.re4 ? +(sp.facing - sp.heroTo).toFixed(2) : sp.re ? +(sp.facing - sp.openTo).toFixed(2) : sp.hero === "BB" ? 1.5 : sp.hero === "SB" ? 2 : 2.5;
     h = `<button class="act fold" data-a="F">Fold</button><button class="act call" data-a="C">Call<small>${cost}bb more</small></button><button class="act raise" data-a="3">${reName(spot.vs)}<small>to ${sp.threeTo}bb</small></button>`;
     $("#keysHint").textContent = `Keys: F fold, C call, R ${reName(spot.vs)}`;
   } else {
@@ -347,7 +357,13 @@ $("#actions").addEventListener("click", e => { const b = e.target.closest("[data
 // facing a 3-bet: the hand must be one the hero opened (weighted by how often), mostly near the edges
 function vsSpot(v) {
   const sp = VS[v.id];
-  if (sp.re && RFI_FREQ[sp.hero]) {
+  const base3 = sp.re4 && VS_FREQ[sp.hero + "_vs_" + sp.opener];   // hands the hero 3-bets against this opener
+  if (base3) {
+    const pool0 = ALL_KEYS.filter(k => base3[k][0] >= PRE_MIX), edge = pool0.filter(k => VS_EDGES[v.id].includes(k));
+    const pool = Math.random() < 0.6 && edge.length ? edge : pool0;
+    let tot = 0; const acc = pool.map(k => (tot += combosOf(k) * base3[k][0]));
+    const x = Math.random() * tot; v.key = pool[acc.findIndex(a => a >= x)] || pool[0];
+  } else if (sp.re && RFI_FREQ[sp.hero]) {
     const opened = ALL_KEYS.filter(k => RFI_FREQ[sp.hero][k][0] >= PRE_MIX), edge = opened.filter(k => VS_EDGES[v.id].includes(k));
     const pool = Math.random() < 0.6 && edge.length ? edge : opened;
     let tot = 0; const acc = pool.map(k => (tot += combosOf(k) * RFI_FREQ[sp.hero][k][0]));
@@ -357,8 +373,9 @@ function vsSpot(v) {
 }
 function makeSpot(mode) {
   if (mode === "post") return samplePost();
-  if (mode === "vs") return vsSpot(sampleVs(S.vsSpots.filter(id => !isRe(id)).length ? S.vsSpots.filter(id => !isRe(id)) : openIds()));
+  if (mode === "vs") return vsSpot(sampleVs(S.vsSpots.filter(id => openIds().includes(id)).length ? S.vsSpots.filter(id => openIds().includes(id)) : openIds()));
   if (mode === "vs3") return vsSpot(sampleVs(S.vs3Spots.length ? S.vs3Spots : reIds()));
+  if (mode === "vs4") return vsSpot(sampleVs(S.vs4Spots.length ? S.vs4Spots : re4Ids()));
   if (mode === "pf") { const p = samplePf(S.pfRoles, S.pfStacks); return { pf: true, role: p.role, stack: p.stack, pos: p.role === "push" ? "SB" : "BB", key: p.key }; }
   return sampleSpot(S.positions);
 }
@@ -389,7 +406,7 @@ function nextSpot() {
     S[b]++; if (S[b] > TIP_HANDS) S[a] = false;
     save();
   }
-  const fits = q => S.mode === "post" ? q.post && q.path !== undefined && POST[q.flop] && S.postKinds.includes(nodeKind(q.path)) && S.postSpots.includes(POST_LIST[q.flop].s) : q.post ? false : S.mode === "vs" ? q.vs && !isRe(q.vs) && S.vsSpots.includes(q.vs) : S.mode === "vs3" ? q.vs && isRe(q.vs) && S.vs3Spots.includes(q.vs) : S.mode === "pf" ? q.pf && S.pfRoles.includes(q.role) && S.pfStacks.includes(q.stack) : !q.vs && !q.pf && S.positions.includes(q.pos);
+  const fits = q => S.mode === "post" ? q.post && q.path !== undefined && POST[q.flop] && S.postKinds.includes(nodeKind(q.path)) && S.postSpots.includes(POST_LIST[q.flop].s) : q.post ? false : S.mode === "vs" ? q.vs && !isRe(q.vs) && !isRe4(q.vs) && S.vsSpots.includes(q.vs) : S.mode === "vs3" ? q.vs && isRe(q.vs) && S.vs3Spots.includes(q.vs) : S.mode === "vs4" ? q.vs && isRe4(q.vs) && S.vs4Spots.includes(q.vs) : S.mode === "pf" ? q.pf && S.pfRoles.includes(q.role) && S.pfStacks.includes(q.stack) : !q.vs && !q.pf && S.positions.includes(q.pos);
   const di = reviewQ.findIndex(q => q.due <= handNo && fits(q));
   if (di >= 0) { const q = reviewQ.splice(di, 1)[0]; const sp = Object.assign({}, q); sp.cards = cardsForKey(sp.key); showSpot(sp, "Second try at a past mistake"); return; }
   const sp = makeSpot(S.mode);
@@ -405,7 +422,7 @@ function showSpot(sp, tag) {
     ? (() => { const f = POST[spot.flop], t = narrate(f, spot.path, f.n[spot.path].p); return t ? t + " Your turn." : "You act first."; })()
     : spot.pf
     ? (spot.role === "push" ? `You have ${spot.stack}bb. Everyone folded to you.` : `The SB went all-in for ${spot.stack}bb.`)
-    : spot.vs ? (isRe(spot.vs) ? `You raised to ${VS[spot.vs].openTo}bb. ${VS[spot.vs].opener} 3-bet to ${VS[spot.vs].facing}bb. Your turn.` : `${VS[spot.vs].opener} raised to 2.5bb. Your turn.`) : SEATS.indexOf(spot.pos) === 0 ? "You’re first. What do you do?" : "Everyone folded to you.";
+    : spot.vs ? (isRe4(spot.vs) ? `${VS[spot.vs].opener} raised to ${VS[spot.vs].openTo}bb. You 3-bet to ${VS[spot.vs].heroTo}bb. ${VS[spot.vs].opener} 4-bet to ${VS[spot.vs].facing}bb. Your turn.` : isRe(spot.vs) ? `You raised to ${VS[spot.vs].openTo}bb. ${VS[spot.vs].opener} 3-bet to ${VS[spot.vs].facing}bb. Your turn.` : `${VS[spot.vs].opener} raised to 2.5bb. Your turn.`) : SEATS.indexOf(spot.pos) === 0 ? "You’re first. What do you do?" : "Everyone folded to you.";
   renderTip(); renderActions();
   $("#result").hidden = true; $("#actionsWrap").hidden = false;
 }
@@ -544,7 +561,7 @@ function pfGridHTML(role, st, mark) {
 function legendHTML(kind, role) {
   const either = `<span><i class="lg-m"></i>Two colors = either</span>`;
   return `<div class="legend">` + (kind === "vs"
-    ? `<span><i class="lg-r"></i>${role && isRe(role) ? "4-bet" : "3-bet"}</span><span><i class="lg-c"></i>Call</span><span><i class="lg-f"></i>Fold</span>${either}`
+    ? `<span><i class="lg-r"></i>${role ? reName(role) : "3-bet"}</span><span><i class="lg-c"></i>Call</span><span><i class="lg-f"></i>Fold</span>${either}`
     : kind === "pf" ? `<span><i class="lg-r"></i>${role === "push" ? "All-in" : "Call"}</span><span><i class="lg-f"></i>Fold</span>${either}`
     : `<span><i class="lg-r"></i>Raise</span>${role === "limp" ? `<span><i class="lg-c"></i>Limp</span>` : ""}<span><i class="lg-f"></i>Fold</span>${either}`) + `</div>`;
 }
@@ -977,7 +994,7 @@ function renderCharts() {
   $("#chartChips").innerHTML = list.map(p => `<button class="chip ${cur === p ? "on" : ""}" data-p="${p}" aria-pressed="${cur === p}">${vs ? spotLabel(p) : p}</button>`).join("");
   $("#chartGrid").innerHTML = vs ? gridHTML(VS[cur].hero, null, cur) : gridHTML(cur);
   $("#chartLegend").outerHTML = legendHTML(vs ? "vs" : "rfi", vs ? cur : limpsFrom(cur) ? "limp" : "").replace('<div class="legend">', '<div class="legend" id="chartLegend">');
-  if (vs) { const st = vsStats(cur); $("#chartInfo").textContent = isRe(cur) ? vsReason(cur) : VS_REASON[cur] ? `${VS_REASON[cur]} You 3-bet about ${Math.round(st.three)}% of hands and call about ${Math.round(st.call)}%.` : vsReason(cur); }
+  if (vs) { const st = vsStats(cur); $("#chartInfo").textContent = isRe(cur) || isRe4(cur) ? vsReason(cur) : VS_REASON[cur] ? `${VS_REASON[cur]} You 3-bet about ${Math.round(st.three)}% of hands and call about ${Math.round(st.call)}%.` : vsReason(cur); }
   else { $("#chartInfo").textContent = `${cur}: ${SEAT_TIP[cur]} You open about ${Math.round(rangeStats(cur).pct)}% of hands.`; }
 }
 $("#chartChips").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (!b) return;
