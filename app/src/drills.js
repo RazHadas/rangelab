@@ -6,13 +6,14 @@ var DRILLS = [
   { id: "rfi", group: "Preflop", name: "No raise yet", blurb: "Everyone folded to you: raise, limp or fold.", lesson: "raise-first" },
   { id: "vs", group: "Preflop", name: "Facing a raise", blurb: "Someone opened: 3-bet, call or fold.", lesson: "three-or-fold" },
   { id: "vs3", group: "Preflop", name: "Facing a 3-bet", blurb: "You opened and got re-raised: 4-bet, call or fold.", lesson: "facing-3bet" },
+  { id: "vs4", group: "Preflop", name: "Facing a 4-bet", blurb: "You 3-bet and the opener raised again: 5-bet, call or fold.", lesson: "facing-3bet" },
   { id: "pf", group: "Preflop", name: "Short stack", blurb: "15bb or less: all-in or fold, with exact answers.", lesson: "push-fold" },
   { id: "post", group: "After the flop", name: "After the flop", blurb: "Solver flop spots: check, bet, call or raise.", lesson: "cbet" },
   { id: "hand", group: "After the flop", name: "Full hand", blurb: "Play flop, turn and river against the solver.", lesson: "full-hand" },
 ];
 const trainView = () => document.querySelector('.view[data-view="train"]');
 function drillAvailable(id) {
-  return id === "post" ? HAS_POST : id === "hand" ? !!(window.FH && FH.index) : id === "vs3" ? reIds().length > 0 : true;
+  return id === "post" ? HAS_POST : id === "hand" ? !!(window.FH && FH.index) : id === "vs3" ? reIds().length > 0 : id === "vs4" ? re4Ids().length > 0 : true;
 }
 // hands played and right in a drill, from the saved stats
 function drillStats(id) {
@@ -20,6 +21,7 @@ function drillStats(id) {
   if (id === "rfi") return sum(POSITIONS.map(p => st.pos[p]));
   if (id === "vs") return sum(openIds().map(i => st.vs[i]));
   if (id === "vs3") return sum(reIds().map(i => st.vs[i]));
+  if (id === "vs4") return sum(re4Ids().map(i => st.vs[i]));
   if (id === "pf") return sum(PF_STACKS.map(x => st.pf[x]));
   if (id === "post") return sum(Object.values(st.post || {}));
   return st.hands || { n: 0, c: 0 };                     // full hands played (right = no mistakes)
