@@ -174,7 +174,7 @@ function equity(h1, h2, iters) {
 
 // ===== Odds questions =====
 const BET_SIZES = [[0.25,"a quarter of the pot"],[0.33,"a third of the pot"],[0.5,"half the pot"],[0.66,"two thirds of the pot"],[0.75,"three quarters of the pot"],[1,"the full pot"],[1.5,"an overbet, 150% of the pot"],[2,"an overbet, 200% of the pot"]];
-const OUTS = [[4,"a gutshot straight draw"],[8,"an open-ended straight draw"],[9,"a flush draw"],[12,"a flush draw plus an overcard"],[15,"a flush draw plus a gutshot"]];
+const OUTS = [[4,"a gutshot straight draw"],[8,"an open-ended straight draw"],[9,"a flush draw"],[12,"a flush draw plus an overcard"],[15,"a flush draw plus an open-ended straight draw"]];
 function makeOptions(correct) {
   const opts = new Set([correct]);
   const deltas = [-12, -8, -5, 5, 8, 12, -16, 16];
@@ -199,6 +199,29 @@ function oddsQuestion() {
   const exact = flop ? 1 - ((47 - o) * (46 - o)) / (47 * 46) : o / 46;
   const ans = Math.round(exact * 100);
   return { type: "outs", outs: o, label, flop, answer: ans, rule: o * (flop ? 4 : 2), options: makeOptions(ans) };
+}
+
+// Call or fold with a draw: compare the chance to hit (rule of 4 and 2) with the price (pot odds).
+// "allin": the opponent is all-in, so a flop call sees both the turn and the river.
+// Only questions where the quick rule and the exact math agree, and the answer isn't a coin flip.
+function decisionQuestion() {
+  for (let tries = 0; tries < 200; tries++) {
+    const [o, label] = OUTS[Math.floor(Math.random() * OUTS.length)];
+    const street = Math.random() < 0.6 ? "flop" : "turn";
+    const allin = street === "flop" && Math.random() < 0.4;
+    const [f] = BET_SIZES.filter(b => b[0] <= 1)[Math.floor(Math.random() * 6)];
+    const pot = [8, 10, 12, 16, 20, 24, 30][Math.floor(Math.random() * 7)];
+    const bet = Math.round(pot * f * 2) / 2;
+    if (bet <= 0) continue;
+    const need = bet / (pot + 2 * bet) * 100;
+    const unseen = street === "flop" ? 47 : 46;
+    const hit = (allin ? 1 - ((47 - o) * (46 - o)) / (47 * 46) : o / unseen) * 100;
+    const rule = o * (allin ? 4 : 2);
+    if (Math.abs(hit - need) < 4 || (rule >= need) !== (hit >= need)) continue;
+    return { type: "dec", outs: o, label, street, allin, pot, bet, need: Math.round(need), hit: Math.round(hit), rule,
+      answer: hit >= need ? "call" : "fold" };
+  }
+  return { type: "dec", outs: 9, label: "a flush draw", street: "flop", allin: true, pot: 10, bet: 5, need: 25, hit: 35, rule: 36, answer: "call" };
 }
 
 
