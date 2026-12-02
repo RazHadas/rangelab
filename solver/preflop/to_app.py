@@ -4,6 +4,7 @@ Extracts:
   rfi[pos]       first in (everyone before folded): {hand: [raise, limp, fold]} as percentages
                  (jam counts as raise; limp only exists where the solver limps, i.e. mostly the SB)
   vs3[OPENER_vs_3BETTOR]  the opener facing a 3-bet: {hand: [fourbet, call, fold]}
+  vs4[3BETTOR_vs_OPENER]  the 3-bettor facing the opener's 4-bet: {hand: [fivebet, call, fold]} (needs --walk-raises 3)
   vs[HERO_vs_OPENER]  facing a single open (everyone between folded): {hand: [threebet, call, fold]}
                  plus the 3-bet size, for every hero/opener pair the crawl reached
 Hands the actor never holds at that node (reach 0) are left out; the app treats them as fold.
@@ -34,7 +35,7 @@ def pct(x):
     return round(x * 100)
 
 
-rfi, vs, vs3 = {}, {}, {}
+rfi, vs, vs3, vs4 = {}, {}, {}, {}
 for d in crawls:
   for n in d["nodes"]:
       line = parse_line(n["line"])
@@ -81,6 +82,19 @@ for d in crawls:
                   "freq": {"fourbet": round(sum(a["freq"] for a in acts if a["kind"] in ("raise", "jam")) * 100, 1),
                            "call": round(sum(a["freq"] for a in acts if a["kind"] == "call") * 100, 1)},
               }
+      elif kinds.count("raise") == 3 and all(k in ("fold", "raise") for k in kinds):
+          # the 3-bettor facing the opener's 4-bet (crawl.py --walk-raises 3): 5-bet / call / fold
+          rs = [(s, t) for s, k, t in line if k == "raise"]
+          if rs[0][0] == rs[2][0] and rs[1][0] == actor:
+              five = [a for a in acts if a["kind"] in ("raise", "jam")]
+              vs4[f"{actor}_vs_{rs[0][0]}"] = {
+                  "hero": actor, "opener": rs[0][0], "openTo": rs[0][1], "threeTo": rs[1][1], "fourTo": rs[2][1],
+                  "fiveTo": five[0]["to"] if five else None,
+                  "hands": {h: [pct(share(f, ("raise", "jam"))), pct(share(f, ("call",))), pct(share(f, ("fold",)))]
+                            for h, f in n["strategy"].items()},
+                  "freq": {"fivebet": round(sum(a["freq"] for a in acts if a["kind"] in ("raise", "jam")) * 100, 1),
+                           "call": round(sum(a["freq"] for a in acts if a["kind"] == "call") * 100, 1)},
+              }
 
 d = crawls[0]
 # A seat that limps less than LIMP_MIN % of all hands is treated as raise-or-fold: those rare limps are
@@ -104,9 +118,9 @@ meta = {
                for c in crawls],
     "limp": any(c["config"]["limp"] for c in crawls),
 }
-out = {"meta": meta, "rfi": rfi, "vs": vs, "vs3": vs3}
+out = {"meta": meta, "rfi": rfi, "vs": vs, "vs3": vs3, "vs4": vs4}
 open(dst, "w", newline="\n").write("const PREFLOP = " + json.dumps(out, separators=(",", ":")) + ";\n")
-print(f"rfi: {sorted(rfi)} | vs3: {len(vs3)} | vs: {len(vs)} spots ({', '.join(sorted(vs))}) -> {dst} {os.path.getsize(dst) // 1024} KB")
+print(f"rfi: {sorted(rfi)} | vs3: {len(vs3)} | vs4: {len(vs4)} | vs: {len(vs)} spots ({', '.join(sorted(vs))}) -> {dst} {os.path.getsize(dst) // 1024} KB")
 for p in SEATS[:-1]:
     if p in rfi:
         print(f"  {p}: raise {rfi[p]['freq']['raise']}%, limp {rfi[p]['freq']['limp']}%")

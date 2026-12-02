@@ -42,7 +42,8 @@ Each section below says where the answers come from and what that means for you.
 - **Limps:** only the Small Blind limps in practice (35% of hands). Seats that limp under 2% of hands are shown as
   raise-or-fold: those rare limps are unconverged lines, and they are counted as raises.
 - **What you get:** every hand's exact split (raise / limp / fold first in; 3-bet / call / fold facing an open;
-  4-bet / call / fold when your open is 3-bet), for every opener and every seat behind it. In *Facing a 3-bet* the
+  4-bet / call / fold when your open is 3-bet; 5-bet / call / fold when your 3-bet is 4-bet), for every opener and every
+  seat behind it. In *Facing a 3-bet* the
   hands dealt are the ones you would have opened, weighted by how often. The Small Blind limps where the solver limps (#9).
 - **Grading:** a play the solver uses **15% or more** of the time is correct; the result shows the full split.
 - **No-rake option:** Options in the preflop drills switches to a second solve of the same game without rake (gap
