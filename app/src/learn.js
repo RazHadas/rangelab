@@ -159,6 +159,35 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
       ${vsEx("BB_vs_BTN", "A2o", "A weak ace, but against a wide Button range it has more than the 27% equity it needs. Call.")}
       ${vsEx("BB_vs_BTN", "J4s", "Even with a good price, J4s is one of the hands that wins too little. The solver mostly folds it.")}
       ${practice("Practice: pot odds quiz", { tab: "math", mathMode: "odds" })}` },
+  { id: "quick-math", title: "Quick math: call or fold with a draw", blurb: "Count your outs, use the rule of 4 and 2, and compare with the price.",
+    body: () => `<p>You have a draw and your opponent bets. Two quick numbers decide it: how often you <b>hit</b>, and how often you <b>need</b> to win.
+      If you hit more often than you need, call. If not, fold.</p>
+      <h3>1. Count your outs</h3>
+      <p>${T("outs", "Outs")} are the cards left in the deck that make your hand.</p>
+      <ul>
+        <li>Gutshot straight draw: <b>4</b> outs</li>
+        <li>Open-ended straight draw: <b>8</b> outs</li>
+        <li>Flush draw: <b>9</b> outs</li>
+        <li>Flush draw plus an overcard: about <b>12</b> outs</li>
+        <li>Flush draw plus an open-ended straight draw: <b>15</b> outs</li>
+      </ul>
+      <h3>2. Turn outs into a chance to hit</h3>
+      <p>The ${T("rule of 4 and 2")}: with one card to come, multiply your outs by <b>2</b>. With two cards to come, multiply by <b>4</b>.
+      A flush draw is about 9 × 2 = 18% for one card and 9 × 4 = 36% for two.</p>
+      <p>The catch: times 4 only counts if you surely see <i>both</i> cards. That's true when your opponent is all-in. When they bet on the flop
+      and can bet again on the turn, you are only paying for the next card, so use times 2.</p>
+      <h3>3. Work out the price</h3>
+      <p>Same as in the pot odds lesson: <b>your call ÷ the pot after you call</b>. A half-pot bet needs 25%, a full-pot bet needs 33%.</p>
+      <h3>Examples</h3>
+      <ul>
+        <li><b>Flop, flush draw, half-pot bet.</b> Pot 10, bet 5: you need 5 ÷ 20 = 25%. One card is 9 × 2 = 18%. On the numbers alone, fold.</li>
+        <li><b>Same, but the bet is all-in.</b> Now you see both cards: 9 × 4 = 36% beats 25%. Call.</li>
+        <li><b>Turn, flush draw, small bet.</b> Pot 20, bet 5: you need 5 ÷ 30 = 17%. You hit 9 × 2 = 18% (exactly 20%). Call.</li>
+        <li><b>Gutshot against a half-pot bet.</b> 4 × 2 = 8% against 25%. Fold.</li>
+      </ul>
+      <p>Real play adds one more thing: when you hit, you often win more bets later (${T("implied odds")}). That's why the solver keeps calling some
+      draws that are a little short on the numbers. Start with the quick math; it tells you how far off you are.</p>
+      ${practice("Practice: call or fold", { tab: "math", mathMode: "dec" })}` },
   { id: "facing-3bet", title: "When your open gets 3-bet", blurb: "4-bet, call or fold after you open and someone re-raises.",
     body: () => {
       const a = vs3F("UTG_vs_BTN"), b = vs3F("BTN_vs_BB");

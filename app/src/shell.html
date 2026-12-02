@@ -447,7 +447,7 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
   <section class="view page" data-view="math" hidden>
     <h2 id="mathTitle">Who wins?</h2>
     <p class="sub" id="mathSub">Both players go all-in now. Guess how often your hand wins.</p>
-    <div class="seg" id="mathSeg" role="group" aria-label="Math drill" style="margin-bottom:12px"><button data-m="eq">Who wins</button><button data-m="odds">Pot odds</button></div>
+    <div class="seg" id="mathSeg" role="group" aria-label="Math drill" style="margin-bottom:12px;--n:3"><button data-m="eq">Who wins</button><button data-m="odds">Pot odds</button><button data-m="dec">Call or fold</button></div>
     <div id="mathEq">
     <div class="matchup">
       <div class="side">You<div class="hand" id="eqHero"></div></div>
@@ -474,6 +474,15 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
       <div class="vrow"><span class="vicon" id="oIcon"></span><div><b id="oTitle"></b><small id="oSub"></small></div></div>
       <p class="reason" id="oWhy"></p>
       <button class="next" id="oNext">Next question</button>
+    </div>
+    </div>
+    <div id="mathDec" hidden>
+    <div class="box"><div class="qbig" id="dQ"></div></div>
+    <div class="opts" id="dOpts"><button class="opt" data-v="call">Call</button><button class="opt" data-v="fold">Fold</button></div>
+    <div class="result" id="dResult" hidden>
+      <div class="vrow"><span class="vicon" id="dIcon"></span><div><b id="dTitle"></b><small id="dSub"></small></div></div>
+      <p class="reason" id="dWhy"></p>
+      <button class="next" id="dNext">Next question</button>
     </div>
     </div>
   </section>
