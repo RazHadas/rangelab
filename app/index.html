@@ -239,6 +239,15 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .ci.sp{color:var(--s-sp)}.ci.he{color:var(--s-he)}.ci.di{color:var(--s-di)}.ci.cl{color:var(--s-cl)}
 .srow em.g-good{color:var(--good);font-weight:700}.srow em.g-close{color:var(--close);font-weight:700}.srow em.g-bad{color:var(--bad);font-weight:700}
 .story{font-weight:500;font-size:15px;color:var(--muted);margin-top:4px}.story p{margin:4px 0}
+/* full hand: the grade of your last play while the hand goes on, and the review at the end */
+.hmark{display:block;font-size:15px;font-weight:600;margin-bottom:4px}
+.hmark.g-good{color:var(--good)}.hmark.g-close{color:var(--close)}.hmark.g-bad{color:var(--bad)}
+.drev{border-top:1px solid var(--line);padding:10px 0 6px}.drev:first-child{border-top:0;padding-top:2px}
+.drev-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.drev-h b{font-size:16px}.drev-h em{font-style:normal;font-weight:700;white-space:nowrap}
+.drev-h em.g-good{color:var(--good)}.drev-h em.g-close{color:var(--close)}.drev-h em.g-bad{color:var(--bad)}
+.drev p{margin:4px 0 8px;font-size:15px;font-weight:500;line-height:1.45}
+.drev .srow{font-size:14px}
 .postgrid .cell{color:var(--on-color);text-shadow:0 0 2px rgba(0,0,0,.55)}
 .postgrid .cell.out{text-shadow:none;color:var(--fold-cell-ink)}
 .act:active{transform:translateY(1px)}
@@ -1313,7 +1322,13 @@ function renderDailyCard() {
   c.className = "daily" + (done ? " done" : "");
   c.innerHTML = `<span class="dicon">${done ? "✓" : "★"}</span><span><b>Today’s hand</b><small>${S.daily.streak ? `Streak: ${S.daily.streak} day${S.daily.streak > 1 ? "s" : ""}` : "One hand a day builds a streak"}</small></span><span class="go">${done ? "Done" : "Play"}</span>`;
 }
-$("#dailyCard").onclick = () => { if (location.hash !== "#train" && location.hash !== "") location.hash = "#train"; leavePicker(); showSpot(dailySpot(), "Today’s hand"); };
+// Today's hand: a full hand from before the flop to the river, the same cards for everyone that day
+// (one decision from the preflop charts when the full-hand data isn't available)
+$("#dailyCard").onclick = () => {
+  if (location.hash !== "#train" && location.hash !== "") location.hash = "#train";
+  leavePicker(); $("#suggest").hidden = true;
+  if (window.FH && FH.index) handNew({ daily: true }); else showSpot(dailySpot(), "Today’s hand");
+};
 function nextSpot() {
   if (!S.drill) return;                                  // the picker is showing: nothing to deal yet
   handNo++;
@@ -1413,11 +1428,6 @@ function answer(choice) {
     const q = { pos: spot.pos, vs, pf: spot.pf, role: spot.role, stack: spot.stack, key: spot.key, due: handNo + 4 };
     reviewQ.push(q);
   }
-  if (spot.daily && S.daily.last !== dayStr()) {
-    const y = new Date(); y.setDate(y.getDate() - 1);
-    S.daily.streak = S.daily.last === dayStr(y) ? S.daily.streak + 1 : 1;
-    S.daily.best = Math.max(S.daily.best, S.daily.streak); S.daily.last = dayStr();
-  }
   save();
   const chosenId = choice === "R" && vs ? "3" : choice, mine = rows.find(r => r[0] === chosenId), top = rows.reduce((a, r) => (r[3] > a[3] ? r : a), rows[0]);
   if (spot.pf) {
@@ -1444,9 +1454,30 @@ function answer(choice) {
   const showNow = !!spot.daily;
   $("#fbChart").hidden = !showNow; $("#chartToggle").textContent = showNow ? "Hide the chart" : "Show the chart for this spot";
   $("#actionsWrap").hidden = true; $("#tip").hidden = true; $("#result").hidden = false;
+  if (spot.daily) markDailyDone();
   renderTop();
   $("#nextBtn").focus({ preventScroll: true });
   showResult();
+}
+// Today's hand: count the streak once a day, say so, and offer the way back (never straight into a drill)
+function markDailyDone() {
+  const first = S.daily.last !== dayStr();
+  if (first) {
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    S.daily.streak = S.daily.last === dayStr(y) ? S.daily.streak + 1 : 1;
+    S.daily.best = Math.max(S.daily.best, S.daily.streak); S.daily.last = dayStr(); save();
+  }
+  const n = S.daily.streak, box = $("#suggest");
+  box.innerHTML = `<b>${first ? "Today’s hand: done ✓" : "You already played today’s hand"}</b>Streak: ${n} day${n === 1 ? "" : "s"} (best ${S.daily.best}). A new hand comes tomorrow.`;
+  box.hidden = false;
+  const d = (window.DRILLS || []).find(x => x.id === S.drill);
+  $("#nextBtn").textContent = d ? `Back to ${d.name}` : "Back to the drills";
+  renderDailyCard();
+}
+function leaveDaily() {
+  $("#suggest").hidden = true;
+  if (S.drill) nextSpot(); else showPicker();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 // Bring the result into view above the tab bar: all of it when it fits, else its top
 function showResult() {
@@ -1457,7 +1488,11 @@ $("#chartToggle").onclick = () => {
   const h = !$("#fbChart").hidden; $("#fbChart").hidden = h;
   $("#chartToggle").textContent = h ? "Show the chart for this spot" : "Hide the chart";
 };
-$("#nextBtn").onclick = () => { if (spot && spot.hand && hand && !hand.finished) { handContinue(); return; } nextSpot(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+$("#nextBtn").onclick = () => {
+  if (spot && spot.hand && hand && !hand.finished) return;   // a full hand moves on by itself
+  if (spot && spot.daily) { leaveDaily(); return; }
+  nextSpot(); window.scrollTo({ top: 0, behavior: "smooth" });
+};
 
 function gridHTML(pos, mark, vs) {
   let h = '<div class="grid" role="img" aria-label="Chart of all starting hands">';
@@ -1671,15 +1706,16 @@ function showPostLoading() {
 // its current iteration, not the averaged strategy we show, so they are noisy for plays it does use. So:
 // a play used IN_MIX % or more is part of the solver's mix (correct; 40%+ or its top play, otherwise okay
 // without EVs); a play it rarely uses is graded by how many bb it gives up, which is where EVs are informative.
+// A rare play is never called "correct", even when it costs almost nothing: at best it is "okay".
 const EV_OK = 0.05, EV_CLOSE = 0.25, IN_MIX = 15;   // bb; 0.25bb is about 5% of a 5.5bb pot
 const evOf = ev => ev && ev.every(x => x !== null) ? ev : null;
 function postGrade(freqs, i, ev) {
   const f = freqs[i], top = Math.max(...freqs);
   ev = evOf(ev);
   if (ev) {
-    if (f >= IN_MIX) return "good";
+    if (f >= IN_MIX || f === top) return "good";
     const loss = Math.max(...ev) - ev[i];
-    return loss <= EV_OK ? "good" : loss <= EV_CLOSE ? "close" : "bad";
+    return loss <= EV_CLOSE ? "close" : "bad";
   }
   return f >= 40 || f === top ? "good" : f >= IN_MIX ? "close" : "bad";
 }
@@ -1813,7 +1849,7 @@ function postAnswer(i) {
   $("#strat").innerHTML = postRows(f, node, path, fr, i, hasEv ? ev : null);
   const exploit = f.exploit ? `, ${(+f.exploit).toFixed(2)}% from perfect` : "";
   const note = hasEv
-    ? `Grading (TexasSolver${exploit}): a play perfect play uses ${IN_MIX}% of the time or more is correct; a rarer play is correct if it costs ${EV_OK}bb or less, okay up to ${EV_CLOSE}bb, otherwise a mistake.`
+    ? `Grading (TexasSolver${exploit}): a play perfect play uses ${IN_MIX}% of the time or more is correct; a rarer play is okay if it costs ${EV_CLOSE}bb or less, otherwise a mistake.`
     : `Grading (TexasSolver${exploit}): 40% or more, or the top play, is correct; ${IN_MIX}–40% is okay.`;
   $("#evline").hidden = false;
   $("#evline").innerHTML = moreHTML(`${rangeLine}<br>${note}`);
@@ -2110,16 +2146,28 @@ if (!S.welcomed) $("#welcome").showModal();
 // Offline + "Add to Home Screen" when served over http(s) (#11). Opening the file directly still works, just without this.
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 
-// ===== Full hand (#12): play a whole hand from the flop to the river against the solver =====
-// Flop and turn strategies are precomputed (solver/fullhand/pack.py -> fh/<SPOT>/<board>.json.gz, listed in
-// fh/index.json); the river is solved live in a Web Worker (river/worker.js) from the ranges the flop and turn
-// play left. The opponent plays by sampling the solver's strategy for its cards; you are graded at every decision.
+// ===== Full hand (#12): play a whole hand, from before the flop to the river, against perfect play =====
+// Before the flop you get any two cards; the decisions there use the preflop solve (RFI_FREQ, VS_FREQ) and the
+// opponent answers by sampling the same charts. A line that reaches a solved flop goes on: flop and turn
+// strategies are precomputed (solver/fullhand/pack.py -> fh/<SPOT>/<board>.json.gz, listed in fh/index.json);
+// the river is solved live in a Web Worker (river/worker.js) from the ranges the flop and turn play left.
+// The hand moves on by itself after each of your decisions; every decision is graded and explained at the end.
 // var, not const/let: ui.js runs first and may ask for a hand before this part of the script has run
 var FH = { index: null, cache: new Map(), worker: null, wid: 0, failed: "" };
 var hand = null;
 const cardStr = c => RANKS[c >> 2] + "shdc"[c & 3];
 const handKey = c => { const [a, b] = comboCards(c); return a < b ? a + "," + b : b + "," + a; };
 const RIVER_SIZES = [0.66], RIVER_ITERS = 150;
+const STREET_NAME = { pre: "Preflop", flop: "Flop", turn: "Turn", river: "River" };
+
+// random numbers for dealing and for the opponent's choices; today's hand uses a fixed seed, so everyone
+// who makes the same plays gets the same hand
+let handRng = Math.random;
+const hr = () => handRng();
+function seededRng(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
 
 function fhInit() {
   fetch("fh/index.json").then(r => (r.ok ? r.json() : null)).then(ix => {
@@ -2129,7 +2177,7 @@ function fhInit() {
     S.handSpots = (S.handSpots || []).filter(s => spots.includes(s));
     if (!S.handSpots.length) S.handSpots = spots.slice();
     if (document.querySelector('.view[data-view="train"]').classList.contains("picking")) renderPicker();
-    if (S.mode === "hand") { renderTop(); nextSpot(); }
+    if (S.mode === "hand" && !(spot && spot.daily)) { renderTop(); nextSpot(); }
   }).catch(() => {
     FH.failed = "Full hands aren’t available right now.";
     if (S.mode === "hand") { S.mode = HAS_POST ? "post" : "rfi"; S.drill = ""; save(); showPicker(); }
@@ -2163,42 +2211,195 @@ async function fhLoad(s, b) {
   return f;
 }
 
-// ---- starting a hand ----
+// ---- before the flop ----
+// Each line: who opens, the preflop chart ids along the way, and the solved flop spot each ending leads to.
+const PRE_LINES = {
+  BTN: { opener: "BTN", open: "BB_vs_BTN", re: "BTN_vs_BB_3B", re4: "BB_vs_BTN_4B", flat: "BTN_BB", three: "BTN_BB_3B" },
+  CO:  { opener: "CO",  open: "BB_vs_CO",  re: "CO_vs_BB_3B",  re4: "BB_vs_CO_4B",  flat: "CO_BB",  three: "" },
+  SB:  { opener: "SB",  open: "BB_vs_SB",  re: "SB_vs_BB_3B",  re4: "BB_vs_SB_4B",  flat: "SB_BB",  three: "" },
+};
+const lineOfSpot = s => Object.keys(PRE_LINES).find(k => PRE_LINES[k].flat === s || PRE_LINES[k].three === s);
+const hasFlops = s => !!s && FH.index.some(x => x.s === s);
+const openTo = pos => (PRE_SOLVED && PRE_DATA.rfi[pos] && PRE_DATA.rfi[pos].open) || (pos === "SB" ? 3 : 2.5);
+// how often perfect play takes each action with a hand: [raise, limp, fold] when opening, [raise, call, fold] otherwise
+const openFreq = (pos, k) => RFI_FREQ[pos] ? RFI_FREQ[pos][k] : ({ R: [100, 0, 0], M: [50, 0, 50], F: [0, 0, 100] })[actionOf(pos, k)];
+function vsFreq(id, k) {
+  if (!VS[id]) return null;
+  if (VS_FREQ[id] && VS_FREQ[id][k]) return VS_FREQ[id][k];
+  const a = vsAction(id, k);
+  return ["3", "C", "F"].map(x => a.includes(x) ? Math.round(100 / a.length) : 0);
+}
+// the opponent's answer: pick an action in proportion to how much of its range takes it
+function rangeAction(weight, freq) {
+  const s = [0, 0, 0];
+  for (const k of ALL_KEYS) { const w = combosOf(k) * weight(k); if (!w) continue; const f = freq(k); if (f) f.forEach((x, i) => s[i] += w * x); }
+  const tot = s[0] + s[1] + s[2];
+  if (!tot) return 2;
+  let x = hr() * tot, i = 0;
+  while (i < 2 && (x -= s[i]) > 0) i++;
+  return i;
+}
+
 function handLoading(text) {
   $("#table").innerHTML = `<div class="oval"></div>`;
   $("#situation").textContent = text;
   $("#actionsWrap").hidden = true; $("#result").hidden = true; $("#tip").hidden = true; $("#reviewTag").hidden = true;
 }
-async function handNew() {
-  spot = { hand: true }; answered = false; hand = null;
-  if (!FH || !FH.index) { handLoading((FH && FH.failed) || "Loading full hands…"); return; }
-  const pool = FH.index.filter(x => S.handSpots.includes(x.s));
-  handLoading("Shuffling…");
+function handNew(opts = {}) {
+  const daily = !!opts.daily;
+  spot = { hand: true, daily }; answered = false; hand = null;
+  if (!FH || !FH.index) { handLoading((FH && FH.failed) || "Loading full hands…"); renderTop(); return; }
+  handRng = daily ? seededRng(+dayStr().replace(/-/g, "") * 31 + 7) : Math.random;
+  const spots = daily ? [...new Set(FH.index.map(x => x.s))] : S.handSpots;
+  const lines = [...new Set(spots.map(lineOfSpot).filter(Boolean))].filter(k => hasFlops(PRE_LINES[k].flat) || hasFlops(PRE_LINES[k].three));
+  const lk = lines.length ? lines[Math.floor(hr() * lines.length)] : "BTN", L = PRE_LINES[lk];
+  const heroSeat = hr() < 0.5 ? L.opener : "BB", vilSeat = heroSeat === "BB" ? L.opener : "BB";
+  const hc = []; while (hc.length < 2) { const c = Math.floor(hr() * 52); if (!hc.includes(c)) hc.push(c); }
+  hand = { pre: true, daily, L, heroSeat, vilSeat, hc, key: comboKey(cardStr(hc[0]) + cardStr(hc[1])), used: new Set(hc),
+    pc: { SB: 0.5, BB: 1 }, acted: {}, preLog: [], story: [], decisions: [], over: false, finished: false, mark: "" };
+  spot = { hand: true, daily, key: hand.key, pos: heroSeat };
+  const hi = SEATS.indexOf(heroSeat), oi = SEATS.indexOf(L.opener);
+  SEATS.forEach((s, i) => { if (i < oi) hand.acted[s] = "Folded"; });
+  if (heroSeat === L.opener) {
+    hand.stage = "open";
+    hand.preLog.push(hi === 0 ? `You are first to act, in the ${seatWord(heroSeat)}.` : `Everyone folded to you in the ${seatWord(heroSeat)}.`);
+  } else {
+    hand.pc[L.opener] = openTo(L.opener); hand.acted[L.opener] = "Raised";
+    SEATS.forEach((s, i) => { if (i > oi && s !== "BB") hand.acted[s] = "Folded"; });
+    hand.stage = "vsOpen";
+    hand.preLog.push(`You are in the Big Blind. The ${seatWord(L.opener)} raised to ${openTo(L.opener)}bb${L.opener === "SB" ? "" : " and everyone else folded"}.`);
+  }
+  renderTop();
+  preShow();
+}
+// the choices at the current preflop stage: [{ id, name, sub, color, f }] with f = how often perfect play does it
+function preOptions() {
+  const h = hand, L = h.L, k = h.key, opn = openTo(L.opener);
+  if (h.stage === "open") {
+    const f = openFreq(h.heroSeat, k);
+    return [{ id: "F", name: "Fold", color: "--fold", f: f[2] }]
+      .concat(limpsFrom(h.heroSeat) ? [{ id: "L", name: "Limp", sub: "1bb", color: "--call", f: f[1] }] : [])
+      .concat([{ id: "R", name: "Raise", sub: `to ${opn}bb`, color: "--raise", f: f[0] }]);
+  }
+  const id = h.stage === "vsOpen" ? L.open : h.stage === "vs3" ? L.re : L.re4, f = vsFreq(id, k), sp = VS[id];
+  const mine = h.pc[h.heroSeat], facing = h.stage === "vsOpen" ? opn : sp.facing;
+  const up = h.stage === "vsOpen" ? "3-bet" : h.stage === "vs3" ? "4-bet" : "5-bet";
+  const raiseTo = h.stage === "vsOpen" ? sp.threeTo : sp.threeTo;
+  return [{ id: "F", name: "Fold", color: "--fold", f: f[2] },
+    { id: "C", name: "Call", sub: `${+(facing - mine).toFixed(2)}bb more`, color: "--call", f: f[1] },
+    { id: "3", name: raiseTo >= 99 ? "All-in" : up, sub: `to ${raiseTo}bb`, color: "--raise", f: f[0] }];
+}
+function preShow() {
+  const h = hand, opts = preOptions();
+  h.opts = opts; h.ord = opts.map((_, i) => i); h.node = null; answered = false;
+  $("#table").innerHTML = handPreTableHTML();
+  $("#tip").innerHTML = handStoryHTML(); $("#tip").hidden = false; $("#reviewTag").hidden = true;
+  setSituation("Before the flop. Your turn.");
+  $("#actions").className = "actions" + (opts.length === 3 ? " three" : "");
+  $("#actions").innerHTML = opts.map((o, i) => {
+    const cls = o.color === "--fold" ? "fold" : o.color === "--call" ? "call" : "raise";
+    return `<button class="act ${cls}" data-a="${i}">${o.name}${o.sub ? `<small>${o.sub}</small>` : ""}</button>`;
+  }).join("");
+  $("#keysHint").textContent = "Keys: " + opts.map((o, i) => `${i + 1} ${o.name.toLowerCase()}`).join(", ");
+  $("#result").hidden = true; $("#actionsWrap").hidden = false;
+}
+function preWhy(o, opts) {
+  const h = hand, top = opts.reduce((a, b) => (b.f > a.f ? b : a)), mix = opts.filter(x => x.f >= PRE_MIX);
+  const k = h.key, where = `the ${seatWord(h.heroSeat)}`;
+  if (h.stage === "open") {
+    const st = rangeStats(h.heroSeat), pct = Math.round(st.pct);
+    if (mix.length > 1) return `${k} is on the edge from ${where}: perfect play mixes ${mix.map(x => `${x.name.toLowerCase()} ${x.f}%`).join(" and ")}. From there it raises about ${pct}% of hands.`;
+    return top.id === "R" ? `From ${where} perfect play raises about ${pct}% of hands, and ${k} is one of them.`
+      : top.id === "L" ? `${k} is a limp from ${where}: it wants a cheap flop against the Big Blind.`
+      : `From ${where} perfect play raises only about ${pct}% of hands, and ${k} isn’t strong enough to be one of them.`;
+  }
+  const what = h.stage === "vsOpen" ? `against the ${seatWord(h.L.opener)}’s raise` : h.stage === "vs3" ? "against the 3-bet" : "against the 4-bet";
+  if (mix.length > 1) return `${k} is on the edge ${what}: perfect play mixes ${mix.map(x => `${x.name.toLowerCase()} ${x.f}%`).join(" and ")}.`;
+  return top.id === "F" ? `${k} is too weak to continue ${what}.`
+    : top.id === "C" ? `${k} is good enough to continue ${what}, but not to raise again: perfect play calls.`
+    : `${k} is strong enough to raise again ${what}: perfect play ${top.name.toLowerCase()}s.`;
+}
+function preAnswer(i) {
+  const h = hand, opts = h.opts, o = opts[i], f = opts.map(x => x.f), top = opts.reduce((a, b) => (b.f > a.f ? b : a));
+  const grade = o.f >= PRE_MIX || o.f === top.f ? "good" : "bad";
+  record({ street: "pre", play: o.name, grade, rows: opts.map(x => [x.name, x.f, x.color]), chosen: i, top: `${top.name} (${top.f}%)`,
+    why: preWhy(o, opts), loss: null });
+  const L = h.L, hero = h.heroSeat, vil = h.vilSeat;
+  const fold = () => { h.acted[hero] = "Folded"; h.preLog.push("You folded."); preEnd("fold"); };
+  if (o.id === "F") return fold();
+  if (h.stage === "open") {
+    if (o.id === "L") { h.pc[hero] = 1; h.acted[hero] = "Limped"; h.preLog.push("You limped."); return preEnd("nodata", "Limped pots aren’t in the hand data yet."); }
+    h.pc[hero] = openTo(hero); h.acted[hero] = "Raised"; h.preLog.push(`You raised to ${openTo(hero)}bb.`);
+    SEATS.forEach(s => { if (!h.acted[s] && s !== hero && s !== "BB") h.acted[s] = "Folded"; });
+    const a = rangeAction(() => 1, k => vsFreq(L.open, k));
+    if (a === 2) { h.acted.BB = "Folded"; h.preLog.push("The Big Blind folded."); return preEnd("won"); }
+    if (a === 1) { h.pc.BB = openTo(hero); h.acted.BB = "Called"; h.preLog.push("The Big Blind called."); return goFlop(L.flat); }
+    if (!VS[L.re]) { h.pc.BB = VS[L.open].threeTo; h.acted.BB = "3-bet"; h.preLog.push(`The Big Blind 3-bet to ${VS[L.open].threeTo}bb.`); return preEnd("nodata", "There is no chart for facing this 3-bet yet."); }
+    h.pc.BB = VS[L.re].facing; h.acted.BB = "3-bet"; h.preLog.push(`The Big Blind 3-bet to ${VS[L.re].facing}bb.`);
+    h.stage = "vs3"; return preShow();
+  }
+  if (h.stage === "vsOpen") {
+    if (o.id === "C") { h.pc.BB = openTo(vil); h.acted.BB = "Called"; h.preLog.push("You called."); return goFlop(L.flat); }
+    const to = VS[L.open].threeTo; h.pc.BB = to; h.acted.BB = "3-bet"; h.preLog.push(`You 3-bet to ${to}bb.`);
+    if (!VS[L.re]) return preEnd("nodata", "There is no chart for the opener facing a 3-bet here yet.");
+    const a = rangeAction(k => openFreq(vil, k)[0] / 100, k => vsFreq(L.re, k));
+    if (a === 2) { h.acted[vil] = "Folded"; h.preLog.push(`The ${seatWord(vil)} folded.`); return preEnd("won"); }
+    if (a === 1) {
+      h.pc[vil] = to; h.acted[vil] = "Called"; h.preLog.push(`The ${seatWord(vil)} called.`);
+      return hasFlops(L.three) ? goFlop(L.three) : preEnd("nodata", `3-bet pots against the ${seatWord(vil)} aren’t in the hand data yet.`);
+    }
+    const four = VS[L.re].threeTo; h.pc[vil] = four; h.acted[vil] = "4-bet"; h.preLog.push(`The ${seatWord(vil)} 4-bet to ${four}bb.`);
+    if (!VS[L.re4]) return preEnd("nodata", "4-bet pots aren’t in the hand data yet.");
+    h.stage = "vs4"; return preShow();
+  }
+  if (h.stage === "vs3") {
+    if (o.id === "C") {
+      h.pc[hero] = VS[L.re].facing; h.acted[hero] = "Called"; h.preLog.push("You called.");
+      return hasFlops(L.three) ? goFlop(L.three) : preEnd("nodata", `3-bet pots from the ${seatWord(hero)} aren’t in the hand data yet.`);
+    }
+    h.pc[hero] = VS[L.re].threeTo; h.acted[hero] = "4-bet"; h.preLog.push(`You 4-bet to ${VS[L.re].threeTo}bb.`);
+    return preEnd("nodata", "4-bet pots aren’t in the hand data yet.");
+  }
+  // facing a 4-bet
+  h.preLog.push(o.id === "C" ? "You called." : `You went to ${VS[L.re4].threeTo}bb.`);
+  h.acted[hero] = o.id === "C" ? "Called" : "5-bet";
+  return preEnd("nodata", "4-bet pots aren’t in the hand data yet.");
+}
+function preEnd(how, note) {
+  const h = hand; h.preResult = how; h.preNote = note || ""; h.over = true;
+  handEnd();
+}
+// a line reached a solved flop: pick a board that fits the cards, deal the opponent a hand from its range there
+async function goFlop(s) {
+  const h = hand, me = h;
+  handLoading("Dealing the flop…");
+  $("#table").innerHTML = handPreTableHTML();
+  const boards = FH.index.filter(x => x.s === s && !boardCards(x.b).some(c => h.used.has(c)));
   let f = null;
-  for (let tries = 0; tries < 3 && !f; tries++) {
-    const pick = pool[Math.floor(Math.random() * pool.length)];
+  for (let tries = 0; tries < 3 && !f && boards.length; tries++) {
+    const pick = boards[Math.floor(hr() * boards.length)];
     try { f = await fhLoad(pick.s, pick.b); } catch (e) { f = null; }
   }
-  if (S.mode !== "hand") return;
-  if (!f) { handLoading("Couldn’t load the hand data. Check your connection and try again."); return; }
+  if (hand !== me || !spot || !spot.hand) return;      // you moved on while it loaded
+  if (!f) { h.broken = true; return preEnd("nodata", "Couldn’t load the flop data. Check your connection and try again."); }
   const rangeOf = p => { const nd = Object.values(f.n).find(n => n.p === p); return nd ? Object.keys(nd.s) : []; };
   const W = [0, 1].map(p => Object.fromEntries(rangeOf(p).map(c => [c, f.R && f.R[p][comboKey(c)] !== undefined ? f.R[p][comboKey(c)] : 1])));
-  const board = boardCards(f.b), used = new Set(board);
-  const pickCombo = w => {
-    let tot = 0; const list = [];
-    for (const c in w) { if (w[c] <= 0 || comboCards(c).some(x => used.has(x))) continue; tot += w[c]; list.push([c, tot]); }
-    const x = Math.random() * tot; return (list.find(l => l[1] >= x) || list[0])[0];
-  };
-  const hero = Math.random() < 0.5 ? 0 : 1, combos = [];
-  combos[hero] = pickCombo(W[hero]); comboCards(combos[hero]).forEach(c => used.add(c));
-  combos[1 - hero] = pickCombo(W[1 - hero]); comboCards(combos[1 - hero]).forEach(c => used.add(c));
-  hand = { f, hero, combos, W, board, used, street: "flop", path: "", tok: "", line: null, turnCard: null,
-    streetPot: f.pot, streetStack: f.stack, story: [], decisions: [], over: false, finished: false, riv: null, solving: false };
-  spot = { hand: true, key: comboKey(combos[hero]), pos: seatOf(f, hero) };
+  const m = spotMeta(f), hero = m.ip === h.heroSeat ? 0 : 1, board = boardCards(f.b);
+  board.forEach(c => h.used.add(c));
+  const mine = [cardStr(h.hc[0]) + cardStr(h.hc[1]), cardStr(h.hc[1]) + cardStr(h.hc[0])].find(c => W[hero][c] > 0);
+  if (!mine) return preEnd("nodata", `Perfect play never gets to this flop with ${h.key} this way, so there is no flop data for it.`);
+  let tot = 0; const list = [];
+  for (const c in W[1 - hero]) { if (W[1 - hero][c] <= 0 || comboCards(c).some(x => h.used.has(x))) continue; tot += W[1 - hero][c]; list.push([c, tot]); }
+  if (!list.length) return preEnd("nodata", "This flop has no hands left for the opponent.");
+  const x = hr() * tot, vil = (list.find(l => l[1] >= x) || list[0])[0];
+  comboCards(vil).forEach(c => h.used.add(c));
+  const combos = []; combos[hero] = mine; combos[1 - hero] = vil;
+  Object.assign(h, { pre: false, f, hero, combos, W, board, street: "flop", path: "", tok: "", line: null, turnCard: null,
+    streetPot: f.pot, streetStack: f.stack, riv: null, solving: false });
   handAdvance();
 }
 
-// ---- walking the tree ----
+// ---- walking the tree after the flop ----
 const handCtx = () => ({ pot: hand.streetPot, stack: hand.streetStack, spot: hand.f.spot });
 function riverNode() {
   const h = hand, key = h.tok || "root";
@@ -2235,21 +2436,21 @@ function handAdvance() {
     const fr = stratOf(node, h.combos[node.p]);
     if (!fr) { h.over = true; h.broken = true; continue; }
     if (node.p === h.hero) { handShowDecision(node); return; }
-    let x = Math.random() * fr.reduce((a, b) => a + b, 0), ai = 0;
+    let x = hr() * fr.reduce((a, b) => a + b, 0), ai = 0;
     while (ai < fr.length - 1 && (x -= fr[ai]) > 0) ai++;
     handApply(node.p, node.a[ai], node, ai);
   }
 }
 function dealCard() {
   const h = hand; let c;
-  do c = Math.floor(Math.random() * 52); while (h.used.has(c));
+  do c = Math.floor(hr() * 52); while (h.used.has(c));
   h.used.add(c); h.board.push(c); return c;
 }
 function handApply(p, a, node, ai) {
   const h = hand, w0 = a.split(" ")[0], prev = h.path;
-  if (node && !node.river) {                            // narrow the actor's range by what this action says
+  if (node) {                                           // narrow the actor's range by what this action says
     const w = h.W[p];
-    for (const c in w) { const fr = node.s[c]; w[c] = fr ? w[c] * fr[ai] / 100 : 0; }
+    for (const c in w) { const fr = stratOf(node, c); w[c] = fr ? w[c] * fr[ai] / 100 : 0; }
   }
   h.path = prev ? prev + "/" + a : a;
   if (node && node.river) h.tok = h.tok ? h.tok + "/" + node.tokens[ai] : node.tokens[ai];
@@ -2267,8 +2468,8 @@ function streetStory(h) {
   return out.join(", ");
 }
 function handEndStreet() {
-  const h = hand, c = streetCommits(h.path), name = { flop: "Flop", turn: "Turn", river: "River" }[h.street];
-  h.story.push(`<b>${name}</b> ${streetCards(h).map(cardInline).join("")}: ${streetStory(h)}.`);
+  const h = hand, c = streetCommits(h.path);
+  h.story.push(`<b>${STREET_NAME[h.street]}</b> ${streetCards(h).map(cardInline).join("")}: ${streetStory(h)}.`);
   h.streetPot += c[0] + c[1]; h.streetStack -= Math.max(c[0], c[1]);
   if (h.street === "flop") { h.line = h.path; h.turnCard = cardStr(dealCard()); h.street = "turn"; }
   else if (h.street === "turn") { dealCard(); h.street = "river"; h.riv = null; }
@@ -2286,8 +2487,8 @@ const cardInline = c => `<span class="ci ${SUIT_CLS[c & 3]}">${RANKS[c >> 2] ===
 function solveRiver() {
   const h = hand;
   h.solving = true;
-  handRender(null);
-  $("#situation").textContent = "River dealt. Working out perfect play…";
+  handRender();
+  setSituation("River dealt. Working out perfect play…");
   $("#actionsWrap").hidden = true; $("#result").hidden = true;
   const blocked = new Set(h.board);
   const players = [1, 0].map(p => {                     // solver order: out of position first
@@ -2308,7 +2509,7 @@ function solveRiver() {
   if (!FH.worker) FH.worker = new Worker("river/worker.js", { type: "module" });
   const id = ++FH.wid, me = h;
   FH.worker.onmessage = e => {
-    if (e.data.id !== FH.wid || hand !== me) return;
+    if (e.data.id !== FH.wid || hand !== me || !spot || !spot.hand) return;
     h.solving = false;
     if (e.data.error) { h.over = true; h.broken = true; h.riverError = e.data.error; handAdvance(); return; }
     h.riv = e.data; h.riverMs = e.data.ms;
@@ -2317,7 +2518,81 @@ function solveRiver() {
   FH.worker.postMessage({ id, config, iters: RIVER_ITERS });
 }
 
+// ---- why: your chance to win against the hands the opponent can still have ----
+function equityVsRange(hc, board, w, n = 500) {
+  const dead = new Set([...hc, ...board]), list = []; let tot = 0;
+  for (const c in w) { if (!(w[c] > 0)) continue; const cc = comboCards(c); if (cc.some(x => dead.has(x))) continue; tot += w[c]; list.push([cc, tot]); }
+  if (!list.length) return null;
+  let win = 0;
+  for (let it = 0; it < n; it++) {
+    const x = Math.random() * tot; let lo = 0, hi = list.length - 1;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (list[mid][1] >= x) hi = mid; else lo = mid + 1; }
+    const vc = list[lo][0], b = board.slice(), used = new Set([...dead, ...vc]);
+    while (b.length < 5) { const c = Math.floor(Math.random() * 52); if (!used.has(c)) { used.add(c); b.push(c); } }
+    const a = eval7([...hc, ...b]), v = eval7([...vc, ...b]);
+    win += a > v ? 1 : a === v ? 0.5 : 0;
+  }
+  return Math.round(win / n * 100);
+}
+function postWhy(node, fr, top, ctx) {
+  const h = hand, hc = comboCards(h.combos[h.hero]), river = h.street === "river";
+  // on the river there is nothing left to draw to
+  const words = river ? (describeHand(hc, h.board).replace(/(^| with )(a flush draw|an open-ended straight draw|a gutshot straight draw).*$/, "")
+    || `${RANK_NAME[RANKS[Math.max(...hc.map(x => x >> 2))]]} high, nothing`) : describeHand(hc, h.board);
+  const eq = equityVsRange(hc, h.board, h.W[1 - h.hero]), w = node.a[top].split(" ")[0];
+  const c = streetCommits(h.path), call = Math.max(0, c[1 - node.p] - c[node.p]), pot = h.streetPot + c[0] + c[1];
+  const draw = /draw/.test(words) && !river;
+  const vs = call > 0 ? "against the hands that bet like this" : "against the hands they can have here";
+  const win = eq === null ? "" : `you win about ${eq}% ${vs}`, Win = win && win[0].toUpperCase() + win.slice(1);
+  let r = `You have ${words}. `;
+  if (eq === null) return r;
+  // "you win X%" is the chance if all the cards came out now with no more betting; before the river,
+  // the bets still to come explain why perfect play sometimes folds a hand that wins often enough, or calls one that doesn't
+  if (call > 0) {
+    const need = Math.round(call / (pot + call) * 100);
+    r += w === "FOLD"
+      ? (eq < need ? `A call needs ${need}% to pay off, and ${win}. Fold.`
+        : river ? `A call needs ${need}% to pay off, and ${win}: it’s close, and perfect play folds.`
+        : `${Win} if no more chips went in, above the ${need}% a call needs. But more bets come on the next cards, and this hand loses most of the big pots: perfect play folds.`)
+      : w === "CALL"
+      ? (eq >= need ? `A call needs ${need}% to pay off, and ${win}. Call.`
+        : river ? `A call needs ${need}% to pay off, and ${win}: it’s close, and perfect play calls.`
+        : `${Win} right now, less than the ${need}% a call needs, but the next cards can improve your hand and win you more later: perfect play calls.`)
+      : eq >= 60 ? `${Win}: raise to get more chips in while you are ahead.`
+      : `A raise works as a bluff here: ${win} if called, but it makes better hands fold${draw ? ", and your draw can still hit" : ""}.`;
+  } else {
+    r += w === "BET" || w === "RAISE"
+      ? (eq >= 60 ? `${Win}: bet so worse hands pay you.`
+        : draw ? `Bet with the draw: you can win the pot now, and you can still hit if they call (${win}).`
+        : eq >= 35 ? `Medium strength (${win}): a bet gets called by some worse hands and makes some better ones fold.`
+        : `A bet works as a bluff: ${win} if it goes to showdown, so you want better hands to fold.`)
+      : eq >= 65 ? `Strong (${win}), but perfect play checks here to keep weaker hands in the pot.`
+      : eq >= 35 ? `Middling (${win}): check to keep the pot small. A bet gets called mostly by better hands.`
+      : `Weak (${win}), and a bet would rarely make better hands fold: check.`;
+  }
+  return r;
+}
+
 // ---- screen ----
+function setSituation(text) {
+  const h = hand;
+  $("#situation").innerHTML = (h && h.mark ? h.mark : "") + text;
+}
+function handPreTableHTML() {
+  const h = hand, hi = SEATS.indexOf(h.heroSeat);
+  let html = `<div class="oval"></div>`, pot = 0;
+  SEATS.forEach((s, i) => {
+    const slot = SLOTS[(i - hi + 6) % 6], isHero = s === h.heroSeat, lab = h.acted[s] || "", bet = h.pc[s] || 0;
+    const aggr = /Raised|bet/.test(lab), folded = lab === "Folded";
+    const state = isHero ? "hero" : folded ? "folded" : aggr ? "opener" : "";
+    html += `<div class="seat ${state}" style="left:${slot[0]}%;top:${slot[1]}%"><div class="disc"><b>${s}</b><small>${+(100 - bet).toFixed(2)}bb</small></div><span class="st">${isHero ? "You" : lab}</span></div>`;
+    if (bet) { pot += bet; const p = chipPos(slot); html += `<div class="bet ${aggr ? "raise" : ""}" style="left:${p[0]}%;top:${p[1]}%"><i></i>${bet}</div>`; }
+    if (s === "BTN") html += dealerHTML(slot);
+  });
+  html += `<div class="pot">Pot<b>${+pot.toFixed(2)}bb</b></div>`;
+  html += `<div class="herocards">${h.hc.map(cardHTML).join("")}</div>`;
+  return html;
+}
 function handTableHTML() {
   const h = hand, f = h.f, m = spotMeta(f), hi = SEATS.indexOf(seatOf(f, h.hero)), c = streetCommits(h.path);
   const last = [null, null]; let actor = 1;
@@ -2340,21 +2615,20 @@ function handTableHTML() {
   return html;
 }
 function handStoryHTML() {
-  const h = hand, m = spotMeta(h.f);
-  const lines = [`<b>Before the flop</b>: ${m.pre ? m.pre(h.f) : ""} You are the ${SEAT_NAME[seatOf(h.f, h.hero)].replace(/ \(.*\)/, "")} (${seatOf(h.f, h.hero)}).`].concat(h.story);
-  return lines.map(l => `<p>${l}</p>`).join("");
+  const h = hand;
+  return [`<b>Before the flop</b>: ${h.preLog.join(" ")}`].concat(h.story).map(l => `<p>${l}</p>`).join("");
 }
-function handRender(node) {
-  $("#table").innerHTML = handTableHTML();
+function handRender() {
+  $("#table").innerHTML = hand.pre ? handPreTableHTML() : handTableHTML();
   $("#tip").innerHTML = handStoryHTML(); $("#tip").hidden = false;
   $("#reviewTag").hidden = true;
 }
 function handShowDecision(node) {
   const h = hand, ord = postOrder(node.a), ctx = handCtx();
   h.node = node; h.ord = ord; answered = false;
-  handRender(node);
-  const name = { flop: "Flop", turn: "Turn", river: "River" }[h.street], t = streetStory(h);
-  $("#situation").textContent = `${name}: ${t ? t + ". " : ""}Your turn.`;
+  handRender();
+  const t = streetStory(h);
+  setSituation(`${STREET_NAME[h.street]}: ${t ? t + ". " : ""}Your turn.`);
   $("#actions").className = "actions" + (node.a.length === 3 ? " three" : node.a.length >= 4 ? " four" : "");
   $("#actions").innerHTML = ord.map(i => {
     const [label, sub, color] = actLabel(node.a[i], ctx, h.path, node.p);
@@ -2365,78 +2639,77 @@ function handShowDecision(node) {
   $("#result").hidden = true; $("#actionsWrap").hidden = false;
   renderTop();
 }
-function handAnswer(i) {
-  const h = hand, node = h.node, combo = h.combos[h.hero], fr = stratOf(node, combo), ctx = handCtx();
-  const ev = !node.river && node.e ? node.e[combo] : null, hasEv = !!evOf(ev);
-  const grade = postGrade(fr, i, hasEv ? ev : null), ok = grade !== "bad";
-  const label = a => actLabel(a, ctx, h.path, node.p)[0];
+const GRADE_WORD = { good: "Correct", close: "Okay", bad: "Mistake" }, GRADE_ICON = { good: "✓", close: "≈", bad: "✕" };
+// one graded decision: counted in the stats, shown as a short line while the hand goes on, explained at the end
+function record(d) {
+  const h = hand, ok = d.grade !== "bad";
+  h.decisions.push(d);
   const hs = S.stats.handStreet = S.stats.handStreet || {};
-  bump(session, ok); bump(S.stats.pre, ok); bump(S.stats.hand, ok); bump(hs[h.street] = hs[h.street] || { n: 0, c: 0 }, ok); save();
-  const top = fr.indexOf(Math.max(...fr)), topName = label(node.a[top]);
-  h.decisions.push({ street: h.street, play: label(node.a[i]), grade });
-  $("#result").className = "result " + grade;
-  $("#vIcon").textContent = grade === "good" ? "✓" : grade === "close" ? "≈" : "✕";
-  $("#vTitle").textContent = grade === "good" ? "Correct" : grade === "close" ? "Okay" : "Mistake";
-  const loss = hasEv ? Math.max(...ev) - ev[i] : null;
-  kstats([{ big: `${fr[i]}%`, label: "how often perfect play does this", tone: grade },
-    hasEv ? { big: `${loss < 0.005 ? "0.00" : loss.toFixed(2)}bb`, label: "what your play cost", tone: loss <= EV_OK ? "good" : loss <= EV_CLOSE ? "close" : "bad" }
-      : { big: topName, label: `perfect play's choice · ${fr[top]}%` }]);
-  $("#vSub").textContent = grade === "good" && fr[i] < 90 ? "Perfect play mixes here." : "";
-  $("#reason").innerHTML = `You have ${describeHand(comboCards(combo), h.board)}.`;
-  $("#strat").innerHTML = postOrder(node.a).map(j => {
-    const [name, , color] = actLabel(node.a[j], ctx, h.path, node.p);
-    return `<div class="srow ${j === i ? "you" : ""}"><span>${name}</span><div class="sbar"><i style="width:${fr[j]}%;background:var(${color})"></i></div><em>${fr[j]}%</em></div>`;
-  }).join("");
-  const how = node.river ? `The river is worked out on your device as it is dealt (${RIVER_ITERS} rounds of the river solver, one bet size of two thirds of the pot plus all-in).`
-    : `Flop and turn come from TexasSolver${h.f.exploit ? ` (${(+h.f.exploit).toFixed(2)}% from perfect)` : ""}: a play it uses ${IN_MIX}%+ of the time is correct${hasEv ? `; a rarer play is correct if it costs ${EV_OK}bb or less, okay up to ${EV_CLOSE}bb` : ""}.`;
-  $("#evline").hidden = false;
-  $("#evline").innerHTML = moreHTML(how);
-  $("#chartToggle").hidden = true; $("#fbChart").hidden = true;
-  $("#nextBtn").textContent = "Continue";
-  h.choice = i;
-  $("#actionsWrap").hidden = true; $("#tip").hidden = true; $("#result").hidden = false;
-  renderTop();
-  $("#nextBtn").focus({ preventScroll: true });
-  showResult();
+  bump(session, ok); bump(S.stats.pre, ok); bump(S.stats.hand, ok); bump(hs[d.street] = hs[d.street] || { n: 0, c: 0 }, ok); save();
+  h.mark = `<span class="hmark g-${d.grade}">${GRADE_ICON[d.grade]} ${STREET_NAME[d.street]}: ${d.play}, ${GRADE_WORD[d.grade].toLowerCase()}${d.grade === "good" ? "" : `. Perfect play: ${d.top}`}</span>`;
 }
-function handContinue() {
+function handAnswer(i) {
   const h = hand;
-  if (h.choice === undefined) return;
-  const i = h.choice; h.choice = undefined;
-  handApply(h.hero, h.node.a[i], h.node, i);
+  if (h.pre) { preAnswer(i); return; }
+  const node = h.node, combo = h.combos[h.hero], fr = stratOf(node, combo), ctx = handCtx();
+  const ev = !node.river && node.e ? node.e[combo] : null, hasEv = !!evOf(ev);
+  const grade = postGrade(fr, i, hasEv ? ev : null);
+  const label = a => actLabel(a, ctx, h.path, node.p)[0];
+  const top = fr.indexOf(Math.max(...fr)), loss = hasEv ? Math.max(...ev) - ev[i] : null;
+  record({ street: h.street, play: label(node.a[i]), grade, chosen: postOrder(node.a).indexOf(i),
+    rows: postOrder(node.a).map(j => [label(node.a[j]), fr[j], actLabel(node.a[j], ctx, h.path, node.p)[2]]),
+    top: `${label(node.a[top])} (${fr[top]}%)`, why: postWhy(node, fr, top, ctx), loss, river: !!node.river });
+  handApply(h.hero, node.a[i], node, i);
   handAdvance();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function reviewHTML(d) {
+  const rows = d.rows.map(([name, f, color], j) => `<div class="srow ${j === d.chosen ? "you" : ""}"><span>${name}</span><div class="sbar"><i style="width:${f}%;background:var(${color})"></i></div><em>${f}%</em></div>`).join("");
+  const cost = d.loss !== null && d.loss !== undefined && d.grade !== "good" ? ` Your play costs about ${d.loss < 0.005 ? "0.00" : d.loss.toFixed(2)}bb on average.` : "";
+  return `<div class="drev"><div class="drev-h"><b>${STREET_NAME[d.street]}: ${d.play}</b><em class="g-${d.grade}">${GRADE_ICON[d.grade]} ${GRADE_WORD[d.grade]}</em></div>`
+    + `<p>${d.grade === "good" ? "" : `Perfect play: ${d.top}. `}${d.why}${cost}</p>${rows}</div>`;
 }
 function handEnd() {
-  const h = hand; h.finished = true; answered = true;
-  if (h.path && !h.showdown) h.story.push(`<b>${{ flop: "Flop", turn: "Turn", river: "River" }[h.street]}</b> ${streetCards(h).map(cardInline).join("")}: ${streetStory(h)}.`);
-  const c = streetCommits(h.path), pot = +(h.streetPot + (h.showdown ? 0 : 2 * Math.min(c[0], c[1]))).toFixed(2);
-  const vil = 1 - h.hero, vc = comboCards(h.combos[vil]), hc = comboCards(h.combos[h.hero]);
+  const h = hand; h.finished = true; answered = true; h.mark = "";
   let title, sub, cls;
-  if (h.broken) { title = "Hand stopped"; sub = h.riverError ? "The river solver failed on this device." : "This spot is missing from the data."; cls = "close"; }
-  else if (!h.showdown) { const won = h.winner === h.hero; title = won ? `You won the ${pot}bb pot` : "You folded"; sub = won ? `The ${spotMeta(h.f)[vil === 0 ? "ip" : "oop"]} folded.` : `The pot was ${pot}bb.`; cls = won ? "good" : "close"; }
-  else {
-    while (h.board.length < 5) dealCard();
-    const a = eval7([...hc, ...h.board]), b = eval7([...vc, ...h.board]);
-    title = a > b ? `You won the ${pot}bb pot` : a < b ? `You lost the ${pot}bb pot` : `Split pot (${pot}bb)`;
-    sub = `Showdown: they had ${vc.map(cardInline).join("")}.`; cls = a > b ? "good" : a < b ? "bad" : "close";
+  if (h.pre) {
+    const pot = +Object.values(h.pc).reduce((a, b) => a + b, 0).toFixed(2);
+    if (h.preResult === "fold") { title = "You folded"; sub = "Before the flop."; cls = "close"; }
+    else if (h.preResult === "won") { title = `You won the ${pot}bb pot`; sub = "They folded before the flop."; cls = "good"; }
+    else { title = "The hand stops here"; sub = h.preNote; cls = "close"; }
+    $("#table").innerHTML = handPreTableHTML();
+  } else {
+    if (h.path && !h.showdown) h.story.push(`<b>${STREET_NAME[h.street]}</b> ${streetCards(h).map(cardInline).join("")}: ${streetStory(h)}.`);
+    const c = streetCommits(h.path), pot = +(h.streetPot + (h.showdown ? 0 : 2 * Math.min(c[0], c[1]))).toFixed(2);
+    const vil = 1 - h.hero, vc = comboCards(h.combos[vil]), hc = comboCards(h.combos[h.hero]);
+    if (h.broken) { title = "Hand stopped"; sub = h.riverError ? "The river solver failed on this device." : "This spot is missing from the data."; cls = "close"; }
+    else if (!h.showdown) { const won = h.winner === h.hero; title = won ? `You won the ${pot}bb pot` : "You folded"; sub = won ? `The ${seatWord(spotMeta(h.f)[vil === 0 ? "ip" : "oop"])} folded.` : `The pot was ${pot}bb.`; cls = won ? "good" : "close"; }
+    else {
+      while (h.board.length < 5) dealCard();
+      const a = eval7([...hc, ...h.board]), b = eval7([...vc, ...h.board]);
+      title = a > b ? `You won the ${pot}bb pot` : a < b ? `You lost the ${pot}bb pot` : `Split pot (${pot}bb)`;
+      sub = `Showdown: they had ${vc.map(cardInline).join("")}.`; cls = a > b ? "good" : a < b ? "bad" : "close";
+    }
+    handRender();
   }
-  handRender(null);
+  $("#tip").hidden = true;
   $("#situation").textContent = "Hand over.";
-  const good = h.decisions.filter(d => d.grade !== "bad").length;
+  const good = h.decisions.filter(d => d.grade !== "bad").length, n = h.decisions.length;
   $("#result").className = "result " + cls;
   $("#vIcon").textContent = cls === "good" ? "✓" : cls === "bad" ? "✕" : "•";
   $("#vTitle").textContent = title;
   $("#vSub").innerHTML = sub; kstats([]);
-  $("#reason").innerHTML = h.decisions.length ? `Your decisions: ${good} of ${h.decisions.length} matched perfect play. Winning or losing the pot is luck; the decisions are what count.` : "You had no decisions this hand.";
-  $("#strat").innerHTML = h.decisions.map(d => `<div class="srow"><span>${{ flop: "Flop", turn: "Turn", river: "River" }[d.street]}</span><div>${d.play}</div><em class="g-${d.grade}">${d.grade === "good" ? "Correct" : d.grade === "close" ? "Okay" : "Mistake"}</em></div>`).join("");
-  $("#evline").hidden = false; $("#evline").innerHTML = `<div class="story">${handStoryHTML()}</div>`;
+  $("#reason").innerHTML = n ? `Your decisions: ${good} of ${n} matched perfect play. Winning or losing the pot is luck; the decisions are what count.` : "You had no decisions this hand.";
+  $("#strat").innerHTML = h.decisions.map(reviewHTML).join("");
+  const how = `Before the flop: the preflop charts (a play perfect play uses ${PRE_MIX}%+ of the time is correct). Flop and turn: TexasSolver${h.f && h.f.exploit ? ` (${(+h.f.exploit).toFixed(2)}% from perfect)` : ""}; a rarer play is okay if it costs ${EV_CLOSE}bb or less. River: worked out on your device as it is dealt (${RIVER_ITERS} rounds, one bet size of two thirds of the pot plus all-in). “You win about X%” is your chance against the hands the opponent can still have, given how it played.`;
+  $("#evline").hidden = false; $("#evline").innerHTML = `<div class="story">${handStoryHTML()}</div>` + moreHTML(how);
   $("#chartToggle").hidden = true; $("#fbChart").hidden = true;
   $("#nextBtn").textContent = "Next hand";
-  $("#actionsWrap").hidden = true; $("#tip").hidden = true; $("#result").hidden = false;
-  const handOk = h.decisions.length > 0 && h.decisions.every(d => d.grade !== "bad");
-  if (h.decisions.length) { S.stats.hands = S.stats.hands || { n: 0, c: 0 }; bump(S.stats.hands, handOk); drillTick(handOk); }   // a hand counts once, right if no mistakes
+  $("#actionsWrap").hidden = true; $("#result").hidden = false;
+  const handOk = n > 0 && h.decisions.every(d => d.grade !== "bad");
+  if (n) { S.stats.hands = S.stats.hands || { n: 0, c: 0 }; bump(S.stats.hands, handOk); drillTick(handOk); }   // a hand counts once, right if no mistakes
+  if (h.daily) markDailyDone();
   renderTop(); save();
+  $("#nextBtn").focus({ preventScroll: true });
   showResult();
 }
 fhInit();
@@ -2801,7 +3074,7 @@ var DRILLS = [
   { id: "vs4", group: "Preflop", name: "Facing a 4-bet", blurb: "You 3-bet and the opener raised again: 5-bet, call or fold.", lesson: "facing-3bet" },
   { id: "pf", group: "Preflop", name: "Short stack", blurb: "15bb or less: all-in or fold, with exact answers.", lesson: "push-fold" },
   { id: "post", group: "After the flop", name: "After the flop", blurb: "Solver flop spots: check, bet, call or raise.", lesson: "cbet" },
-  { id: "hand", group: "After the flop", name: "Full hand", blurb: "Play flop, turn and river against the solver.", lesson: "full-hand" },
+  { id: "hand", group: "After the flop", name: "Full hand", blurb: "Play a whole hand, from your two cards to the river.", lesson: "full-hand" },
 ];
 const trainView = () => document.querySelector('.view[data-view="train"]');
 function drillAvailable(id) {
