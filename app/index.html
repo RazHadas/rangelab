@@ -2670,9 +2670,9 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
       The best bluffs have a draw (a semi-bluff): if they are called, they can still improve. Medium hands, not good enough to bet for value and
       too good to turn into a bluff, often check.</p>
       ${flopHandEx("BTN_BB", "Ks7h2d", "CHECK", "KdQd", "Top pair with a good kicker. Worse kings and sevens will call, so it bets for value, mostly small.")}
-      ${flopHandEx("BTN_BB", "Ks7h2d", "CHECK", "JsTs", "No pair, but two overcards to the seven, a backdoor straight draw and, with the K♠ on board, a backdoor flush draw. It always bets: a bluff that can still improve.")}
-      ${flopHandEx("BTN_BB", "Ks7h2d", "CHECK", "AcQc", "Ace high beats many of the hands that would fold to a bet. The solver checks it about half the time to keep it as a showdown hand, and bets small the other half.")}
-      ${flopHandEx("BTN_BB", "Ks7h2d", "CHECK", "5c4c", "Little showdown value and little to hit. Most of the time it checks and gives up; sometimes it bets big as a pure bluff.")}
+      ${flopHandEx("BTN_BB", "Ks7h2d", "CHECK", "JsTs", "No pair, but two overcards to the seven, a backdoor straight draw and, with the K♠ on board, a backdoor flush draw. It bets almost every time: a bluff that can still improve.")}
+      ${flopHandEx("BTN_BB", "Ks7h2d", "CHECK", "AcQc", "Ace high beats many of the hands that would fold to a bet. Perfect play checks it a bit more than half the time to keep it as a showdown hand, and bets small the rest.")}
+      ${flopHandEx("BTN_BB", "Ks7h2d", "CHECK", "5c4c", "Little showdown value and almost nothing to hit, so it checks and gives up. The bluffs come from hands with backdoor draws, like J♠10♠ above.")}
       ${practice("Practice: after a check", { mode: "post", postKinds: ["vsCheck"] })}` },
   { id: "check-raise", title: "The Big Blind's check-raise", blurb: "How often the defender fights back, and on which boards.",
     body: () => `<p>Out of position, the Big Blind checks to the raiser and then can fold, call or raise when the raiser bets. A ${T("check-raise")}
@@ -2691,8 +2691,9 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
       ${flopEx("BTN_BB_3B", "9s8h5d", "", (sh, node) => `Even on 9-8-5, a board that is better for the caller, it still bets about ${fq(node.a.reduce((t, a, j) => t + (a.startsWith("BET") ? sh[j] : 0), 0))}, more often with the big size.`)}
       ${practice("Practice: 3-bet pots", { mode: "post", postSpots: ["BTN_BB_3B"] })}` },
   { id: "textures", title: "Paired and one-suit boards", blurb: "Two board types that change the c-bet a lot.",
-    body: () => `<p><b>Paired boards</b> like K-K-5 or 9-9-2 rarely help either player, so whoever had the stronger range before the flop keeps it.
-      The raiser bets often, and small.</p>
+    body: () => `<p><b>Paired boards</b> rarely help either player, so whoever had the stronger range before the flop keeps it, and the raiser's bets are
+      small. How often it bets depends on the pair: on a high pair like K-K-5 it bets a lot, on a middle pair like 9-9-2, which fits the
+      Big Blind's range better, much less.</p>
       <p><b>One-suit boards</b> (three cards of the same suit) are different: anyone holding that suit has a flush draw, and some hands already have
       a flush. The ranges are closer, so the raiser checks more.</p>
       ${flopEx("BTN_BB", "9s9h2s", "CHECK", (sh, node) => `On 9-9-2 the Button bets about ${fq(node.a.reduce((t, a, j) => t + (a.startsWith("BET") ? sh[j] : 0), 0))} of its range, almost all of it with the small size.`)}
