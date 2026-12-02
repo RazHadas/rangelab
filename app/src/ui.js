@@ -395,7 +395,13 @@ function renderDailyCard() {
   c.className = "daily" + (done ? " done" : "");
   c.innerHTML = `<span class="dicon">${done ? "✓" : "★"}</span><span><b>Today’s hand</b><small>${S.daily.streak ? `Streak: ${S.daily.streak} day${S.daily.streak > 1 ? "s" : ""}` : "One hand a day builds a streak"}</small></span><span class="go">${done ? "Done" : "Play"}</span>`;
 }
-$("#dailyCard").onclick = () => { if (location.hash !== "#train" && location.hash !== "") location.hash = "#train"; leavePicker(); showSpot(dailySpot(), "Today’s hand"); };
+// Today's hand: a full hand from before the flop to the river, the same cards for everyone that day
+// (one decision from the preflop charts when the full-hand data isn't available)
+$("#dailyCard").onclick = () => {
+  if (location.hash !== "#train" && location.hash !== "") location.hash = "#train";
+  leavePicker(); $("#suggest").hidden = true;
+  if (window.FH && FH.index) handNew({ daily: true }); else showSpot(dailySpot(), "Today’s hand");
+};
 function nextSpot() {
   if (!S.drill) return;                                  // the picker is showing: nothing to deal yet
   handNo++;
@@ -495,11 +501,6 @@ function answer(choice) {
     const q = { pos: spot.pos, vs, pf: spot.pf, role: spot.role, stack: spot.stack, key: spot.key, due: handNo + 4 };
     reviewQ.push(q);
   }
-  if (spot.daily && S.daily.last !== dayStr()) {
-    const y = new Date(); y.setDate(y.getDate() - 1);
-    S.daily.streak = S.daily.last === dayStr(y) ? S.daily.streak + 1 : 1;
-    S.daily.best = Math.max(S.daily.best, S.daily.streak); S.daily.last = dayStr();
-  }
   save();
   const chosenId = choice === "R" && vs ? "3" : choice, mine = rows.find(r => r[0] === chosenId), top = rows.reduce((a, r) => (r[3] > a[3] ? r : a), rows[0]);
   if (spot.pf) {
@@ -526,9 +527,30 @@ function answer(choice) {
   const showNow = !!spot.daily;
   $("#fbChart").hidden = !showNow; $("#chartToggle").textContent = showNow ? "Hide the chart" : "Show the chart for this spot";
   $("#actionsWrap").hidden = true; $("#tip").hidden = true; $("#result").hidden = false;
+  if (spot.daily) markDailyDone();
   renderTop();
   $("#nextBtn").focus({ preventScroll: true });
   showResult();
+}
+// Today's hand: count the streak once a day, say so, and offer the way back (never straight into a drill)
+function markDailyDone() {
+  const first = S.daily.last !== dayStr();
+  if (first) {
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    S.daily.streak = S.daily.last === dayStr(y) ? S.daily.streak + 1 : 1;
+    S.daily.best = Math.max(S.daily.best, S.daily.streak); S.daily.last = dayStr(); save();
+  }
+  const n = S.daily.streak, box = $("#suggest");
+  box.innerHTML = `<b>${first ? "Today’s hand: done ✓" : "You already played today’s hand"}</b>Streak: ${n} day${n === 1 ? "" : "s"} (best ${S.daily.best}). A new hand comes tomorrow.`;
+  box.hidden = false;
+  const d = (window.DRILLS || []).find(x => x.id === S.drill);
+  $("#nextBtn").textContent = d ? `Back to ${d.name}` : "Back to the drills";
+  renderDailyCard();
+}
+function leaveDaily() {
+  $("#suggest").hidden = true;
+  if (S.drill) nextSpot(); else showPicker();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 // Bring the result into view above the tab bar: all of it when it fits, else its top
 function showResult() {
@@ -539,7 +561,11 @@ $("#chartToggle").onclick = () => {
   const h = !$("#fbChart").hidden; $("#fbChart").hidden = h;
   $("#chartToggle").textContent = h ? "Show the chart for this spot" : "Hide the chart";
 };
-$("#nextBtn").onclick = () => { if (spot && spot.hand && hand && !hand.finished) { handContinue(); return; } nextSpot(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+$("#nextBtn").onclick = () => {
+  if (spot && spot.hand && hand && !hand.finished) return;   // a full hand moves on by itself
+  if (spot && spot.daily) { leaveDaily(); return; }
+  nextSpot(); window.scrollTo({ top: 0, behavior: "smooth" });
+};
 
 function gridHTML(pos, mark, vs) {
   let h = '<div class="grid" role="img" aria-label="Chart of all starting hands">';
@@ -753,15 +779,16 @@ function showPostLoading() {
 // its current iteration, not the averaged strategy we show, so they are noisy for plays it does use. So:
 // a play used IN_MIX % or more is part of the solver's mix (correct; 40%+ or its top play, otherwise okay
 // without EVs); a play it rarely uses is graded by how many bb it gives up, which is where EVs are informative.
+// A rare play is never called "correct", even when it costs almost nothing: at best it is "okay".
 const EV_OK = 0.05, EV_CLOSE = 0.25, IN_MIX = 15;   // bb; 0.25bb is about 5% of a 5.5bb pot
 const evOf = ev => ev && ev.every(x => x !== null) ? ev : null;
 function postGrade(freqs, i, ev) {
   const f = freqs[i], top = Math.max(...freqs);
   ev = evOf(ev);
   if (ev) {
-    if (f >= IN_MIX) return "good";
+    if (f >= IN_MIX || f === top) return "good";
     const loss = Math.max(...ev) - ev[i];
-    return loss <= EV_OK ? "good" : loss <= EV_CLOSE ? "close" : "bad";
+    return loss <= EV_CLOSE ? "close" : "bad";
   }
   return f >= 40 || f === top ? "good" : f >= IN_MIX ? "close" : "bad";
 }
@@ -895,7 +922,7 @@ function postAnswer(i) {
   $("#strat").innerHTML = postRows(f, node, path, fr, i, hasEv ? ev : null);
   const exploit = f.exploit ? `, ${(+f.exploit).toFixed(2)}% from perfect` : "";
   const note = hasEv
-    ? `Grading (TexasSolver${exploit}): a play perfect play uses ${IN_MIX}% of the time or more is correct; a rarer play is correct if it costs ${EV_OK}bb or less, okay up to ${EV_CLOSE}bb, otherwise a mistake.`
+    ? `Grading (TexasSolver${exploit}): a play perfect play uses ${IN_MIX}% of the time or more is correct; a rarer play is okay if it costs ${EV_CLOSE}bb or less, otherwise a mistake.`
     : `Grading (TexasSolver${exploit}): 40% or more, or the top play, is correct; ${IN_MIX}–40% is okay.`;
   $("#evline").hidden = false;
   $("#evline").innerHTML = moreHTML(`${rangeLine}<br>${note}`);
