@@ -9,7 +9,7 @@ var DRILLS = [
   { id: "vs4", group: "Preflop", name: "Facing a 4-bet", blurb: "You 3-bet and the opener raised again: 5-bet, call or fold.", lesson: "facing-3bet" },
   { id: "pf", group: "Preflop", name: "Short stack", blurb: "15bb or less: all-in or fold, with exact answers.", lesson: "push-fold" },
   { id: "post", group: "After the flop", name: "After the flop", blurb: "Solver flop spots: check, bet, call or raise.", lesson: "cbet" },
-  { id: "hand", group: "After the flop", name: "Full hand", blurb: "Play flop, turn and river against the solver.", lesson: "full-hand" },
+  { id: "hand", group: "After the flop", name: "Full hand", blurb: "Play a whole hand, from your two cards to the river.", lesson: "full-hand" },
 ];
 const trainView = () => document.querySelector('.view[data-view="train"]');
 function drillAvailable(id) {
