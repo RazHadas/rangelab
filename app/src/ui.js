@@ -58,7 +58,7 @@ const dayStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1
 const STORE_KEY = "rangelab.v1";
 const TIP_HANDS = 15;
 function freshStats() {
-  return { pre: { n: 0, c: 0 }, eq: { n: 0, c: 0 }, odds: { n: 0, c: 0 },
+  return { pre: { n: 0, c: 0 }, eq: { n: 0, c: 0 }, odds: { n: 0, c: 0 }, dec: { n: 0, c: 0 },
     pos: Object.fromEntries(POSITIONS.map(p => [p, { n: 0, c: 0 }])),
     vs: Object.fromEntries(VS_SPOTS.map(x => [x.id, { n: 0, c: 0 }])),
     pf: Object.fromEntries(PF_STACKS.map(x => [x, { n: 0, c: 0 }])),
@@ -108,7 +108,7 @@ function sanitizeState() {
   S.buildMode = one(S.buildMode, ["rfi", "vs"], "rfi");
   S.buildPos = one(S.buildPos, POSITIONS, "BTN");
   S.buildVs = one(S.buildVs, vsIds.filter(x => !x.endsWith("_3B") && !x.endsWith("_4B")), "BB_vs_BTN");
-  S.mathMode = one(S.mathMode, ["eq", "odds"], "eq");
+  S.mathMode = one(S.mathMode, ["eq", "odds", "dec"], "eq");
   S.theme = one(S.theme, ["light", "dark"], "");
   if (!S.daily || typeof S.daily !== "object") S.daily = freshState().daily;
   if (!S.buildBest || typeof S.buildBest !== "object") S.buildBest = {};
@@ -198,9 +198,10 @@ const GLOSSARY = [
   ["mixed", "A hand that’s close: strong players sometimes play it one way and sometimes the other. Both count as correct."],
   ["Math", null],
   ["equity", "Your chance to win if all the cards were dealt now."],
+  ["implied odds", "Extra chips you expect to win on later streets when you hit. They can make a call worth it even when the pot odds alone are short."],
   ["pot odds", "How much chance to win you need for a call to pay off. Call ÷ total pot after your call."],
   ["outs", "Cards still in the deck that would make your hand."],
-  ["rule of 4 and 2", "Quick math: outs × 4 on the flop, outs × 2 on the turn, gives your rough chance to hit."],
+  ["rule of 4 and 2", "Quick math for your chance to hit: outs × 2 for one card to come, outs × 4 for two cards (only when you surely see both, e.g. against an all-in)."],
   ["After the flop", null],
   ["c-bet", "“Continuation bet.” The player who raised before the flop bets again on the flop."],
   ["flop texture", "What the three flop cards look like together. Dry: unconnected, different suits (K♠7♦2♣). Wet: connected or same suit, with many draws (9♥8♥6♣)."],
@@ -238,7 +239,7 @@ function renderTop() {
   const chip = (group, val, label, on) => `<button class="chip ${on ? "on" : ""}" data-g="${group}" data-p="${val}" aria-pressed="${on}">${label}</button>`;
   let h = `<span>Practice:</span>`;
   if (S.mode === "hand") {
-    const spots = FH.index ? [...new Set(FH.index.map(x => x.s))] : [];
+    const spots = FH && FH.index ? [...new Set(FH.index.map(x => x.s))] : [];   // FH is set later in the script (hand.js)
     h += spots.map(sp => chip("handSpots", sp, (POST_SPOTS[sp] || { name: sp }).name, S.handSpots.includes(sp))).join("");
   } else if (S.mode === "post") {
     h += POST_KINDS_PRESENT.map(k => chip("postKinds", k, KIND_NAME[k][0].toUpperCase() + KIND_NAME[k].slice(1), S.postKinds.includes(k))).join("");
@@ -937,10 +938,11 @@ function postAnswer(i) {
 // ===== Math tab =====
 function renderMath() {
   document.querySelectorAll("#mathSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.mathMode));
-  const eq = S.mathMode === "eq";
-  $("#mathEq").hidden = !eq; $("#mathOdds").hidden = eq;
-  $("#mathTitle").textContent = eq ? "Who wins?" : "Pot odds and outs";
-  $("#mathSub").textContent = eq ? "Both players go all-in now. Guess how often your hand wins." : "The numbers that tell you when a call is worth it.";
+  const m = S.mathMode;
+  $("#mathEq").hidden = m !== "eq"; $("#mathOdds").hidden = m !== "odds"; $("#mathDec").hidden = m !== "dec";
+  $("#mathTitle").textContent = { eq: "Who wins?", odds: "Pot odds and outs", dec: "Call or fold?" }[m];
+  $("#mathSub").textContent = { eq: "Both players go all-in now. Guess how often your hand wins.", odds: "The numbers that tell you when a call is worth it.",
+    dec: "You have a draw and face a bet. Is the price right?" }[m];
 }
 $("#mathSeg").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; S.mathMode = b.dataset.m; save(); renderMath(); });
 
@@ -973,7 +975,7 @@ $("#eqNext").onclick = newEquity;
 
 // ===== Quick math =====
 let oq = null, oDone = false;
-const OUT_NAME = { 4: "an inside straight draw", 8: "an open straight draw", 9: "a flush draw", 12: "a flush draw and an overcard", 15: "a flush draw and an inside straight draw" };
+const OUT_NAME = { 4: "an inside straight draw", 8: "an open straight draw", 9: "a flush draw", 12: "a flush draw and an overcard", 15: "a flush draw and an open straight draw" };
 function newOdds() {
   oq = oddsQuestion(); oDone = false;
   $("#oQ").innerHTML = oq.type === "pot"
@@ -1000,6 +1002,33 @@ $("#oOpts").addEventListener("click", e => {
   $("#oResult").hidden = false; $("#oNext").focus({ preventScroll: true });
 });
 $("#oNext").onclick = newOdds;
+
+// ===== Call or fold: chance to hit vs. the price =====
+let dq = null, dDone = false;
+function newDecision() {
+  dq = decisionQuestion(); dDone = false;
+  const when = dq.allin ? "Your opponent is <b>all-in</b>, so you see both the turn and the river."
+    : dq.street === "flop" ? "On the <b>flop</b>. You see one more card before the next bet." : "On the <b>turn</b>. One card to come.";
+  $("#dQ").innerHTML = `Pot: <b>${dq.pot}bb</b><br>Opponent bets: <b>${dq.bet}bb</b><br>You have ${dq.label}: <b>${dq.outs} ${T("outs")}</b>.<br>${when}`;
+  [...$("#dOpts").children].forEach(x => { x.classList.remove("right", "wrong"); x.disabled = false; });
+  $("#dResult").hidden = true;
+}
+$("#dOpts").addEventListener("click", e => {
+  const b = e.target.closest("[data-v]"); if (!b || dDone) return; dDone = true;
+  const ok = b.dataset.v === dq.answer; bump(S.stats.dec, ok); save();
+  [...$("#dOpts").children].forEach(x => { if (x.dataset.v === dq.answer) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); x.disabled = true; });
+  $("#dResult").className = "result " + (ok ? "good" : "bad");
+  $("#dIcon").textContent = ok ? "✓" : "✕";
+  $("#dTitle").textContent = (ok ? "Correct: " : "Better: ") + (dq.answer === "call" ? "call" : "fold");
+  $("#dSub").textContent = "Chance to hit vs. the price:";
+  const total = Math.round((dq.pot + dq.bet * 2) * 10) / 10;
+  $("#dWhy").innerHTML = `You need: ${dq.bet} ÷ ${total} ≈ <b>${dq.need}%</b>.<br>`
+    + `You hit: ${dq.outs} outs × ${dq.allin ? 4 : 2} ≈ <b>${dq.rule}%</b> (exactly ${dq.hit}%).<br>`
+    + (dq.answer === "call" ? `You hit more often than you need, so the call pays off.` : `You hit less often than you need, so the call loses money.`)
+    + (!dq.allin && dq.street === "flop" ? `<br>Times 4 only counts when you surely see both cards. Here another bet can come on the turn, so use times 2.` : "");
+  $("#dResult").hidden = false; $("#dNext").focus({ preventScroll: true });
+});
+$("#dNext").onclick = newDecision;
 
 // ===== Charts =====
 function renderCharts() {
@@ -1136,7 +1165,7 @@ function bars(entries) {
 function renderStats() {
   const st = S.stats;
   const tile = (n, b) => `<div class="tile"><span>${n}</span><b>${pct(b) === null ? "–" : pct(b) + "%"}</b><small>${b.n} done</small></div>`;
-  $("#tiles").innerHTML = tile("Train", st.pre) + tile("Who wins", st.eq) + tile("Pot odds", st.odds)
+  $("#tiles").innerHTML = tile("Train", st.pre) + tile("Who wins", st.eq) + tile("Pot odds", st.odds) + tile("Call or fold", st.dec)
     + `<div class="tile"><span>Daily streak</span><b>${S.daily.streak}</b><small>best ${S.daily.best}</small></div>`;
   $("#pfBars").innerHTML = bars(PF_STACKS.map(x => [x + "bb", st.pf[x]]));
   $("#postStats").hidden = !HAS_POST;
@@ -1213,7 +1242,7 @@ $("#themeBtn").onclick = () => {
 if (S.theme) document.documentElement.dataset.theme = S.theme;
 
 if (!HAS_POST) { if (S.mode === "post") S.mode = "rfi"; if (S.drill === "post") S.drill = "rfi"; }
-renderGlossary(); resetPaint(); nextSpot(); newEquity(); newOdds(); route();
+renderGlossary(); resetPaint(); nextSpot(); newEquity(); newOdds(); newDecision(); route();
 if (!S.welcomed) $("#welcome").showModal();
 
 // Offline + "Add to Home Screen" when served over http(s) (#11). Opening the file directly still works, just without this.
