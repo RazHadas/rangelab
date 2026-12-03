@@ -188,6 +188,25 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
       <p>Real play adds one more thing: when you hit, you often win more bets later (${T("implied odds")}). That's why the solver keeps calling some
       draws that are a little short on the numbers. Start with the quick math; it tells you how far off you are.</p>
       ${practice("Practice: call or fold", { tab: "math", mathMode: "dec" })}` },
+  { id: "ev", title: "Expected value (EV)", blurb: "Chance times result, added up: is this call worth it on average?",
+    body: () => `<p>${T("EV", "Expected value")} is what a play wins <i>on average</i>. For each outcome, multiply its chance by what you win or lose, then add them up.
+      Above zero, the play makes money on average. Below zero, it loses.</p>
+      <h3>Example: flush draw, one card to come</h3>
+      <p>The pot is 10bb and your opponent bets 5. You call 5. You hit about 18% of the time (9 outs × 2). When you hit you win 15bb
+      (the 10 in the pot plus their 5). When you miss you lose your 5.</p>
+      <p><b>EV = 0.18 × 15 − 0.82 × 5 = 2.7 − 4.1 = −1.4bb.</b> On the numbers alone, fold. (${T("implied odds", "Implied odds")} can change that.)</p>
+      <h3>Same draw, all-in</h3>
+      <p>Now you see both cards, so you hit about 36%. <b>EV = 0.36 × 15 − 0.64 × 5 = 5.4 − 3.2 = +2.2bb.</b> Call.</p>
+      <h3>EV and pot odds are the same thing</h3>
+      <p>Break-even means EV = 0: chance × 15 = (1 − chance) × 5. That gives 5 ÷ 20 = <b>25%</b>, exactly the ${T("pot odds", "pot odds")} you already know.
+      Win more often than that and the call has positive EV.</p>
+      <h3>EV of a bluff</h3>
+      <p>You bet 5 into 10. If they fold you win 10; if they call you lose 5. <b>EV = fold% × 10 − (1 − fold%) × 5.</b> It breaks even when they fold
+      5 ÷ 15 = <b>33%</b> of the time. That is B ÷ (P + B), the same formula as the minimum defense frequency, seen from the bluffer's side.</p>
+      <h3>Plus EV, and you still lost?</h3>
+      <p>Take the all-in call above and play it 100 times. You win 36 times: 36 × 15 = 540bb. You lose 64 times: 64 × 5 = 320bb.
+      Net <b>+220bb, which is +2.2bb per hand.</b> Any single hand can lose; the average is what counts. Judge your decisions, not your results.</p>
+      ${practice("Practice: call or fold", { tab: "math", mathMode: "dec" })}` },
   { id: "facing-3bet", title: "When your open gets 3-bet", blurb: "4-bet, call or fold after you open and someone re-raises.",
     body: () => {
       const a = vs3F("UTG_vs_BTN"), b = vs3F("BTN_vs_BB");

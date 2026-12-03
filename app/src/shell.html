@@ -24,12 +24,14 @@
 <meta name="twitter:image" content="https://razhadas.github.io/rangelab/og-image.jpg">
 <meta name="twitter:image:alt" content="RangeLab poker trainer: a 13 by 13 starting-hand chart on green poker felt">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"RangeLab","alternateName":"RangeLab Poker Trainer",
+{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://razhadas.github.io/rangelab/#org","name":"RangeLab","alternateName":"RangeLab Poker","url":"https://razhadas.github.io/rangelab/","logo":"https://razhadas.github.io/rangelab/icon-512.png","sameAs":["https://www.youtube.com/@RangeLabPoker","https://github.com/razhadas/rangelab"]},
+{"@type":"WebSite","@id":"https://razhadas.github.io/rangelab/#site","name":"RangeLab","url":"https://razhadas.github.io/rangelab/"},
+{"@type":"WebApplication","publisher":{"@id":"https://razhadas.github.io/rangelab/#org"},"name":"RangeLab","alternateName":"RangeLab Poker Trainer",
 "url":"https://razhadas.github.io/rangelab/","image":"https://razhadas.github.io/rangelab/og-image.jpg",
 "description":"Free poker trainer for 6-max No-Limit Hold’em cash games: preflop open and 3-bet ranges, exact heads-up push/fold Nash charts, TexasSolver flop drills, equity and pot-odds quizzes.",
 "applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","inLanguage":"en","isAccessibleForFree":true,
 "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
-"featureList":["Preflop open-raise and facing-a-raise drills","Exact push/fold Nash charts for 5–20bb","Solver-based flop decisions","Range-building game","Equity and pot-odds quizzes","Daily hand and streaks","Works offline"]}
+"featureList":["Preflop open-raise and facing-a-raise drills","Exact push/fold Nash charts for 5–20bb","Solver-based flop decisions","Range-building game","Equity and pot-odds quizzes","Daily hand and streaks","Works offline"]}]}
 </script>
 <script>try{var t=JSON.parse(localStorage.getItem("rangelab.v1")||"{}").theme;if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -215,6 +217,7 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .kstat.good b{color:var(--good)}.kstat.close b{color:var(--close)}.kstat.bad b{color:var(--bad)}
 .kstat.good{border-color:color-mix(in srgb,var(--good) 45%,var(--line))}.kstat.bad{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}.kstat.close{border-color:color-mix(in srgb,var(--close) 45%,var(--line))}
 /* learn */
+.sitefoot{text-align:center;color:var(--muted);font-size:14px;margin:18px 14px 0}.sitefoot a{color:var(--muted)}
 .lessons{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .lessons a{display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .lessons a:hover{border-color:var(--ink)}
@@ -495,6 +498,7 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
     <h2 id="learnTitle">Learn</h2>
     <p class="sub" id="learnSub">Short lessons on the ideas behind the solver’s answers, each with worked hands and a drill to practise.</p>
     <div id="learnBody"></div>
+    <a class="nextlesson vidlink" href="videos/">Video lessons: short videos with the answer, the numbers and a transcript ›</a>
   </section>
 
   <section class="view page" data-view="charts" hidden>
@@ -530,6 +534,7 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
     <button class="ghost" id="resetBtn">Reset progress</button>
   </section>
 </main>
+<p class="sitefoot"><a href="videos/">Video lessons</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker">RangeLab Poker on YouTube</a></p>
 <nav class="tabs" aria-label="Sections">
   <a href="#train"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="11" height="15" rx="2"/><path d="M14.5 7.5l3.6 1a1.6 1.6 0 0 1 1.1 2L16.6 20"/><path d="M9 9.5c-1.6 1.4-2.5 2.2-2.5 3.2a1.3 1.3 0 0 0 2.5.5 1.3 1.3 0 0 0 2.5-.5c0-1-.9-1.8-2.5-3.2zM9 13.5v2"/></svg></i>Train</a>
   <a href="#build"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/></svg></i>Build</a>

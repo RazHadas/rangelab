@@ -1,5 +1,5 @@
 """Assemble app/index.html from the source files in app/src.
-Usage: python app/build.py
+Usage: python app/build.py   (RANGELAB_NOW=2027-02-01T00:00:00+02:00 fakes the clock for the video pages)
 Optional, embedded when present: app/src/post_index.js (list of solved flops, see solver/process.py) and
 app/src/preflop_data.js (GTOpen preflop solve, see solver/preflop)."""
 import os
@@ -18,3 +18,7 @@ pre += open(norake_path, encoding="utf-8").read() if os.path.exists(norake_path)
 html = src("shell.html").replace("/*CORE*/", core).replace("/*NASH*/", nash + post + pre).replace("/*UI*/", src("ui.js") + src("hand.js") + src("learn.js") + src("drills.js"))
 open(os.path.join(here, "index.html"), "w", encoding="utf-8", newline="\n").write(html)
 print("Built app/index.html,", len(html) // 1024, "KB")
+
+# static video-lesson pages (app/videos/, not committed) and the sitemap; only lessons whose publish time has passed
+import build_videos
+build_videos.build(os.path.join(here, "sitemap.xml"))
