@@ -20,6 +20,14 @@ src, inp, spot, dst = sys.argv[1:5]
 d = json.load(open(src))
 MAX_DEPTH = 4
 H = []
+# spots solved in smaller chips (solver/mkinput.js SCALE): amounts are divided back to big blinds here
+SCALE = {"SB_BB_L": 10}.get(spot, 1)
+
+
+def lab(a):
+    """'BET 13.000000' -> 'BET 1.300000' when the spot was solved in 0.1bb chips."""
+    w, _, x = a.partition(" ")
+    return f"{w} {float(x) / SCALE:.6f}" if x and SCALE != 1 else a
 
 
 def node_rec(node):
@@ -28,18 +36,19 @@ def node_rec(node):
     key = "".join(hands)
     if key not in H:
         H.append(key)
-    o = {"a": node["actions"], "p": 0 if node.get("player") == 0 else 1, "h": H.index(key),
+    o = {"a": [lab(a) for a in node["actions"]], "p": 0 if node.get("player") == 0 else 1, "h": H.index(key),
          "s": [round(x * 100) for c in hands for x in strat[c]]}
     ev = (node.get("evs") or {}).get("evs")
     if ev:
         e = []
         for c in hands:
             v = ev.get(c)
-            if not v or any(not isinstance(x, (int, float)) or x != x for x in v):
+            # a loss above 250bb cannot happen at 100bb stacks: a numeric glitch on a hand that almost never gets here
+            if not v or any(not isinstance(x, (int, float)) or x != x for x in v) or (max(v) - min(v)) / SCALE > 250:
                 e += [-1] * len(node["actions"])
             else:
                 best = max(v)
-                e += [round((best - x) * 100) for x in v]
+                e += [round((best - x) * 100 / SCALE) for x in v]
         o["e"] = e
     return o
 
@@ -54,7 +63,7 @@ def decisions(node, path, out):
         return
     for a, ch in (node.get("childrens") or {}).items():
         if a not in ("FOLD", "CALL"):
-            decisions(ch, path + [a], out)
+            decisions(ch, path + [lab(a)], out)
 
 
 turn = {}
@@ -77,7 +86,7 @@ def walk_flop(node, path):
         return
     for a, ch in (node.get("childrens") or {}).items():
         if a != "FOLD":
-            walk_flop(ch, path + [a])
+            walk_flop(ch, path + [lab(a)])
 
 
 flop = {}
@@ -97,8 +106,8 @@ def parse_range(text):
 txt = open(inp).read()
 rec = {"b": os.path.basename(src)[:-5], "spot": spot}
 m = {k: re.search(rf"{k} (\S+)", txt) for k in ("set_pot", "set_effective_stack", "set_range_ip", "set_range_oop")}
-rec["pot"] = float(m["set_pot"].group(1))
-rec["stack"] = float(m["set_effective_stack"].group(1))
+rec["pot"] = float(m["set_pot"].group(1)) / SCALE
+rec["stack"] = float(m["set_effective_stack"].group(1)) / SCALE
 rec["R"] = [parse_range(m["set_range_ip"].group(1)), parse_range(m["set_range_oop"].group(1))]
 log = src[:-5] + ".log"
 rec["exploit"] = open(log).read().split()[-2] if os.path.exists(log) and open(log).read().strip() else None
