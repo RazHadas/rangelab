@@ -357,8 +357,12 @@ function dealCard() {
 function handApply(p, a, node, ai) {
   const h = hand, w0 = a.split(" ")[0], prev = h.path;
   if (node) {                                           // narrow the actor's range by what this action says
-    const w = h.W[p];
-    for (const c in w) { const fr = stratOf(node, c); w[c] = fr ? w[c] * fr[ai] / 100 : 0; }
+    // a play perfect play never makes with any hand says nothing about the range: keep it as it was
+    // (otherwise the range is empty and the river can't be solved)
+    const w = h.W[p], nw = {};
+    let any = false;
+    for (const c in w) { const fr = stratOf(node, c); nw[c] = fr ? w[c] * fr[ai] / 100 : 0; if (nw[c] > 0) any = true; }
+    if (any) Object.assign(w, nw);
   }
   h.path = prev ? prev + "/" + a : a;
   if (node && node.river) h.tok = h.tok ? h.tok + "/" + node.tokens[ai] : node.tokens[ai];
