@@ -26,7 +26,7 @@ function fhInit() {
   fetch("fh/index.json").then(r => (r.ok ? r.json() : null)).then(ix => {
     if (!Array.isArray(ix) || !ix.length) throw new Error("no index");
     FH.index = ix;
-    const spots = [...new Set(ix.map(x => x.s))];
+    const spots = [...new Set(ix.map(x => x.s))].filter(s => !/_LR?$/.test(s));   // limped pots ride along with SB vs BB
     S.handSpots = (S.handSpots || []).filter(s => spots.includes(s));
     if (!S.handSpots.length) S.handSpots = spots.slice();
     if (document.querySelector('.view[data-view="train"]').classList.contains("picking")) renderPicker();
@@ -69,13 +69,19 @@ async function fhLoad(s, b) {
 const PRE_LINES = {
   BTN: { opener: "BTN", open: "BB_vs_BTN", re: "BTN_vs_BB_3B", re4: "BB_vs_BTN_4B", flat: "BTN_BB", three: "BTN_BB_3B" },
   CO:  { opener: "CO",  open: "BB_vs_CO",  re: "CO_vs_BB_3B",  re4: "BB_vs_CO_4B",  flat: "CO_BB",  three: "" },
-  SB:  { opener: "SB",  open: "BB_vs_SB",  re: "SB_vs_BB_3B",  re4: "BB_vs_SB_4B",  flat: "SB_BB",  three: "" },
+  SB:  { opener: "SB",  open: "BB_vs_SB",  re: "SB_vs_BB_3B",  re4: "BB_vs_SB_4B",  flat: "SB_BB",  three: "",
+         limp: "SB_BB_L", limpR: "SB_BB_LR" },   // the Small Blind limps; the Big Blind checks (L) or raises and is called (LR)
 };
-const lineOfSpot = s => Object.keys(PRE_LINES).find(k => PRE_LINES[k].flat === s || PRE_LINES[k].three === s);
+const lineOfSpot = s => Object.keys(PRE_LINES).find(k => [PRE_LINES[k].flat, PRE_LINES[k].three, PRE_LINES[k].limp, PRE_LINES[k].limpR].includes(s));
 const hasFlops = s => !!s && FH.index.some(x => x.s === s);
 const openTo = pos => (PRE_SOLVED && PRE_DATA.rfi[pos] && PRE_DATA.rfi[pos].open) || (pos === "SB" ? 3 : 2.5);
 // how often perfect play takes each action with a hand: [raise, limp, fold] when opening, [raise, call, fold] otherwise
 const openFreq = (pos, k) => RFI_FREQ[pos] ? RFI_FREQ[pos][k] : ({ R: [100, 0, 0], M: [50, 0, 50], F: [0, 0, 100] })[actionOf(pos, k)];
+// after the Small Blind's limp (PREFLOP.limp, solver/preflop/to_app.py): BB [raise, check, 0],
+// SB_vs_R the limper facing a raise and BB_vs_RR the Big Blind facing the re-raise, both [raise, call, fold]
+const LIMP = () => (PRE_SOLVED && PRE_DATA.limp && PRE_DATA.limp.BB && PRE_DATA.limp.SB_vs_R) ? PRE_DATA.limp : null;
+const limpFreq = (t, k) => (LIMP() && LIMP()[t] && LIMP()[t].hands[k]) || (t === "BB" ? [0, 100, 0] : [0, 0, 100]);
+const limpTo = t => LIMP()[t].raiseTo;
 function vsFreq(id, k) {
   if (!VS[id]) return null;
   if (VS_FREQ[id] && VS_FREQ[id][k]) return VS_FREQ[id][k];
@@ -116,6 +122,10 @@ function handNew(opts = {}) {
   if (heroSeat === L.opener) {
     hand.stage = "open";
     hand.preLog.push(hi === 0 ? `You are first to act, in the ${seatWord(heroSeat)}.` : `Everyone folded to you in the ${seatWord(heroSeat)}.`);
+  } else if (L.limp && LIMP() && hasFlops(L.limp) && rangeAction(() => 1, k => { const f = openFreq(L.opener, k); return [f[0], f[1], 0]; }) === 1) {
+    hand.pc[L.opener] = 1; hand.acted[L.opener] = "Limped";
+    hand.stage = "vsLimp";
+    hand.preLog.push(`You are in the Big Blind. The ${seatWord(L.opener)} limped (called 1bb).`);
   } else {
     hand.pc[L.opener] = openTo(L.opener); hand.acted[L.opener] = "Raised";
     SEATS.forEach((s, i) => { if (i > oi && s !== "BB") hand.acted[s] = "Folded"; });
@@ -133,6 +143,16 @@ function preOptions() {
     return [{ id: "F", name: "Fold", color: "--fold", f: f[2] }]
       .concat(limpsFrom(h.heroSeat) ? [{ id: "L", name: "Limp", sub: "1bb", color: "--call", f: f[1] }] : [])
       .concat([{ id: "R", name: "Raise", sub: `to ${opn}bb`, color: "--raise", f: f[0] }]);
+  }
+  if (h.stage === "vsLimp") {
+    const f = limpFreq("BB", k);
+    return [{ id: "K", name: "Check", sub: "see the flop", color: "--call", f: f[1] }, { id: "3", name: "Raise", sub: `to ${limpTo("BB")}bb`, color: "--raise", f: f[0] }];
+  }
+  if (h.stage === "limpR" || h.stage === "limpRR") {
+    const t = h.stage === "limpR" ? "SB_vs_R" : "BB_vs_RR", f = limpFreq(t, k), facing = LIMP()[t].facing;
+    return [{ id: "F", name: "Fold", color: "--fold", f: f[2] },
+      { id: "C", name: "Call", sub: `${+(facing - h.pc[h.heroSeat]).toFixed(2)}bb more`, color: "--call", f: f[1] },
+      { id: "3", name: "Raise", sub: `to ${limpTo(t)}bb`, color: "--raise", f: f[0] }];
   }
   const id = h.stage === "vsOpen" ? L.open : h.stage === "vs3" ? L.re : L.re4, f = vsFreq(id, k), sp = VS[id];
   const mine = h.pc[h.heroSeat], facing = h.stage === "vsOpen" ? opn : sp.facing;
@@ -166,7 +186,9 @@ function preWhy(o, opts) {
       : top.id === "L" ? `${k} is a limp from ${where}: it wants a cheap flop against the Big Blind.`
       : `From ${where} perfect play raises only about ${pct}% of hands, and ${k} isn’t strong enough to be one of them.`;
   }
-  const what = h.stage === "vsOpen" ? `against the ${seatWord(h.L.opener)}’s raise` : h.stage === "vs3" ? "against the 3-bet" : "against the 4-bet";
+  if (h.stage === "vsLimp" && mix.length < 2 && top.id === "K") return `${k} isn’t strong enough to raise after the limp: perfect play checks and sees the flop for free.`;
+  const what = h.stage === "vsLimp" ? "after the Small Blind’s limp" : h.stage === "limpR" ? "against the Big Blind’s raise after your limp"
+    : h.stage === "limpRR" ? "against the Small Blind’s re-raise" : h.stage === "vsOpen" ? `against the ${seatWord(h.L.opener)}’s raise` : h.stage === "vs3" ? "against the 3-bet" : "against the 4-bet";
   if (mix.length > 1) return `${k} is on the edge ${what}: perfect play mixes ${mix.map(x => `${x.name.toLowerCase()} ${x.f}%`).join(" and ")}.`;
   return top.id === "F" ? `${k} is too weak to continue ${what}.`
     : top.id === "C" ? `${k} is good enough to continue ${what}, but not to raise again: perfect play calls.`
@@ -183,7 +205,14 @@ function preAnswer(i) {
   const fold = () => { h.acted[hero] = "Folded"; h.preLog.push("You folded."); preEnd("fold"); };
   if (o.id === "F") return fold();
   if (h.stage === "open") {
-    if (o.id === "L") { h.pc[hero] = 1; h.acted[hero] = "Limped"; h.preLog.push("You limped."); return preEnd("nodata", "Limped pots aren’t in the hand data yet."); }
+    if (o.id === "L") {
+      h.pc[hero] = 1; h.acted[hero] = "Limped"; h.preLog.push("You limped.");
+      SEATS.forEach(s => { if (!h.acted[s] && s !== hero && s !== "BB") h.acted[s] = "Folded"; });
+      if (!L.limp || !LIMP() || !hasFlops(L.limp)) return preEnd("nodata", "Limped pots aren’t in the hand data yet.");
+      if (rangeAction(() => 1, k => limpFreq("BB", k)) === 1) { h.acted.BB = "Checked"; h.preLog.push("The Big Blind checked."); return goFlop(L.limp); }
+      h.pc.BB = limpTo("BB"); h.acted.BB = "Raised"; h.preLog.push(`The Big Blind raised to ${limpTo("BB")}bb.`);
+      h.stage = "limpR"; return preShow();
+    }
     h.pc[hero] = openTo(hero); h.acted[hero] = "Raised"; h.preLog.push(`You raised to ${openTo(hero)}bb.`);
     SEATS.forEach(s => { if (!h.acted[s] && s !== hero && s !== "BB") h.acted[s] = "Folded"; });
     const a = rangeAction(() => 1, k => vsFreq(L.open, k));
@@ -207,6 +236,29 @@ function preAnswer(i) {
     if (!VS[L.re4]) return preEnd("nodata", "4-bet pots aren’t in the hand data yet.");
     h.stage = "vs4"; return preShow();
   }
+  if (h.stage === "vsLimp") {                           // you are the Big Blind, the Small Blind limped
+    if (o.id === "K") { h.acted.BB = "Checked"; h.preLog.push("You checked."); return goFlop(L.limp); }
+    h.pc.BB = limpTo("BB"); h.acted.BB = "Raised"; h.preLog.push(`You raised to ${limpTo("BB")}bb.`);
+    const a = rangeAction(k => openFreq(vil, k)[1] / 100, k => limpFreq("SB_vs_R", k));
+    if (a === 2) { h.acted[vil] = "Folded"; h.preLog.push(`The ${seatWord(vil)} folded.`); return preEnd("won"); }
+    if (a === 1) { h.pc[vil] = LIMP().SB_vs_R.facing; h.acted[vil] = "Called"; h.preLog.push(`The ${seatWord(vil)} called.`); return limpRaisedFlop(); }
+    h.pc[vil] = limpTo("SB_vs_R"); h.acted[vil] = "Raised"; h.preLog.push(`The ${seatWord(vil)} re-raised to ${limpTo("SB_vs_R")}bb.`);
+    h.stage = "limpRR"; return preShow();
+  }
+  if (h.stage === "limpR") {                            // you limped from the Small Blind and the Big Blind raised
+    if (o.id === "C") { h.pc[hero] = LIMP().SB_vs_R.facing; h.acted[hero] = "Called"; h.preLog.push("You called."); return limpRaisedFlop(); }
+    h.pc[hero] = limpTo("SB_vs_R"); h.acted[hero] = "Raised"; h.preLog.push(`You re-raised to ${limpTo("SB_vs_R")}bb.`);
+    const a = rangeAction(k => limpFreq("BB", k)[0] / 100, k => limpFreq("BB_vs_RR", k));
+    if (a === 2) { h.acted.BB = "Folded"; h.preLog.push("The Big Blind folded."); return preEnd("won"); }
+    if (a === 1) { h.pc.BB = LIMP().BB_vs_RR.facing; h.acted.BB = "Called"; h.preLog.push("The Big Blind called."); }
+    else { h.pc.BB = limpTo("BB_vs_RR"); h.acted.BB = "Raised"; h.preLog.push(`The Big Blind raised again, to ${limpTo("BB_vs_RR")}bb.`); }
+    return preEnd("nodata", "Re-raised pots after a limp aren’t in the hand data yet.");
+  }
+  if (h.stage === "limpRR") {                           // you raised the limp and the Small Blind re-raised
+    h.acted[hero] = o.id === "C" ? "Called" : "Raised";
+    h.preLog.push(o.id === "C" ? "You called." : `You raised again, to ${limpTo("BB_vs_RR")}bb.`);
+    return preEnd("nodata", "Re-raised pots after a limp aren’t in the hand data yet.");
+  }
   if (h.stage === "vs3") {
     if (o.id === "C") {
       h.pc[hero] = VS[L.re].facing; h.acted[hero] = "Called"; h.preLog.push("You called.");
@@ -220,6 +272,7 @@ function preAnswer(i) {
   h.acted[hero] = o.id === "C" ? "Called" : "5-bet";
   return preEnd("nodata", "4-bet pots aren’t in the hand data yet.");
 }
+const limpRaisedFlop = () => hasFlops(hand.L.limpR) ? goFlop(hand.L.limpR) : preEnd("nodata", "Pots where the Big Blind raised a limp aren’t in the hand data yet.");
 function preEnd(how, note) {
   const h = hand; h.preResult = how; h.preNote = note || ""; h.over = true;
   handEnd();
@@ -304,8 +357,12 @@ function dealCard() {
 function handApply(p, a, node, ai) {
   const h = hand, w0 = a.split(" ")[0], prev = h.path;
   if (node) {                                           // narrow the actor's range by what this action says
-    const w = h.W[p];
-    for (const c in w) { const fr = stratOf(node, c); w[c] = fr ? w[c] * fr[ai] / 100 : 0; }
+    // a play perfect play never makes with any hand says nothing about the range: keep it as it was
+    // (otherwise the range is empty and the river can't be solved)
+    const w = h.W[p], nw = {};
+    let any = false;
+    for (const c in w) { const fr = stratOf(node, c); nw[c] = fr ? w[c] * fr[ai] / 100 : 0; if (nw[c] > 0) any = true; }
+    if (any) Object.assign(w, nw);
   }
   h.path = prev ? prev + "/" + a : a;
   if (node && node.river) h.tok = h.tok ? h.tok + "/" + node.tokens[ai] : node.tokens[ai];
@@ -582,6 +639,8 @@ function handEnd() {
   $("#tip").hidden = true;
   $("#situation").textContent = "Hand over.";
   const good = h.decisions.filter(d => d.grade !== "bad").length, n = h.decisions.length;
+  // the card's color grades your decisions, not the pot: a correct fold is green, a lucky win after a mistake is red
+  if (n) cls = h.decisions.some(d => d.grade === "bad") ? "bad" : h.decisions.some(d => d.grade === "close") ? "close" : "good";
   $("#result").className = "result " + cls;
   $("#vIcon").textContent = cls === "good" ? "✓" : cls === "bad" ? "✕" : "•";
   $("#vTitle").textContent = title;

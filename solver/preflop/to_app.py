@@ -35,14 +35,14 @@ def pct(x):
     return round(x * 100)
 
 
-rfi, vs, vs3, vs4 = {}, {}, {}, {}
+rfi, vs, vs3, vs4, limp = {}, {}, {}, {}, {}
 for d in crawls:
   for n in d["nodes"]:
       line = parse_line(n["line"])
       kinds = [k for _, k, _ in line]
       actor = n["actor"]
       acts = n["actions"]
-      idx = {k: [i for i, a in enumerate(acts) if a["kind"] == k] for k in ("fold", "call", "raise", "jam")}
+      idx = {k: [i for i, a in enumerate(acts) if a["kind"] == k] for k in ("fold", "call", "check", "raise", "jam")}
 
       def share(hand_freqs, kinds_wanted):
           return sum(hand_freqs[i] for k in kinds_wanted for i in idx[k])
@@ -96,6 +96,22 @@ for d in crawls:
                            "call": round(sum(a["freq"] for a in acts if a["kind"] == "call") * 100, 1)},
               }
 
+      # the Small Blind's limp, heads-up against the Big Blind (everyone before folded), for full-hand mode:
+      #   limp.BB         the Big Blind after the limp: {hand: [raise, check, 0]}
+      #   limp.SB_vs_R    the limper facing the Big Blind's raise: {hand: [reraise, call, fold]}
+      #   limp.BB_vs_RR   the Big Blind facing the limper's re-raise: {hand: [raise, call, fold]}
+      if kinds[:4] == ["fold"] * 4 and len(line) >= 5 and line[4][:2] == ("SB", "call"):
+          rest = [(s, k) for s, k, _ in line[5:]]
+          tab = lambda: {h: [pct(share(f, ("raise", "jam"))), pct(share(f, ("call", "check"))), pct(share(f, ("fold",)))]
+                         for h, f in n["strategy"].items()}
+          sizes = [a["to"] for a in acts if a["kind"] == "raise"]
+          if actor == "BB" and not rest:
+              limp["BB"] = {"hands": tab(), "raiseTo": sizes[0] if sizes else None}
+          elif actor == "SB" and rest == [("BB", "raise")]:
+              limp["SB_vs_R"] = {"hands": tab(), "facing": line[5][2], "raiseTo": sizes[0] if sizes else None}
+          elif actor == "BB" and rest == [("BB", "raise"), ("SB", "raise")]:
+              limp["BB_vs_RR"] = {"hands": tab(), "facing": line[6][2], "raiseTo": sizes[0] if sizes else None}
+
 d = crawls[0]
 # A seat that limps less than LIMP_MIN % of all hands is treated as raise-or-fold: those rare limps are
 # unconverged lines in GTOpen (it warns that lines under 0.1% reach mean little), so they join the raises.
@@ -119,6 +135,8 @@ meta = {
     "limp": any(c["config"]["limp"] for c in crawls),
 }
 out = {"meta": meta, "rfi": rfi, "vs": vs, "vs3": vs3, "vs4": vs4}
+if limp:
+    out["limp"] = limp
 open(dst, "w", newline="\n").write("const PREFLOP = " + json.dumps(out, separators=(",", ":")) + ";\n")
 print(f"rfi: {sorted(rfi)} | vs3: {len(vs3)} | vs4: {len(vs4)} | vs: {len(vs)} spots ({', '.join(sorted(vs))}) -> {dst} {os.path.getsize(dst) // 1024} KB")
 for p in SEATS[:-1]:
