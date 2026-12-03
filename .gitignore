@@ -9,3 +9,4 @@ solver/one.txt
 app/fh/
 .superpowers/
 app/videos/
+__pycache__/
