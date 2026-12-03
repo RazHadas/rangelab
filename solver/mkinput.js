@@ -90,7 +90,7 @@ if (PRE) {
       oopR = k => fromTable(o, 1)(k) * fromTable(sbR, 1)(k); ipR = fromTable(bb, 0);
       pot = 2 * sbR.facing; stack = 100 - sbR.facing; oopLeads = false;
     }
-    FLOOR = 0.001;
+    FLOOR = 0.01;                                       // TexasSolver leaves out hands under 1%
   } else fail(`unknown spot ${spot}`);
 } else {
   if (spot !== "BTN_BB") fail(`spot ${spot} needs app/src/preflop_data.js (the charts only cover BTN vs BB)`);
