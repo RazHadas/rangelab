@@ -248,6 +248,9 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .drev-h em.g-good{color:var(--good)}.drev-h em.g-close{color:var(--close)}.drev-h em.g-bad{color:var(--bad)}
 .drev p{margin:4px 0 8px;font-size:15px;font-weight:500;line-height:1.45}
 .drev .srow{font-size:14px}
+.drev .dbest{margin:6px 0 0;font-size:16px}.drev .dfacts{margin:2px 0 6px}.drev p b{font-weight:800}.drev p em{font-style:normal;font-weight:700}
+.drev.ok .dsum{margin:2px 0 0;font-size:14px;color:var(--muted)}.drev.ok .dsum b{color:var(--ink)}
+.dwhy summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--muted);margin:4px 0}.dwhy p{font-size:14px;font-weight:500;color:var(--muted)}
 .postgrid .cell{color:var(--on-color);text-shadow:0 0 2px rgba(0,0,0,.55)}
 .postgrid .cell.out{text-shadow:none;color:var(--fold-cell-ink)}
 .act:active{transform:translateY(1px)}
@@ -2408,8 +2411,10 @@ function preWhy(o, opts) {
 function preAnswer(i) {
   const h = hand, opts = h.opts, o = opts[i], f = opts.map(x => x.f), top = opts.reduce((a, b) => (b.f > a.f ? b : a));
   const grade = o.f >= PRE_MIX || o.f === top.f ? "good" : "bad";
+  const mix = opts.filter(x => x.f >= PRE_MIX);
   record({ street: "pre", play: o.name, grade, rows: opts.map(x => [x.name, x.f, x.color]), chosen: i, top: `${top.name} (${top.f}%)`,
-    why: preWhy(o, opts), loss: null });
+    best: top.name, facts: mix.length > 1 ? `<b>Mixed:</b> ${mix.map(x => `${x.name} ${x.f}%`).join(" / ")}` : "",
+    line: preWhy(o, opts), why: "", loss: null });
   const L = h.L, hero = h.heroSeat, vil = h.vilSeat;
   const fold = () => { h.acted[hero] = "Folded"; h.preLog.push("You folded."); preEnd("fold"); };
   if (o.id === "F") return fold();
@@ -2651,7 +2656,33 @@ function equityVsRange(hc, board, w, n = 500) {
   }
   return Math.round(win / n * 100);
 }
-function postWhy(node, fr, top, ctx) {
+// the explanation in parts: facts (hand, what a call needs, how often you win), line (one sentence on the best
+// play), yours (what was wrong with your play, when it was) and full (the longer reasoning, behind "Why")
+function postWhy(node, fr, top, ctx, mine) {
+  const full = postWhyFull(node, fr, top, ctx), h = hand, river = h.street === "river";
+  const words = full.words, eq = full.eq, w = node.a[top].split(" ")[0], u = node.a[mine].split(" ")[0];
+  const c = streetCommits(h.path), call = Math.max(0, c[1 - node.p] - c[node.p]), pot = h.streetPot + c[0] + c[1];
+  const need = call > 0 ? Math.round(call / (pot + call) * 100) : null, draw = /draw/.test(words) && !river;
+  const out = { facts: `<b>${words[0].toUpperCase() + words.slice(1)}</b>`, line: "", yours: "", full: full.text };
+  if (eq === null) return out;
+  out.facts += need !== null ? ` · need <b>${need}%</b>, you win <b>${eq}%</b>` : ` · you win <b>${eq}%</b>`;
+  const bet = x => x === "BET" || x === "RAISE";
+  out.line = need !== null
+    ? (w === "FOLD" ? (eq < need ? "Not enough to call." : river ? "Close, and perfect play folds." : "Close: more bets come later, and this hand loses the big pots.")
+      : w === "CALL" ? (eq >= need ? "Enough to call." : river ? "Close, and perfect play calls." : "The next cards can improve your hand and win more later.")
+      : eq >= 60 ? "You are ahead: raise for value." : "Raise as a bluff: better hands fold.")
+    : (bet(w) ? (eq >= 60 ? "You are ahead: bet so worse hands pay." : draw ? "Bet the draw: win now, or hit if they call." : eq >= 35 ? "A bet gets called by worse hands and folds some better ones." : "Bluff: you want better hands to fold.")
+      : eq >= 65 ? "Strong, but checking keeps weaker hands in." : eq >= 35 ? "Check to keep the pot small: a bet gets called mostly by better hands." : "Weak, and a bet would rarely fold better hands.");
+  if (u !== w && !(bet(u) && bet(w))) {
+    const y = u === "FOLD" ? (need !== null && eq >= need ? `Folding gives up a pot you win ${eq}% of the time.` : "")
+      : u === "CALL" ? (need !== null && eq < need ? `Calling pays ${need}% for a ${eq}% chance.` : "Calling is fine on the odds, but raising wins more.")
+      : bet(u) ? (eq >= 60 ? "A bet here makes the weaker hands fold." : eq < 35 ? "Better hands call it, and worse ones fold." : "It gets called mostly by better hands.")
+      : bet(w) ? (eq >= 60 ? "Checking lets worse hands see a free card." : "Checking gives up the pot a bet often wins.") : "";
+    if (y) out.yours = `<em>Your play:</em> ${y}`;
+  }
+  return out;
+}
+function postWhyFull(node, fr, top, ctx) {
   const h = hand, hc = comboCards(h.combos[h.hero]), river = h.street === "river";
   // on the river there is nothing left to draw to
   const words = river ? (describeHand(hc, h.board).replace(/(^| with )(a flush draw|an open-ended straight draw|a gutshot straight draw).*$/, "")
@@ -2662,7 +2693,7 @@ function postWhy(node, fr, top, ctx) {
   const vs = call > 0 ? "against the hands that bet like this" : "against the hands they can have here";
   const win = eq === null ? "" : `you win about ${eq}% ${vs}`, Win = win && win[0].toUpperCase() + win.slice(1);
   let r = `You have ${words}. `;
-  if (eq === null) return r;
+  if (eq === null) return { text: r, words, eq };
   // "you win X%" is the chance if all the cards came out now with no more betting; before the river,
   // the bets still to come explain why perfect play sometimes folds a hand that wins often enough, or calls one that doesn't
   if (call > 0) {
@@ -2687,7 +2718,7 @@ function postWhy(node, fr, top, ctx) {
       : eq >= 35 ? `Middling (${win}): check to keep the pot small. A bet gets called mostly by better hands.`
       : `Weak (${win}), and a bet would rarely make better hands fold: check.`;
   }
-  return r;
+  return { text: r, words, eq };
 }
 
 // ---- screen ----
@@ -2763,7 +2794,7 @@ function record(d) {
   h.decisions.push(d);
   const hs = S.stats.handStreet = S.stats.handStreet || {};
   bump(session, ok); bump(S.stats.pre, ok); bump(S.stats.hand, ok); bump(hs[d.street] = hs[d.street] || { n: 0, c: 0 }, ok); save();
-  h.mark = `<span class="hmark g-${d.grade}">${GRADE_ICON[d.grade]} ${STREET_NAME[d.street]}: ${d.play}, ${GRADE_WORD[d.grade].toLowerCase()}${d.grade === "good" ? "" : `. Perfect play: ${d.top}`}</span>`;
+  h.mark = `<span class="hmark g-${d.grade}">${GRADE_ICON[d.grade]} ${STREET_NAME[d.street]}: ${d.play}, ${GRADE_WORD[d.grade].toLowerCase()}${costTxt(d)}${d.grade === "good" ? "" : `. Best: ${d.top}`}</span>`;
 }
 function handAnswer(i) {
   const h = hand;
@@ -2773,17 +2804,24 @@ function handAnswer(i) {
   const grade = postGrade(fr, i, hasEv ? ev : null);
   const label = a => actLabel(a, ctx, h.path, node.p)[0];
   const top = fr.indexOf(Math.max(...fr)), loss = hasEv ? Math.max(...ev) - ev[i] : null;
+  const w = postWhy(node, fr, top, ctx, i), why = { facts: w.facts, line: w.line, yours: w.yours, why: w.full };
   record({ street: h.street, play: label(node.a[i]), grade, chosen: postOrder(node.a).indexOf(i),
     rows: postOrder(node.a).map(j => [label(node.a[j]), fr[j], actLabel(node.a[j], ctx, h.path, node.p)[2]]),
-    top: `${label(node.a[top])} (${fr[top]}%)`, why: postWhy(node, fr, top, ctx), loss, river: !!node.river });
+    top: `${label(node.a[top])} (${fr[top]}%)`, best: label(node.a[top]), ...why, loss, river: !!node.river });
   handApply(h.hero, node.a[i], node, i);
   handAdvance();
 }
+// what a play cost on average, when the solver knows it: " · −1.26bb"
+const costTxt = d => d.loss !== null && d.loss !== undefined && d.grade !== "good" ? ` · −${d.loss < 0.005 ? "0.00" : d.loss.toFixed(2)}bb` : "";
+// one decision: a correct one is a single line (details behind "Why"); a worse one leads with the best play,
+// the numbers that decide it, one sentence, and what was wrong with yours
 function reviewHTML(d) {
   const rows = d.rows.map(([name, f, color], j) => `<div class="srow ${j === d.chosen ? "you" : ""}"><span>${name}</span><div class="sbar"><i style="width:${f}%;background:var(${color})"></i></div><em>${f}%</em></div>`).join("");
-  const cost = d.loss !== null && d.loss !== undefined && d.grade !== "good" ? ` Your play costs about ${d.loss < 0.005 ? "0.00" : d.loss.toFixed(2)}bb on average.` : "";
-  return `<div class="drev"><div class="drev-h"><b>${STREET_NAME[d.street]}: ${d.play}</b><em class="g-${d.grade}">${GRADE_ICON[d.grade]} ${GRADE_WORD[d.grade]}</em></div>`
-    + `<p>${d.grade === "good" ? "" : `Perfect play: ${d.top}. `}${d.why}${cost}</p>${rows}</div>`;
+  const head = `<div class="drev-h"><b>${STREET_NAME[d.street]}: ${d.play}</b><em class="g-${d.grade}">${GRADE_ICON[d.grade]} ${GRADE_WORD[d.grade]}${costTxt(d)}</em></div>`;
+  const more = (txt, extra) => txt || extra ? `<details class="dwhy"><summary>Why</summary>${txt ? `<p>${txt}</p>` : ""}${extra || ""}</details>` : "";
+  if (d.grade === "good") return `<div class="drev ok">${head}<p class="dsum">${d.facts || d.line}</p>${more(d.why || (d.facts ? d.line : ""), rows)}</div>`;
+  return `<div class="drev">${head}<p class="dbest"><b>Best: ${d.best}</b></p>${d.facts ? `<p class="dfacts">${d.facts}</p>` : ""}`
+    + `${d.line ? `<p>${d.line}</p>` : ""}${d.yours ? `<p>${d.yours}</p>` : ""}${rows}${more(d.why)}</div>`;
 }
 function handEnd() {
   const h = hand; h.finished = true; answered = true; h.mark = "";
@@ -2817,7 +2855,8 @@ function handEnd() {
   $("#vIcon").textContent = cls === "good" ? "✓" : cls === "bad" ? "✕" : "•";
   $("#vTitle").textContent = title;
   $("#vSub").innerHTML = sub; kstats([]);
-  $("#reason").innerHTML = n ? `Your decisions: ${good} of ${n} matched perfect play. Winning or losing the pot is luck; the decisions are what count.` : "You had no decisions this hand.";
+  const bad = h.decisions.filter(d => d.grade === "bad"), lost = bad.reduce((t, d) => t + (d.loss || 0), 0);
+  $("#reason").innerHTML = n ? `<b>${good}/${n} correct</b>${bad.length ? ` · ${bad.length} mistake${bad.length > 1 ? "s" : ""} (${bad.map(d => STREET_NAME[d.street].toLowerCase()).join(", ")}${lost ? `, −${lost.toFixed(2)}bb` : ""})` : ""}. Winning the pot is luck; the decisions count.` : "You had no decisions this hand.";
   $("#strat").innerHTML = h.decisions.map(reviewHTML).join("");
   const how = `Before the flop: the preflop charts (a play perfect play uses ${PRE_MIX}%+ of the time is correct). Flop and turn: TexasSolver${h.f && h.f.exploit ? ` (${(+h.f.exploit).toFixed(2)}% from perfect)` : ""}; a rarer play is okay if it costs ${EV_CLOSE}bb or less. River: worked out on your device as it is dealt (${RIVER_ITERS} rounds, one bet size of two thirds of the pot plus all-in). “You win about X%” is your chance against the hands the opponent can still have, given how it played.`;
   $("#evline").hidden = false; $("#evline").innerHTML = `<div class="story">${handStoryHTML()}</div>` + moreHTML(how);
