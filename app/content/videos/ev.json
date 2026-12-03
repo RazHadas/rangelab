@@ -1,0 +1,118 @@
+{
+ "slug": "ev",
+ "video_file": "final/ev.mp4",
+ "captions_file": "youtube/captions/ev.srt",
+ "title": "Expected Value (EV) in Poker Made Simple: Is This Call Worth It? | RangeLab Poker",
+ "title_chars": 81,
+ "title_alt": "Is This Call Worth It? One Sum Tells You: Expected Value",
+ "level": "Intermediate",
+ "playlists": [
+  "Intermediate Poker Lessons",
+  "Poker Math"
+ ],
+ "lesson_url": "https://razhadas.github.io/rangelab/#math",
+ "drill": "Math → Call or fold",
+ "duration_s": 208.44,
+ "answer": "Expected value (EV) is what a play wins on average: multiply each outcome's chance by what you win or lose, then add them up. Calling a flush draw facing a half-pot bet is -1.4 big blinds, so fold; the same call all-in is +2.2, so call.",
+ "thumb_text": "EV: CALL OR FOLD?",
+ "chapters": [
+  {
+   "time": "0:00",
+   "start": 0.0,
+   "title": "Is this call worth it? EV in one sum"
+  },
+  {
+   "time": "0:17",
+   "start": 17.73,
+   "title": "The EV formula: chance times result"
+  },
+  {
+   "time": "0:31",
+   "start": 31.4,
+   "title": "Flush draw, one card to come: EV -1.4bb"
+  },
+  {
+   "time": "1:23",
+   "start": 83.75,
+   "title": "Same draw all-in: EV +2.2bb"
+  },
+  {
+   "time": "1:45",
+   "start": 105.94,
+   "title": "EV and pot odds: break-even at 25%"
+  },
+  {
+   "time": "2:05",
+   "start": 125.53,
+   "title": "EV of a bluff: fold 33% to break even"
+  },
+  {
+   "time": "2:38",
+   "start": 158.18,
+   "title": "Plus EV and still lost? Run it 100 times"
+  },
+  {
+   "time": "3:04",
+   "start": 184.52,
+   "title": "RangeLab drill: Call or fold"
+  },
+  {
+   "time": "3:15",
+   "start": 195.07,
+   "title": "Summary"
+  }
+ ],
+ "faq": [
+  {
+   "q": "What is expected value (EV) in poker?",
+   "a": "EV is the average result of a play over many hands. For each outcome multiply its chance by what you win or lose, then add them up."
+  },
+  {
+   "q": "How do you calculate EV for a call?",
+   "a": "Chance to win times the win, minus chance to lose times the cost of the call. With 18% to win 15 and 82% to lose 5, the EV is 2.7 - 4.1 = -1.4 big blinds."
+  },
+  {
+   "q": "Is EV the same as pot odds?",
+   "a": "They agree. The break-even point, where EV is exactly zero, is the pot odds number: calling 5 to win 15 breaks even at 5 / 20 = 25%."
+  },
+  {
+   "q": "If a plus EV call loses, was it a mistake?",
+   "a": "No. EV is an average over many hands, not a promise about one hand. Judge the decision, not the result."
+  }
+ ],
+ "key_numbers": [
+  "EV = sum of (chance x result) over everything that can happen. Above zero the play makes money on average, below zero it loses.",
+  "Flush draw, one card to come: pot 10bb, bet 5. Hit about 18% wins 15 (10 + 5); miss about 82% loses 5. 0.18 x 15 = 2.7; 0.82 x 5 = 4.1; 2.7 - 4.1 = -1.4bb: fold.",
+  "Same hand all-in, both cards seen: hit about 36%. 0.36 x 15 = 5.4; 0.64 x 5 = 3.2; 5.4 - 3.2 = +2.2bb: call.",
+  "Break-even: chance x 15 = (1 - chance) x 5, so chance = 5 / 20 = 25%, the same number as pot odds.",
+  "Bluff: bet 5 into a pot of 10. If they fold you win 10; if they call (and you never win) you lose 5. Break-even fold chance = 5 / (10 + 5) = 5 / 15 = 33%.",
+  "Run the all-in call 100 times: about 36 wins x 15 = 540, 64 losses x 5 = 320, 540 - 320 = +220, or +2.2bb per hand."
+ ],
+ "tags": [
+  "expected value poker",
+  "poker ev",
+  "what is ev in poker",
+  "how to calculate ev poker",
+  "plus ev poker",
+  "poker math",
+  "pot odds",
+  "call or fold",
+  "bluff break-even",
+  "poker strategy",
+  "poker for intermediate players",
+  "RangeLab"
+ ],
+ "hashtags": [
+  "#poker",
+  "#pokermath",
+  "#pokerstrategy"
+ ],
+ "end_screen_next": "quick-math",
+ "category": "Education",
+ "language": "en",
+ "made_for_kids": false,
+ "altered_or_synthetic_content": "AI voice narration (Gemini TTS); visuals made in code from the app",
+ "pinned_comment": "Expected value (EV) is what a play wins on average: multiply each outcome's chance by what you win or lose, then add them up. Calling a flush draw facing a half-pot bet is -1.4 big blinds, so fold; the same call all-in is +2.2, so call. Lesson and drill, free: https://razhadas.github.io/rangelab/#math",
+ "description": "Expected value (EV) is what a play wins on average: multiply each outcome's chance by what you win or lose, then add them up. Calling a flush draw facing a half-pot bet is -1.4 big blinds, so fold; the same call all-in is +2.2, so call.\n\nLevel: intermediate. For players who know pot odds (watch that lesson first).\n\nChapters:\n0:00 Is this call worth it? EV in one sum\n0:17 The EV formula: chance times result\n0:31 Flush draw, one card to come: EV -1.4bb\n1:23 Same draw all-in: EV +2.2bb\n1:45 EV and pot odds: break-even at 25%\n2:05 EV of a bluff: fold 33% to break even\n2:38 Plus EV and still lost? Run it 100 times\n3:04 RangeLab drill: Call or fold\n3:15 Summary\n\nKey numbers:\n- EV = sum of (chance x result) over everything that can happen. Above zero the play makes money on average, below zero it loses.\n- Flush draw, one card to come: pot 10bb, bet 5. Hit about 18% wins 15 (10 + 5); miss about 82% loses 5. 0.18 x 15 = 2.7; 0.82 x 5 = 4.1; 2.7 - 4.1 = -1.4bb: fold.\n- Same hand all-in, both cards seen: hit about 36%. 0.36 x 15 = 5.4; 0.64 x 5 = 3.2; 5.4 - 3.2 = +2.2bb: call.\n- Break-even: chance x 15 = (1 - chance) x 5, so chance = 5 / 20 = 25%, the same number as pot odds.\n- Bluff: bet 5 into a pot of 10. If they fold you win 10; if they call (and you never win) you lose 5. Break-even fold chance = 5 / (10 + 5) = 5 / 15 = 33%.\n- Run the all-in call 100 times: about 36 wins x 15 = 540, 64 losses x 5 = 320, 540 - 320 = +220, or +2.2bb per hand.\n\nFAQ:\nQ: What is expected value (EV) in poker?\nA: EV is the average result of a play over many hands. For each outcome multiply its chance by what you win or lose, then add them up.\n\nQ: How do you calculate EV for a call?\nA: Chance to win times the win, minus chance to lose times the cost of the call. With 18% to win 15 and 82% to lose 5, the EV is 2.7 - 4.1 = -1.4 big blinds.\n\nQ: Is EV the same as pot odds?\nA: They agree. The break-even point, where EV is exactly zero, is the pot odds number: calling 5 to win 15 breaks even at 5 / 20 = 25%.\n\nQ: If a plus EV call loses, was it a mistake?\nA: No. EV is an average over many hands, not a promise about one hand. Judge the decision, not the result.\n\nLinks:\nMath drill in RangeLab (Math → Call or fold): https://razhadas.github.io/rangelab/#math\nPractice it (Math → Call or fold): https://razhadas.github.io/rangelab/#math\nRangeLab, free poker trainer in your browser: https://razhadas.github.io/rangelab/\nPlaylist, Intermediate Poker Lessons: {{PLAYLIST_URL:Intermediate Poker Lessons}}\nSubscribe to RangeLab Poker: {{CHANNEL_URL}}?sub_confirmation=1\n\nHow the numbers are made: the frequencies come from the solver data built into RangeLab, the free poker trainer shown in this video. A solver is a program that works out the best play. Narration is an AI voice (Gemini TTS); the visuals are made in code from the app. Full transcript: turn on captions (CC).\n\n#poker #pokermath #pokerstrategy",
+ "description_chars": 2904
+}

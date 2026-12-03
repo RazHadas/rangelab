@@ -1,0 +1,131 @@
+{
+ "slug": "preflop-mistakes",
+ "video_file": "final/preflop-mistakes.mp4",
+ "captions_file": "youtube/captions/preflop-mistakes.srt",
+ "title": "7 Preflop Mistakes the Solver Punishes (Most Players Make #3) | RangeLab Poker",
+ "title_chars": 78,
+ "title_alt": "7 Preflop Mistakes Most Players Make, Checked Against the Solver",
+ "level": "Beginner",
+ "playlists": [
+  "Beginner Poker Lessons",
+  "Preflop Poker Strategy"
+ ],
+ "lesson_url": "https://razhadas.github.io/rangelab/#train",
+ "drill": "Train → No raise yet / Facing a raise / Facing a 3-bet",
+ "duration_s": 527.56,
+ "answer": "The 7 preflop mistakes: open-limping, playing the same hands from every seat, playing weak offsuit aces and kings early, folding the Big Blind too much, calling a 3-bet with a dominated hand, just calling on the Button, and folding the Small Blind. Example for #3: the solver folds king-ten offsuit Under the Gun 99% of the time, but raises it 100% from the Cutoff.",
+ "thumb_text": "7 PREFLOP, MISTAKES",
+ "chapters": [
+  {
+   "time": "0:00",
+   "start": 0.0,
+   "title": "Intro: 7 preflop mistakes, and which one is #3"
+  },
+  {
+   "time": "0:42",
+   "start": 42.93,
+   "title": "Mistake 1: Open-limping"
+  },
+  {
+   "time": "1:36",
+   "start": 96.49,
+   "title": "Mistake 2: The same hands from every seat"
+  },
+  {
+   "time": "2:33",
+   "start": 153.01,
+   "title": "Mistake 3: Weak offsuit aces and kings early"
+  },
+  {
+   "time": "3:39",
+   "start": 219.95,
+   "title": "Mistake 4: Folding the Big Blind too much"
+  },
+  {
+   "time": "4:46",
+   "start": 286.97,
+   "title": "Mistake 5: Calling a 3-bet with a dominated hand"
+  },
+  {
+   "time": "5:48",
+   "start": 348.92,
+   "title": "Mistake 6: Just calling on the Button"
+  },
+  {
+   "time": "6:51",
+   "start": 411.86,
+   "title": "Mistake 7: Folding the Small Blind"
+  },
+  {
+   "time": "7:48",
+   "start": 468.17,
+   "title": "Recap: all seven fixes"
+  },
+  {
+   "time": "8:15",
+   "start": 495.08,
+   "title": "RangeLab drill: the Train tab"
+  },
+  {
+   "time": "8:37",
+   "start": 517.14,
+   "title": "Which of the seven did you make?"
+  }
+ ],
+ "faq": [
+  {
+   "q": "What is the biggest preflop mistake?",
+   "a": "Playing weak offsuit aces and kings from early position. The solver folds king-ten offsuit Under the Gun 99% of the time and ace-eight offsuit 100%, because later players hold better aces and kings."
+  },
+  {
+   "q": "Should I ever limp in poker?",
+   "a": "Almost never. When everyone folds to you, the solver raises or folds in the first four seats and never limps. The one exception is the Small Blind, which limps 35% of hands and raises 32%."
+  },
+  {
+   "q": "What does dominated mean in poker?",
+   "a": "A dominated hand shares a card with a better hand and loses to it most of the time, like king-ten against ace-king. That is why weak offsuit aces and kings are folded from early seats."
+  },
+  {
+   "q": "Should I fold in the Big Blind against a Button raise?",
+   "a": "Rarely. The Big Blind has already paid 1bb, so calling 1.5bb more to win a 5.5bb pot needs only about 27%. The solver calls 38% and 3-bets 12% of hands, and folds only the weakest, like jack-eight offsuit."
+  }
+ ],
+ "key_numbers": [
+  "Mistake 1, open-limping: A5 offsuit in the Cutoff, folded to you: raise 100%, limp 0%, fold 0%. From the first four seats the solver never limps with any hand. A raise to 2.5bb picks up the 1.5bb in the blinds.",
+  "Mistake 2, same hands from every seat: K8 suited raises 6% Under the Gun, 70% in the Hijack, 99% in the Cutoff, 100% on the Button. The whole range grows from about 17% of hands (first seat) to 36% (Button).",
+  "Mistake 3, weak offsuit aces and kings early: KTo Under the Gun folds 99%, A8o folds 100%, A9o mixes (raise 62%, fold 38%). The same KTo from the Cutoff raises 100%.",
+  "Mistake 4, Big Blind vs a Button raise to 2.5bb: K9o calls 100%. Pot 2.5 + 0.5 + 1 = 4bb, calling costs 1.5 more for a pot of 5.5: 1.5 / 5.5 = 27%. The Big Blind calls 38% and 3-bets 12% overall; J8o still folds 100%.",
+  "Mistake 5, Under the Gun KQo vs a Button 3-bet to 7.5bb: fold 100%. QJ suited and A5 suited both call 100%. Calling costs 7.5 - 2.5 = 5 more.",
+  "Mistake 6, Button vs a Cutoff open: 77 3-bets 100% (to 7.5bb), call 0%. The solver 3-bets about 11% of all hands there and almost never calls. 98 suited folds 100%.",
+  "Mistake 7, Small Blind folded to you: Q5 suited limps 100%, T8 offsuit limps 100%. Overall the Small Blind limps 35% of hands and raises 32%.",
+  "Recap: raise or fold first in; tighter early, wider late; fold weak offsuit aces and kings Under the Gun; defend the Big Blind; fold dominated hands to a 3-bet; 3-bet or fold on the Button; limp the medium hands in the Small Blind."
+ ],
+ "tags": [
+  "poker mistakes",
+  "preflop mistakes",
+  "preflop poker strategy",
+  "common poker mistakes",
+  "beginner poker mistakes",
+  "what hands to play poker",
+  "open limping poker",
+  "poker solver",
+  "gto preflop",
+  "poker for beginners",
+  "3-bet or fold",
+  "preflop ranges",
+  "RangeLab"
+ ],
+ "hashtags": [
+  "#poker",
+  "#pokerstrategy",
+  "#pokermistakes"
+ ],
+ "end_screen_next": "position",
+ "category": "Education",
+ "language": "en",
+ "made_for_kids": false,
+ "altered_or_synthetic_content": "AI voice narration (Gemini TTS); visuals made in code from the app",
+ "pinned_comment": "The 7 preflop mistakes: open-limping, playing the same hands from every seat, playing weak offsuit aces and kings early, folding the Big Blind too much, calling a 3-bet with a dominated hand, just calling on the Button, and folding the Small Blind. Example for #3: the solver folds king-ten offsuit Under the Gun 99% of the time, but raises it 100% from the Cutoff. Lesson and drill, free: https://razhadas.github.io/rangelab/#train",
+ "description": "The 7 preflop mistakes: open-limping, playing the same hands from every seat, playing weak offsuit aces and kings early, folding the Big Blind too much, calling a 3-bet with a dominated hand, just calling on the Button, and folding the Small Blind. Example for #3: the solver folds king-ten offsuit Under the Gun 99% of the time, but raises it 100% from the Cutoff.\n\nLevel: beginner. For players who know the table positions and what an open raise is.\n\nChapters:\n0:00 Intro: 7 preflop mistakes, and which one is #3\n0:42 Mistake 1: Open-limping\n1:36 Mistake 2: The same hands from every seat\n2:33 Mistake 3: Weak offsuit aces and kings early\n3:39 Mistake 4: Folding the Big Blind too much\n4:46 Mistake 5: Calling a 3-bet with a dominated hand\n5:48 Mistake 6: Just calling on the Button\n6:51 Mistake 7: Folding the Small Blind\n7:48 Recap: all seven fixes\n8:15 RangeLab drill: the Train tab\n8:37 Which of the seven did you make?\n\nKey numbers:\n- Mistake 1, open-limping: A5 offsuit in the Cutoff, folded to you: raise 100%, limp 0%, fold 0%. From the first four seats the solver never limps with any hand. A raise to 2.5bb picks up the 1.5bb in the blinds.\n- Mistake 2, same hands from every seat: K8 suited raises 6% Under the Gun, 70% in the Hijack, 99% in the Cutoff, 100% on the Button. The whole range grows from about 17% of hands (first seat) to 36% (Button).\n- Mistake 3, weak offsuit aces and kings early: KTo Under the Gun folds 99%, A8o folds 100%, A9o mixes (raise 62%, fold 38%). The same KTo from the Cutoff raises 100%.\n- Mistake 4, Big Blind vs a Button raise to 2.5bb: K9o calls 100%. Pot 2.5 + 0.5 + 1 = 4bb, calling costs 1.5 more for a pot of 5.5: 1.5 / 5.5 = 27%. The Big Blind calls 38% and 3-bets 12% overall; J8o still folds 100%.\n- Mistake 5, Under the Gun KQo vs a Button 3-bet to 7.5bb: fold 100%. QJ suited and A5 suited both call 100%. Calling costs 7.5 - 2.5 = 5 more.\n- Mistake 6, Button vs a Cutoff open: 77 3-bets 100% (to 7.5bb), call 0%. The solver 3-bets about 11% of all hands there and almost never calls. 98 suited folds 100%.\n- Mistake 7, Small Blind folded to you: Q5 suited limps 100%, T8 offsuit limps 100%. Overall the Small Blind limps 35% of hands and raises 32%.\n- Recap: raise or fold first in; tighter early, wider late; fold weak offsuit aces and kings Under the Gun; defend the Big Blind; fold dominated hands to a 3-bet; 3-bet or fold on the Button; limp the medium hands in the Small Blind.\n\nFAQ:\nQ: What is the biggest preflop mistake?\nA: Playing weak offsuit aces and kings from early position. The solver folds king-ten offsuit Under the Gun 99% of the time and ace-eight offsuit 100%, because later players hold better aces and kings.\n\nQ: Should I ever limp in poker?\nA: Almost never. When everyone folds to you, the solver raises or folds in the first four seats and never limps. The one exception is the Small Blind, which limps 35% of hands and raises 32%.\n\nQ: What does dominated mean in poker?\nA: A dominated hand shares a card with a better hand and loses to it most of the time, like king-ten against ace-king. That is why weak offsuit aces and kings are folded from early seats.\n\nQ: Should I fold in the Big Blind against a Button raise?\nA: Rarely. The Big Blind has already paid 1bb, so calling 1.5bb more to win a 5.5bb pot needs only about 27%. The solver calls 38% and 3-bets 12% of hands, and folds only the weakest, like jack-eight offsuit.\n\nLinks:\nPreflop drills in RangeLab (Train tab): https://razhadas.github.io/rangelab/#train\nPractice it (Train → No raise yet / Facing a raise / Facing a 3-bet): https://razhadas.github.io/rangelab/#train\nRangeLab, free poker trainer in your browser: https://razhadas.github.io/rangelab/\nPlaylist, Beginner Poker Lessons: {{PLAYLIST_URL:Beginner Poker Lessons}}\nSubscribe to RangeLab Poker: {{CHANNEL_URL}}?sub_confirmation=1\n\nHow the numbers are made: the frequencies come from the solver data built into RangeLab, the free poker trainer shown in this video. A solver is a program that works out the best play. Narration is an AI voice (Gemini TTS); the visuals are made in code from the app. Full transcript: turn on captions (CC).\n\n#poker #pokerstrategy #pokermistakes",
+ "description_chars": 4178
+}

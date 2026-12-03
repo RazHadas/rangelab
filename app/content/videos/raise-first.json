@@ -1,0 +1,108 @@
+{
+ "slug": "raise-first",
+ "video_file": "final/raise-first.mp4",
+ "captions_file": "youtube/captions/raise-first.srt",
+ "title": "Open Limping in Poker: Why You Should Raise or Fold | RangeLab Poker",
+ "title_chars": 68,
+ "title_alt": "Stop Limping: What the Solver Does When Everyone Folds to You",
+ "level": "Beginner",
+ "playlists": [
+  "Beginner Poker Lessons",
+  "Preflop Poker Strategy"
+ ],
+ "lesson_url": "https://razhadas.github.io/rangelab/#learn/raise-first",
+ "drill": "Train → No raise yet",
+ "duration_s": 199.47,
+ "answer": "When everyone folds to you, raise or fold: from the first four seats the solver never limps. The one exception is the Small Blind, where it limps about 35% of hands against the Big Blind alone.",
+ "thumb_text": "STOP, LIMPING",
+ "chapters": [
+  {
+   "time": "0:00",
+   "start": 0.0,
+   "title": "Raise, limp or fold?"
+  },
+  {
+   "time": "0:17",
+   "start": 17.89,
+   "title": "Your three choices before the flop"
+  },
+  {
+   "time": "0:46",
+   "start": 46.14,
+   "title": "Why raise: win the blinds now"
+  },
+  {
+   "time": "1:12",
+   "start": 72.52,
+   "title": "Keep the lead, avoid limp trouble"
+  },
+  {
+   "time": "1:35",
+   "start": 95.34,
+   "title": "When limping is right: the Small Blind"
+  },
+  {
+   "time": "2:16",
+   "start": 136.7,
+   "title": "RangeLab drill: Q5s on the Button"
+  },
+  {
+   "time": "2:52",
+   "start": 172.75,
+   "title": "Summary"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Should you ever limp in poker?",
+   "a": "When nobody has raised yet, the solver raises or folds from every seat except the Small Blind. There, against the Big Blind alone, it limps about 35% of hands."
+  },
+  {
+   "q": "What is an open limp?",
+   "a": "An open limp means just calling the big blind as the first player to enter the pot, instead of raising."
+  },
+  {
+   "q": "Why is raising better than limping?",
+   "a": "A raise can win the 1.5bb of blinds right away, it keeps the lead after the flop, and it stops players behind you from joining cheaply."
+  },
+  {
+   "q": "How big should a first raise be?",
+   "a": "RangeLab uses 2.5bb, 2.5 big blinds, for a first raise."
+  }
+ ],
+ "key_numbers": [
+  "A first raise in RangeLab is 2.5bb.",
+  "The blinds put in 1.5bb before the cards: 0.5 (Small Blind) + 1 (Big Blind). Raise and everyone folds: that 1.5bb is yours.",
+  "From the first four seats the solver never limps.",
+  "Small Blind when everyone folds: a limp costs 0.5bb more (0.5 already in, 1bb to match). Solver: limp about 35%, raise about 32%, fold 33%.",
+  "KT offsuit in the Small Blind limps 83% of the time. Q5 suited on the Button raises 100%; the Button opens about 36% of hands."
+ ],
+ "tags": [
+  "open limping",
+  "should you limp in poker",
+  "limping poker",
+  "raise or fold",
+  "preflop raise",
+  "poker opening raise",
+  "small blind limp",
+  "poker for beginners",
+  "preflop strategy",
+  "how to play preflop",
+  "poker strategy",
+  "texas holdem",
+  "RangeLab"
+ ],
+ "hashtags": [
+  "#poker",
+  "#pokerstrategy",
+  "#texasholdem"
+ ],
+ "end_screen_next": "range-chart",
+ "category": "Education",
+ "language": "en",
+ "made_for_kids": false,
+ "altered_or_synthetic_content": "AI voice narration (Gemini TTS); visuals made in code from the app",
+ "pinned_comment": "When everyone folds to you, raise or fold: from the first four seats the solver never limps. The one exception is the Small Blind, where it limps about 35% of hands against the Big Blind alone. Lesson and drill, free: https://razhadas.github.io/rangelab/#learn/raise-first",
+ "description": "When everyone folds to you, raise or fold: from the first four seats the solver never limps. The one exception is the Small Blind, where it limps about 35% of hands against the Big Blind alone.\n\nLevel: beginner. For players who know how a hand of hold'em plays out.\n\nChapters:\n0:00 Raise, limp or fold?\n0:17 Your three choices before the flop\n0:46 Why raise: win the blinds now\n1:12 Keep the lead, avoid limp trouble\n1:35 When limping is right: the Small Blind\n2:16 RangeLab drill: Q5s on the Button\n2:52 Summary\n\nKey numbers:\n- A first raise in RangeLab is 2.5bb.\n- The blinds put in 1.5bb before the cards: 0.5 (Small Blind) + 1 (Big Blind). Raise and everyone folds: that 1.5bb is yours.\n- From the first four seats the solver never limps.\n- Small Blind when everyone folds: a limp costs 0.5bb more (0.5 already in, 1bb to match). Solver: limp about 35%, raise about 32%, fold 33%.\n- KT offsuit in the Small Blind limps 83% of the time. Q5 suited on the Button raises 100%; the Button opens about 36% of hands.\n\nFAQ:\nQ: Should you ever limp in poker?\nA: When nobody has raised yet, the solver raises or folds from every seat except the Small Blind. There, against the Big Blind alone, it limps about 35% of hands.\n\nQ: What is an open limp?\nA: An open limp means just calling the big blind as the first player to enter the pot, instead of raising.\n\nQ: Why is raising better than limping?\nA: A raise can win the 1.5bb of blinds right away, it keeps the lead after the flop, and it stops players behind you from joining cheaply.\n\nQ: How big should a first raise be?\nA: RangeLab uses 2.5bb, 2.5 big blinds, for a first raise.\n\nLinks:\nLesson in RangeLab: https://razhadas.github.io/rangelab/#learn/raise-first\nPractice it (Train → No raise yet): https://razhadas.github.io/rangelab/#train\nRangeLab, free poker trainer in your browser: https://razhadas.github.io/rangelab/\nPlaylist, Beginner Poker Lessons: {{PLAYLIST_URL:Beginner Poker Lessons}}\nSubscribe to RangeLab Poker: {{CHANNEL_URL}}?sub_confirmation=1\n\nHow the numbers are made: the frequencies come from the solver data built into RangeLab, the free poker trainer shown in this video. A solver is a program that works out the best play. Narration is an AI voice (Gemini TTS); the visuals are made in code from the app. Full transcript: turn on captions (CC).\n\n#poker #pokerstrategy #texasholdem",
+ "description_chars": 2351
+}
