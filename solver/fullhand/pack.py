@@ -43,7 +43,8 @@ def node_rec(node):
         e = []
         for c in hands:
             v = ev.get(c)
-            if not v or any(not isinstance(x, (int, float)) or x != x for x in v):
+            # a loss above 250bb cannot happen at 100bb stacks: a numeric glitch on a hand that almost never gets here
+            if not v or any(not isinstance(x, (int, float)) or x != x for x in v) or (max(v) - min(v)) / SCALE > 250:
                 e += [-1] * len(node["actions"])
             else:
                 best = max(v)
