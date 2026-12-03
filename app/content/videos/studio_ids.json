@@ -1,0 +1,14 @@
+{
+  "channel_id": "UC65A_Hi4-IBvc4Z-yUHDoyA",
+  "handle": "@RangeLabPoker",
+  "playlists": {
+    "RangeLab Poker Course: All Lessons in Order": "PLCqnOxeHqjNk",
+    "Beginner Poker Lessons": "PLOCPAC16VTtg",
+    "Intermediate Poker Lessons": "PLAumYUjLXhhE",
+    "Advanced Poker Lessons": "PLLs7xRaSkF1U",
+    "Preflop Poker Strategy": "PLZEginRVjYEo",
+    "Postflop Poker Strategy": "PLNnQkZNcD2WI",
+    "Poker Math": "PLc94pnuR5iPY"
+  },
+  "note": "playlist ids are the short ids Studio shows in /playlist/<id>/; videos filled in later"
+}

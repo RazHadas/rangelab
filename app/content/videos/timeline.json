@@ -1,0 +1,3051 @@
+{
+ "position": {
+  "end": 187.18,
+  "lines": [
+   {
+    "start": 0.8,
+    "dur": 7.72,
+    "text": "This one is for beginners who know how a hand of hold'em plays out. You don't need any strategy yet: we start from the seats."
+   },
+   {
+    "start": 8.87,
+    "dur": 5.96,
+    "text": "Why does the Button play so many more hands than the first seat? One word: position."
+   },
+   {
+    "start": 15.83,
+    "dur": 9.4,
+    "text": "A six-player table has six seats. Two of them, the Small Blind and the Big Blind, must bet before the cards come: 0.5bb and 1bb."
+   },
+   {
+    "start": 25.58,
+    "dur": 8.16,
+    "text": "Before the flop, the player to the left of the Big Blind acts first. That seat is called Under the Gun (UTG), because you're on the spot first."
+   },
+   {
+    "start": 34.09,
+    "dur": 7.16,
+    "text": "Next come the Hijack and the Cutoff. Then the Button, the last seat before the blinds. It holds the dealer button."
+   },
+   {
+    "start": 42.25,
+    "dur": 8.0,
+    "text": "Position is the order you act in. After the flop, the Button acts last on every street, every single time."
+   },
+   {
+    "start": 50.6,
+    "dur": 7.84,
+    "text": "Acting last is a big edge. You see whether the others check or bet before you choose, so you decide with more information."
+   },
+   {
+    "start": 59.44,
+    "dur": 4.6,
+    "text": "So what about the blinds? They already paid, so why are they bad seats?"
+   },
+   {
+    "start": 64.39,
+    "dur": 6.8,
+    "text": "Because after the flop, the blinds act first on every street. They have to decide before they see what you do."
+   },
+   {
+    "start": 71.54,
+    "dur": 6.84,
+    "text": "And the chips they posted aren't a head start. Those chips belong to the pot now, and anyone can win them."
+   },
+   {
+    "start": 79.38,
+    "dur": 6.24,
+    "text": "Now the numbers. RangeLab's numbers come from a solver: a computer program that works out the best play."
+   },
+   {
+    "start": 85.97,
+    "dur": 5.76,
+    "text": "Here's how often it opens, meaning it makes the first raise, when everyone before it has folded."
+   },
+   {
+    "start": 92.08,
+    "dur": 5.4,
+    "text": "From Under the Gun, it opens 17% of hands. From the Hijack, 20%."
+   },
+   {
+    "start": 97.83,
+    "dur": 7.52,
+    "text": "From the Cutoff, 26%. And from the Button, 36%: more than twice the first seat."
+   },
+   {
+    "start": 105.7,
+    "dur": 11.36,
+    "text": "Where do those percentages come from? There are 1,326 ways to be dealt two cards. The Button raises about 480 of them. That's 36%."
+   },
+   {
+    "start": 118.06,
+    "dur": 6.92,
+    "text": "Why does the range grow? Every seat later, there are fewer players behind you who can wake up with a big hand."
+   },
+   {
+    "start": 125.33,
+    "dur": 8.56,
+    "text": "Under the Gun, five players still act after you. On the Button, only the two blinds are left, and they'll play the hand out of position against you."
+   },
+   {
+    "start": 134.89,
+    "dur": 5.96,
+    "text": "Let's see it in RangeLab. Open Train, and pick the first drill: No raise yet."
+   },
+   {
+    "start": 142.1,
+    "dur": 7.12,
+    "text": "You're Under the Gun with K9 offsuit, meaning two different suits. Five players still act behind you."
+   },
+   {
+    "start": 150.47,
+    "dur": 5.64,
+    "text": "The solver folds it every time. Too often, a better king or ace is waiting behind you."
+   },
+   {
+    "start": 156.46,
+    "dur": 3.92,
+    "text": "Now the same K9 on the Button. Everyone folded to you."
+   },
+   {
+    "start": 161.63,
+    "dur": 4.6,
+    "text": "Here the solver raises it every time. Same cards, better seat."
+   },
+   {
+    "start": 167.23,
+    "dur": 7.4,
+    "text": "So: the later your seat, the more hands you can play. 17% Under the Gun, 36% on the Button."
+   },
+   {
+    "start": 174.98,
+    "dur": 8.2,
+    "text": "Find the lesson under Learn → Position, and practice it in Train → No raise yet. RangeLab is free, right in your browser."
+   }
+  ],
+  "scenes": [
+   {
+    "lines": [
+     0,
+     1
+    ],
+    "start": 0
+   },
+   {
+    "lines": [
+     2,
+     4
+    ],
+    "start": 15.33
+   },
+   {
+    "lines": [
+     5,
+     6
+    ],
+    "start": 41.75
+   },
+   {
+    "lines": [
+     7,
+     9
+    ],
+    "start": 58.94
+   },
+   {
+    "lines": [
+     10,
+     14
+    ],
+    "start": 78.88
+   },
+   {
+    "lines": [
+     15,
+     16
+    ],
+    "start": 117.56
+   },
+   {
+    "lines": [
+     17,
+     21
+    ],
+    "start": 134.39
+   },
+   {
+    "lines": [
+     22,
+     23
+    ],
+    "start": 166.73
+   }
+  ]
+ },
+ "raise-first": {
+  "end": 199.47,
+  "lines": [
+   {
+    "start": 0.8,
+    "dur": 7.68,
+    "text": "This one is for beginners who know how a hand of hold'em plays out. The position lesson helps, but you don't need it first."
+   },
+   {
+    "start": 8.83,
+    "dur": 8.56,
+    "text": "Everyone folds to you before the flop. What do you do? RangeLab's answer is short: raise, or fold. Don't limp."
+   },
+   {
+    "start": 18.39,
+    "dur": 4.96,
+    "text": "You have three choices. Fold: throw your cards away. It costs nothing more."
+   },
+   {
+    "start": 23.7,
+    "dur": 5.04,
+    "text": "Limp: just call the big blind, the smallest amount that lets you see the flop."
+   },
+   {
+    "start": 29.09,
+    "dur": 6.92,
+    "text": "Or raise: bet more than the big blind. In RangeLab, a first raise is 2.5bb."
+   },
+   {
+    "start": 36.36,
+    "dur": 9.28,
+    "text": "From the first four seats, the solver, the program behind RangeLab's answers, never limps. It raises or it folds."
+   },
+   {
+    "start": 46.64,
+    "dur": 3.88,
+    "text": "Why is a raise better? First, you can win right away."
+   },
+   {
+    "start": 50.87,
+    "dur": 11.72,
+    "text": "Before the cards come, the blinds put in 1.5bb: 0.5 from the Small Blind, and 1 from the Big Blind. Raise, and if everyone folds, that 1.5 is yours."
+   },
+   {
+    "start": 62.94,
+    "dur": 9.08,
+    "text": "A limp almost never wins the pot before the flop. The Big Blind can check, which means stay in without betting more, and see the flop for free."
+   },
+   {
+    "start": 73.02,
+    "dur": 8.84,
+    "text": "Second, you keep the lead. Players expect the raiser to have the best hand, so a small bet after the flop wins a lot of pots."
+   },
+   {
+    "start": 82.21,
+    "dur": 7.68,
+    "text": "Third, a limp invites trouble. Players behind you get a cheap price to join, or they raise and push you off your hand."
+   },
+   {
+    "start": 90.24,
+    "dur": 4.6,
+    "text": "And the hands you play are better than average, so you want more chips in the middle."
+   },
+   {
+    "start": 95.84,
+    "dur": 5.72,
+    "text": "So is limping ever right? Yes, in one seat: the Small Blind."
+   },
+   {
+    "start": 101.91,
+    "dur": 6.76,
+    "text": "When everyone folds to the Small Blind, only the Big Blind is left, and the Big Blind acts last before the flop."
+   },
+   {
+    "start": 109.02,
+    "dur": 8.04,
+    "text": "The Small Blind already has 0.5bb in. To make it 1bb, a limp costs just 0.5bb more."
+   },
+   {
+    "start": 117.41,
+    "dur": 8.44,
+    "text": "So there, the solver limps about 35% of hands, raises about 32%, and folds the other 33%."
+   },
+   {
+    "start": 126.2,
+    "dur": 10.0,
+    "text": "It limps medium hands like KT offsuit, 83% of the time: good enough to see a flop, not strong enough to raise when the Big Blind can raise again."
+   },
+   {
+    "start": 137.2,
+    "dur": 5.68,
+    "text": "Practice it in RangeLab. Open Train, then the first drill: No raise yet."
+   },
+   {
+    "start": 144.13,
+    "dur": 12.4,
+    "text": "You're on the Button with Q5 suited, both cards in one suit. There are only two buttons: Fold and Raise. From this seat the solver never limps, so RangeLab doesn't offer it."
+   },
+   {
+    "start": 156.88,
+    "dur": 6.04,
+    "text": "Q5 looks weak, but on the Button only the blinds are left to act. Raise."
+   },
+   {
+    "start": 164.17,
+    "dur": 8.08,
+    "text": "Correct. The solver raises it every time, and RangeLab adds that from the Button it opens about 36% of hands."
+   },
+   {
+    "start": 173.25,
+    "dur": 7.28,
+    "text": "So when nobody has raised yet: raise or fold. A raise can win the blinds right away, and it keeps the lead."
+   },
+   {
+    "start": 180.88,
+    "dur": 5.56,
+    "text": "The one exception is the Small Blind, where a cheap limp against the Big Blind alone is fine."
+   },
+   {
+    "start": 186.79,
+    "dur": 8.68,
+    "text": "Find the lesson under Learn → Raise first, and practice it in Train → No raise yet. RangeLab is free, right in your browser."
+   }
+  ],
+  "scenes": [
+   {
+    "lines": [
+     0,
+     1
+    ],
+    "start": 0
+   },
+   {
+    "lines": [
+     2,
+     5
+    ],
+    "start": 17.89
+   },
+   {
+    "lines": [
+     6,
+     8
+    ],
+    "start": 46.14
+   },
+   {
+    "lines": [
+     9,
+     11
+    ],
+    "start": 72.52
+   },
+   {
+    "lines": [
+     12,
+     16
+    ],
+    "start": 95.34
+   },
+   {
+    "lines": [
+     17,
+     20
+    ],
+    "start": 136.7
+   },
+   {
+    "lines": [
+     21,
+     23
+    ],
+    "start": 172.75
+   }
+  ]
+ },
+ "range-chart": {
+  "end": 184.2,
+  "lines": [
+   {
+    "start": 0.8,
+    "dur": 4.0,
+    "text": "This one is for beginners who know how a hand of hold'em works."
+   },
+   {
+    "start": 5.15,
+    "dur": 6.48,
+    "text": "A range is every hand you play in a spot. A range chart shows it as a grid of colored squares."
+   },
+   {
+    "start": 12.63,
+    "dur": 8.8,
+    "text": "13 ranks, ace down to 2, go across the top and down the side: 13 × 13 is 169 squares."
+   },
+   {
+    "start": 21.78,
+    "dur": 4.68,
+    "text": "The diagonal holds the pairs, from aces down to 2s."
+   },
+   {
+    "start": 26.81,
+    "dur": 5.48,
+    "text": "Above it are the suited hands: both cards the same suit. Their names end in s."
+   },
+   {
+    "start": 32.64,
+    "dur": 4.68,
+    "text": "Below it are the offsuit hands: two different suits, ending in o."
+   },
+   {
+    "start": 38.32,
+    "dur": 6.08,
+    "text": "So AK has two squares: suited above the diagonal, offsuit below."
+   },
+   {
+    "start": 44.75,
+    "dur": 9.08,
+    "text": "Suited cards can make a flush, so they play better. On the Button, K7s is a raise, but K7o is a fold."
+   },
+   {
+    "start": 54.83,
+    "dur": 3.52,
+    "text": "Each way to deal the cards of a square is called a combo."
+   },
+   {
+    "start": 58.7,
+    "dur": 5.56,
+    "text": "A pair: 4 aces, so 4 × 3 ÷ 2 is 6 combos."
+   },
+   {
+    "start": 64.61,
+    "dur": 3.16,
+    "text": "Suited: one per suit, so 4."
+   },
+   {
+    "start": 68.12,
+    "dur": 7.08,
+    "text": "Offsuit: 4 aces × 4 kings is 16. Minus the 4 suited ones, that's 12."
+   },
+   {
+    "start": 76.2,
+    "dur": 7.56,
+    "text": "169 squares, minus 13 pairs, split in half: 78 squares on each side."
+   },
+   {
+    "start": 84.11,
+    "dur": 13.96,
+    "text": "13 pairs × 6 is 78. 78 × 4 is 312. 78 × 12 is 936. Together, 1,326 hands."
+   },
+   {
+    "start": 99.07,
+    "dur": 7.04,
+    "text": "So why does suited come up less often than offsuit? Only 4 of the 16 ways to deal AK are one suit."
+   },
+   {
+    "start": 106.46,
+    "dur": 6.2,
+    "text": "AKo comes 3 times as often. That's why charts count combos, not squares."
+   },
+   {
+    "start": 113.66,
+    "dur": 6.56,
+    "text": "Now the colors. Red means raise, green means call, and light gray means fold."
+   },
+   {
+    "start": 120.57,
+    "dur": 8.4,
+    "text": "Two colors in one square is a mixed play: the solver, a program that finds the best strategy, plays it both ways."
+   },
+   {
+    "start": 129.32,
+    "dur": 7.08,
+    "text": "Q9o on the Button: raise 40%, fold 60%. RangeLab counts both as correct."
+   },
+   {
+    "start": 137.4,
+    "dur": 4.92,
+    "text": "Let's open a real chart. In RangeLab, go to Learn, then Charts."
+   },
+   {
+    "start": 143.27,
+    "dur": 6.68,
+    "text": "Pick No raise yet, then the Button: the dealer seat, which acts last."
+   },
+   {
+    "start": 150.3,
+    "dur": 8.76,
+    "text": "A pair, 55: raise. K7s: raise. K7o: fold."
+   },
+   {
+    "start": 159.41,
+    "dur": 4.6,
+    "text": "The Button opens about 36% of hands, counted in combos."
+   },
+   {
+    "start": 165.01,
+    "dur": 7.92,
+    "text": "So: pairs on the diagonal, suited above, offsuit below. 6, 4 and 12 combos."
+   },
+   {
+    "start": 173.28,
+    "dur": 6.92,
+    "text": "Two colors mean both plays are fine. Find the charts in RangeLab, under Learn. It's free, right in your browser."
+   }
+  ],
+  "scenes": [
+   {
+    "lines": [
+     0,
+     1
+    ],
+    "start": 0
+   },
+   {
+    "lines": [
+     2,
+     5
+    ],
+    "start": 12.13
+   },
+   {
+    "lines": [
+     6,
+     7
+    ],
+    "start": 37.82
+   },
+   {
+    "lines": [
+     8,
+     11
+    ],
+    "start": 54.33
+   },
+   {
+    "lines": [
+     12,
+     13
+    ],
+    "start": 75.7
+   },
+   {
+    "lines": [
+     14,
+     15
+    ],
+    "start": 98.57
+   },
+   {
+    "lines": [
+     16,
+     18
+    ],
+    "start": 113.16
+   },
+   {
+    "lines": [
+     19,
+     22
+    ],
+    "start": 136.9
+   },
+   {
+    "lines": [
+     23,
+     24
+    ],
+    "start": 164.51
+   }
+  ]
+ },
+ "push-fold": {
+  "end": 160.3,
+  "lines": [
+   {
+    "start": 0.8,
+    "dur": 5.84,
+    "text": "This one is for beginners who play tournaments or short stacks, and know how a hand of hold'em works."
+   },
+   {
+    "start": 6.99,
+    "dur": 5.48,
+    "text": "With 15 big blinds or less, the best play is often all-in, or fold."
+   },
+   {
+    "start": 13.47,
+    "dur": 6.64,
+    "text": "Stacks are counted in big blinds, written bb: the forced bet put in before the cards are dealt."
+   },
+   {
+    "start": 20.46,
+    "dur": 7.88,
+    "text": "With 10bb, a normal raise to 2.5 is a quarter of your stack. If someone re-raises, folding wastes it."
+   },
+   {
+    "start": 28.69,
+    "dur": 6.2,
+    "text": "All-in puts the most pressure on your opponent, and with no chips left, nobody can bluff you later."
+   },
+   {
+    "start": 35.24,
+    "dur": 7.68,
+    "text": "And it wins two ways: they fold and you take the blinds, or they call and your hand can still win at the end."
+   },
+   {
+    "start": 43.92,
+    "dur": 5.88,
+    "text": "The first way is called fold equity: what you win because the other player sometimes folds."
+   },
+   {
+    "start": 50.15,
+    "dur": 8.12,
+    "text": "Everyone folds to you in the Small Blind with 10bb. The pot is your 0.5bb plus the Big Blind's 1: 1.5."
+   },
+   {
+    "start": 58.62,
+    "dur": 9.0,
+    "text": "At 10bb, the Big Blind calls with about 37% of hands. 100 − 37: it folds 63%."
+   },
+   {
+    "start": 67.97,
+    "dur": 5.2,
+    "text": "So more than half the time, you win 1.5bb without a fight."
+   },
+   {
+    "start": 74.17,
+    "dur": 9.48,
+    "text": "RangeLab's charts are exact Nash charts, for the Small Blind against the Big Blind, no antes: neither player can earn more by changing their play."
+   },
+   {
+    "start": 84.0,
+    "dur": 10.08,
+    "text": "The Small Blind pushes about 39% of hands at 20bb, 44% at 15, 58% at 10, and 71% at 5."
+   },
+   {
+    "start": 94.43,
+    "dur": 5.76,
+    "text": "The shorter the stack, the bigger the blinds are next to what you risk, so the more hands you push."
+   },
+   {
+    "start": 101.19,
+    "dur": 10.08,
+    "text": "The Big Blind calls with fewer: 22% at 20bb, 28% at 15, 37% at 10, 61% at 5."
+   },
+   {
+    "start": 111.62,
+    "dur": 5.8,
+    "text": "Why fewer? The caller can't win by a fold. It only wins with the better hand at the end."
+   },
+   {
+    "start": 118.42,
+    "dur": 4.84,
+    "text": "Let's try it. In RangeLab, go to Train, then Short stack."
+   },
+   {
+    "start": 124.21,
+    "dur": 7.16,
+    "text": "Small Blind, 10bb, K5o, everyone folded. All-in, or fold?"
+   },
+   {
+    "start": 132.52,
+    "dur": 3.96,
+    "text": "It looks weak, but at 10bb it's an all-in."
+   },
+   {
+    "start": 136.83,
+    "dur": 5.32,
+    "text": "All-in earns about 0.3bb more than folding, on average."
+   },
+   {
+    "start": 143.15,
+    "dur": 5.96,
+    "text": "So: 15bb or less, think all-in or fold. The shorter the stack, the more hands you push."
+   },
+   {
+    "start": 149.46,
+    "dur": 6.84,
+    "text": "Find the lesson under Learn, and the drill under Train, Short stack. It's free, right in your browser."
+   }
+  ],
+  "scenes": [
+   {
+    "lines": [
+     0,
+     1
+    ],
+    "start": 0
+   },
+   {
+    "lines": [
+     2,
+     5
+    ],
+    "start": 12.97
+   },
+   {
+    "lines": [
+     6,
+     9
+    ],
+    "start": 43.42
+   },
+   {
+    "lines": [
+     10,
+     12
+    ],
+    "start": 73.67
+   },
+   {
+    "lines": [
+     13,
+     14
+    ],
+    "start": 100.69
+   },
+   {
+    "lines": [
+     15,
+     18
+    ],
+    "start": 117.92
+   },
+   {
+    "lines": [
+     19,
+     20
+    ],
+    "start": 142.65
+   }
+  ]
+ },
+ "pot-odds": {
+  "end": 130.43,
+  "lines": [
+   {
+    "start": 0.8,
+    "dur": 3.84,
+    "text": "Every time you call a bet, you're buying a chance to win the pot."
+   },
+   {
+    "start": 4.99,
+    "dur": 4.48,
+    "text": "Pot odds tell you how big that chance has to be for the call to pay off."
+   },
+   {
+    "start": 10.47,
+    "dur": 3.16,
+    "text": "The rule is simple. Take what it costs you to call."
+   },
+   {
+    "start": 13.98,
+    "dur": 3.0,
+    "text": "Divide it by the pot after you call."
+   },
+   {
+    "start": 17.33,
+    "dur": 2.48,
+    "text": "That's the share of the time you need to win."
+   },
+   {
+    "start": 20.81,
+    "dur": 6.68,
+    "text": "Let's try it. The Button raises to 2.5bb, and the Small Blind folds."
+   },
+   {
+    "start": 27.84,
+    "dur": 7.2,
+    "text": "You're in the Big Blind. The pot is 4bb: 2.5, plus 0.5, plus your 1."
+   },
+   {
+    "start": 35.39,
+    "dur": 5.8,
+    "text": "To call, you put in 1.5bb more. After your call, the pot is 5.5bb."
+   },
+   {
+    "start": 41.54,
+    "dur": 4.76,
+    "text": "1.5 ÷ 5.5 is about 27%."
+   },
+   {
+    "start": 46.65,
+    "dur": 5.44,
+    "text": "So you only need to win about one time in four. That's why the Big Blind defends so many hands."
+   },
+   {
+    "start": 53.09,
+    "dur": 2.16,
+    "text": "Now let's see it in RangeLab."
+   },
+   {
+    "start": 55.6,
+    "dur": 4.4,
+    "text": "The Button opened, and you hold A2 offsuit in the Big Blind."
+   },
+   {
+    "start": 61.25,
+    "dur": 6.96,
+    "text": "It's a weak ace, but against the Button's wide range it wins more than 27%. Perfect play calls."
+   },
+   {
+    "start": 68.56,
+    "dur": 4.16,
+    "text": "Now J4 suited. Same spot, same price."
+   },
+   {
+    "start": 73.97,
+    "dur": 8.2,
+    "text": "This time the solver mostly folds. You play the hand out of position, so the weakest hands win too little, even at a good price."
+   },
+   {
+    "start": 83.17,
+    "dur": 2.2,
+    "text": "The same math works after the flop."
+   },
+   {
+    "start": 85.72,
+    "dur": 3.92,
+    "text": "The pot is 10bb, and your opponent bets 5."
+   },
+   {
+    "start": 89.99,
+    "dur": 3.76,
+    "text": "You call 5 to win 20, so you need 25%."
+   },
+   {
+    "start": 94.1,
+    "dur": 7.96,
+    "text": "A flush draw gets there about 36% of the time by the river. If you'll see both cards cheaply, that call is fine."
+   },
+   {
+    "start": 103.06,
+    "dur": 3.52,
+    "text": "RangeLab has a pot odds quiz to make this automatic."
+   },
+   {
+    "start": 106.93,
+    "dur": 4.24,
+    "text": "Read the pot, read the bet, and pick the share you need to win."
+   },
+   {
+    "start": 112.57,
+    "dur": 4.88,
+    "text": "So remember: what it costs, divided by the pot after you call."
+   },
+   {
+    "start": 117.8,
+    "dur": 3.92,
+    "text": "If your hand wins more often than that, calling is usually right."
+   },
+   {
+    "start": 122.07,
+    "dur": 4.36,
+    "text": "Practice it now in RangeLab. It's free, right in your browser."
+   }
+  ],
+  "scenes": [
+   {
+    "lines": [
+     0,
+     1
+    ],
+    "start": 0
+   },
+   {
+    "lines": [
+     2,
+     4
+    ],
+    "start": 9.97
+   },
+   {
+    "lines": [
+     5,
+     9
+    ],
+    "start": 20.31
+   },
+   {
+    "lines": [
+     10,
+     14
+    ],
+    "start": 52.59
+   },
+   {
+    "lines": [
+     15,
+     18
+    ],
+    "start": 82.67
+   },
+   {
+    "lines": [
+     19,
+     20
+    ],
+    "start": 102.56
+   },
+   {
+    "lines": [
+     21,
+     23
+    ],
+    "start": 112.07
+   }
+  ]
+ },
+ "quick-math": {
+  "end": 191.9,
+  "lines": [
+   {
+    "start": 0.8,
+    "dur": 9.24,
+    "text": "This one is for intermediate players who want to play like advanced ones. If you're just starting out, watch the pot odds lesson first: this builds on it."
+   },
+   {
+    "start": 10.39,
+    "dur": 5.16,
+    "text": "You flopped a draw, and your opponent bets. Do you call, or let it go?"
+   },
+   {
+    "start": 15.9,
+    "dur": 4.44,
+    "text": "You can answer that at the table in a few seconds, with two quick numbers."
+   },
+   {
+    "start": 21.34,
+    "dur": 4.72,
+    "text": "First, count your outs: the cards left in the deck that make your hand."
+   },
+   {
+    "start": 26.41,
+    "dur": 6.6,
+    "text": "A gutshot has 4. An open-ended straight draw has 8. A flush draw has 9."
+   },
+   {
+    "start": 33.36,
+    "dur": 5.36,
+    "text": "Bigger draws add up. A flush draw with an open-ended straight draw has 15."
+   },
+   {
+    "start": 39.72,
+    "dur": 7.16,
+    "text": "What about pairs? Outs only count when you're behind. A pair may already be winning, and then you're not drawing at all."
+   },
+   {
+    "start": 47.23,
+    "dur": 12.08,
+    "text": "If your pair is behind, count the cards that improve it. A pocket pair has 2 outs to three of a kind. Q8 on this board has 5: two 8s and three queens."
+   },
+   {
+    "start": 60.31,
+    "dur": 5.36,
+    "text": "Next, turn your outs into a chance to hit. This is the rule of 4 and 2."
+   },
+   {
+    "start": 66.02,
+    "dur": 6.68,
+    "text": "With one card to come, multiply your outs by 2. Nine outs is about 18%."
+   },
+   {
+    "start": 73.05,
+    "dur": 6.0,
+    "text": "With two cards to come, multiply by 4. Nine outs is about 36%."
+   },
+   {
+    "start": 79.4,
+    "dur": 9.44,
+    "text": "But ×4 only counts if you surely see both cards, like when your opponent is all-in. If they can bet again on the turn, use ×2."
+   },
+   {
+    "start": 89.84,
+    "dur": 6.12,
+    "text": "Now compare that with the price. The pot is 10bb, and your opponent bets 5."
+   },
+   {
+    "start": 96.31,
+    "dur": 6.2,
+    "text": "Where does 20 come from? The 10 already in the pot, plus their bet of 5, plus your call of 5."
+   },
+   {
+    "start": 102.86,
+    "dur": 5.08,
+    "text": "So you pay 5 to play for a pot of 20. You need 25%."
+   },
+   {
+    "start": 108.29,
+    "dur": 6.4,
+    "text": "One card gives you 18%. That's less than you need, so on the numbers alone, you fold."
+   },
+   {
+    "start": 115.04,
+    "dur": 6.92,
+    "text": "But if that bet is all-in, you see both cards. 36% beats 25%. Now it's a call."
+   },
+   {
+    "start": 122.96,
+    "dur": 9.24,
+    "text": "On the turn, a small bet changes things. The pot is 20 and the bet is 5. 20, plus 5, plus your 5, makes 30."
+   },
+   {
+    "start": 132.55,
+    "dur": 9.56,
+    "text": "You pay 5 out of 30: 17%. Your flush draw hits about 18%, a little more if you count exactly. That's a call."
+   },
+   {
+    "start": 143.11,
+    "dur": 4.68,
+    "text": "RangeLab has a drill for exactly this. It's called Call or fold."
+   },
+   {
+    "start": 148.14,
+    "dur": 5.2,
+    "text": "Read the pot, the bet and your outs, then make the call."
+   },
+   {
+    "start": 154.49,
+    "dur": 4.68,
+    "text": "The answer shows both numbers: what you need, and how often you hit."
+   },
+   {
+    "start": 160.17,
+    "dur": 8.64,
+    "text": "So: count your outs, but only when you're behind. ×2 for one card. ×4 only against an all-in."
+   },
+   {
+    "start": 169.16,
+    "dur": 4.76,
+    "text": "If you hit more often than you need, call. If not, fold."
+   },
+   {
+    "start": 174.27,
+    "dur": 8.52,
+    "text": "One more edge: when you hit, you often win more chips later. That's why the solver calls some draws that are just a bit short."
+   },
+   {
+    "start": 183.14,
+    "dur": 4.76,
+    "text": "Find the lesson and the drill in RangeLab. It's free, right in your browser."
+   }
+  ],
+  "scenes": [
+   {
+    "lines": [
+     0,
+     2
+    ],
+    "start": 0
+   },
+   {
+    "lines": [
+     3,
+     5
+    ],
+    "start": 20.84
+   },
+   {
+    "lines": [
+     6,
+     7
+    ],
+    "start": 39.22
+   },
+   {
+    "lines": [
+     8,
+     11
+    ],
+    "start": 59.81
+   },
+   {
+    "lines": [
+     12,
+     16
+    ],
+    "start": 89.34
+   },
+   {
+    "lines": [
+     17,
+     18
+    ],
+    "start": 122.46
+   },
+   {
+    "lines": [
+     19,
+     21
+    ],
+    "start": 142.61
+   },
+   {
+    "lines": [
+     22,
+     25
+    ],
+    "start": 159.67
+   }
+  ]
+ },
+ "three-or-fold": {
+  "end": 213.57,
+  "lines": [
+   {
+    "start": 0.8,
+    "dur": 9.2,
+    "text": "This one is for intermediate players who know the seats at the table and how pot odds work. If pot odds are new to you, watch that lesson first."
+   },
+   {
+    "start": 10.35,
+    "dur": 7.64,
+    "text": "Someone opens, which means they're the first to come in with a raise. You have a decent hand. Most players just call."
+   },
+   {
+    "start": 18.34,
+    "dur": 12.28,
+    "text": "The solver almost never does. On the Button, against a Cutoff open, it re-raises 11% of hands. That re-raise is called a 3-bet. It calls 0%."
+   },
+   {
+    "start": 31.62,
+    "dur": 3.84,
+    "text": "Why not just call? First, the blinds are still behind you."
+   },
+   {
+    "start": 35.81,
+    "dur": 8.96,
+    "text": "If you call, the Small Blind or the Big Blind can raise again. That's a squeeze, and when you have to fold, your call is wasted."
+   },
+   {
+    "start": 45.12,
+    "dur": 7.64,
+    "text": "Second, a 3-bet can win right now. The opener folds a lot of hands to it, and you take the pot without a flop."
+   },
+   {
+    "start": 53.11,
+    "dur": 7.28,
+    "text": "Third, you keep the lead. When you 3-bet and get called, you're the one who raised last, just like when you open."
+   },
+   {
+    "start": 61.39,
+    "dur": 11.0,
+    "text": "But isn't calling with a good hand safer? It only feels safer. You still put 2.5bb in, you can get squeezed out, and you never win the pot right away."
+   },
+   {
+    "start": 73.39,
+    "dur": 7.96,
+    "text": "How big is a 3-bet? On the Button, 3 times the open. The Cutoff raised to 2.5, so you make it 7.5."
+   },
+   {
+    "start": 81.7,
+    "dur": 9.88,
+    "text": "Out of position, meaning you act first after the flop, the solver goes bigger. The Big Blind 3-bets a Button open to 10, 4 times the raise."
+   },
+   {
+    "start": 92.58,
+    "dur": 9.76,
+    "text": "So which hands 3-bet? First the value hands: big pairs, AK, AQ. They're ahead, and they want a bigger pot."
+   },
+   {
+    "start": 102.69,
+    "dur": 9.52,
+    "text": "Medium pairs too. 77 on the Button 3-bets 100%. Calling would let the blinds squeeze, and the 3-bet often wins it right there."
+   },
+   {
+    "start": 112.56,
+    "dur": 9.84,
+    "text": "Then a few bluffs, like A5s. Its ace is a blocker: with one ace in your hand, the opener is less likely to hold AA or AK."
+   },
+   {
+    "start": 122.75,
+    "dur": 9.68,
+    "text": "What about 98s? A nice hand, but not strong enough to 3-bet, and calling isn't an option here. The solver folds it every time."
+   },
+   {
+    "start": 133.43,
+    "dur": 8.44,
+    "text": "The Big Blind is different. It already has 1bb in, it acts last before the flop, and nobody behind it can squeeze."
+   },
+   {
+    "start": 142.22,
+    "dur": 10.4,
+    "text": "Against a Button open, the pot is 2.5, plus the Small Blind's 0.5, plus your 1. That's 4bb, and you pay 1.5 more."
+   },
+   {
+    "start": 152.97,
+    "dur": 10.52,
+    "text": "After your call the pot is 5.5. 1.5 ÷ 5.5 is 27%. That's all the share of the pot you need to win."
+   },
+   {
+    "start": 163.84,
+    "dur": 10.52,
+    "text": "So the Big Blind calls 38% and 3-bets 12%. K9o folds on the Button against a Cutoff open, but here it's a call every time."
+   },
+   {
+    "start": 175.36,
+    "dur": 4.64,
+    "text": "Try it in RangeLab. Open Train, then Facing a raise."
+   },
+   {
+    "start": 180.35,
+    "dur": 6.04,
+    "text": "You're on the Button with 77, and the Cutoff raised to 2.5. 3-bet."
+   },
+   {
+    "start": 187.74,
+    "dur": 7.2,
+    "text": "Correct. The answer shows the solver's mix: 3-bet 100%, call and fold 0."
+   },
+   {
+    "start": 195.94,
+    "dur": 8.8,
+    "text": "So: outside the blinds, it's 3-bet or fold. 3-bet strong hands, medium pairs, and a few aces as bluffs."
+   },
+   {
+    "start": 205.09,
+    "dur": 4.48,
+    "text": "Find the lesson and the drill in RangeLab. It's free, right in your browser."
+   }
+  ],
+  "scenes": [
+   {
+    "lines": [
+     0,
+     2
+    ],
+    "start": 0
+   },
+   {
+    "lines": [
+     3,
+     6
+    ],
+    "start": 31.12
+   },
+   {
+    "lines": [
+     7,
+     7
+    ],
+    "start": 60.89
+   },
+   {
+    "lines": [
+     8,
+     9
+    ],
+    "start": 72.89
+   },
+   {
+    "lines": [
+     10,
+     13
+    ],
+    "start": 92.08
+   },
+   {
+    "lines": [
+     14,
+     17
+    ],
+    "start": 132.93
+   },
+   {
+    "lines": [
+     18,
+     20
+    ],
+    "start": 174.86
+   },
+   {
+    "lines": [
+     21,
+     22
+    ],
+    "start": 195.44
+   }
+  ]
+ },
+ "facing-3bet": {
+  "end": 203.8,
+  "lines": [
+   {
+    "start": 0.8,
+    "dur": 8.68,
+    "text": "This one is for intermediate players who open raises and know what a 3-bet is. If not, watch the 3-bet or fold lesson first."
+   },
+   {
+    "start": 9.83,
+    "dur": 10.44,
+    "text": "You open, and a player behind you raises again. That's a 3-bet. Now you have three choices: raise again, call, or fold."
+   },
+   {
+    "start": 20.62,
+    "dur": 6.48,
+    "text": "Raising again is called a 4-bet. And the good news: you don't have to give up on most of your hands."
+   },
+   {
+    "start": 28.1,
+    "dur": 8.8,
+    "text": "From the first seat, against a Button 3-bet, the solver 4-bets 15% of the hands it opened, and calls 53%."
+   },
+   {
+    "start": 37.25,
+    "dur": 5.88,
+    "text": "15 + 53 is 68. So it folds only about a third of its opens."
+   },
+   {
+    "start": 44.13,
+    "dur": 8.48,
+    "text": "Why keep so many? The price. You opened to 2.5, and the Button 3-bet to 7.5. You pay 5 more."
+   },
+   {
+    "start": 52.96,
+    "dur": 10.04,
+    "text": "The pot is your 2.5, their 7.5, and the blinds' 1.5: 11.5. After your call it's 16.5."
+   },
+   {
+    "start": 63.35,
+    "dur": 6.96,
+    "text": "5 ÷ 16.5 is about 30%. That's the share of the pot your hand needs to win."
+   },
+   {
+    "start": 71.31,
+    "dur": 10.6,
+    "text": "So which hands do what? 4-bet the best ones: AA, KK, QQ, and most of the time AKs and JJ. They want a big pot."
+   },
+   {
+    "start": 82.26,
+    "dur": 7.4,
+    "text": "The 4-bet goes to 17.25bb: the 3-bet of 7.5, times 2.3."
+   },
+   {
+    "start": 90.01,
+    "dur": 9.04,
+    "text": "Call with strong hands that play well after the flop: suited aces, suited connectors like 76s, and medium pairs."
+   },
+   {
+    "start": 99.4,
+    "dur": 9.16,
+    "text": "Fold the weak offsuit hands. AJo folds 92%, because the hands that 3-bet often hold AQ or AK."
+   },
+   {
+    "start": 108.91,
+    "dur": 7.16,
+    "text": "That's called being dominated: you share a card, and their other card is higher. You win small pots and lose big ones."
+   },
+   {
+    "start": 117.07,
+    "dur": 10.28,
+    "text": "What about AK? Isn't that always a 4-bet? From the first seat, the solver 4-bets AKo only 27%, and calls 73%."
+   },
+   {
+    "start": 127.7,
+    "dur": 7.76,
+    "text": "Both plays are fine. Calling with some of your best hands keeps your calls strong, so your opponent can't attack them freely after the flop."
+   },
+   {
+    "start": 136.46,
+    "dur": 8.64,
+    "text": "Now, position. Having position means you act last after the flop, so you see what your opponent does before you decide."
+   },
+   {
+    "start": 145.45,
+    "dur": 6.8,
+    "text": "Open on the Button, and the Big Blind 3-bets to 10. Now you'll have position for the rest of the hand."
+   },
+   {
+    "start": 152.6,
+    "dur": 7.76,
+    "text": "AJo, a fold from the first seat, is a call every time here. 76s is a call every time too."
+   },
+   {
+    "start": 161.36,
+    "dur": 5.04,
+    "text": "Practice it in RangeLab: open Train, then Facing a 3-bet."
+   },
+   {
+    "start": 166.75,
+    "dur": 8.72,
+    "text": "You opened AJo from the first seat, and the Button 3-bet to 7.5. Fold."
+   },
+   {
+    "start": 176.82,
+    "dur": 5.44,
+    "text": "Correct. The solver folds it 92%, and the answer explains the spot."
+   },
+   {
+    "start": 183.26,
+    "dur": 7.56,
+    "text": "So: 4-bet your very best hands. Call with hands that play well after the flop, and with more of them when you have position."
+   },
+   {
+    "start": 191.17,
+    "dur": 3.84,
+    "text": "And fold the offsuit hands that are easily dominated."
+   },
+   {
+    "start": 195.36,
+    "dur": 4.44,
+    "text": "Find the lesson and the drill in RangeLab. It's free, right in your browser."
+   }
+  ],
+  "scenes": [
+   {
+    "lines": [
+     0,
+     2
+    ],
+    "start": 0
+   },
+   {
+    "lines": [
+     3,
+     4
+    ],
+    "start": 27.6
+   },
+   {
+    "lines": [
+     5,
+     7
+    ],
+    "start": 43.63
+   },
+   {
+    "lines": [
+     8,
+     12
+    ],
+    "start": 70.81
+   },
+   {
+    "lines": [
+     13,
+     14
+    ],
+    "start": 116.57
+   },
+   {
+    "lines": [
+     15,
+     17
+    ],
+    "start": 135.96
+   },
+   {
+    "lines": [
+     18,
+     20
+    ],
+    "start": 160.86
+   },
+   {
+    "lines": [
+     21,
+     23
+    ],
+    "start": 182.76
+   }
+  ]
+ },
+ "cbet": {
+  "end": 210.21,
+  "lines": [
+   {
+    "start": 0.8,
+    "dur": 6.84,
+    "text": "This one is for intermediate players who know how raising before the flop works, and want to play better after it."
+   },
+   {
+    "start": 7.99,
+    "dur": 6.8,
+    "text": "You raised before the flop, the Big Blind called, and now the Big Blind checks to you. Do you bet again?"
+   },
+   {
+    "start": 15.14,
+    "dur": 7.32,
+    "text": "That second bet has a name: a continuation bet, or c-bet. You continue the story your raise started."
+   },
+   {
+    "start": 23.46,
+    "dur": 9.56,
+    "text": "First, the pot. You raised to 2.5bb, the Big Blind called 2.5, and the Small Blind left 0.5 behind. That's 5.5."
+   },
+   {
+    "start": 33.37,
+    "dur": 12.48,
+    "text": "RangeLab's flop drills give you two sizes. A small bet of 2 is 2 out of 5.5, about 36% of the pot. A big bet of 4 is about 73%."
+   },
+   {
+    "start": 46.85,
+    "dur": 7.68,
+    "text": "The key idea is range advantage. Your range is every hand you could have here, not just the one you hold."
+   },
+   {
+    "start": 54.88,
+    "dur": 5.64,
+    "text": "Range advantage simply asks: on this board, whose range has more strong hands?"
+   },
+   {
+    "start": 60.87,
+    "dur": 11.12,
+    "text": "On K-7-2, the Button raised with every AK and KQ. The Big Blind re-raised AA, KK and AK before the flop, so it rarely has them now."
+   },
+   {
+    "start": 72.34,
+    "dur": 7.92,
+    "text": "So the Button has far more strong hands. And the board is dry: no straight or flush draws for the Big Blind to chase."
+   },
+   {
+    "start": 81.26,
+    "dur": 4.92,
+    "text": "The solver bets about three quarters of the Button's range here, and mostly small."
+   },
+   {
+    "start": 86.53,
+    "dur": 7.2,
+    "text": "66% bets 2bb, 10% bets 4, and 25% checks."
+   },
+   {
+    "start": 94.08,
+    "dur": 8.2,
+    "text": "Why small? When your whole range is ahead, a small bet already makes weak hands fold, and your bluffs cost you less."
+   },
+   {
+    "start": 103.28,
+    "dur": 10.92,
+    "text": "Now look at 9-8-7. The Big Blind calls with hands like T9, 87 and 65 suited. The Button doesn't even open 65."
+   },
+   {
+    "start": 114.55,
+    "dur": 9.2,
+    "text": "This board hits the Big Blind hard: straights, two pairs and lots of draws. The Button's edge is gone, so it checks about 51%."
+   },
+   {
+    "start": 124.1,
+    "dur": 10.24,
+    "text": "When it does bet, it leans big: 37% bets 4, only 12% bets 2. Those are very strong hands and good draws."
+   },
+   {
+    "start": 135.34,
+    "dur": 5.32,
+    "text": "So, should you always c-bet when you raised before the flop? No."
+   },
+   {
+    "start": 141.01,
+    "dur": 9.72,
+    "text": "Even on K-7-2, a great board for the raiser, the solver checks a quarter of its hands. On 9-8-7, it checks about half."
+   },
+   {
+    "start": 151.08,
+    "dur": 9.24,
+    "text": "The board decides. Dry and high: bet small and often. Connected and in the middle: check more, and bet big when you bet."
+   },
+   {
+    "start": 161.32,
+    "dur": 3.52,
+    "text": "RangeLab shows these numbers in the lesson, straight from the solver."
+   },
+   {
+    "start": 166.09,
+    "dur": 9.16,
+    "text": "Then you practice in Train → After the flop. Here you hold KQ on K-7-2, and the Big Blind checked."
+   },
+   {
+    "start": 175.6,
+    "dur": 4.52,
+    "text": "Top pair, on a board that favors your range. A small bet."
+   },
+   {
+    "start": 181.27,
+    "dur": 6.8,
+    "text": "Correct. The solver bets 2bb with this hand 82% of the time, and bets 4 the rest."
+   },
+   {
+    "start": 189.07,
+    "dur": 5.4,
+    "text": "So before you make a continuation bet, ask whose range this board helps."
+   },
+   {
+    "start": 194.82,
+    "dur": 6.6,
+    "text": "Your board: bet small and often. Their board: check more, and bet bigger."
+   },
+   {
+    "start": 201.77,
+    "dur": 4.44,
+    "text": "Find the lesson and the drill in RangeLab. It's free, right in your browser."
+   }
+  ],
+  "scenes": [
+   {
+    "lines": [
+     0,
+     2
+    ],
+    "start": 0
+   },
+   {
+    "lines": [
+     3,
+     4
+    ],
+    "start": 22.96
+   },
+   {
+    "lines": [
+     5,
+     8
+    ],
+    "start": 46.35
+   },
+   {
+    "lines": [
+     9,
+     11
+    ],
+    "start": 80.76
+   },
+   {
+    "lines": [
+     12,
+     14
+    ],
+    "start": 102.78
+   },
+   {
+    "lines": [
+     15,
+     17
+    ],
+    "start": 134.84
+   },
+   {
+    "lines": [
+     18,
+     21
+    ],
+    "start": 160.82
+   },
+   {
+    "lines": [
+     22,
+     24
+    ],
+    "start": 188.57
+   }
+  ]
+ },
+ "defend": {
+  "end": 206.03,
+  "lines": [
+   {
+    "start": 0.8,
+    "dur": 9.32,
+    "text": "This one is for intermediate players moving toward advanced. You should know pot odds and what a c-bet is. If not, watch those lessons first."
+   },
+   {
+    "start": 10.47,
+    "dur": 7.04,
+    "text": "You're in the Big Blind. You called a raise, checked the flop, and the Button bets. How often should you keep playing?"
+   },
+   {
+    "start": 17.86,
+    "dur": 7.44,
+    "text": "Fold too much, and your opponent can bet any two cards and make money. The fix is called minimum defense frequency."
+   },
+   {
+    "start": 26.3,
+    "dur": 8.88,
+    "text": "Start with the pot. The Button raised to 2.5, you called 2.5, and the Small Blind's 0.5 is in there too. 5.5bb."
+   },
+   {
+    "start": 35.53,
+    "dur": 3.48,
+    "text": "The Button bets 4bb into that pot."
+   },
+   {
+    "start": 39.36,
+    "dur": 8.48,
+    "text": "A bluff risks 4 to win 5.5. Add them up: the bettor is playing for 9.5 in total."
+   },
+   {
+    "start": 48.19,
+    "dur": 7.48,
+    "text": "4 ÷ 9.5 is about 42%. If you fold more often than that, every bluff makes money."
+   },
+   {
+    "start": 56.02,
+    "dur": 7.76,
+    "text": "So you keep playing, by calling or raising, with the other 58%. That's the minimum defense frequency."
+   },
+   {
+    "start": 64.78,
+    "dur": 7.52,
+    "text": "The general rule: a bet of B into a pot of P needs you to fold B ÷ (P + B)."
+   },
+   {
+    "start": 72.65,
+    "dur": 10.24,
+    "text": "This is pot odds, seen from the other side. Your call costs 4, to play for a pot of 13.5: 5.5, plus his 4, plus your 4."
+   },
+   {
+    "start": 83.24,
+    "dur": 8.92,
+    "text": "4 out of 13.5 is about 30%. That's how often your hand must win for a call to pay off."
+   },
+   {
+    "start": 93.16,
+    "dur": 7.84,
+    "text": "Now the twist. On K-7-2, the solver's Big Blind folds about 52%, not 42."
+   },
+   {
+    "start": 101.35,
+    "dur": 8.64,
+    "text": "Why? The Big Blind's range is weaker. It re-raised its best hands before the flop, so it accepts that some bluffs will work."
+   },
+   {
+    "start": 110.34,
+    "dur": 7.48,
+    "text": "On 9-8-7, a board that hits the Big Blind, it folds only 44%. Much closer to the rule."
+   },
+   {
+    "start": 118.82,
+    "dur": 7.12,
+    "text": "So does minimum defense mean you must call with 58% of your hands, every time? No."
+   },
+   {
+    "start": 126.29,
+    "dur": 6.96,
+    "text": "It's a target for your whole range, not a rule for each hand. What matters is which hands keep playing."
+   },
+   {
+    "start": 133.6,
+    "dur": 6.08,
+    "text": "Pairs keep playing. 97, a pair of sevens, calls every time on K-7-2."
+   },
+   {
+    "start": 140.03,
+    "dur": 10.68,
+    "text": "An overcard with a backdoor draw, which needs help on both the turn and the river, keeps playing too. A4 of hearts folds only 36%."
+   },
+   {
+    "start": 151.06,
+    "dur": 5.68,
+    "text": "Random high cards don't. QJ with no draw folds 73% of the time."
+   },
+   {
+    "start": 157.74,
+    "dur": 3.68,
+    "text": "RangeLab's lesson shows both boards, straight from the solver."
+   },
+   {
+    "start": 162.67,
+    "dur": 6.48,
+    "text": "Then practice in Train → After the flop. Here you hold QJ, and the Button bets 4."
+   },
+   {
+    "start": 169.5,
+    "dur": 3.28,
+    "text": "No pair, no draw. Fold."
+   },
+   {
+    "start": 173.93,
+    "dur": 6.48,
+    "text": "Correct. The solver folds this hand 73% of the time, and your fold cost almost nothing."
+   },
+   {
+    "start": 181.41,
+    "dur": 7.68,
+    "text": "So: a bluff needs folds of B ÷ (P + B). Defend roughly the rest."
+   },
+   {
+    "start": 189.44,
+    "dur": 7.8,
+    "text": "Fold a bit more when your range is weaker, and keep the hands that can win: pairs, draws and good backdoors."
+   },
+   {
+    "start": 197.59,
+    "dur": 4.44,
+    "text": "Find the lesson and the drill in RangeLab. It's free, right in your browser."
+   }
+  ],
+  "scenes": [
+   {
+    "lines": [
+     0,
+     2
+    ],
+    "start": 0
+   },
+   {
+    "lines": [
+     3,
+     7
+    ],
+    "start": 25.8
+   },
+   {
+    "lines": [
+     8,
+     10
+    ],
+    "start": 64.28
+   },
+   {
+    "lines": [
+     11,
+     13
+    ],
+    "start": 92.66
+   },
+   {
+    "lines": [
+     14,
+     18
+    ],
+    "start": 118.32
+   },
+   {
+    "lines": [
+     19,
+     22
+    ],
+    "start": 157.24
+   },
+   {
+    "lines": [
+     23,
+     25
+    ],
+    "start": 180.91
+   }
+  ]
+ },
+ "mixing": {
+  "end": 155.84,
+  "lines": [
+   {
+    "start": 0.8,
+    "dur": 7.36,
+    "text": "This one is for advanced players who use preflop charts and know what a solver is: a program that finds perfect play."
+   },
+   {
+    "start": 8.51,
+    "dur": 5.56,
+    "text": "The chart says: raise 65%, fold 35%. So which is it?"
+   },
+   {
+    "start": 14.42,
+    "dur": 4.56,
+    "text": "Both. That's a mixed strategy, and the solver does it on purpose."
+   },
+   {
+    "start": 19.98,
+    "dur": 10.08,
+    "text": "The two plays earn almost the same, and mixing keeps you hard to read: play a hand one way every time, and good opponents learn where your range ends."
+   },
+   {
+    "start": 31.06,
+    "dur": 10.12,
+    "text": "Here's a real one: 76 suited under the gun, the first seat to act. The solver raises 65% and folds 35%."
+   },
+   {
+    "start": 41.53,
+    "dur": 7.84,
+    "text": "KT offsuit from the same seat: raise 1%. That's not a mix. That's a fold."
+   },
+   {
+    "start": 49.72,
+    "dur": 4.28,
+    "text": "So the percentages say how often, not how good."
+   },
+   {
+    "start": 55.0,
+    "dur": 9.52,
+    "text": "RangeLab's grading: before the flop, any play the solver uses 15% of the time or more is correct. So both 76s plays are right."
+   },
+   {
+    "start": 65.52,
+    "dur": 5.84,
+    "text": "After the flop, a play used 15% or more, or the solver's top play, is correct."
+   },
+   {
+    "start": 71.71,
+    "dur": 6.96,
+    "text": "A rarer play is okay if it costs 0.25bb or less. More than that is a mistake."
+   },
+   {
+    "start": 79.02,
+    "dur": 8.36,
+    "text": "A quarter is about 5% of the flop pot: 5.5bb, 2.5 from each player plus the small blind's 0.5."
+   },
+   {
+    "start": 88.38,
+    "dur": 3.32,
+    "text": "Should you flip a coin at the table? No need."
+   },
+   {
+    "start": 92.05,
+    "dur": 6.48,
+    "text": "Use the clock: for a two-thirds raise, raise when the second hand is in the first 40 seconds."
+   },
+   {
+    "start": 98.88,
+    "dur": 3.88,
+    "text": "Or just pick the more common play. Both are worth about the same."
+   },
+   {
+    "start": 103.76,
+    "dur": 6.64,
+    "text": "Here's the No raise yet drill. 76 suited, under the gun. I'll fold."
+   },
+   {
+    "start": 111.55,
+    "dur": 6.0,
+    "text": "Correct: both plays are fine. The bars show the split, with my play marked."
+   },
+   {
+    "start": 117.9,
+    "dur": 7.0,
+    "text": "After the flop: K8 on K-7-2. The Big Blind checks, and I check too."
+   },
+   {
+    "start": 126.05,
+    "dur": 7.2,
+    "text": "Okay: the solver checks only 12%, but it cost just 0.09bb."
+   },
+   {
+    "start": 134.25,
+    "dur": 9.68,
+    "text": "Remember: 15% or more is correct. After the flop, a rare play that costs 0.25bb or less is okay."
+   },
+   {
+    "start": 144.28,
+    "dur": 7.56,
+    "text": "Find the lesson in RangeLab under Learn, Why the solver mixes. It's free, right in your browser."
+   }
+  ],
+  "scenes": [
+   {
+    "lines": [
+     0,
+     2
+    ],
+    "start": 0
+   },
+   {
+    "lines": [
+     3,
+     3
+    ],
+    "start": 19.48
+   },
+   {
+    "lines": [
+     4,
+     6
+    ],
+    "start": 30.56
+   },
+   {
+    "lines": [
+     7,
+     7
+    ],
+    "start": 54.5
+   },
+   {
+    "lines": [
+     8,
+     10
+    ],
+    "start": 65.02
+   },
+   {
+    "lines": [
+     11,
+     13
+    ],
+    "start": 87.88
+   },
+   {
+    "lines": [
+     14,
+     17
+    ],
+    "start": 103.26
+   },
+   {
+    "lines": [
+     18,
+     19
+    ],
+    "start": 133.75
+   }
+  ]
+ },
+ "bet-size": {
+  "end": 162.76,
+  "lines": [
+   {
+    "start": 0.8,
+    "dur": 7.8,
+    "text": "This one is for advanced players who c-bet after the flop and know what a range is: all the hands you could have."
+   },
+   {
+    "start": 8.95,
+    "dur": 5.28,
+    "text": "Why does the solver bet a third of the pot on some flops, and three quarters on others?"
+   },
+   {
+    "start": 15.23,
+    "dur": 6.32,
+    "text": "In RangeLab's flop drills, the Button raised, the Big Blind called, and now the Big Blind checks."
+   },
+   {
+    "start": 21.9,
+    "dur": 6.88,
+    "text": "The pot is 5.5bb: 2.5 from each player, plus the small blind's 0.5."
+   },
+   {
+    "start": 29.13,
+    "dur": 8.8,
+    "text": "A bet of 2 is 36% of that, about a third. A bet of 4 is 73%, about three quarters."
+   },
+   {
+    "start": 38.93,
+    "dur": 8.12,
+    "text": "It depends on range advantage, whose whole range is stronger, and nut advantage, who has more of the very best hands."
+   },
+   {
+    "start": 48.05,
+    "dur": 6.0,
+    "text": "On K-K-5, the Big Blind rarely has a king. The Button's whole range is ahead."
+   },
+   {
+    "start": 54.4,
+    "dur": 7.12,
+    "text": "So it bets 66% of its hands, almost all small: 65% small, 1% big."
+   },
+   {
+    "start": 61.87,
+    "dur": 8.44,
+    "text": "Trip kings and plain jack high both bet small. That's a merged range: strong and weak hands share one cheap size."
+   },
+   {
+    "start": 71.31,
+    "dur": 6.68,
+    "text": "On 8-7-4, the middle cards hit the Big Blind: straights, two pairs and draws."
+   },
+   {
+    "start": 78.34,
+    "dur": 6.36,
+    "text": "Now the Button checks 36%, bets big 40, and bets small only 24."
+   },
+   {
+    "start": 85.05,
+    "dur": 9.8,
+    "text": "That's a polarized range. A straight, like 65, bets big every time. JT, a gutshot draw, bets big 96%."
+   },
+   {
+    "start": 95.2,
+    "dur": 4.8,
+    "text": "Weaker hands, like a small pair of fives, check 63%."
+   },
+   {
+    "start": 101.0,
+    "dur": 6.24,
+    "text": "Doesn't a big bet give away a strong hand? Only if strong hands are the only ones that bet big."
+   },
+   {
+    "start": 107.59,
+    "dur": 8.76,
+    "text": "Draws bet big too, so the Big Blind can't tell a straight from a draw. Always folding and always calling both lose."
+   },
+   {
+    "start": 117.35,
+    "dur": 5.64,
+    "text": "In RangeLab, the Bet sizing lesson shows both boards with the solver's numbers."
+   },
+   {
+    "start": 123.34,
+    "dur": 8.2,
+    "text": "Then try Train, After the flop. J♥10♥ on 8-7-4, and the Big Blind checks. I'll bet big."
+   },
+   {
+    "start": 132.69,
+    "dur": 5.52,
+    "text": "Correct: the solver bets big 96%, and my play cost nothing."
+   },
+   {
+    "start": 139.21,
+    "dur": 11.16,
+    "text": "So: when your whole range is ahead, bet small and often. When the board hits the caller, check more, and bet big with your best hands and draws."
+   },
+   {
+    "start": 150.72,
+    "dur": 8.04,
+    "text": "Find it in RangeLab under Learn, Bet sizing, and practice in Train, After the flop. It's free, right in your browser."
+   }
+  ],
+  "scenes": [
+   {
+    "lines": [
+     0,
+     1
+    ],
+    "start": 0
+   },
+   {
+    "lines": [
+     2,
+     4
+    ],
+    "start": 14.73
+   },
+   {
+    "lines": [
+     5,
+     5
+    ],
+    "start": 38.43
+   },
+   {
+    "lines": [
+     6,
+     8
+    ],
+    "start": 47.55
+   },
+   {
+    "lines": [
+     9,
+     12
+    ],
+    "start": 70.81
+   },
+   {
+    "lines": [
+     13,
+     14
+    ],
+    "start": 100.5
+   },
+   {
+    "lines": [
+     15,
+     17
+    ],
+    "start": 116.85
+   },
+   {
+    "lines": [
+     18,
+     19
+    ],
+    "start": 138.71
+   }
+  ]
+ },
+ "ev": {
+  "end": 208.44,
+  "lines": [
+   {
+    "start": 0.8,
+    "dur": 7.44,
+    "text": "This one is for intermediate players who know pot odds. If you don't, watch the pot odds lesson first: this builds on it."
+   },
+   {
+    "start": 8.59,
+    "dur": 8.64,
+    "text": "Is this call actually worth it? The tool that answers that is expected value, or EV. It's one short sum."
+   },
+   {
+    "start": 18.23,
+    "dur": 6.92,
+    "text": "For each thing that can happen, multiply the chance by what you win or lose. Then add them up."
+   },
+   {
+    "start": 25.5,
+    "dur": 5.4,
+    "text": "Above zero, the play makes money on average. Below zero, it loses money."
+   },
+   {
+    "start": 31.9,
+    "dur": 8.28,
+    "text": "Let's use the same hand as in the quick math video. The pot is 10bb, your opponent bets 5, and you hold a flush draw."
+   },
+   {
+    "start": 40.53,
+    "dur": 6.04,
+    "text": "If you call, one card is to come, and you hit about 18% of the time."
+   },
+   {
+    "start": 46.92,
+    "dur": 8.6,
+    "text": "When you hit, you win 15: the 10 already in the pot, plus their bet of 5. Your own call is just your money coming back."
+   },
+   {
+    "start": 55.87,
+    "dur": 5.4,
+    "text": "When you miss, about 82% of the time, you lose your call of 5."
+   },
+   {
+    "start": 61.62,
+    "dur": 13.68,
+    "text": "18% of 15 is 2.7. 82% of 5 is 4.1. 2.7 minus 4.1 is −1.4bb."
+   },
+   {
+    "start": 75.65,
+    "dur": 7.6,
+    "text": "Negative, so you fold, unless you expect to win extra chips later. That's called implied odds."
+   },
+   {
+    "start": 84.25,
+    "dur": 7.08,
+    "text": "Same hand, but your opponent is all-in. You see both cards, so you hit about 36%."
+   },
+   {
+    "start": 91.68,
+    "dur": 13.76,
+    "text": "Same win of 15, same loss of 5. 36% of 15 is 5.4. 64% of 5 is 3.2. That's +2.2bb: a clear call."
+   },
+   {
+    "start": 106.44,
+    "dur": 5.96,
+    "text": "This is pot odds in disguise. Break-even is where the EV is exactly zero."
+   },
+   {
+    "start": 112.75,
+    "dur": 12.28,
+    "text": "Your chance × 15 equals the rest × 5. So your chance is 5 ÷ 20: 25%. The same number as the pot odds lesson."
+   },
+   {
+    "start": 126.03,
+    "dur": 4.28,
+    "text": "EV works for bluffs too. Say you bet 5 into a pot of 10."
+   },
+   {
+    "start": 130.66,
+    "dur": 7.08,
+    "text": "If they fold, you win the 10. If they call, let's say you never win, and you lose your 5."
+   },
+   {
+    "start": 138.09,
+    "dur": 10.28,
+    "text": "So the EV is the fold % × 10, minus the rest × 5. Break-even is 5 ÷ 15: 33%."
+   },
+   {
+    "start": 148.72,
+    "dur": 8.96,
+    "text": "It's the same B ÷ (P + B) from the defense video. If they fold more than a third of the time, your bluff makes money."
+   },
+   {
+    "start": 158.68,
+    "dur": 8.32,
+    "text": "I made a plus EV call and lost. Was it wrong? No. EV is an average over many hands, not a promise about this one."
+   },
+   {
+    "start": 167.35,
+    "dur": 9.96,
+    "text": "Take that all-in call 100 times. About 36 wins at 15 is 540. 64 losses at 5 is 320."
+   },
+   {
+    "start": 177.66,
+    "dur": 6.36,
+    "text": "That's +220bb, or +2.2 per hand. Judge the decision, not the result."
+   },
+   {
+    "start": 185.02,
+    "dur": 4.44,
+    "text": "Practice this in RangeLab. Open Math, then Call or fold."
+   },
+   {
+    "start": 189.81,
+    "dur": 4.76,
+    "text": "Read the pot, the bet and your outs, then check the answer."
+   },
+   {
+    "start": 195.57,
+    "dur": 5.0,
+    "text": "So: above zero, call. Below zero, fold."
+   },
+   {
+    "start": 200.92,
+    "dur": 3.52,
+    "text": "Find the drill in RangeLab. It's free, right in your browser."
+   }
+  ],
+  "scenes": [
+   {
+    "lines": [
+     0,
+     1
+    ],
+    "start": 0
+   },
+   {
+    "lines": [
+     2,
+     3
+    ],
+    "start": 17.73
+   },
+   {
+    "lines": [
+     4,
+     9
+    ],
+    "start": 31.4
+   },
+   {
+    "lines": [
+     10,
+     11
+    ],
+    "start": 83.75
+   },
+   {
+    "lines": [
+     12,
+     13
+    ],
+    "start": 105.94
+   },
+   {
+    "lines": [
+     14,
+     17
+    ],
+    "start": 125.53
+   },
+   {
+    "lines": [
+     18,
+     20
+    ],
+    "start": 158.18
+   },
+   {
+    "lines": [
+     21,
+     22
+    ],
+    "start": 184.52
+   },
+   {
+    "lines": [
+     23,
+     24
+    ],
+    "start": 195.07
+   }
+  ]
+ },
+ "preflop-quiz": {
+  "end": 419.65,
+  "lines": [
+   {
+    "start": 0.8,
+    "dur": 6.44,
+    "text": "This one is for beginner and intermediate players who know the table positions and what an open raise is."
+   },
+   {
+    "start": 7.59,
+    "dur": 8.76,
+    "text": "Ten preflop spots: can you beat the solver? A solver is a program that works out the best play, and RangeLab uses its numbers."
+   },
+   {
+    "start": 16.7,
+    "dur": 6.88,
+    "text": "For each spot I show your seat and cards. You pause and pick, then I show how often the solver plays each option."
+   },
+   {
+    "start": 23.93,
+    "dur": 8.84,
+    "text": "Keep score. Give yourself a point if you picked a play the solver uses at least 15% of the time. That's the rule RangeLab uses too."
+   },
+   {
+    "start": 33.12,
+    "dur": 6.04,
+    "text": "Everyone has 100 big blinds. One bb is the Big Blind's forced bet. Ready?"
+   },
+   {
+    "start": 40.16,
+    "dur": 9.12,
+    "text": "Spot 1. Everyone folds to you in the Cutoff, the seat just before the Button. You hold two 2s. Raise to 2.5bb, or fold?"
+   },
+   {
+    "start": 49.63,
+    "dur": 1.44,
+    "text": "Pause and pick."
+   },
+   {
+    "start": 54.82,
+    "dur": 6.64,
+    "text": "Raise, 100%. A pair beats most hands that call, and a raise can win the pot right away."
+   },
+   {
+    "start": 62.46,
+    "dur": 10.64,
+    "text": "Spot 2. The Cutoff raises to 2.5bb, and you're on the Button with two queens. Fold, call, or 3-bet, which means raise again, to 7.5bb?"
+   },
+   {
+    "start": 73.45,
+    "dur": 2.28,
+    "text": "Pause and pick."
+   },
+   {
+    "start": 79.48,
+    "dur": 7.2,
+    "text": "3-bet, 100%. Queens are one of the best hands, so you want more chips in the pot while you're ahead."
+   },
+   {
+    "start": 87.68,
+    "dur": 9.92,
+    "text": "Spot 3. The first player raises to 2.5bb, and it folds to you on the Button with king-jack, different suits. 3-bet, call, or fold?"
+   },
+   {
+    "start": 97.95,
+    "dur": 2.28,
+    "text": "Pause and pick."
+   },
+   {
+    "start": 103.98,
+    "dur": 11.68,
+    "text": "Fold, 100%. A first-seat raise is strong: hands like ace-king and king-queen hold your king with a better second card. That's called being dominated."
+   },
+   {
+    "start": 116.66,
+    "dur": 8.64,
+    "text": "Spot 4. You're first to act, in the seat called under the gun, or UTG. You hold ace-three of the same suit. Raise or fold?"
+   },
+   {
+    "start": 125.65,
+    "dur": 1.44,
+    "text": "Pause and pick."
+   },
+   {
+    "start": 130.84,
+    "dur": 10.56,
+    "text": "Raise, 96%. Fold is only 4%, so call it a raise. A suited ace can make the best possible flush, even with a low second card."
+   },
+   {
+    "start": 142.4,
+    "dur": 9.64,
+    "text": "Spot 5. Everyone folds to you on the Button, the best seat, because you act last after the flop. You hold king-nine, different suits. Raise or fold?"
+   },
+   {
+    "start": 152.39,
+    "dur": 1.52,
+    "text": "Pause and pick."
+   },
+   {
+    "start": 157.66,
+    "dur": 11.4,
+    "text": "Raise, 100%. The same king-nine folds 100% from UTG, the Hijack and the Cutoff. Only the two blinds act behind the Button, so you can raise more hands."
+   },
+   {
+    "start": 169.41,
+    "dur": 3.0,
+    "text": "Halfway. Count your points so far."
+   },
+   {
+    "start": 173.41,
+    "dur": 13.0,
+    "text": "Spot 6. The Button raises to 2.5bb and the Small Blind folds. You're in the Big Blind with ace-two, different suits. Fold, call, or 3-bet to 10bb?"
+   },
+   {
+    "start": 186.76,
+    "dur": 1.64,
+    "text": "Pause and pick."
+   },
+   {
+    "start": 192.15,
+    "dur": 11.0,
+    "text": "Call, 100%. The pot is 2.5, plus 0.5, plus your 1: 4. Your 1 is already in, so calling costs 1.5 more."
+   },
+   {
+    "start": 203.5,
+    "dur": 8.56,
+    "text": "You pay 1.5 to play for 5.5, so you need to win about 27%. That's why even ace-two defends."
+   },
+   {
+    "start": 213.06,
+    "dur": 11.6,
+    "text": "Spot 7. The Cutoff raises to 2.5bb again, and you're on the Button with ace-five of the same suit. Fold, call, or 3-bet?"
+   },
+   {
+    "start": 225.01,
+    "dur": 1.88,
+    "text": "Pause and pick."
+   },
+   {
+    "start": 230.64,
+    "dur": 9.64,
+    "text": "3-bet, 100%. A bluff 3-bet: your ace makes strong aces less likely for the Cutoff, and a call still leaves you a flush draw."
+   },
+   {
+    "start": 241.28,
+    "dur": 11.8,
+    "text": "Spot 8. Everyone folds to you in the Small Blind with king-jack, different suits. You can fold, limp, which means paying the half big blind to complete, or raise to 2.5bb."
+   },
+   {
+    "start": 253.43,
+    "dur": 2.16,
+    "text": "Pause and pick."
+   },
+   {
+    "start": 259.34,
+    "dur": 9.36,
+    "text": "Raise 66%, limp 34%, fold 0%. You almost never fold here, because only the Big Blind is left to beat."
+   },
+   {
+    "start": 269.05,
+    "dur": 8.32,
+    "text": "Now the obvious question: the solver mixes, so which do I pick? The bigger percentage is the main play, so raise."
+   },
+   {
+    "start": 277.72,
+    "dur": 6.64,
+    "text": "But a mix means both plays are fine. Limp is above 15%, so it earns your point too."
+   },
+   {
+    "start": 285.36,
+    "dur": 13.04,
+    "text": "Spot 9, a harder one. You open from UTG with ace-jack, different suits, and the Button 3-bets to 7.5bb. A 4-bet means raising again. 4-bet, call, or fold?"
+   },
+   {
+    "start": 298.75,
+    "dur": 2.04,
+    "text": "Pause and make your pick."
+   },
+   {
+    "start": 304.54,
+    "dur": 10.6,
+    "text": "Fold, 92%. Call is 8% and 4-bet is 0%. The hands that 3-bet often hold ace-king or ace-queen, and those beat ace-jack."
+   },
+   {
+    "start": 315.49,
+    "dur": 8.68,
+    "text": "To call you'd pay 5 more: 7.5, minus the 2.5 already in. A lot for a hand that's often behind."
+   },
+   {
+    "start": 325.17,
+    "dur": 10.68,
+    "text": "Spot 10, the hardest. You open from UTG with two 6s, and the Big Blind 3-bets to 10bb. 4-bet, call, or fold?"
+   },
+   {
+    "start": 336.2,
+    "dur": 1.8,
+    "text": "Pause and pick."
+   },
+   {
+    "start": 341.75,
+    "dur": 11.56,
+    "text": "Fold 50%, call 39%, 4-bet 11%. A true mix. Fold or call earns your point. The 4-bet is under 15%, so it doesn't."
+   },
+   {
+    "start": 353.66,
+    "dur": 10.16,
+    "text": "Calling costs 7.5 more: 10, minus your 2.5. 6s are too good to always fold, too weak for a big pot, so the solver does both."
+   },
+   {
+    "start": 364.82,
+    "dur": 4.68,
+    "text": "That's all ten. Add up your points. How did you score?"
+   },
+   {
+    "start": 369.85,
+    "dur": 5.52,
+    "text": "8 or more: you think like a solver. Try random seats and hands in the app."
+   },
+   {
+    "start": 375.72,
+    "dur": 6.28,
+    "text": "5 to 7: you know the basics. Replay the spots you missed. Those teach the most."
+   },
+   {
+    "start": 382.35,
+    "dur": 6.24,
+    "text": "Under 5: no problem. Start with the Position lesson, then the No raise yet drill."
+   },
+   {
+    "start": 389.59,
+    "dur": 4.24,
+    "text": "RangeLab has this quiz as a drill. Open the Train tab."
+   },
+   {
+    "start": 394.18,
+    "dur": 9.48,
+    "text": "No raise yet is the open raise quiz. Facing a raise is spots 2, 3, 6 and 7. Facing a 3-bet is spots 9 and 10."
+   },
+   {
+    "start": 405.01,
+    "dur": 4.8,
+    "text": "Tap an answer, and you see the same bars you saw here, plus the reason."
+   },
+   {
+    "start": 410.81,
+    "dur": 4.84,
+    "text": "It's free, right in your browser. Come back and beat your score."
+   }
+  ],
+  "scenes": [
+   {
+    "lines": [
+     0,
+     4
+    ],
+    "start": 0
+   },
+   {
+    "lines": [
+     5,
+     7
+    ],
+    "start": 39.66
+   },
+   {
+    "lines": [
+     8,
+     10
+    ],
+    "start": 61.96
+   },
+   {
+    "lines": [
+     11,
+     13
+    ],
+    "start": 87.18
+   },
+   {
+    "lines": [
+     14,
+     16
+    ],
+    "start": 116.16
+   },
+   {
+    "lines": [
+     17,
+     20
+    ],
+    "start": 141.9
+   },
+   {
+    "lines": [
+     21,
+     24
+    ],
+    "start": 172.91
+   },
+   {
+    "lines": [
+     25,
+     27
+    ],
+    "start": 212.56
+   },
+   {
+    "lines": [
+     28,
+     32
+    ],
+    "start": 240.78
+   },
+   {
+    "lines": [
+     33,
+     36
+    ],
+    "start": 284.86
+   },
+   {
+    "lines": [
+     37,
+     40
+    ],
+    "start": 324.67
+   },
+   {
+    "lines": [
+     41,
+     44
+    ],
+    "start": 364.32
+   },
+   {
+    "lines": [
+     45,
+     47
+    ],
+    "start": 389.09
+   },
+   {
+    "lines": [
+     48,
+     48
+    ],
+    "start": 410.31
+   }
+  ]
+ },
+ "preflop-mistakes": {
+  "end": 527.56,
+  "lines": [
+   {
+    "start": 0.8,
+    "dur": 5.28,
+    "text": "This one is for beginners who know the seats at the table and what an open raise is."
+   },
+   {
+    "start": 6.43,
+    "dur": 10.32,
+    "text": "Seven preflop mistakes, and for each one I'll show what the solver does instead. A solver is a program that works out the best play, and RangeLab uses its real numbers."
+   },
+   {
+    "start": 17.1,
+    "dur": 4.44,
+    "text": "Number 3 is one almost everybody makes. Stay for it."
+   },
+   {
+    "start": 21.89,
+    "dur": 6.12,
+    "text": "Each mistake gets one hand, the solver's percentages, a plain reason, and a fix."
+   },
+   {
+    "start": 28.36,
+    "dur": 4.68,
+    "text": "A percentage is how often the solver picks that play with that exact hand."
+   },
+   {
+    "start": 33.39,
+    "dur": 9.04,
+    "text": "Everyone has 100 big blinds. A big blind, or bb, is the Big Blind's forced bet, and it's our unit for chips. Let's go."
+   },
+   {
+    "start": 43.43,
+    "dur": 8.0,
+    "text": "Mistake 1: open-limping. Limping means calling the big blind, instead of raising, when everyone has folded to you."
+   },
+   {
+    "start": 51.78,
+    "dur": 10.0,
+    "text": "You're in the Cutoff, the seat just before the Button, and it folds to you. You hold ace-five, different suits. Raise, limp, or fold?"
+   },
+   {
+    "start": 62.13,
+    "dur": 10.12,
+    "text": "Raise, 100%. Limp is 0%, and fold is 0%. In fact, from the first four seats, the solver never limps with any hand."
+   },
+   {
+    "start": 72.6,
+    "dur": 15.12,
+    "text": "Why? A raise to 2.5bb can win the pot right away: you take the 1.5bb in the blinds, the 0.5 and the 1 already posted. A limp almost never wins before the flop, and it gives the players behind you a cheap price to play."
+   },
+   {
+    "start": 88.07,
+    "dur": 7.92,
+    "text": "Instead: when you're first in, raise or fold. There's one exception, the Small Blind, and we'll get to it in mistake 7."
+   },
+   {
+    "start": 96.99,
+    "dur": 9.32,
+    "text": "Mistake 2: playing the same hands from every seat. Position is the order you act in after the flop, and the later you act, the more hands you can play."
+   },
+   {
+    "start": 106.66,
+    "dur": 16.08,
+    "text": "Take king-eight of the same suit. In the first seat, under the gun, the solver raises only 6% of the time. In the Hijack, 70%. In the Cutoff, 99%. On the Button, 100%."
+   },
+   {
+    "start": 123.09,
+    "dur": 11.72,
+    "text": "The whole range grows the same way. From the first seat the solver opens about 17% of hands. From the Button, 36%: about twice as many."
+   },
+   {
+    "start": 135.16,
+    "dur": 10.6,
+    "text": "Why? Fewer players are left behind you who can wake up with a big hand, and on the Button you act last after the flop. Only the two blinds are left to act."
+   },
+   {
+    "start": 146.11,
+    "dur": 6.4,
+    "text": "Instead: play tight in the early seats, and open more hands as you get closer to the Button."
+   },
+   {
+    "start": 153.51,
+    "dur": 9.32,
+    "text": "Mistake 3, the one I promised: playing weak offsuit aces and kings from early position. Offsuit means the two cards are different suits."
+   },
+   {
+    "start": 163.18,
+    "dur": 9.28,
+    "text": "You're first to act, under the gun, with king-ten, different suits. Two high cards, it looks great. Raise or fold?"
+   },
+   {
+    "start": 172.81,
+    "dur": 7.16,
+    "text": "Fold, 99%. Ace-eight, different suits, is even clearer: fold, 100%."
+   },
+   {
+    "start": 180.32,
+    "dur": 10.12,
+    "text": "Why? Five players still act behind you, and some of their hands beat yours: a better king, or an ace with a better second card. That's called being dominated."
+   },
+   {
+    "start": 190.79,
+    "dur": 8.68,
+    "text": "Two seats later, in the Cutoff, the same king-ten is a raise, 100%. It's not a bad hand. It's the wrong seat."
+   },
+   {
+    "start": 199.82,
+    "dur": 11.88,
+    "text": "What about ace-nine? That one is a mix: raise 62%, fold 38%. Weak offsuit aces get dominated by stronger aces, so even this one is close."
+   },
+   {
+    "start": 212.05,
+    "dur": 7.4,
+    "text": "Instead: from early seats, fold weak offsuit aces and kings, and play them later, from the Cutoff or the Button."
+   },
+   {
+    "start": 220.45,
+    "dur": 8.36,
+    "text": "Mistake 4: folding the Big Blind too much against a Button raise. The Button raises to 2.5bb, and the Small Blind folds."
+   },
+   {
+    "start": 229.16,
+    "dur": 8.92,
+    "text": "You're in the Big Blind with king-nine, different suits. It looks weak. Fold, call, or 3-bet, which means raise again?"
+   },
+   {
+    "start": 238.43,
+    "dur": 3.48,
+    "text": "Call, 100%. Fold is 0%."
+   },
+   {
+    "start": 242.26,
+    "dur": 13.28,
+    "text": "Here's the math. The pot is 2.5 + 0.5 + 1 = 4. Your 1 is already in, so calling costs 1.5 more, and the pot becomes 5.5."
+   },
+   {
+    "start": 255.89,
+    "dur": 12.44,
+    "text": "You pay 1.5 to win 5.5. 1.5 ÷ 5.5 = 27%. Most hands win that often against a wide Button range, so you get to defend a lot."
+   },
+   {
+    "start": 268.68,
+    "dur": 12.32,
+    "text": "Overall, the Big Blind calls 38% of hands and 3-bets 12%, so it defends about half. But not everything: jack-eight, different suits, still folds, 100%."
+   },
+   {
+    "start": 281.35,
+    "dur": 5.12,
+    "text": "Instead: defend wide in the Big Blind, and fold only the very weakest hands."
+   },
+   {
+    "start": 287.47,
+    "dur": 8.32,
+    "text": "Mistake 5: calling a 3-bet with a dominated hand. You open, someone re-raises, and you feel too invested to fold."
+   },
+   {
+    "start": 296.14,
+    "dur": 12.88,
+    "text": "You open from the first seat with king-queen, different suits, and the Button 3-bets to 7.5bb. Fold, call, or 4-bet, which means raise again?"
+   },
+   {
+    "start": 309.37,
+    "dur": 5.36,
+    "text": "Fold, 100%. Call is 0%, and 4-bet is 0%."
+   },
+   {
+    "start": 315.08,
+    "dur": 13.28,
+    "text": "Why? The weak offsuit hands you opened are often dominated by the hands that 3-bet, like ace-king and ace-queen. And calling costs 5 more: 7.5, minus the 2.5 you already put in."
+   },
+   {
+    "start": 328.71,
+    "dur": 12.76,
+    "text": "So what does the solver call with? Queen-jack of the same suit: call, 100%. Ace-five of the same suit: call, 100%. Suited hands play well after the flop."
+   },
+   {
+    "start": 341.82,
+    "dur": 6.6,
+    "text": "Instead: fold the weak offsuit hands you opened, and keep your calls for suited hands and pairs."
+   },
+   {
+    "start": 349.42,
+    "dur": 7.44,
+    "text": "Mistake 6: just calling a raise on the Button. The Cutoff raises to 2.5bb, and you're on the Button."
+   },
+   {
+    "start": 357.21,
+    "dur": 5.24,
+    "text": "You hold two 7s. Calling feels safe. What does the solver do?"
+   },
+   {
+    "start": 362.8,
+    "dur": 4.76,
+    "text": "It 3-bets to 7.5bb, 100%. Call is 0%."
+   },
+   {
+    "start": 367.91,
+    "dur": 10.96,
+    "text": "And it's not only 7s. On the Button against a Cutoff open, the solver 3-bets about 11% of all hands, and calls almost never."
+   },
+   {
+    "start": 379.22,
+    "dur": 13.48,
+    "text": "Why? If you call, the blinds are still behind you and can raise again. That's called a squeeze, and your call gets wasted. A 3-bet can win the pot right now, because the opener folds a lot."
+   },
+   {
+    "start": 393.05,
+    "dur": 9.32,
+    "text": "And a hand like nine-eight of the same suit? Not strong enough to 3-bet, but calling isn't an option either. It folds, 100%."
+   },
+   {
+    "start": 402.72,
+    "dur": 8.64,
+    "text": "Instead: facing a raise from the Hijack, Cutoff or Button, 3-bet or fold. The blinds are different, as mistake 4 showed."
+   },
+   {
+    "start": 412.36,
+    "dur": 6.68,
+    "text": "Mistake 7: folding the Small Blind when it folds to you. Only the Big Blind is left to act."
+   },
+   {
+    "start": 419.39,
+    "dur": 11.0,
+    "text": "You hold queen-five of the same suit. It looks like trash. But the Small Blind already has 0.5bb in, so a limp costs only 0.5 more."
+   },
+   {
+    "start": 430.74,
+    "dur": 9.96,
+    "text": "Limp, 100%. Raise is 0%, fold is 0%. Ten-eight, different suits, is also a limp, 100%."
+   },
+   {
+    "start": 441.05,
+    "dur": 8.88,
+    "text": "Why? The Big Blind closes the action, so there's only one opponent. Medium hands play well against one opponent, and they're too weak to raise."
+   },
+   {
+    "start": 450.28,
+    "dur": 8.4,
+    "text": "Overall, the Small Blind limps 35% of hands and raises 32%. It plays about two out of every three hands."
+   },
+   {
+    "start": 459.03,
+    "dur": 8.64,
+    "text": "Instead: in the Small Blind, don't fold much. Limp the medium hands, and raise the strong ones. It's the one seat where limping is fine."
+   },
+   {
+    "start": 468.67,
+    "dur": 12.12,
+    "text": "Quick recap. 1: raise or fold first in, never open-limp. 2: tighter early, wider late. 3: fold weak offsuit aces and kings under the gun."
+   },
+   {
+    "start": 481.14,
+    "dur": 13.44,
+    "text": "4: defend the Big Blind. 5: fold dominated hands to a 3-bet. 6: 3-bet or fold on the Button. 7: the Small Blind limps the medium hands."
+   },
+   {
+    "start": 495.58,
+    "dur": 4.16,
+    "text": "You can practice all of this in RangeLab. Open the Train tab."
+   },
+   {
+    "start": 500.09,
+    "dur": 10.48,
+    "text": "No raise yet is the first-in quiz: mistakes 1, 2, 3 and 7. Facing a raise covers 4 and 6. Facing a 3-bet covers 5."
+   },
+   {
+    "start": 511.92,
+    "dur": 4.72,
+    "text": "Tap an answer, and you see the same bars you saw here, plus the reason."
+   },
+   {
+    "start": 517.64,
+    "dur": 5.92,
+    "text": "It's free, right in your browser. Which of the 7 did you make? Go find out."
+   }
+  ],
+  "scenes": [
+   {
+    "lines": [
+     0,
+     5
+    ],
+    "start": 0
+   },
+   {
+    "lines": [
+     6,
+     10
+    ],
+    "start": 42.93
+   },
+   {
+    "lines": [
+     11,
+     15
+    ],
+    "start": 96.49
+   },
+   {
+    "lines": [
+     16,
+     22
+    ],
+    "start": 153.01
+   },
+   {
+    "lines": [
+     23,
+     29
+    ],
+    "start": 219.95
+   },
+   {
+    "lines": [
+     30,
+     35
+    ],
+    "start": 286.97
+   },
+   {
+    "lines": [
+     36,
+     42
+    ],
+    "start": 348.92
+   },
+   {
+    "lines": [
+     43,
+     48
+    ],
+    "start": 411.86
+   },
+   {
+    "lines": [
+     49,
+     50
+    ],
+    "start": 468.17
+   },
+   {
+    "lines": [
+     51,
+     53
+    ],
+    "start": 495.08
+   },
+   {
+    "lines": [
+     54,
+     54
+    ],
+    "start": 517.14
+   }
+  ]
+ }
+}

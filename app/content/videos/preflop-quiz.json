@@ -1,0 +1,140 @@
+{
+ "slug": "preflop-quiz",
+ "video_file": "final/preflop-quiz.mp4",
+ "captions_file": "youtube/captions/preflop-quiz.srt",
+ "title": "Poker Preflop Quiz: Can You Beat the Solver? 10 Spots | RangeLab Poker",
+ "title_chars": 70,
+ "title_alt": "10 Preflop Spots: Pause, Pick, and See What the Solver Does",
+ "level": "Beginner",
+ "playlists": [
+  "Beginner Poker Lessons",
+  "Preflop Poker Strategy"
+ ],
+ "lesson_url": "https://razhadas.github.io/rangelab/#train",
+ "drill": "Train → No raise yet / Facing a raise / Facing a 3-bet",
+ "duration_s": 419.65,
+ "answer": "Ten preflop spots, scored against the solver: you earn a point for any play it uses at least 15% of the time. Six spots have one 100% answer; the hardest are KJo in the Small Blind (raise 66%, limp 34%) and 66 Under the Gun facing a 3-bet (fold 50%, call 39%, 4-bet 11%).",
+ "thumb_text": "BEAT THE SOLVER?",
+ "chapters": [
+  {
+   "time": "0:00",
+   "start": 0.0,
+   "title": "Can you beat the solver? How it works"
+  },
+  {
+   "time": "0:39",
+   "start": 39.66,
+   "title": "Spot 1: 22 in the Cutoff"
+  },
+  {
+   "time": "1:01",
+   "start": 61.96,
+   "title": "Spot 2: QQ on the Button vs a Cutoff raise"
+  },
+  {
+   "time": "1:27",
+   "start": 87.18,
+   "title": "Spot 3: KJo on the Button vs an Under the Gun raise"
+  },
+  {
+   "time": "1:56",
+   "start": 116.16,
+   "title": "Spot 4: A3s Under the Gun"
+  },
+  {
+   "time": "2:21",
+   "start": 141.9,
+   "title": "Spot 5: K9o on the Button"
+  },
+  {
+   "time": "2:52",
+   "start": 172.91,
+   "title": "Spot 6: A2o in the Big Blind vs a Button raise"
+  },
+  {
+   "time": "3:32",
+   "start": 212.56,
+   "title": "Spot 7: A5s on the Button vs a Cutoff raise"
+  },
+  {
+   "time": "4:00",
+   "start": 240.78,
+   "title": "Spot 8: KJo in the Small Blind"
+  },
+  {
+   "time": "4:44",
+   "start": 284.86,
+   "title": "Spot 9: AJo Under the Gun vs a 3-bet"
+  },
+  {
+   "time": "5:24",
+   "start": 324.67,
+   "title": "Spot 10: 66 Under the Gun vs a 3-bet"
+  },
+  {
+   "time": "6:04",
+   "start": 364.32,
+   "title": "Your score: how did you do?"
+  },
+  {
+   "time": "6:29",
+   "start": 389.09,
+   "title": "RangeLab drill: the Train tab"
+  }
+ ],
+ "faq": [
+  {
+   "q": "What is a preflop solver?",
+   "a": "A solver is a program that works out the best play. This quiz uses the frequencies in RangeLab's solver data: how often each play is used for each hand and seat."
+  },
+  {
+   "q": "How is the quiz scored?",
+   "a": "You get a point for any play the solver uses at least 15% of the time. So when it mixes, like raise 66% and limp 34% with KJo in the Small Blind, both answers score."
+  },
+  {
+   "q": "Should I fold KJo on the Button against an Under the Gun raise?",
+   "a": "Yes, the solver folds it 100%. A first-seat raise is strong, and hands like AK and KQ beat a king with a worse second card, which is called being dominated."
+  },
+  {
+   "q": "Why does the solver raise A3 suited Under the Gun?",
+   "a": "It raises 96% of the time. A suited ace can make the best possible flush, even with a low second card."
+  }
+ ],
+ "key_numbers": [
+  "Scoring: 1 point for any play the solver uses at least 15% of the time (the same rule RangeLab grades with). 100bb stacks, first raise 2.5bb.",
+  "Spot 1, 22 in the Cutoff, folded to you: raise 100%. Spot 4, A3 suited Under the Gun: raise 96%, fold 4%. Spot 5, K9 offsuit on the Button: raise 100% (it folds 100% from UTG, Hijack and Cutoff).",
+  "Spot 2, QQ on the Button vs a Cutoff open: 3-bet 100% (to 7.5bb). Spot 7, A5 suited, same seats: 3-bet 100%. Spot 3, KJ offsuit on the Button vs an Under the Gun open: fold 100%.",
+  "Spot 6, A2 offsuit in the Big Blind vs a Button open: call 100%. Pot 2.5 + 0.5 + 1 = 4bb, call 1.5 more for a pot of 5.5: 1.5 / 5.5 = 27% needed.",
+  "Spot 8, KJ offsuit in the Small Blind, folded to you: raise 66%, limp 34%, fold 0%. Both raise and limp are above 15%, so both score.",
+  "Spot 9, AJ offsuit Under the Gun vs a Button 3-bet to 7.5bb: fold 92%, call 8%, 4-bet 0%. Calling costs 7.5 - 2.5 = 5 more.",
+  "Spot 10, 66 Under the Gun vs a Big Blind 3-bet to 10bb: fold 50%, call 39%, 4-bet 11%. Fold or call scores; the 4-bet is under 15%. Calling costs 10 - 2.5 = 7.5 more.",
+  "Score guide: 8 or more, you think like a solver; 5 to 7, you know the basics; under 5, start with the Position lesson."
+ ],
+ "tags": [
+  "poker preflop quiz",
+  "can you beat the solver",
+  "preflop poker quiz",
+  "preflop strategy",
+  "poker solver",
+  "gto preflop",
+  "preflop ranges",
+  "what hands to play poker",
+  "3-bet or fold",
+  "poker for beginners",
+  "poker quiz",
+  "RangeLab"
+ ],
+ "hashtags": [
+  "#poker",
+  "#pokerquiz",
+  "#pokerstrategy"
+ ],
+ "end_screen_next": "position",
+ "category": "Education",
+ "language": "en",
+ "made_for_kids": false,
+ "altered_or_synthetic_content": "AI voice narration (Gemini TTS); visuals made in code from the app",
+ "pinned_comment": "Ten preflop spots, scored against the solver: you earn a point for any play it uses at least 15% of the time. Six spots have one 100% answer; the hardest are KJo in the Small Blind (raise 66%, limp 34%) and 66 Under the Gun facing a 3-bet (fold 50%, call 39%, 4-bet 11%). Lesson and drill, free: https://razhadas.github.io/rangelab/#train",
+ "description": "Ten preflop spots, scored against the solver: you earn a point for any play it uses at least 15% of the time. Six spots have one 100% answer; the hardest are KJo in the Small Blind (raise 66%, limp 34%) and 66 Under the Gun facing a 3-bet (fold 50%, call 39%, 4-bet 11%).\n\nLevel: beginner to intermediate. For players who know the table positions and what an open raise is.\n\nChapters:\n0:00 Can you beat the solver? How it works\n0:39 Spot 1: 22 in the Cutoff\n1:01 Spot 2: QQ on the Button vs a Cutoff raise\n1:27 Spot 3: KJo on the Button vs an Under the Gun raise\n1:56 Spot 4: A3s Under the Gun\n2:21 Spot 5: K9o on the Button\n2:52 Spot 6: A2o in the Big Blind vs a Button raise\n3:32 Spot 7: A5s on the Button vs a Cutoff raise\n4:00 Spot 8: KJo in the Small Blind\n4:44 Spot 9: AJo Under the Gun vs a 3-bet\n5:24 Spot 10: 66 Under the Gun vs a 3-bet\n6:04 Your score: how did you do?\n6:29 RangeLab drill: the Train tab\n\nKey numbers:\n- Scoring: 1 point for any play the solver uses at least 15% of the time (the same rule RangeLab grades with). 100bb stacks, first raise 2.5bb.\n- Spot 1, 22 in the Cutoff, folded to you: raise 100%. Spot 4, A3 suited Under the Gun: raise 96%, fold 4%. Spot 5, K9 offsuit on the Button: raise 100% (it folds 100% from UTG, Hijack and Cutoff).\n- Spot 2, QQ on the Button vs a Cutoff open: 3-bet 100% (to 7.5bb). Spot 7, A5 suited, same seats: 3-bet 100%. Spot 3, KJ offsuit on the Button vs an Under the Gun open: fold 100%.\n- Spot 6, A2 offsuit in the Big Blind vs a Button open: call 100%. Pot 2.5 + 0.5 + 1 = 4bb, call 1.5 more for a pot of 5.5: 1.5 / 5.5 = 27% needed.\n- Spot 8, KJ offsuit in the Small Blind, folded to you: raise 66%, limp 34%, fold 0%. Both raise and limp are above 15%, so both score.\n- Spot 9, AJ offsuit Under the Gun vs a Button 3-bet to 7.5bb: fold 92%, call 8%, 4-bet 0%. Calling costs 7.5 - 2.5 = 5 more.\n- Spot 10, 66 Under the Gun vs a Big Blind 3-bet to 10bb: fold 50%, call 39%, 4-bet 11%. Fold or call scores; the 4-bet is under 15%. Calling costs 10 - 2.5 = 7.5 more.\n- Score guide: 8 or more, you think like a solver; 5 to 7, you know the basics; under 5, start with the Position lesson.\n\nFAQ:\nQ: What is a preflop solver?\nA: A solver is a program that works out the best play. This quiz uses the frequencies in RangeLab's solver data: how often each play is used for each hand and seat.\n\nQ: How is the quiz scored?\nA: You get a point for any play the solver uses at least 15% of the time. So when it mixes, like raise 66% and limp 34% with KJo in the Small Blind, both answers score.\n\nQ: Should I fold KJo on the Button against an Under the Gun raise?\nA: Yes, the solver folds it 100%. A first-seat raise is strong, and hands like AK and KQ beat a king with a worse second card, which is called being dominated.\n\nQ: Why does the solver raise A3 suited Under the Gun?\nA: It raises 96% of the time. A suited ace can make the best possible flush, even with a low second card.\n\nLinks:\nPreflop quiz drills in RangeLab (Train tab): https://razhadas.github.io/rangelab/#train\nPractice it (Train → No raise yet / Facing a raise / Facing a 3-bet): https://razhadas.github.io/rangelab/#train\nRangeLab, free poker trainer in your browser: https://razhadas.github.io/rangelab/\nPlaylist, Beginner Poker Lessons: {{PLAYLIST_URL:Beginner Poker Lessons}}\nSubscribe to RangeLab Poker: {{CHANNEL_URL}}?sub_confirmation=1\n\nHow the numbers are made: the frequencies come from the solver data built into RangeLab, the free poker trainer shown in this video. A solver is a program that works out the best play. Narration is an AI voice (Gemini TTS); the visuals are made in code from the app. Full transcript: turn on captions (CC).\n\n#poker #pokerquiz #pokerstrategy",
+ "description_chars": 3708
+}

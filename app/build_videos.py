@@ -1,0 +1,401 @@
+"""Static, pre-rendered pages for the RangeLab Poker video lessons (SEO / answer engines).
+
+Called from build.py. Reads app/content/videos/ and writes, into app/videos/ (not committed):
+  videos/index.html            list of the lessons that are live
+  videos/<slug>/index.html     one page per live lesson (answer, video, key numbers, chapters, FAQ, transcript, JSON-LD)
+and returns the sitemap entries for them.
+
+A lesson only gets a page once its scheduled publish time (content/videos/schedule.json, 21:00 Asia/Jerusalem) has
+passed at build time, because the videos are scheduled on YouTube and a page with a dead embed would be wrong.
+The Pages workflow rebuilds daily, so new pages appear as videos go live.
+Test with a fake clock:  RANGELAB_NOW=2027-02-01T00:00:00+02:00 python app/build.py
+"""
+import datetime as dt
+import glob
+import html
+import json
+import math
+import os
+import re
+import shutil
+
+SITE = "https://razhadas.github.io/rangelab/"
+CHANNEL = "https://www.youtube.com/@RangeLabPoker"
+ORG_ID = SITE + "#org"
+here = os.path.dirname(os.path.abspath(__file__))
+CONTENT = os.path.join(here, "content", "videos")
+OUT = os.path.join(here, "videos")
+LEVELS = ["Beginner", "Intermediate", "Advanced"]
+E = lambda s: html.escape(str(s), quote=True)
+
+
+def now():
+    v = os.environ.get("RANGELAB_NOW")
+    if v:
+        d = dt.datetime.fromisoformat(v)
+        return d if d.tzinfo else d.replace(tzinfo=dt.timezone.utc)
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def publish_dt(day):
+    """Scheduled publish moment: 21:00 Asia/Jerusalem on `day` (YYYY-MM-DD)."""
+    y, m, d = map(int, day.split("-"))
+    try:
+        from zoneinfo import ZoneInfo
+        return dt.datetime(y, m, d, 21, 0, tzinfo=ZoneInfo("Asia/Jerusalem"))
+    except Exception:  # no tz database: Israel is UTC+2 in winter, which covers every date in the schedule
+        return dt.datetime(y, m, d, 21, 0, tzinfo=dt.timezone(dt.timedelta(hours=2)))
+
+
+def iso_dur(sec):
+    s = int(round(sec))
+    return "PT%dM%dS" % (s // 60, s % 60)
+
+
+def mmss(sec):
+    s = int(sec)
+    return "%d:%02d" % (s // 60, s % 60)
+
+
+def load(name):
+    with open(os.path.join(CONTENT, name), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def resolve(text, studio):
+    """Fill the {{CHANNEL_URL}} / {{PLAYLIST_URL:name}} placeholders the way youtube/make_fill_js.py does."""
+    text = text.replace("{{CHANNEL_URL}}", CHANNEL)
+    for name, pid in studio["playlists"].items():
+        text = text.replace("{{PLAYLIST_URL:%s}}" % name, "https://www.youtube.com/playlist?list=" + pid)
+    assert "{{" not in text, "unresolved placeholder: " + text[:200]
+    return text
+
+
+def srt_lines(path):
+    """math10 is a compilation that is not in timeline.json: build sentence lines from its SRT."""
+    raw = open(path, encoding="utf-8").read().replace("\r\n", "\n")
+    cues = []
+    for block in re.split(r"\n\s*\n", raw.strip()):
+        rows = block.split("\n")
+        m = re.match(r"(\d+):(\d+):(\d+)[,.](\d+) -->", rows[1]) if len(rows) >= 3 else None
+        if m:
+            h, mi, s, ms = map(int, m.groups())
+            cues.append((h * 3600 + mi * 60 + s + ms / 1000, " ".join(r.strip() for r in rows[2:])))
+    lines, cur, start = [], [], None
+    for t, text in cues:
+        if start is None:
+            start = t
+        cur.append(text)
+        if re.search(r"[.?!]['\")]*$", text):
+            lines.append({"start": start, "text": " ".join(cur)})
+            cur, start = [], None
+    if cur:
+        lines.append({"start": start, "text": " ".join(cur)})
+    return lines
+
+
+def chapters_of(v):
+    out = []
+    for c in v["chapters"]:
+        if isinstance(c, str):  # math10: "0:34 1. Pot odds: ..."
+            t, title = c.split(" ", 1)
+            parts = [int(x) for x in t.split(":")]
+            start = parts[0] * 60 + parts[1] if len(parts) == 2 else parts[0] * 3600 + parts[1] * 60 + parts[2]
+            out.append({"time": t, "start": float(start), "title": title})
+        else:
+            out.append(c)
+    return out
+
+
+def dmy(d):
+    return "%d %s %d" % (d.day, d.strftime("%b"), d.year)
+
+
+def try_links(slug, v):
+    """(label, href) buttons for the 'Try it' block."""
+    lesson = "#learn/ev" if slug == "ev" else "#" + v["lesson_url"].split("#", 1)[1]
+    drill = "#math" if v["drill"].startswith("Math") else "#train"
+    links = []
+    if lesson.startswith("#learn/"):
+        links.append(("Open this lesson in the trainer", "../../" + lesson))
+    links.append(("Practice: " + v["drill"], "../../" + drill))
+    if not lesson.startswith("#learn/") and lesson != drill:
+        links.insert(0, ("Open this lesson's page in the trainer", "../../" + lesson))
+    return links
+
+
+# ---------------------------------------------------------------- data
+def build_data():
+    studio, ids, sched = load("studio_ids.json"), load("video_ids.json"), load("schedule.json")
+    timeline = load("timeline.json")
+    order = [s for _, s in sched["slots"]]
+    when = {s: d for d, s in sched["slots"]}
+    vids = {}
+    for slug in order:
+        v = load(slug + ".json")
+        resolve(v["description"], studio)  # fails the build if a placeholder has no id
+        v["slug"] = slug
+        v["id"] = ids[slug]
+        v["day"] = when[slug]
+        v["publish"] = publish_dt(when[slug])
+        v["chapters"] = chapters_of(v)
+        if slug in timeline:
+            v["lines"] = timeline[slug]["lines"]
+        else:
+            v["lines"] = srt_lines(os.path.join(CONTENT, slug + ".srt"))
+        v["core"] = re.sub(r"\s*\|\s*RangeLab Poker\s*$", "", v["title"])
+        vids[slug] = v
+    return order, vids
+
+
+# ---------------------------------------------------------------- shared HTML bits
+CSS = open(os.path.join(here, "src", "shell.html"), encoding="utf-8").read()
+CSS = CSS[CSS.index("/* Barlow and Barlow Condensed"):CSS.index("*,*::before,*::after")]
+CSS = CSS.replace("url(fonts/", "url(../../fonts/")  # pages live two folders deep; the index fixes this up
+CSS_PAGE = """
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+:root{padding:0}
+a{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.bar{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.bar .brand{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:24px;text-decoration:none;letter-spacing:.2px}
+.bar .brand i{font-style:normal;color:var(--accent)}
+.bar nav{margin-inline-start:auto;display:flex;gap:16px;font-weight:600;font-size:15px}
+.bar nav a{text-decoration:none}
+.bar nav a:hover{text-decoration:underline}
+main{max-width:760px;margin:0 auto;padding:20px 16px 56px}
+h1{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:clamp(30px,6vw,42px);line-height:1.1;margin:6px 0 14px}
+h2{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:26px;margin:32px 0 10px}
+h3{font-size:17px;margin:18px 0 4px}
+.crumb{font-size:14.5px;color:var(--muted);margin:0}
+.crumb a{color:var(--muted)}
+.meta{font-size:14.5px;color:var(--muted);margin:0 0 16px}
+.answer{font-size:19.5px;line-height:1.45;background:var(--surface);border:1px solid var(--line);border-inline-start:5px solid var(--accent);border-radius:14px;padding:14px 16px;margin:0 0 18px;box-shadow:var(--shadow)}
+.player{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:7px solid var(--rail);box-shadow:var(--shadow);margin:0 0 6px}
+.player iframe,.player img,.player button{position:absolute;inset:0;width:100%;height:100%;border:0}
+.player img{object-fit:cover}
+.player button{background:transparent;padding:0;display:grid;place-items:center}
+.player .play{width:76px;height:54px;border-radius:14px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;box-shadow:0 2px 12px rgba(0,0,0,.45)}
+.player .play svg{width:26px;height:26px;fill:currentColor}
+.note{font-size:14.5px;color:var(--muted);margin:0 0 6px}
+ul.key-numbers,ul.chapters{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+ul.key-numbers li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+ul.chapters li{display:flex;gap:12px;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 14px}
+ul.chapters a{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.faq h3{margin:16px 0 2px;font-size:18px}.faq p{margin:0}
+.transcript{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 16px 12px}
+.transcript h3{margin:16px 0 6px;color:var(--muted);font-size:15px;text-transform:uppercase;letter-spacing:.4px}
+.transcript p{margin:0 0 8px}
+.transcript .ts{color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums;margin-inline-end:6px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-block;text-decoration:none;font-weight:700;font-size:17px;border-radius:14px;padding:12px 18px;background:var(--ink);color:var(--bg);border:1px solid var(--ink)}
+.btn.alt{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn:hover{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:30px}
+.pn a{display:block;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.pn a:hover{border-color:var(--ink)}
+.pn small{display:block;color:var(--muted);font-size:13.5px}
+.pn .nx{text-align:end;grid-column:2}
+.how{font-size:15.5px;color:var(--muted)}
+.grid{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.card{display:block;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.card:hover{border-color:var(--ink)}
+.card b{display:block;font-size:18px}.card p{margin:4px 0 0;color:var(--muted);font-size:15.5px}
+.card small{display:block;margin-top:6px;color:var(--muted);font-size:13.5px}
+.soon{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+footer{max-width:760px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:14.5px}
+footer a{color:var(--muted)}
+"""
+
+THEME_JS = '<script>try{var t=JSON.parse(localStorage.getItem("rangelab.v1")||"{}").theme;if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>'
+FACADE_JS = """<script>document.querySelectorAll(".player button").forEach(function(b){b.addEventListener("click",function(){var p=b.parentNode,f=document.createElement("iframe");f.src=p.dataset.embed+"?autoplay=1&rel=0";f.title=p.dataset.title;f.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";f.allowFullscreen=true;p.innerHTML="";p.appendChild(f)})})</script>"""
+
+
+def org():
+    return {"@type": "Organization", "@id": ORG_ID, "name": "RangeLab", "alternateName": "RangeLab Poker", "url": SITE,
+            "logo": SITE + "icon-512.png", "sameAs": [CHANNEL, "https://github.com/razhadas/rangelab"]}
+
+
+def head(title, desc, canon, rel, extra="", jsonld=None):
+    """rel: path from this page back to the site root ('../../' or '../')."""
+    css = CSS.replace("url(../../fonts/", "url(" + rel + "fonts/")
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{E(title)}</title>
+<meta name="description" content="{E(desc)}">
+<link rel="canonical" href="{E(canon)}">
+<meta property="og:site_name" content="RangeLab">
+<meta property="og:title" content="{E(title)}">
+<meta property="og:description" content="{E(desc)}">
+<meta property="og:url" content="{E(canon)}">
+<meta name="twitter:title" content="{E(title)}">
+<meta name="twitter:description" content="{E(desc)}">
+{extra}<meta name="theme-color" content="#0f4a42">
+<link rel="icon" href="{rel}icon-192.png">
+<link rel="apple-touch-icon" href="{rel}icon-192.png">
+<link rel="preload" href="{rel}fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{json.dumps(jsonld, ensure_ascii=False, indent=1).replace("</", "<\\/")}
+</script>
+{THEME_JS}
+<style>
+{css}{CSS_PAGE}</style>
+</head>
+<body>
+<header class="bar"><a class="brand" href="{rel}">Range<i>Lab</i></a><nav aria-label="Site"><a href="{rel}videos/">Video lessons</a><a href="{rel}#train">Trainer</a></nav></header>
+"""
+
+
+def foot(rel):
+    return f"""<footer><p>RangeLab is a free poker trainer for 6-max No-Limit Hold&rsquo;em. <a href="{rel}">Open the trainer</a> &middot; <a href="{rel}videos/">All video lessons</a> &middot; <a href="{E(CHANNEL)}">RangeLab Poker on YouTube</a></p></footer>
+</body>
+</html>
+"""
+
+
+# ---------------------------------------------------------------- pages
+def page_html(v, live, order):
+    slug, vid = v["slug"], v["id"]
+    url = f"{SITE}videos/{slug}/"
+    watch = f"https://www.youtube.com/watch?v={vid}"
+    embed = f"https://www.youtube-nocookie.com/embed/{vid}"
+    thumb = f"https://i.ytimg.com/vi/{vid}/maxresdefault.jpg"
+    upload = v["publish"].isoformat()
+    chapters = v["chapters"]
+    dur = v["duration_s"]
+    transcript = " ".join(l["text"].strip() for l in v["lines"])
+    page_title = f"{v['core']} | RangeLab"
+    about = [p for p in v["playlists"] if not p.endswith("Lessons")]
+
+    clips = []
+    for i, c in enumerate(chapters):
+        end = chapters[i + 1]["start"] if i + 1 < len(chapters) else dur
+        clips.append({"@type": "Clip", "name": c["title"], "startOffset": int(c["start"]), "endOffset": int(math.ceil(end)),
+                      "url": f"{watch}&t={int(c['start'])}s"})
+    graph = [
+        org(),
+        {"@type": "VideoObject", "@id": url + "#video", "name": v["title"], "description": v["answer"], "thumbnailUrl": [thumb],
+         "uploadDate": upload, "duration": iso_dur(dur), "embedUrl": f"https://www.youtube.com/embed/{vid}", "contentUrl": watch,
+         "inLanguage": "en", "educationalLevel": v["level"], "learningResourceType": "Video lesson", "about": about,
+         "keywords": ", ".join(v["tags"]), "publisher": {"@id": ORG_ID}, "isPartOf": {"@id": ORG_ID},
+         "transcript": transcript, "hasPart": clips},
+        {"@type": "FAQPage", "@id": url + "#faq",
+         "mainEntity": [{"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in v["faq"]]},
+        {"@type": "WebPage", "@id": url, "url": url, "name": page_title, "mainEntity": {"@id": url + "#video"},
+         "isPartOf": {"@type": "WebSite", "@id": SITE + "#site", "name": "RangeLab", "url": SITE},
+         "speakable": {"@type": "SpeakableSpecification", "cssSelector": [".answer", ".key-numbers"]}},
+    ]
+    extra = (f'<meta property="og:type" content="video.other">\n<meta property="og:video" content="{E(embed)}">\n'
+             f'<meta property="og:video:secure_url" content="{E(embed)}">\n<meta property="og:video:type" content="text/html">\n'
+             f'<meta property="og:video:width" content="1280">\n<meta property="og:video:height" content="720">\n'
+             f'<meta property="og:image" content="{E(thumb)}">\n<meta name="twitter:card" content="summary_large_image">\n'
+             f'<meta name="twitter:image" content="{E(thumb)}">\n')
+    out = [head(page_title, v["answer"], url, "../../", extra, {"@context": "https://schema.org", "@graph": graph})]
+    out.append("<main>\n")
+    out.append(f'<p class="crumb"><a href="../../">RangeLab</a> &rsaquo; <a href="../">Video lessons</a> &rsaquo; {E(v["level"])}</p>\n')
+    out.append(f"<h1>{E(v['core'])}</h1>\n")
+    out.append(f'<p class="meta">{E(v["level"])} &middot; {mmss(dur)} video &middot; Updated: {dmy(v["publish"])}</p>\n')
+    out.append(f'<p class="answer">{E(v["answer"])}</p>\n')
+    out.append(f"""<div class="player" data-embed="{E(embed)}" data-title="{E(v['title'])}"><button type="button" aria-label="Play video: {E(v['core'])}"><img src="https://i.ytimg.com/vi/{vid}/hqdefault.jpg" alt="Video thumbnail: {E(v['core'])}" loading="lazy" width="480" height="360"><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button>
+<noscript><iframe src="{E(embed)}" title="{E(v['title'])}" loading="lazy" allowfullscreen></iframe></noscript></div>
+<p class="note">Plays from YouTube (privacy-enhanced mode) when you press play. <a href="{E(watch)}">Watch on YouTube</a></p>
+""")
+    out.append('<h2>Key numbers</h2>\n<ul class="key-numbers">\n' + "".join(f"<li>{E(k)}</li>\n" for k in v["key_numbers"]) + "</ul>\n")
+    out.append('<h2>Chapters</h2>\n<ul class="chapters">\n' + "".join(
+        f'<li><a href="{E(watch)}&amp;t={int(c["start"])}s">{E(c["time"])}</a><span>{E(c["title"])}</span></li>\n' for c in chapters) + "</ul>\n")
+    out.append('<section class="faq" id="faq">\n<h2>Questions and answers</h2>\n' + "".join(
+        f"<h3>{E(f['q'])}</h3>\n<p>{E(f['a'])}</p>\n" for f in v["faq"]) + "</section>\n")
+    # transcript, grouped under the chapter headings
+    tr = ['<section id="transcript">\n<h2>Full transcript</h2>\n<div class="transcript">\n']
+    ci = -1
+    for l in v["lines"]:
+        while ci + 1 < len(chapters) and l["start"] >= chapters[ci + 1]["start"] - 0.5:
+            ci += 1
+            tr.append(f"<h3>{E(chapters[ci]['title'])}</h3>\n")
+        tr.append(f'<p><span class="ts">[{mmss(l["start"])}]</span>{E(l["text"].strip())}</p>\n')
+    tr.append("</div>\n</section>\n")
+    out.append("".join(tr))
+    # try it
+    out.append('<h2>Try it</h2>\n<div class="btns">\n')
+    for i, (label, href) in enumerate(try_links(slug, v)):
+        out.append(f'<a class="btn{"" if i == 0 else " alt"}" href="{E(href)}">{E(label)}</a>\n')
+    out.append(f'<a class="btn alt" href="{E(watch)}">Watch on YouTube</a>\n</div>\n')
+    out.append(f"""<h2>How the numbers are made</h2>
+<p class="how">The frequencies come from the solver data built into RangeLab: TexasSolver for the flop spots and exact Nash charts for push/fold. A solver is a program that works out the best play. The narration is an AI voice, and the visuals are made from the app itself. Updated: {v["publish"].strftime("%Y-%m-%d")}.</p>
+""")
+    i = order.index(slug)
+    prev = next((order[j] for j in range(i - 1, -1, -1) if order[j] in live), None)
+    nxt = next((order[j] for j in range(i + 1, len(order)) if order[j] in live), None)
+    pn = '<nav class="pn" aria-label="Lessons">'
+    if prev:
+        pn += f'<a href="../{prev}/"><small>&lsaquo; Previous lesson</small>{E(live[prev]["core"])}</a>'
+    if nxt:
+        pn += f'<a class="nx" href="../{nxt}/"><small>Next lesson &rsaquo;</small>{E(live[nxt]["core"])}</a>'
+    pn += '</nav>\n<p style="margin-top:18px"><a href="../">All video lessons</a></p>\n'
+    out.append(pn)
+    out.append("</main>\n" + FACADE_JS + "\n" + foot("../../"))
+    return "".join(out)
+
+
+def index_html(live, order, vids, at):
+    url = SITE + "videos/"
+    items = [vids[s] for s in order if s in live]
+    pending = [vids[s] for s in order if s not in live]
+    fmt = lambda d: "%d %s" % (d.day, d.strftime("%b"))
+    desc = ("Short video lessons on poker math, preflop ranges and flop play from the RangeLab Poker channel, "
+            "with the answer, the numbers, a transcript and a matching drill in the free RangeLab trainer.")
+    graph = [org(), {"@type": "CollectionPage", "@id": url, "url": url, "name": "Poker video lessons | RangeLab", "description": desc,
+                     "isPartOf": {"@type": "WebSite", "@id": SITE + "#site", "name": "RangeLab", "url": SITE}, "publisher": {"@id": ORG_ID}}]
+    if items:
+        graph[1]["mainEntity"] = {"@type": "ItemList", "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "url": f"{SITE}videos/{v['slug']}/", "name": v["core"]} for i, v in enumerate(items)]}
+    out = [head("Poker video lessons | RangeLab", desc, url, "../", '<meta property="og:type" content="website">\n'
+                f'<meta property="og:image" content="{SITE}og-image.jpg">\n<meta name="twitter:card" content="summary_large_image">\n'
+                f'<meta name="twitter:image" content="{SITE}og-image.jpg">\n', {"@context": "https://schema.org", "@graph": graph})]
+    out.append('<main>\n<p class="crumb"><a href="../">RangeLab</a> &rsaquo; Video lessons</p>\n<h1>Poker video lessons</h1>\n')
+    out.append(f'<p class="meta">{E(desc)}</p>\n')
+    if not items:
+        first = pending[0] if pending else None
+        out.append('<div class="soon"><b>The first lesson goes live ' + (fmt(first["publish"]) if first else "soon") +
+                   f'.</b> New lessons appear here as they are published. Meanwhile, the <a href="../#learn">lessons in the trainer</a> cover the same ideas, '
+                   f'and you can follow <a href="{E(CHANNEL)}">RangeLab Poker on YouTube</a>.</div>\n')
+    for level in LEVELS:
+        group = [v for v in items if v["level"] == level]
+        if not group:
+            continue
+        out.append(f"<h2>{level}</h2>\n" + '<ul class="grid">\n' + "".join(
+            f'<li><a class="card" href="{v["slug"]}/"><b>{E(v["core"])}</b><p>{E(v["answer"])}</p><small>{E(level)} &middot; {mmss(v["duration_s"])}</small></a></li>\n'
+            for v in group) + "</ul>\n")
+    if items and pending:
+        out.append(f'<p class="meta" style="margin-top:24px">More lessons are coming; the next one goes live {fmt(pending[0]["publish"])}.</p>\n')
+    out.append('<h2>Practice in the trainer</h2>\n<p><a class="btn" href="../#learn">Open the Learn tab</a></p>\n</main>\n' + foot("../"))
+    return "".join(out)
+
+
+def build(sitemap_path):
+    at = now()
+    order, vids = build_data()
+    live = {s: v for s, v in vids.items() if v["publish"] <= at}
+    if os.path.isdir(OUT):
+        shutil.rmtree(OUT)
+    os.makedirs(OUT)
+    write = lambda p, s: (os.makedirs(os.path.dirname(p), exist_ok=True), open(p, "w", encoding="utf-8", newline="\n").write(s))
+    write(os.path.join(OUT, "index.html"), index_html(live, order, vids, at))
+    for slug, v in live.items():
+        write(os.path.join(OUT, slug, "index.html"), page_html(v, live, order))
+    # sitemap
+    entries = [(SITE, None)]
+    last = max((v["publish"] for v in live.values()), default=None)
+    entries.append((SITE + "videos/", last))
+    entries += [(f"{SITE}videos/{s}/", live[s]["publish"]) for s in order if s in live]
+    xml = ['<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n']
+    for loc, d in entries:
+        xml.append(f"  <url><loc>{loc}</loc>" + (f"<lastmod>{d.strftime('%Y-%m-%d')}</lastmod>" if d else "") + "<changefreq>monthly</changefreq></url>\n")
+    xml.append("</urlset>\n")
+    open(sitemap_path, "w", encoding="utf-8", newline="\n").write("".join(xml))
+    print(f"Built app/videos/: {len(live)} of {len(vids)} lessons live at {at.isoformat()}")
+    return live

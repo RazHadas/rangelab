@@ -1,0 +1,113 @@
+{
+ "slug": "quick-math",
+ "video_file": "final/quick-math.mp4",
+ "captions_file": "youtube/captions/quick-math.srt",
+ "title": "Rule of 4 and 2: Count Outs and Call or Fold a Draw | RangeLab Poker",
+ "title_chars": 68,
+ "title_alt": "Call or Fold With a Draw? Two Numbers Decide It",
+ "level": "Intermediate",
+ "playlists": [
+  "Intermediate Poker Lessons",
+  "Poker Math",
+  "Postflop Poker Strategy"
+ ],
+ "lesson_url": "https://razhadas.github.io/rangelab/#learn/quick-math",
+ "drill": "Train → Call or fold",
+ "duration_s": 191.9,
+ "answer": "Count your outs, then multiply by 2 for one card to come or by 4 for two cards. A flush draw has 9 outs: about 18% on the next card, about 36% if you surely see both, and you call when that beats the pot odds you need.",
+ "thumb_text": "RULE OF 4 & 2",
+ "chapters": [
+  {
+   "time": "0:00",
+   "start": 0.0,
+   "title": "Call or fold with a draw?"
+  },
+  {
+   "time": "0:20",
+   "start": 20.84,
+   "title": "Counting outs: 4, 8, 9 and 15"
+  },
+  {
+   "time": "0:39",
+   "start": 39.22,
+   "title": "What about pairs?"
+  },
+  {
+   "time": "0:59",
+   "start": 59.81,
+   "title": "The rule of 4 and 2"
+  },
+  {
+   "time": "1:29",
+   "start": 89.34,
+   "title": "Compare with pot odds: 18% vs 25%"
+  },
+  {
+   "time": "2:02",
+   "start": 122.46,
+   "title": "Turn example: you need 17%"
+  },
+  {
+   "time": "2:22",
+   "start": 142.61,
+   "title": "RangeLab drill: Call or fold"
+  },
+  {
+   "time": "2:39",
+   "start": 159.67,
+   "title": "Summary and implied odds"
+  }
+ ],
+ "faq": [
+  {
+   "q": "What is the rule of 4 and 2 in poker?",
+   "a": "Multiply your outs by 2 for one card to come, or by 4 for two cards. Nine outs is about 18% with one card and about 36% with two."
+  },
+  {
+   "q": "When can you use times 4?",
+   "a": "Only when you surely see both cards, like when your opponent is all-in. If they can bet again on the turn, use times 2."
+  },
+  {
+   "q": "How many outs does a flush draw have?",
+   "a": "9. A gutshot has 4, an open-ended straight draw 8, and a flush draw plus an open-ended straight draw 15."
+  },
+  {
+   "q": "Should you call with a flush draw?",
+   "a": "Compare your chance to hit with the price. Facing a half-pot bet on the flop you need 25%, and one card gives about 18%, so on the numbers alone you fold unless it is all-in."
+  }
+ ],
+ "key_numbers": [
+  "Outs: gutshot 4, open-ended straight draw 8, flush draw 9, flush draw + open-ended 15.",
+  "Pocket pair: 2 outs to three of a kind. Q8 on the example board: 5 outs (two 8s, three queens).",
+  "One card to come: outs x 2 (9 x 2 = 18%). Two cards: outs x 4 (9 x 4 = 36%), only if you surely see both, like against an all-in.",
+  "Flop: pot 10bb, bet 5, you call 5 for a pot of 20 (10 + 5 + 5): 5 / 20 = 25%. 18% < 25%: fold. Against an all-in, 36% > 25%: call.",
+  "Turn: pot 20, bet 5, pot after call 30 (20 + 5 + 5): 5 / 30 = 17%. Flush draw about 18%: call."
+ ],
+ "tags": [
+  "rule of 4 and 2",
+  "poker outs",
+  "how to count outs",
+  "drawing odds",
+  "flush draw odds",
+  "pot odds",
+  "poker math",
+  "implied odds",
+  "call or fold",
+  "poker odds",
+  "poker strategy",
+  "RangeLab"
+ ],
+ "hashtags": [
+  "#poker",
+  "#pokermath",
+  "#pokerstrategy"
+ ],
+ "end_screen_next": "three-or-fold",
+ "category": "Education",
+ "language": "en",
+ "made_for_kids": false,
+ "altered_or_synthetic_content": "AI voice narration (Gemini TTS); visuals made in code from the app",
+ "pinned_comment": "Count your outs, then multiply by 2 for one card to come or by 4 for two cards. A flush draw has 9 outs: about 18% on the next card, about 36% if you surely see both, and you call when that beats the pot odds you need. Lesson and drill, free: https://razhadas.github.io/rangelab/#learn/quick-math",
+ "description": "Count your outs, then multiply by 2 for one card to come or by 4 for two cards. A flush draw has 9 outs: about 18% on the next card, about 36% if you surely see both, and you call when that beats the pot odds you need.\n\nLevel: intermediate. For players who know pot odds (watch that lesson first).\n\nChapters:\n0:00 Call or fold with a draw?\n0:20 Counting outs: 4, 8, 9 and 15\n0:39 What about pairs?\n0:59 The rule of 4 and 2\n1:29 Compare with pot odds: 18% vs 25%\n2:02 Turn example: you need 17%\n2:22 RangeLab drill: Call or fold\n2:39 Summary and implied odds\n\nKey numbers:\n- Outs: gutshot 4, open-ended straight draw 8, flush draw 9, flush draw + open-ended 15.\n- Pocket pair: 2 outs to three of a kind. Q8 on the example board: 5 outs (two 8s, three queens).\n- One card to come: outs x 2 (9 x 2 = 18%). Two cards: outs x 4 (9 x 4 = 36%), only if you surely see both, like against an all-in.\n- Flop: pot 10bb, bet 5, you call 5 for a pot of 20 (10 + 5 + 5): 5 / 20 = 25%. 18% is less than 25%: fold. Against an all-in, 36% beats 25%: call.\n- Turn: pot 20, bet 5, pot after call 30 (20 + 5 + 5): 5 / 30 = 17%. Flush draw about 18%: call.\n\nFAQ:\nQ: What is the rule of 4 and 2 in poker?\nA: Multiply your outs by 2 for one card to come, or by 4 for two cards. Nine outs is about 18% with one card and about 36% with two.\n\nQ: When can you use times 4?\nA: Only when you surely see both cards, like when your opponent is all-in. If they can bet again on the turn, use times 2.\n\nQ: How many outs does a flush draw have?\nA: 9. A gutshot has 4, an open-ended straight draw 8, and a flush draw plus an open-ended straight draw 15.\n\nQ: Should you call with a flush draw?\nA: Compare your chance to hit with the price. Facing a half-pot bet on the flop you need 25%, and one card gives about 18%, so on the numbers alone you fold unless it is all-in.\n\nLinks:\nLesson in RangeLab: https://razhadas.github.io/rangelab/#learn/quick-math\nPractice it (Math → Call or fold): https://razhadas.github.io/rangelab/#math\nRangeLab, free poker trainer in your browser: https://razhadas.github.io/rangelab/\nPlaylist, Intermediate Poker Lessons: {{PLAYLIST_URL:Intermediate Poker Lessons}}\nSubscribe to RangeLab Poker: {{CHANNEL_URL}}?sub_confirmation=1\n\nHow the numbers are made: the frequencies come from the solver data built into RangeLab, the free poker trainer shown in this video. A solver is a program that works out the best play. Narration is an AI voice (Gemini TTS); the visuals are made in code from the app. Full transcript: turn on captions (CC).\n\n#poker #pokermath #pokerstrategy",
+ "description_chars": 2552
+}

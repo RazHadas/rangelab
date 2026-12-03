@@ -1,0 +1,657 @@
+1
+00:00:00,800 --> 00:00:06,817
+This one is for players who know how a hand of hold'em works and want the math behind every call,
+
+2
+00:00:06,817 --> 00:00:08,120
+without a calculator.
+
+3
+00:00:08,470 --> 00:00:12,910
+In about 10 minutes you get the four numbers that decide most spots.
+
+4
+00:00:13,910 --> 00:00:19,944
+Pot odds: how often you must win to call. Outs: how often your draw comes in.
+
+5
+00:00:19,944 --> 00:00:25,351
+Defense: how often to keep playing against a bet. And expected value:
+
+6
+00:00:25,351 --> 00:00:27,310
+does the play make money.
+
+7
+00:00:27,660 --> 00:00:31,598
+Each part builds on the one before, so stay to the end.
+
+8
+00:00:31,598 --> 00:00:33,460
+Let's start with pot odds.
+
+9
+00:00:34,960 --> 00:00:38,800
+Every time you call a bet, you're
+buying a chance to win the pot.
+
+10
+00:00:39,150 --> 00:00:43,630
+Pot odds tell you how big that chance
+has to be for the call to pay off.
+
+11
+00:00:44,630 --> 00:00:47,790
+The rule is simple. Take
+what it costs you to call.
+
+12
+00:00:48,140 --> 00:00:51,140
+Divide it by the pot after you call.
+
+13
+00:00:51,490 --> 00:00:53,970
+That's the share of the
+time you need to win.
+
+14
+00:00:54,970 --> 00:01:01,650
+Let's try it. The Button raises to
+2.5bb, and the Small Blind folds.
+
+15
+00:01:02,000 --> 00:01:09,200
+You're in the Big Blind. The pot
+is 4bb: 2.5, plus 0.5, plus your 1.
+
+16
+00:01:09,550 --> 00:01:15,350
+To call, you put in 1.5bb more.
+After your call, the pot is 5.5bb.
+
+17
+00:01:15,700 --> 00:01:20,460
+1.5 ÷ 5.5 is about 27%.
+
+18
+00:01:20,810 --> 00:01:23,530
+So you only need to win
+about one time in four.
+
+19
+00:01:23,530 --> 00:01:26,250
+That's why the Big Blind
+defends so many hands.
+
+20
+00:01:27,250 --> 00:01:29,410
+Now let's see it in RangeLab.
+
+21
+00:01:29,760 --> 00:01:34,160
+The Button opened, and you hold
+A2 offsuit in the Big Blind.
+
+22
+00:01:35,410 --> 00:01:39,482
+It's a weak ace, but against
+the Button's wide range it
+
+23
+00:01:39,482 --> 00:01:42,370
+wins more than 27%. Perfect play calls.
+
+24
+00:01:42,720 --> 00:01:46,880
+Now J4 suited. Same spot, same price.
+
+25
+00:01:48,130 --> 00:01:52,585
+This time the solver mostly folds.
+You play the hand out of position,
+
+26
+00:01:52,585 --> 00:01:56,330
+so the weakest hands win too
+little, even at a good price.
+
+27
+00:01:57,330 --> 00:01:59,530
+The same math works after the flop.
+
+28
+00:01:59,880 --> 00:02:03,800
+The pot is 10bb, and your opponent bets 5.
+
+29
+00:02:04,150 --> 00:02:07,910
+You call 5 to win 20, so you need 25%.
+
+30
+00:02:08,260 --> 00:02:12,491
+A flush draw gets there about
+36% of the time by the river.
+
+31
+00:02:12,491 --> 00:02:16,220
+If you'll see both cards
+cheaply, that call is fine.
+
+32
+00:02:17,220 --> 00:02:20,740
+RangeLab has a pot odds
+quiz to make this automatic.
+
+33
+00:02:21,090 --> 00:02:25,330
+Read the pot, read the bet, and
+pick the share you need to win.
+
+34
+00:02:26,730 --> 00:02:31,610
+So remember: what it costs,
+divided by the pot after you call.
+
+35
+00:02:31,960 --> 00:02:35,830
+If your hand wins more often than
+that, calling is usually right.
+
+36
+00:02:36,430 --> 00:02:41,590
+You flopped a draw, and your opponent
+bets. Do you call, or let it go?
+
+37
+00:02:41,940 --> 00:02:46,380
+You can answer that at the table in a
+few seconds, with two quick numbers.
+
+38
+00:02:47,380 --> 00:02:52,100
+First, count your outs: the cards
+left in the deck that make your hand.
+
+39
+00:02:52,450 --> 00:02:59,050
+A gutshot has 4. An open-ended straight
+draw has 8. A flush draw has 9.
+
+40
+00:02:59,400 --> 00:03:04,760
+Bigger draws add up. A flush draw with
+an open-ended straight draw has 15.
+
+41
+00:03:05,760 --> 00:03:10,814
+What about pairs? Outs only count when
+you're behind. A pair may already be winning,
+
+42
+00:03:10,814 --> 00:03:12,920
+and then you're not drawing at all.
+
+43
+00:03:13,270 --> 00:03:17,841
+If your pair is behind, count
+the cards that improve it.
+
+44
+00:03:17,841 --> 00:03:23,391
+A pocket pair has 2 outs to three
+of a kind. Q8 on this board has 5:
+
+45
+00:03:23,391 --> 00:03:25,350
+two 8s and three queens.
+
+46
+00:03:26,350 --> 00:03:31,710
+Next, turn your outs into a chance
+to hit. This is the rule of 4 and 2.
+
+47
+00:03:32,060 --> 00:03:38,740
+With one card to come, multiply your
+outs by 2. Nine outs is about 18%.
+
+48
+00:03:39,090 --> 00:03:45,090
+With two cards to come, multiply
+by 4. Nine outs is about 36%.
+
+49
+00:03:45,440 --> 00:03:51,708
+But ×4 only counts if you surely see both
+cards, like when your opponent is all-in.
+
+50
+00:03:51,708 --> 00:03:54,880
+If they can bet again on the turn, use ×2.
+
+51
+00:03:55,880 --> 00:04:02,000
+Now compare that with the price. The
+pot is 10bb, and your opponent bets 5.
+
+52
+00:04:02,350 --> 00:04:05,787
+Where does 20 come from?
+The 10 already in the pot,
+
+53
+00:04:05,787 --> 00:04:08,550
+plus their bet of 5, plus your call of 5.
+
+54
+00:04:08,900 --> 00:04:13,980
+So you pay 5 to play for
+a pot of 20. You need 25%.
+
+55
+00:04:14,330 --> 00:04:20,044
+One card gives you 18%. That's less
+than you need, so on the numbers alone,
+
+56
+00:04:20,044 --> 00:04:20,730
+you fold.
+
+57
+00:04:21,080 --> 00:04:28,000
+But if that bet is all-in, you see both
+cards. 36% beats 25%. Now it's a call.
+
+58
+00:04:29,000 --> 00:04:35,276
+On the turn, a small bet changes
+things. The pot is 20 and the bet is 5.
+
+59
+00:04:35,276 --> 00:04:38,240
+20, plus 5, plus your 5, makes 30.
+
+60
+00:04:38,590 --> 00:04:43,683
+You pay 5 out of 30: 17%. Your
+flush draw hits about 18%,
+
+61
+00:04:43,683 --> 00:04:48,150
+a little more if you count
+exactly. That's a call.
+
+62
+00:04:49,150 --> 00:04:53,830
+RangeLab has a drill for exactly
+this. It's called Call or fold.
+
+63
+00:04:54,180 --> 00:04:59,380
+Read the pot, the bet and
+your outs, then make the call.
+
+64
+00:05:00,530 --> 00:05:05,210
+The answer shows both numbers: what
+you need, and how often you hit.
+
+65
+00:05:06,210 --> 00:05:10,812
+So: count your outs, but
+only when you're behind.
+
+66
+00:05:10,812 --> 00:05:14,850
+×2 for one card. ×4
+only against an all-in.
+
+67
+00:05:15,200 --> 00:05:19,960
+If you hit more often than
+you need, call. If not, fold.
+
+68
+00:05:20,310 --> 00:05:24,400
+One more edge: when you hit,
+you often win more chips later.
+
+69
+00:05:24,400 --> 00:05:28,780
+That's why the solver calls some
+draws that are just a bit short.
+
+70
+00:05:29,380 --> 00:05:33,111
+You're in the Big Blind. You
+called a raise, checked the flop,
+
+71
+00:05:33,111 --> 00:05:36,420
+and the Button bets. How
+often should you keep playing?
+
+72
+00:05:36,770 --> 00:05:40,294
+Fold too much, and your
+opponent can bet any two cards
+
+73
+00:05:40,294 --> 00:05:44,210
+and make money. The fix is
+called minimum defense frequency.
+
+74
+00:05:45,210 --> 00:05:48,843
+Start with the pot. The
+Button raised to 2.5,
+
+75
+00:05:48,843 --> 00:05:54,090
+you called 2.5, and the Small
+Blind's 0.5 is in there too. 5.5bb.
+
+76
+00:05:54,440 --> 00:05:57,920
+The Button bets 4bb into that pot.
+
+77
+00:05:58,270 --> 00:06:06,750
+A bluff risks 4 to win 5.5. Add them up:
+the bettor is playing for 9.5 in total.
+
+78
+00:06:07,100 --> 00:06:14,580
+4 ÷ 9.5 is about 42%. If you fold more
+often than that, every bluff makes money.
+
+79
+00:06:14,930 --> 00:06:18,267
+So you keep playing,
+by calling or raising,
+
+80
+00:06:18,267 --> 00:06:22,690
+with the other 58%. That's
+the minimum defense frequency.
+
+81
+00:06:23,690 --> 00:06:31,210
+The general rule: a bet of B into a
+pot of P needs you to fold B ÷ (P + B).
+
+82
+00:06:31,560 --> 00:06:35,292
+This is pot odds, seen
+from the other side.
+
+83
+00:06:35,292 --> 00:06:41,800
+Your call costs 4, to play for a pot
+of 13.5: 5.5, plus his 4, plus your 4.
+
+84
+00:06:42,150 --> 00:06:50,650
+4 out of 13.5 is about 30%. That's how
+often your hand must win for a call to pay
+
+85
+00:06:50,650 --> 00:06:51,070
+off.
+
+86
+00:06:52,070 --> 00:06:59,910
+Now the twist. On K-7-2, the solver's
+Big Blind folds about 52%, not 42.
+
+87
+00:07:00,260 --> 00:07:06,020
+Why? The Big Blind's range is weaker. It
+re-raised its best hands before the flop,
+
+88
+00:07:06,020 --> 00:07:08,900
+so it accepts that some bluffs will work.
+
+89
+00:07:09,250 --> 00:07:12,946
+On 9-8-7, a board that hits the Big Blind,
+
+90
+00:07:12,946 --> 00:07:16,730
+it folds only 44%. Much
+closer to the rule.
+
+91
+00:07:17,730 --> 00:07:24,850
+So does minimum defense mean you must call
+with 58% of your hands, every time? No.
+
+92
+00:07:25,200 --> 00:07:29,362
+It's a target for your whole
+range, not a rule for each hand.
+
+93
+00:07:29,362 --> 00:07:32,160
+What matters is which hands keep playing.
+
+94
+00:07:32,510 --> 00:07:38,590
+Pairs keep playing. 97, a pair of
+sevens, calls every time on K-7-2.
+
+95
+00:07:38,940 --> 00:07:45,729
+An overcard with a backdoor draw, which
+needs help on both the turn and the river,
+
+96
+00:07:45,729 --> 00:07:49,620
+keeps playing too. A4 of
+hearts folds only 36%.
+
+97
+00:07:49,970 --> 00:07:55,650
+Random high cards don't. QJ with
+no draw folds 73% of the time.
+
+98
+00:07:56,650 --> 00:08:00,330
+RangeLab's lesson shows both
+boards, straight from the solver.
+
+99
+00:08:01,580 --> 00:08:08,060
+Then practice in Train → After the flop.
+Here you hold QJ, and the Button bets 4.
+
+100
+00:08:08,410 --> 00:08:11,690
+No pair, no draw. Fold.
+
+101
+00:08:12,840 --> 00:08:16,758
+Correct. The solver folds
+this hand 73% of the time,
+
+102
+00:08:16,758 --> 00:08:19,320
+and your fold cost almost nothing.
+
+103
+00:08:20,320 --> 00:08:28,000
+So: a bluff needs folds of B ÷
+(P + B). Defend roughly the rest.
+
+104
+00:08:28,350 --> 00:08:33,817
+Fold a bit more when your range is
+weaker, and keep the hands that can win:
+
+105
+00:08:33,817 --> 00:08:36,100
+pairs, draws and good backdoors.
+
+106
+00:08:36,700 --> 00:08:43,159
+Is this call actually worth it? The tool
+that answers that is expected value,
+
+107
+00:08:43,159 --> 00:08:45,340
+or EV. It's one short sum.
+
+108
+00:08:46,340 --> 00:08:51,995
+For each thing that can happen, multiply
+the chance by what you win or lose.
+
+109
+00:08:51,995 --> 00:08:53,260
+Then add them up.
+
+110
+00:08:53,610 --> 00:08:59,010
+Above zero, the play makes money on
+average. Below zero, it loses money.
+
+111
+00:09:00,010 --> 00:09:03,650
+Let's use the same hand as
+in the quick math video.
+
+112
+00:09:03,650 --> 00:09:08,290
+The pot is 10bb, your opponent
+bets 5, and you hold a flush draw.
+
+113
+00:09:08,640 --> 00:09:14,680
+If you call, one card is to come,
+and you hit about 18% of the time.
+
+114
+00:09:15,030 --> 00:09:18,820
+When you hit, you win 15:
+the 10 already in the pot,
+
+115
+00:09:18,820 --> 00:09:23,630
+plus their bet of 5. Your own call
+is just your money coming back.
+
+116
+00:09:23,980 --> 00:09:29,380
+When you miss, about 82% of the
+time, you lose your call of 5.
+
+117
+00:09:29,730 --> 00:09:43,410
+18% of 15 is 2.7. 82% of 5 is
+4.1. 2.7 minus 4.1 is −1.4bb.
+
+118
+00:09:43,760 --> 00:09:48,091
+Negative, so you fold, unless
+you expect to win extra
+
+119
+00:09:48,091 --> 00:09:51,360
+chips later. That's called implied odds.
+
+120
+00:09:52,360 --> 00:09:59,440
+Same hand, but your opponent is all-in.
+You see both cards, so you hit about 36%.
+
+121
+00:09:59,790 --> 00:10:09,451
+Same win of 15, same loss of 5.
+36% of 15 is 5.4. 64% of 5 is 3.2.
+
+122
+00:10:09,451 --> 00:10:13,550
+That's +2.2bb: a clear call.
+
+123
+00:10:14,550 --> 00:10:20,510
+This is pot odds in disguise. Break-even
+is where the EV is exactly zero.
+
+124
+00:10:20,860 --> 00:10:28,090
+Your chance × 15 equals the rest
+× 5. So your chance is 5 ÷ 20:
+
+125
+00:10:28,090 --> 00:10:33,140
+25%. The same number
+as the pot odds lesson.
+
+126
+00:10:34,140 --> 00:10:38,420
+EV works for bluffs too. Say
+you bet 5 into a pot of 10.
+
+127
+00:10:38,770 --> 00:10:44,241
+If they fold, you win the 10. If
+they call, let's say you never win,
+
+128
+00:10:44,241 --> 00:10:45,850
+and you lose your 5.
+
+129
+00:10:46,200 --> 00:10:56,480
+So the EV is the fold % × 10, minus the
+rest × 5. Break-even is 5 ÷ 15: 33%.
+
+130
+00:10:56,830 --> 00:11:00,615
+It's the same B ÷ (P + B)
+from the defense video.
+
+131
+00:11:00,615 --> 00:11:05,790
+If they fold more than a third of
+the time, your bluff makes money.
+
+132
+00:11:06,790 --> 00:11:12,956
+I made a plus EV call and lost. Was it
+wrong? No. EV is an average over many hands,
+
+133
+00:11:12,956 --> 00:11:15,110
+not a promise about this one.
+
+134
+00:11:15,460 --> 00:11:25,420
+Take that all-in call 100 times. About 36
+wins at 15 is 540. 64 losses at 5 is 320.
+
+135
+00:11:25,770 --> 00:11:32,130
+That's +220bb, or +2.2 per hand.
+Judge the decision, not the result.
+
+136
+00:11:33,130 --> 00:11:37,570
+Practice this in RangeLab.
+Open Math, then Call or fold.
+
+137
+00:11:37,920 --> 00:11:42,680
+Read the pot, the bet and your
+outs, then check the answer.
+
+138
+00:11:43,680 --> 00:11:48,680
+So: above zero, call. Below zero, fold.
+
+139
+00:11:49,030 --> 00:11:52,550
+Find the drill in RangeLab. It's
+free, right in your browser.
