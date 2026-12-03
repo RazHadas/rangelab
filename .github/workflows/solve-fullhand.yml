@@ -10,6 +10,13 @@ on:
       spots:
         description: "Spots to solve, as a JSON list (the others stay as they are in the release)"
         default: '["BTN_BB", "CO_BB", "SB_BB", "BTN_BB_3B", "SB_BB_L", "SB_BB_LR"]'
+      flops:
+        description: "Flops per shard (empty = all 40); for a quick test"
+        default: ""
+      publish:
+        description: "Publish to the fullhand-data release (off = only the run's artifacts, for a test)"
+        type: boolean
+        default: true
   push:
     branches: [full-hand]
     paths: ["solver/fullhand/**", ".github/workflows/solve-fullhand.yml"]
@@ -50,7 +57,7 @@ jobs:
         run: |
           chmod +x ts/console_solver
           SPOT=${{ matrix.spot }}; mkdir -p raw "fh/$SPOT"
-          awk -v n=5 -v k=${{ matrix.shard }} '(NR-1)%n==k' solver/flops_200.txt > mine.txt
+          awk -v n=5 -v k=${{ matrix.shard }} '(NR-1)%n==k' solver/flops_200.txt | head -n "${{ github.event.inputs.flops || 1000 }}" > mine.txt
           while read B _; do
             N=$(echo "$B" | tr -d ,)
             node solver/mkinput.js "$B" "$PWD/raw/$N.json" --spot $SPOT --tree simple --threads $(nproc) --iters 300 --accuracy 0.5 --dump-rounds 2 > raw/$N.in
@@ -66,7 +73,7 @@ jobs:
 
   publish:
     needs: shard
-    if: always()
+    if: always() && github.event.inputs.publish != 'false'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4

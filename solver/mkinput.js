@@ -100,6 +100,10 @@ if (PRE) {
   pot = 5.5; stack = 97.5; oopLeads = false;
 }
 const r2 = x => Math.round(x * 100) / 100;
+// TexasSolver rounds bets to whole chips: in a 2bb limped pot 33% and 75% would both become 1bb, so that spot is
+// solved in 0.1bb chips (x10); solver/fullhand/pack.py divides the amounts back (keep SCALE in sync there)
+const SCALE = { SB_BB_L: 10 }[spot] || 1;
+pot *= SCALE; stack *= SCALE;
 
 const L = [
   `set_pot ${r2(pot)}`,
