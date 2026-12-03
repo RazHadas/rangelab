@@ -212,8 +212,8 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
       easy to read.</p>
       <p>For you, this means <b>both plays are fine</b>. RangeLab counts any play the solver uses at least ${PRE_MIX}% of the time as correct.
       Plays the solver uses less than that are where real mistakes are.</p>
-      <p>After the flop, where the app knows how many bb each play earns, a rare play is still correct when it gives up 0.05bb or less,
-      and "okay" up to 0.25bb.</p>
+      <p>After the flop, a play the solver uses at least ${IN_MIX}% of the time, or its top play, is correct. The app also knows how many bb
+      each play earns there, so a rarer play is graded "okay" when it gives up ${EV_CLOSE}bb or less, and a mistake when it costs more.</p>
       ${rfiEx("UTG", "76s", "The solver raises 76s from the first seat about two thirds of the time. Raise or fold, both are graded correct.")}
       ${rfiEx("UTG", "KTo", "Here the mix is almost all fold. Raising KTo from the first seat is a real mistake.")}
       ${practice("Practice: no raise yet", { mode: "rfi" })}` },

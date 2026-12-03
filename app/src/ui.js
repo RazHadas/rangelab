@@ -151,9 +151,9 @@ const SEAT_TIP = {
   BB: "you already put in 1bb, so calling is cheap."
 };
 const VS_REASON = {
-  BTN_vs_UTG: "UTG plays only strong hands. Re-raise just your best ones. Call good hands, because you act last after the flop.",
-  BTN_vs_CO: "You act last after the flop, so calling is good with pairs and connected same-suit cards.",
-  SB_vs_BTN: "You’ll act first after the flop, and the Big Blind can still raise behind you. So don’t call here: re-raise or fold.",
+  BTN_vs_UTG: "UTG plays only strong hands, and the blinds can still squeeze behind you. Perfect play almost never calls here: it re-raises its best hands and a few bluffs, and folds the rest.",
+  BTN_vs_CO: "Calling would let the blinds squeeze you, and a re-raise often wins the pot right away. So perfect play almost never calls here: it re-raises or folds.",
+  SB_vs_BTN: "You’ll act first after the flop, and the Big Blind can still raise behind you. So perfect play mostly re-raises or folds, and calls with only some hands.",
   BB_vs_UTG: "Calling is cheap, but UTG plays only strong hands. Defend only good hands.",
   BB_vs_BTN: "A call costs only 1.5bb more, and the Button raises with many weak hands. So you defend a lot."
 };
@@ -472,6 +472,11 @@ function answer(choice) {
     rows = [["3", reName(vs), "--raise", share("3")], ["C", "Call", "--call", share("C")], ["F", "Fold", "--fold", share("F")]];
     best = allowed.map(x => ({ "3": reName(vs), C: "Call", F: "Fold" })[x]).join(" or ");
     reason = vsReason(vs);
+    if (fq && !isRe(vs) && !isRe4(vs)) {
+      const top = fq.indexOf(Math.max(...fq));
+      if (top === 2 && fq[1] >= 15) reason += ` With ${spot.key}, calling is close: it calls ${Math.round(fq[1])}% of the time.`;
+      else if (top === 2 && fq[2] >= 85 && vs.startsWith("BB_")) reason += ` But ${spot.key} wins too little, even at this price, so it folds.`;
+    }
   } else if (RFI_FREQ[spot.pos]) {
     const fq = RFI_FREQ[spot.pos][spot.key], L = mixLetters(fq, ["R", "L", "F"]);
     allowed = L.split("");
