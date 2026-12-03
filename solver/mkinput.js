@@ -8,6 +8,8 @@
 //   CO_BB      CO opens, BB calls                       (same shape)
 //   SB_BB      SB opens, BB calls                       (SB is OOP and the preflop raiser: it may c-bet first)
 //   BTN_BB_3B  BTN opens, BB 3-bets, BTN calls          (BB is OOP and the aggressor: it may c-bet first)
+//   SB_BB_L    SB limps, BB checks                      (limped pot, 2bb: either player may bet first)
+//   SB_BB_LR   SB limps, BB raises, SB calls            (BB is IP and the aggressor; needs PREFLOP.limp)
 // Ranges:
 //   solver  from app/src/preflop_data.js (GTOpen preflop solve, #8): each hand weighted by how often it
 //           takes that line (raise %, call %, 3-bet %, call-vs-3-bet %); pot and stacks follow its sizes
@@ -48,8 +50,11 @@ if (rangesOpt !== "charts" && fs.existsSync(preFile)) {
 if (rangesOpt === "solver" && !PRE) fail("--ranges solver needs app/src/preflop_data.js");
 
 // TexasSolver range syntax: "AA,KQs:0.5,..."
+// FLOOR > 0 keeps every hand in the range at that weight at least, so full-hand mode has a strategy for any
+// hand the player takes there (the limp spots: a player may limp a hand perfect play never limps)
+let FLOOR = 0;
 function rangeString(weightOf) {
-  return C.ALL_KEYS.map(k => [k, Math.round(weightOf(k) * 1000) / 1000]).filter(([, w]) => w > 0.005)
+  return C.ALL_KEYS.map(k => [k, Math.max(FLOOR, Math.round(weightOf(k) * 1000) / 1000)]).filter(([, w]) => w > Math.min(0.005, FLOOR / 2 || 0.005))
     .map(([k, w]) => (w === 1 ? k : `${k}:${w}`)).join(",");
 }
 // weight = share of the hand (in %) that takes action column `col` in a PREFLOP table
@@ -74,6 +79,18 @@ if (PRE) {
     const d = vs("BB_vs_BTN"), t = need(PRE.vs3 || {}, "BTN_vs_BB", "facing-a-3-bet table");
     oopR = k => fromTable(d, 0)(k); ipR = fromTable(t, 1);
     pot = 2 * d.threeTo + 0.5; stack = 100 - d.threeTo; oopLeads = true;
+  } else if (spot === "SB_BB_L" || spot === "SB_BB_LR") {
+    // the Small Blind limps; L: the Big Blind checks; LR: the Big Blind raises and the Small Blind calls
+    const o = rfi("SB"), lp = need(PRE, "limp", "limp tables (solver/preflop/to_app.py)");
+    const bb = need(lp, "BB", "limp table"), sbR = need(lp, "SB_vs_R", "limp table");
+    if (spot === "SB_BB_L") {
+      oopR = fromTable(o, 1); ipR = fromTable(bb, 1);
+      pot = 2; stack = 99; oopLeads = true;             // nobody raised: either player may bet first
+    } else {
+      oopR = k => fromTable(o, 1)(k) * fromTable(sbR, 1)(k); ipR = fromTable(bb, 0);
+      pot = 2 * sbR.facing; stack = 100 - sbR.facing; oopLeads = false;
+    }
+    FLOOR = 0.001;
   } else fail(`unknown spot ${spot}`);
 } else {
   if (spot !== "BTN_BB") fail(`spot ${spot} needs app/src/preflop_data.js (the charts only cover BTN vs BB)`);
