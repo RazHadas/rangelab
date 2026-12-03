@@ -217,6 +217,9 @@ def org():
             "logo": SITE + "icon-512.png", "sameAs": [CHANNEL, "https://github.com/razhadas/rangelab"]}
 
 
+ANALYTICS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "src", "analytics_head.html"), encoding="utf-8").read()
+
+
 def head(title, desc, canon, rel, extra="", jsonld=None):
     """rel: path from this page back to the site root ('../../' or '../')."""
     css = CSS.replace("url(../../fonts/", "url(" + rel + "fonts/")
@@ -242,7 +245,7 @@ def head(title, desc, canon, rel, extra="", jsonld=None):
 {json.dumps(jsonld, ensure_ascii=False, indent=1).replace("</", "<\\/")}
 </script>
 {THEME_JS}
-<style>
+{ANALYTICS}<style>
 {css}{CSS_PAGE}</style>
 </head>
 <body>
