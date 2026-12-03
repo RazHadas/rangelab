@@ -1,10 +1,15 @@
 # Full-hand mode (#12): solves every app flop (4 spots x 200) on the simple tree with the turn dumped,
 # packs flop + turn strategies (solver/fullhand/pack.py, ~0.3 MB gzipped per flop) and publishes them all
 # as one release asset (tag fullhand-data), which the Pages deploy unpacks into fh/<SPOT>/<board>.json.gz.
-# The river is solved live in the browser. 4 spots x 5 shards, 40 flops each.
+# The river is solved live in the browser. 6 spots x 5 shards, 40 flops each; run it for some spots only
+# (input "spots") and the publish step keeps the others from the current release.
 name: Solve full-hand data (flop + turn)
 on:
   workflow_dispatch:
+    inputs:
+      spots:
+        description: "Spots to solve, as a JSON list (the others stay as they are in the release)"
+        default: '["BTN_BB", "CO_BB", "SB_BB", "BTN_BB_3B", "SB_BB_L", "SB_BB_LR"]'
   push:
     branches: [full-hand]
     paths: ["solver/fullhand/**", ".github/workflows/solve-fullhand.yml"]
@@ -35,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        spot: [BTN_BB, CO_BB, SB_BB, BTN_BB_3B]
+        spot: ${{ fromJSON(github.event.inputs.spots || '["BTN_BB", "CO_BB", "SB_BB", "BTN_BB_3B", "SB_BB_L", "SB_BB_LR"]') }}
         shard: [0, 1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
@@ -69,7 +74,13 @@ jobs:
       - name: Bundle and publish as a release asset
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          mkdir fh && for d in parts/*/; do cp -r "$d"* fh/; done
+          # start from the published data, so spots this run didn't solve are kept
+          mkdir fh
+          if gh release view fullhand-data -R ${{ github.repository }} >/dev/null 2>&1; then
+            gh release download fullhand-data -R ${{ github.repository }} -p fullhand-data.tar -D old   # fails the job rather than drop spots
+            tar -xf old/fullhand-data.tar -C fh
+          fi
+          for d in parts/*/; do cp -r "$d"* fh/; done
           ls fh; for s in fh/*/; do echo "$s $(ls $s | wc -l) files, $(du -sm $s | cut -f1) MB"; done
           tar -cf fullhand-data.tar -C fh $(cd fh && ls -d */)
           gh release view fullhand-data -R ${{ github.repository }} >/dev/null 2>&1 || \

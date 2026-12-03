@@ -239,7 +239,8 @@ function renderTop() {
   const chip = (group, val, label, on) => `<button class="chip ${on ? "on" : ""}" data-g="${group}" data-p="${val}" aria-pressed="${on}">${label}</button>`;
   let h = `<span>Practice:</span>`;
   if (S.mode === "hand") {
-    const spots = FH && FH.index ? [...new Set(FH.index.map(x => x.s))] : [];   // FH is set later in the script (hand.js)
+    // FH is set later in the script (hand.js); limped pots come with "SB vs BB", so they get no chip of their own
+    const spots = FH && FH.index ? [...new Set(FH.index.map(x => x.s))].filter(sp => !/_LR?$/.test(sp)) : [];
     h += spots.map(sp => chip("handSpots", sp, (POST_SPOTS[sp] || { name: sp }).name, S.handSpots.includes(sp))).join("");
   } else if (S.mode === "post") {
     h += POST_KINDS_PRESENT.map(k => chip("postKinds", k, KIND_NAME[k][0].toUpperCase() + KIND_NAME[k].slice(1), S.postKinds.includes(k))).join("");
@@ -605,6 +606,8 @@ const POST_SPOTS = {
   BTN_BB:    { name: "BTN vs BB", ip: "BTN", oop: "BB", pot: 5.5, stack: 97.5, pre: f => `The Button raised to ${(f.pot - 0.5) / 2}bb and the Big Blind called.` },
   CO_BB:     { name: "CO vs BB", ip: "CO", oop: "BB", pot: 5.5, stack: 97.5, pre: f => `The Cutoff raised to ${(f.pot - 0.5) / 2}bb and the Big Blind called.` },
   SB_BB:     { name: "SB vs BB", ip: "BB", oop: "SB", pot: 6, stack: 97, pre: f => `The Small Blind raised to ${f.pot / 2}bb and the Big Blind called.` },
+  SB_BB_L:   { name: "Limped pot", ip: "BB", oop: "SB", pot: 2, stack: 99, pre: () => "The Small Blind limped and the Big Blind checked." },
+  SB_BB_LR:  { name: "Limp, then raise", ip: "BB", oop: "SB", pot: 5, stack: 97.5, pre: f => `The Small Blind limped, the Big Blind raised to ${f.pot / 2}bb and the Small Blind called.` },
   BTN_BB_3B: { name: "3-bet pot", ip: "BTN", oop: "BB", pot: 22.5, stack: 89, pre: f => `The Button raised, the Big Blind 3-bet to ${(f.pot - 0.5) / 2}bb and the Button called.` },
 };
 function expandPost(f) {
