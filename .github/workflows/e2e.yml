@@ -1,0 +1,39 @@
+# Browser tests (tests/e2e): the local build on every pull request that touches the app or the tests,
+# and the full suite (including full-hand data) against the live site after every Pages deploy.
+name: Browser tests
+on:
+  pull_request:
+    paths: ["app/**", "tests/**", ".github/workflows/e2e.yml"]
+  workflow_run:
+    workflows: ["Deploy app to GitHub Pages"]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  e2e:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Playwright
+        run: |
+          npm i --no-save playwright@1.61.1
+          npx playwright install --with-deps chromium
+      - name: Local build (pull requests and manual runs)
+        if: github.event_name != 'workflow_run'
+        run: |
+          python app/build.py
+          (cd app && python -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 2
+          node tests/e2e/run.js http://127.0.0.1:8765/index.html --no-fh
+      - name: Live site (after a deploy)
+        if: github.event_name == 'workflow_run'
+        run: |
+          sleep 30   # let the CDN pick up the new deploy
+          node tests/e2e/run.js "https://razhadas.github.io/rangelab/index.html?v=${{ github.run_id }}"

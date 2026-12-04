@@ -1,0 +1,22 @@
+// Rake option: preflop drills can switch between the 5%-rake and no-rake solves.
+const { chromium } = require("./pw");
+const base = process.argv[2]; let fail = 0;
+const ok = (n, c, d = "") => { console.log(`${c ? "PASS" : "FAIL"} ${n}${d ? " — " + d : ""}`); if (!c) fail++; };
+(async () => { const b = await chromium.launch(); const p = await (await b.newContext({ serviceWorkers: "block" })).newPage();
+  const errs = []; p.on("pageerror", e => errs.push(e.message));
+  await p.goto(base); await p.evaluate(() => localStorage.setItem("rangelab.v1", JSON.stringify({ welcomed: true, mode: "rfi", drill: "rfi" }))); await p.reload(); await p.waitForTimeout(500);
+  await p.click("#optsBtn");
+  const chips = await p.evaluate(() => [...document.querySelectorAll('#filter [data-g="rake"]')].map(c => c.textContent + ":" + c.getAttribute("aria-pressed")));
+  ok("rake_chips_in_options", chips.join() === "5% rake:true,No rake:false", chips.join());
+  const before = await p.evaluate(() => RFI_FREQ.UTG["A9o"].join());
+  await p.click('#filter [data-g="rake"][data-p="0"]'); await p.waitForTimeout(300);
+  const after = await p.evaluate(() => [RFI_FREQ.UTG["A9o"].join(), PREFLOP_NORAKE.rfi.UTG.hands["A9o"].join(), limpsFrom("UTG")]);
+  ok("no_rake_switches_the_tables", after[0] === after[1] && after[0] !== before, JSON.stringify([before, after]));
+  await p.reload(); await p.waitForTimeout(500);
+  ok("choice_survives_reload", await p.evaluate(() => S.rake === "0" && RFI_FREQ.UTG["A9o"].join() === PREFLOP_NORAKE.rfi.UTG.hands["A9o"].join()));
+  await p.goto(base + "#charts"); await p.waitForTimeout(300);
+  ok("charts_say_no_rake", /no rake/.test(await p.evaluate(() => document.querySelector("#chartSource").textContent)));
+  await p.goto(base + "#learn/raise-first"); await p.waitForTimeout(500);
+  ok("lesson_text_matches_no_rake", !/solver never limps/.test(await p.evaluate(() => document.querySelector(".lesson").textContent)));
+  ok("no_errors", !errs.length, errs.join(" | "));
+  await b.close(); process.exit(fail ? 1 : 0); })();
