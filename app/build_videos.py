@@ -173,7 +173,7 @@ h3{font-size:17px;margin:18px 0 4px}
 .crumb{font-size:14.5px;color:var(--muted);margin:0}
 .crumb a{color:var(--muted)}
 .meta{font-size:14.5px;color:var(--muted);margin:0 0 16px}
-.answer{font-size:19.5px;line-height:1.45;background:var(--surface);border:1px solid var(--line);border-inline-start:5px solid var(--accent);border-radius:14px;padding:14px 16px;margin:0 0 18px;box-shadow:var(--shadow)}
+.answer{font-size:19.5px;line-height:1.45;background:color-mix(in srgb,var(--accent) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));border-radius:14px;padding:14px 16px;margin:0 0 18px;box-shadow:var(--shadow)}
 .player{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:7px solid var(--rail);box-shadow:var(--shadow);margin:0 0 6px}
 .player iframe,.player img,.player button{position:absolute;inset:0;width:100%;height:100%;border:0}
 .player img{object-fit:cover}
