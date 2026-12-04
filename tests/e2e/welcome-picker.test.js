@@ -8,6 +8,6 @@ const ok = (n, c, d = "") => { console.log(`${c ? "PASS" : "FAIL"} ${n}${d ? " â
   const wel = await p.evaluate(() => document.querySelector("#welcome").textContent);
   ok("welcome_mentions_drill_picker", /Pick a drill/.test(wel) && /Facing a 3-bet/.test(wel) && !/at the top of the Train tab/.test(wel), wel.slice(0, 160));
   await p.click("#startBtn"); await p.reload(); await p.waitForTimeout(600);
-  ok("picker_shown_again_until_a_drill_is_picked", await p.evaluate(() => document.querySelector('.view[data-view="train"]').classList.contains("picking")), await p.evaluate(() => localStorage.getItem("rangelab.v1").slice(0, 80)));
+  ok("picker_shown_again_until_a_drill_is_picked", await p.evaluate(() => document.querySelector('.view[data-view="train"]').classList.contains("picking")), await p.evaluate(() => String(localStorage.getItem("rangelab.v1")).slice(0, 80)));
   await b.close(); process.exit(fail ? 1 : 0);
 })();
