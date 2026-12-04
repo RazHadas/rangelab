@@ -38,13 +38,15 @@ def now():
 
 
 def publish_dt(day):
-    """Scheduled publish moment: 21:00 Asia/Jerusalem on `day` (YYYY-MM-DD)."""
+    """Publish moment in Asia/Jerusalem: `day` is YYYY-MM-DD (21:00, the scheduled slot) or YYYY-MM-DDTHH:MM."""
+    day, _, hm = day.partition("T")
+    hh, mm = map(int, (hm or "21:00").split(":"))
     y, m, d = map(int, day.split("-"))
     try:
         from zoneinfo import ZoneInfo
-        return dt.datetime(y, m, d, 21, 0, tzinfo=ZoneInfo("Asia/Jerusalem"))
+        return dt.datetime(y, m, d, hh, mm, tzinfo=ZoneInfo("Asia/Jerusalem"))
     except Exception:  # no tz database: Israel is UTC+2 in winter, which covers every date in the schedule
-        return dt.datetime(y, m, d, 21, 0, tzinfo=dt.timezone(dt.timedelta(hours=2)))
+        return dt.datetime(y, m, d, hh, mm, tzinfo=dt.timezone(dt.timedelta(hours=2)))
 
 
 def iso_dur(sec):
