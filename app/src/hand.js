@@ -573,7 +573,10 @@ function handShowDecision(node) {
     const cls = color === "--fold" ? "fold" : color === "--call" ? "call" : color === "--close" ? "small" : "raise";
     return `<button class="act ${cls}" data-a="${i}">${label}${sub ? `<small>${sub}</small>` : ""}</button>`;
   }).join("");
-  $("#keysHint").textContent = "Keys: " + ord.map((i, n) => `${n + 1} ${actLabel(node.a[i], ctx, h.path, node.p)[0].toLowerCase()}`).join(", ");
+  // flop and turn data come from the simple tree (no raises), so facing a bet you can only call or fold: say why
+  const noRaise = h.street !== "river" && node.a.some(a => a.startsWith("CALL")) && !node.a.some(a => a.startsWith("RAISE"));
+  $("#keysHint").innerHTML = (noRaise ? `<span class="noraise">No raise option here: the flop and turn data has no raises yet (the river does).</span>` : "")
+    + "Keys: " + ord.map((i, n) => `${n + 1} ${actLabel(node.a[i], ctx, h.path, node.p)[0].toLowerCase()}`).join(", ");
   $("#result").hidden = true; $("#actionsWrap").hidden = false;
   renderTop();
 }
@@ -619,15 +622,15 @@ function handEnd() {
   if (h.pre) {
     const pot = +Object.values(h.pc).reduce((a, b) => a + b, 0).toFixed(2);
     if (h.preResult === "fold") { title = "You folded"; sub = "Before the flop."; cls = "close"; }
-    else if (h.preResult === "won") { title = `You won the ${pot}bb pot`; sub = "They folded before the flop."; cls = "good"; }
-    else { title = "The hand stops here"; sub = h.preNote; cls = "close"; }
+    else if (h.preResult === "won") { title = `You won the ${pot}bb pot`; sub = `${h.preLog[h.preLog.length - 1]} Nobody called your raise, so the pot is yours without a flop.`; cls = "good"; }
+    else { title = "Hand ends early"; sub = `${h.preNote} The trainer stops where its data ends. Your decision still counts.`; cls = "close"; }
     $("#table").innerHTML = handPreTableHTML();
   } else {
     if (h.path && !h.showdown) h.story.push(`<b>${STREET_NAME[h.street]}</b> ${streetCards(h).map(cardInline).join("")}: ${streetStory(h)}.`);
     const c = streetCommits(h.path), pot = +(h.streetPot + (h.showdown ? 0 : 2 * Math.min(c[0], c[1]))).toFixed(2);
     const vil = 1 - h.hero, vc = comboCards(h.combos[vil]), hc = comboCards(h.combos[h.hero]);
-    if (h.broken) { title = "Hand stopped"; sub = h.riverError ? "The river solver failed on this device." : "This spot is missing from the data."; cls = "close"; }
-    else if (!h.showdown) { const won = h.winner === h.hero; title = won ? `You won the ${pot}bb pot` : "You folded"; sub = won ? `The ${seatWord(spotMeta(h.f)[vil === 0 ? "ip" : "oop"])} folded.` : `The pot was ${pot}bb.`; cls = won ? "good" : "close"; }
+    if (h.broken) { title = "Hand ends early"; sub = (h.riverError ? "The river solver failed on this device." : "This line isn’t in the trainer’s data yet.") + " Your decisions so far still count."; cls = "close"; }
+    else if (!h.showdown) { const won = h.winner === h.hero; title = won ? `You won the ${pot}bb pot` : "You folded"; sub = won ? `The ${seatWord(spotMeta(h.f)[vil === 0 ? "ip" : "oop"])} folded, so the pot is yours without a showdown.` : `The pot was ${pot}bb.`; cls = won ? "good" : "close"; }
     else {
       while (h.board.length < 5) dealCard();
       const a = eval7([...hc, ...h.board]), b = eval7([...vc, ...h.board]);
@@ -648,7 +651,7 @@ function handEnd() {
   const bad = h.decisions.filter(d => d.grade === "bad"), lost = bad.reduce((t, d) => t + (d.loss || 0), 0);
   $("#reason").innerHTML = n ? `<b>${good}/${n} correct</b>${bad.length ? ` · ${bad.length} mistake${bad.length > 1 ? "s" : ""} (${bad.map(d => STREET_NAME[d.street].toLowerCase()).join(", ")}${lost ? `, −${lost.toFixed(2)}bb` : ""})` : ""}. Winning the pot is luck; the decisions count.` : "You had no decisions this hand.";
   $("#strat").innerHTML = h.decisions.map(reviewHTML).join("");
-  const how = `Before the flop: the preflop charts (a play perfect play uses ${PRE_MIX}%+ of the time is correct). Flop and turn: TexasSolver${h.f && h.f.exploit ? ` (${(+h.f.exploit).toFixed(2)}% from perfect)` : ""}; a rarer play is okay if it costs ${EV_CLOSE}bb or less. River: worked out on your device as it is dealt (${RIVER_ITERS} rounds, one bet size of two thirds of the pot plus all-in). “You win about X%” is your chance against the hands the opponent can still have, given how it played.`;
+  const how = `Graded against perfect play (preflop charts, then TexasSolver; the river is solved on your device). A play it uses ${PRE_MIX}%+ of the time, or one that costs ${EV_CLOSE}bb or less, counts as correct. “You win about X%” is your chance against the hands the opponent can still have.`;
   $("#evline").hidden = false; $("#evline").innerHTML = `<div class="story">${handStoryHTML()}</div>` + moreHTML(how);
   $("#chartToggle").hidden = true; $("#fbChart").hidden = true;
   $("#nextBtn").textContent = "Next hand";
