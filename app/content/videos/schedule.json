@@ -1,8 +1,72 @@
-{"time_local": "21:00 Asia/Jerusalem (19:00 UTC)", "approved": "2026-12-03 by the user in chat",
+{
+ "time_local": "21:00 Asia/Jerusalem (19:00 UTC)",
+ "approved": "2026-12-03 by the user in chat",
  "slots": [
-  ["2026-12-04T08:20","pot-odds"],["2026-12-04T08:22","math10"],["2026-12-04T08:24","preflop-quiz"],
-  ["2026-12-14","position"],["2026-12-16","cbet"],["2026-12-18","ev"],
-  ["2026-12-21","preflop-mistakes"],["2026-12-23","range-chart"],["2026-12-28","push-fold"],
-  ["2026-12-30","raise-first"],["2027-01-04","quick-math"],["2027-01-06","three-or-fold"],
-  ["2027-01-08","facing-3bet"],["2027-01-11","defend"],["2027-01-13","bet-size"],["2027-01-15","mixing"]],
- "skipped": "Fri 12/25 and Fri 1/1 (holidays)"}
+  [
+   "2026-12-04T08:20",
+   "pot-odds"
+  ],
+  [
+   "2026-12-04T08:22",
+   "math10"
+  ],
+  [
+   "2026-12-04T08:24",
+   "preflop-quiz"
+  ],
+  [
+   "2026-12-07",
+   "position"
+  ],
+  [
+   "2026-12-09",
+   "cbet"
+  ],
+  [
+   "2026-12-11",
+   "ev"
+  ],
+  [
+   "2026-12-14",
+   "preflop-mistakes"
+  ],
+  [
+   "2026-12-16",
+   "range-chart"
+  ],
+  [
+   "2026-12-18",
+   "push-fold"
+  ],
+  [
+   "2026-12-21",
+   "raise-first"
+  ],
+  [
+   "2026-12-23",
+   "quick-math"
+  ],
+  [
+   "2026-12-28",
+   "three-or-fold"
+  ],
+  [
+   "2026-12-30",
+   "facing-3bet"
+  ],
+  [
+   "2027-01-04",
+   "defend"
+  ],
+  [
+   "2027-01-06",
+   "bet-size"
+  ],
+  [
+   "2027-01-08",
+   "mixing"
+  ]
+ ],
+ "skipped": "Fri 12/25 and Fri 1/1 (holidays)",
+ "note": "first three published 4 Dec; the rest moved one week earlier on 4 Dec (user approved)"
+}
