@@ -1,13 +1,15 @@
 """Static, pre-rendered pages for the RangeLab Poker video lessons (SEO / answer engines).
 
-Called from build.py. Reads app/content/videos/ and writes, into app/videos/ (not committed):
+Called from build.py. Reads app/content/videos/ (local only, git-ignored; override with RANGELAB_VIDEO_CONTENT) and writes,
+into app/videos/ (committed: only live lessons get a page):
   videos/index.html            list of the lessons that are live
   videos/<slug>/index.html     one page per live lesson (answer, video, key numbers, chapters, FAQ, transcript, JSON-LD)
 and returns the sitemap entries for them.
 
 A lesson only gets a page once its scheduled publish time (content/videos/schedule.json, 21:00 Asia/Jerusalem) has
 passed at build time, because the videos are scheduled on YouTube and a page with a dead embed would be wrong.
-The Pages workflow rebuilds daily, so new pages appear as videos go live.
+A local daily task rebuilds and commits app/videos/ and app/sitemap.xml, so new pages appear as videos go live.
+Without the content folder (as in CI) the build leaves the committed pages and sitemap untouched.
 Test with a fake clock:  RANGELAB_NOW=2027-02-01T00:00:00+02:00 python app/build.py
 """
 import datetime as dt
@@ -23,7 +25,7 @@ SITE = "https://razhadas.github.io/rangelab/"
 CHANNEL = "https://www.youtube.com/@RangeLabPoker"
 ORG_ID = SITE + "#org"
 here = os.path.dirname(os.path.abspath(__file__))
-CONTENT = os.path.join(here, "content", "videos")
+CONTENT = os.environ.get("RANGELAB_VIDEO_CONTENT") or os.path.join(here, "content", "videos")
 OUT = os.path.join(here, "videos")
 LEVELS = ["Beginner", "Intermediate", "Advanced"]
 E = lambda s: html.escape(str(s), quote=True)
@@ -382,6 +384,9 @@ def index_html(live, order, vids, at):
 
 
 def build(sitemap_path):
+    if not os.path.isfile(os.path.join(CONTENT, "schedule.json")):
+        print("No video content folder: keeping the committed app/videos/ and app/sitemap.xml")
+        return None
     at = now()
     order, vids = build_data()
     live = {s: v for s, v in vids.items() if v["publish"] <= at}

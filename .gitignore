@@ -8,5 +8,9 @@ solver/bench/
 solver/one.txt
 app/fh/
 .superpowers/
-app/videos/
 __pycache__/
+# video production data stays local (schedule, ids, scripts); only the generated pages in app/videos/ are committed
+app/content/videos/
+.claude/
+.playwright-mcp/
+*.log
