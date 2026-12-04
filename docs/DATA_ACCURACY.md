@@ -59,8 +59,7 @@ Each section below says where the answers come from and what that means for you.
 - **Spots:** BTN vs BB (all 1,755 distinct flops, full tree: raises facing a bet, check-raises and
   re-raises), and CO vs BB, SB vs BB and the BB's 3-bet pot against the Button (200 flops each, also full tree).
   No rake postflop.
-- **Ranges:** every spot uses the GTOpen preflop solve (BTN vs BB was re-solved with it; Full hand still uses the
-  earlier BTN vs BB ranges from the hand-written charts): each hand weighted by how often it takes that line (raise %, call %, 3-bet %, call-vs-3-bet %).
+- **Ranges:** every spot, in After the flop and in Full hand, uses the GTOpen preflop solve: each hand weighted by how often it takes that line (raise %, call %, 3-bet %, call-vs-3-bet %).
 - **Tree:** the preflop caller never leads the flop; the preflop raiser checks or bets about 33% or 75% of the
   pot (the solver rounds to whole bb). The simple tree has no flop raises and one bet size on later streets;
   the full tree adds check-raises and re-raises on the flop, and an all-in option on the turn and river.
