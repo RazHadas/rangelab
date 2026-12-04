@@ -43,10 +43,11 @@ python app/build.py
 # then open app/index.html in a browser
 ```
 
-To create the private GitHub repo with all issues: see [scripts/README.md](scripts/README.md).
 To run the solver on your own computer: see [solver/README.md](solver/README.md).
 
 ## Credits and licenses
+
+RangeLab's own code is released under the [MIT License](LICENSE). Third-party parts keep their own licenses:
 
 - [TexasSolver](https://github.com/bupticybee/TexasSolver) (AGPL-3.0) is used as an external tool.
   It is not bundled here; the scripts call it from wherever you install it.
