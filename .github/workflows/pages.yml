@@ -7,9 +7,6 @@ on:
   push:
     branches: [main]
     paths: ["app/**", ".github/workflows/pages.yml"]
-  # daily rebuild: a video lesson page is only generated once its scheduled publish time has passed
-  schedule:
-    - cron: "30 19 * * *"
   workflow_dispatch:
 permissions:
   contents: read

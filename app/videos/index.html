@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Poker video lessons | RangeLab</title>
+<meta name="description" content="Short video lessons on poker math, preflop ranges and flop play from the RangeLab Poker channel, with the answer, the numbers, a transcript and a matching drill in the free RangeLab trainer.">
+<link rel="canonical" href="https://razhadas.github.io/rangelab/videos/">
+<meta property="og:site_name" content="RangeLab">
+<meta property="og:title" content="Poker video lessons | RangeLab">
+<meta property="og:description" content="Short video lessons on poker math, preflop ranges and flop play from the RangeLab Poker channel, with the answer, the numbers, a transcript and a matching drill in the free RangeLab trainer.">
+<meta property="og:url" content="https://razhadas.github.io/rangelab/videos/">
+<meta name="twitter:title" content="Poker video lessons | RangeLab">
+<meta name="twitter:description" content="Short video lessons on poker math, preflop ranges and flop play from the RangeLab Poker channel, with the answer, the numbers, a transcript and a matching drill in the free RangeLab trainer.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://razhadas.github.io/rangelab/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://razhadas.github.io/rangelab/og-image.jpg">
+<meta name="theme-color" content="#0f4a42">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="preload" href="../fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://razhadas.github.io/rangelab/#org",
+   "name": "RangeLab",
+   "alternateName": "RangeLab Poker",
+   "url": "https://razhadas.github.io/rangelab/",
+   "logo": "https://razhadas.github.io/rangelab/icon-512.png",
+   "sameAs": [
+    "https://www.youtube.com/@RangeLabPoker",
+    "https://github.com/razhadas/rangelab"
+   ]
+  },
+  {
+   "@type": "CollectionPage",
+   "@id": "https://razhadas.github.io/rangelab/videos/",
+   "url": "https://razhadas.github.io/rangelab/videos/",
+   "name": "Poker video lessons | RangeLab",
+   "description": "Short video lessons on poker math, preflop ranges and flop play from the RangeLab Poker channel, with the answer, the numbers, a transcript and a matching drill in the free RangeLab trainer.",
+   "isPartOf": {
+    "@type": "WebSite",
+    "@id": "https://razhadas.github.io/rangelab/#site",
+    "name": "RangeLab",
+    "url": "https://razhadas.github.io/rangelab/"
+   },
+   "publisher": {
+    "@id": "https://razhadas.github.io/rangelab/#org"
+   },
+   "mainEntity": {
+    "@type": "ItemList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "url": "https://razhadas.github.io/rangelab/videos/pot-odds/",
+      "name": "Pot Odds Explained: How Often You Must Win to Call"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "url": "https://razhadas.github.io/rangelab/videos/math10/",
+      "name": "Poker Math Made Simple: Pot Odds, Outs, MDF and EV in One Lesson"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "url": "https://razhadas.github.io/rangelab/videos/preflop-quiz/",
+      "name": "Poker Preflop Quiz: Can You Beat the Solver? 10 Spots"
+     }
+    ]
+   }
+  }
+ ]
+}
+</script>
+<script>try{var t=JSON.parse(localStorage.getItem("rangelab.v1")||"{}").theme;if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<!-- Google Search Console ownership + Google Analytics 4 (Consent Mode v2: no analytics cookies until the visitor accepts) -->
+<meta name="google-site-verification" content="dSUvFJRvcWisV1T8_1z223H-0BZWYoyN9zK79D6w_OM">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8QQ09DBDTC"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+(function () {
+  var c = null;
+  try { c = localStorage.getItem("rl.consent"); } catch (e) {}
+  gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied",
+    analytics_storage: c === "granted" ? "granted" : "denied" });
+  gtag("js", new Date());
+  gtag("config", "G-8QQ09DBDTC");
+  window.rlConsent = function (v) {
+    try { localStorage.setItem("rl.consent", v); } catch (e) {}
+    gtag("consent", "update", { analytics_storage: v });
+    var b = document.getElementById("rl-consent"); if (b) b.remove();
+  };
+  function show() {
+    if (c) return;
+    var b = document.createElement("div");
+    b.id = "rl-consent"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Cookie consent");
+    b.innerHTML = '<span>RangeLab uses Google Analytics cookies to learn which lessons help.</span>'
+      + '<button type="button" data-v="granted">Accept</button><button type="button" data-v="denied">No thanks</button>';
+    b.addEventListener("click", function (e) { var v = e.target && e.target.getAttribute("data-v"); if (v) window.rlConsent(v); });
+    document.body.appendChild(b);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show); else show();
+})();
+</script>
+<style>
+#rl-consent{position:fixed;left:12px;right:12px;bottom:88px;z-index:9999;max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px 14px;border-radius:12px;background:#1b2330;color:#e9eef5;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#rl-consent button{border:0;border-radius:8px;padding:7px 14px;font:600 13px system-ui,sans-serif;cursor:pointer}
+#rl-consent [data-v=granted]{background:#2e9d6a;color:#fff}
+#rl-consent [data-v=denied]{background:transparent;color:#c9d2de;text-decoration:underline}
+</style>
+<style>
+/* Barlow and Barlow Condensed, hosted with the app (SIL OFL 1.1, see fonts/OFL.txt) */
+@font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/barlow-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/barlow-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/barlow-condensed-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/barlow-condensed-700.woff2) format("woff2")}
+:root{
+  --bg:#eef1f5; --surface:#ffffff; --surface2:#f5f7fa; --ink:#18202e; --muted:#5e6878; --line:#d6dce5;
+  --felt1:#1c6b5f; --felt2:#0f4a42; --rail:#3b2a22; --felt-ink:#e9f4f0; --felt-muted:#9cc3ba;
+  --seat:#ffffff; --seat-ink:#18202e;
+  --raise:#d23a43; --call:#1d7f4c; --fold:#5b7798; --on-color:#ffffff;
+  --fold-cell:#dfe5ec; --fold-cell-ink:#6d7a8b;
+  --good:#1f8a50; --bad:#d23a43; --close:#b97a12; --accent:#e0a526; --accent-ink:#18202e;
+  --card-bg:#ffffff; --card-line:#c9cfd8; --s-sp:#18202e; --s-he:#d23a43; --s-di:#2f6fb5; --s-cl:#1f8a50;
+  --focus:#2f6fb5; --shadow:0 2px 10px rgba(20,30,50,.10);
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161d; --surface:#1c222c; --surface2:#232a36; --ink:#eaeef4; --muted:#9aa4b3; --line:#2f3745;
+    --felt1:#17594f; --felt2:#0b3530; --rail:#2a1f1a; --felt-ink:#e4f1ec; --felt-muted:#86ada4;
+    --seat:#283040; --seat-ink:#eaeef4;
+    --raise:#d23a43; --call:#22804f; --fold:#58759a; --on-color:#ffffff;
+    --fold-cell:#2a3342; --fold-cell-ink:#8592a5;
+    --good:#45b778; --bad:#e5525b; --close:#e3a83a; --accent:#e9b23c; --accent-ink:#12161d;
+    --card-bg:#f6f7f9; --card-line:#3a4352; --focus:#80b2ec; --shadow:0 2px 12px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161d; --surface:#1c222c; --surface2:#232a36; --ink:#eaeef4; --muted:#9aa4b3; --line:#2f3745;
+  --felt1:#17594f; --felt2:#0b3530; --rail:#2a1f1a; --felt-ink:#e4f1ec; --felt-muted:#86ada4;
+  --seat:#283040; --seat-ink:#eaeef4;
+  --raise:#d23a43; --call:#22804f; --fold:#58759a; --on-color:#ffffff;
+  --fold-cell:#2a3342; --fold-cell-ink:#8592a5;
+  --good:#45b778; --bad:#e5525b; --close:#e3a83a; --accent:#e9b23c; --accent-ink:#12161d;
+  --card-bg:#f6f7f9; --card-line:#3a4352; --focus:#80b2ec; --shadow:0 2px 12px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+:root{padding:0}
+a{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.bar{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.bar .brand{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:24px;text-decoration:none;letter-spacing:.2px}
+.bar .brand i{font-style:normal;color:var(--accent)}
+.bar nav{margin-inline-start:auto;display:flex;gap:16px;font-weight:600;font-size:15px}
+.bar nav a{text-decoration:none}
+.bar nav a:hover{text-decoration:underline}
+main{max-width:760px;margin:0 auto;padding:20px 16px 56px}
+h1{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:clamp(30px,6vw,42px);line-height:1.1;margin:6px 0 14px}
+h2{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:26px;margin:32px 0 10px}
+h3{font-size:17px;margin:18px 0 4px}
+.crumb{font-size:14.5px;color:var(--muted);margin:0}
+.crumb a{color:var(--muted)}
+.meta{font-size:14.5px;color:var(--muted);margin:0 0 16px}
+.answer{font-size:19.5px;line-height:1.45;background:color-mix(in srgb,var(--accent) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));border-radius:14px;padding:14px 16px;margin:0 0 18px;box-shadow:var(--shadow)}
+.player{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:7px solid var(--rail);box-shadow:var(--shadow);margin:0 0 6px}
+.player iframe,.player img,.player button{position:absolute;inset:0;width:100%;height:100%;border:0}
+.player img{object-fit:cover}
+.player button{background:transparent;padding:0;display:grid;place-items:center}
+.player .play{width:76px;height:54px;border-radius:14px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;box-shadow:0 2px 12px rgba(0,0,0,.45)}
+.player .play svg{width:26px;height:26px;fill:currentColor}
+.note{font-size:14.5px;color:var(--muted);margin:0 0 6px}
+ul.key-numbers,ul.chapters{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+ul.key-numbers li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+ul.chapters li{display:flex;gap:12px;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 14px}
+ul.chapters a{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.faq h3{margin:16px 0 2px;font-size:18px}.faq p{margin:0}
+.transcript{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 16px 12px}
+.transcript h3{margin:16px 0 6px;color:var(--muted);font-size:15px;text-transform:uppercase;letter-spacing:.4px}
+.transcript p{margin:0 0 8px}
+.transcript .ts{color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums;margin-inline-end:6px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-block;text-decoration:none;font-weight:700;font-size:17px;border-radius:14px;padding:12px 18px;background:var(--ink);color:var(--bg);border:1px solid var(--ink)}
+.btn.alt{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn:hover{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:30px}
+.pn a{display:block;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.pn a:hover{border-color:var(--ink)}
+.pn small{display:block;color:var(--muted);font-size:13.5px}
+.pn .nx{text-align:end;grid-column:2}
+.how{font-size:15.5px;color:var(--muted)}
+.grid{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.card{display:block;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.card:hover{border-color:var(--ink)}
+.card b{display:block;font-size:18px}.card p{margin:4px 0 0;color:var(--muted);font-size:15.5px}
+.card small{display:block;margin-top:6px;color:var(--muted);font-size:13.5px}
+.soon{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+footer{max-width:760px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:14.5px}
+footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="bar"><a class="brand" href="../">Range<i>Lab</i></a><nav aria-label="Site"><a href="../videos/">Video lessons</a><a href="../#train">Trainer</a></nav></header>
+<main>
+<p class="crumb"><a href="../">RangeLab</a> &rsaquo; Video lessons</p>
+<h1>Poker video lessons</h1>
+<p class="meta">Short video lessons on poker math, preflop ranges and flop play from the RangeLab Poker channel, with the answer, the numbers, a transcript and a matching drill in the free RangeLab trainer.</p>
+<h2>Beginner</h2>
+<ul class="grid">
+<li><a class="card" href="preflop-quiz/"><b>Poker Preflop Quiz: Can You Beat the Solver? 10 Spots</b><p>Ten preflop spots, scored against the solver: you earn a point for any play it uses at least 15% of the time. Six spots have one 100% answer; the hardest are KJo in the Small Blind (raise 66%, limp 34%) and 66 Under the Gun facing a 3-bet (fold 50%, call 39%, 4-bet 11%).</p><small>Beginner &middot; 6:59</small></a></li>
+</ul>
+<h2>Intermediate</h2>
+<ul class="grid">
+<li><a class="card" href="pot-odds/"><b>Pot Odds Explained: How Often You Must Win to Call</b><p>Pot odds are what it costs to call divided by the pot after you call; that is the share of the time you need to win. Calling 1.5bb into a 5.5bb pot needs about 27%, and calling 5 to win 20 needs 25%.</p><small>Intermediate &middot; 2:10</small></a></li>
+<li><a class="card" href="math10/"><b>Poker Math Made Simple: Pot Odds, Outs, MDF and EV in One Lesson</b><p>Poker math comes down to four numbers: pot odds (cost to call divided by the pot after you call), outs times 2 or 4 for how often a draw hits, minimum defense frequency B / (P + B), and expected value, chance times win minus chance times loss.</p><small>Intermediate &middot; 11:56</small></a></li>
+</ul>
+<p class="meta" style="margin-top:24px">More lessons are coming; the next one goes live 7 Dec.</p>
+<h2>Practice in the trainer</h2>
+<p><a class="btn" href="../#learn">Open the Learn tab</a></p>
+</main>
+<footer><p>RangeLab is a free poker trainer for 6-max No-Limit Hold&rsquo;em. <a href="../">Open the trainer</a> &middot; <a href="../videos/">All video lessons</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker">RangeLab Poker on YouTube</a></p></footer>
+</body>
+</html>

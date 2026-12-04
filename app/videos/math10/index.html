@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Poker Math Made Simple: Pot Odds, Outs, MDF and EV in One Lesson | RangeLab</title>
+<meta name="description" content="Poker math comes down to four numbers: pot odds (cost to call divided by the pot after you call), outs times 2 or 4 for how often a draw hits, minimum defense frequency B / (P + B), and expected value, chance times win minus chance times loss.">
+<link rel="canonical" href="https://razhadas.github.io/rangelab/videos/math10/">
+<meta property="og:site_name" content="RangeLab">
+<meta property="og:title" content="Poker Math Made Simple: Pot Odds, Outs, MDF and EV in One Lesson | RangeLab">
+<meta property="og:description" content="Poker math comes down to four numbers: pot odds (cost to call divided by the pot after you call), outs times 2 or 4 for how often a draw hits, minimum defense frequency B / (P + B), and expected value, chance times win minus chance times loss.">
+<meta property="og:url" content="https://razhadas.github.io/rangelab/videos/math10/">
+<meta name="twitter:title" content="Poker Math Made Simple: Pot Odds, Outs, MDF and EV in One Lesson | RangeLab">
+<meta name="twitter:description" content="Poker math comes down to four numbers: pot odds (cost to call divided by the pot after you call), outs times 2 or 4 for how often a draw hits, minimum defense frequency B / (P + B), and expected value, chance times win minus chance times loss.">
+<meta property="og:type" content="video.other">
+<meta property="og:video" content="https://www.youtube-nocookie.com/embed/qd4BZFS3UyM">
+<meta property="og:video:secure_url" content="https://www.youtube-nocookie.com/embed/qd4BZFS3UyM">
+<meta property="og:video:type" content="text/html">
+<meta property="og:video:width" content="1280">
+<meta property="og:video:height" content="720">
+<meta property="og:image" content="https://i.ytimg.com/vi/qd4BZFS3UyM/maxresdefault.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://i.ytimg.com/vi/qd4BZFS3UyM/maxresdefault.jpg">
+<meta name="theme-color" content="#0f4a42">
+<link rel="icon" href="../../icon-192.png">
+<link rel="apple-touch-icon" href="../../icon-192.png">
+<link rel="preload" href="../../fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://razhadas.github.io/rangelab/#org",
+   "name": "RangeLab",
+   "alternateName": "RangeLab Poker",
+   "url": "https://razhadas.github.io/rangelab/",
+   "logo": "https://razhadas.github.io/rangelab/icon-512.png",
+   "sameAs": [
+    "https://www.youtube.com/@RangeLabPoker",
+    "https://github.com/razhadas/rangelab"
+   ]
+  },
+  {
+   "@type": "VideoObject",
+   "@id": "https://razhadas.github.io/rangelab/videos/math10/#video",
+   "name": "Poker Math Made Simple: Pot Odds, Outs, MDF and EV in One Lesson | RangeLab Poker",
+   "description": "Poker math comes down to four numbers: pot odds (cost to call divided by the pot after you call), outs times 2 or 4 for how often a draw hits, minimum defense frequency B / (P + B), and expected value, chance times win minus chance times loss.",
+   "thumbnailUrl": [
+    "https://i.ytimg.com/vi/qd4BZFS3UyM/maxresdefault.jpg"
+   ],
+   "uploadDate": "2026-12-04T08:22:00+02:00",
+   "duration": "PT11M57S",
+   "embedUrl": "https://www.youtube.com/embed/qd4BZFS3UyM",
+   "contentUrl": "https://www.youtube.com/watch?v=qd4BZFS3UyM",
+   "inLanguage": "en",
+   "educationalLevel": "Intermediate",
+   "learningResourceType": "Video lesson",
+   "about": [
+    "Poker Math"
+   ],
+   "keywords": "poker math, poker math made simple, pot odds, how to calculate pot odds, rule of 4 and 2, poker outs, minimum defense frequency, mdf poker, expected value poker, poker ev, poker odds, poker strategy, RangeLab",
+   "publisher": {
+    "@id": "https://razhadas.github.io/rangelab/#org"
+   },
+   "isPartOf": {
+    "@id": "https://razhadas.github.io/rangelab/#org"
+   },
+   "transcript": "This one is for players who know how a hand of hold'em works and want the math behind every call, without a calculator. In about 10 minutes you get the four numbers that decide most spots. Pot odds: how often you must win to call. Outs: how often your draw comes in. Defense: how often to keep playing against a bet. And expected value: does the play make money. Each part builds on the one before, so stay to the end. Let's start with pot odds. Every time you call a bet, you're buying a chance to win the pot. Pot odds tell you how big that chance has to be for the call to pay off. The rule is simple. Take what it costs you to call. Divide it by the pot after you call. That's the share of the time you need to win. Let's try it. The Button raises to 2.5bb, and the Small Blind folds. You're in the Big Blind. The pot is 4bb: 2.5, plus 0.5, plus your 1. To call, you put in 1.5bb more. After your call, the pot is 5.5bb. 1.5 ÷ 5.5 is about 27%. So you only need to win about one time in four. That's why the Big Blind defends so many hands. Now let's see it in RangeLab. The Button opened, and you hold A2 offsuit in the Big Blind. It's a weak ace, but against the Button's wide range it wins more than 27%. Perfect play calls. Now J4 suited. Same spot, same price. This time the solver mostly folds. You play the hand out of position, so the weakest hands win too little, even at a good price. The same math works after the flop. The pot is 10bb, and your opponent bets 5. You call 5 to win 20, so you need 25%. A flush draw gets there about 36% of the time by the river. If you'll see both cards cheaply, that call is fine. RangeLab has a pot odds quiz to make this automatic. Read the pot, read the bet, and pick the share you need to win. So remember: what it costs, divided by the pot after you call. If your hand wins more often than that, calling is usually right. You flopped a draw, and your opponent bets. Do you call, or let it go? You can answer that at the table in a few seconds, with two quick numbers. First, count your outs: the cards left in the deck that make your hand. A gutshot has 4. An open-ended straight draw has 8. A flush draw has 9. Bigger draws add up. A flush draw with an open-ended straight draw has 15. What about pairs? Outs only count when you're behind. A pair may already be winning, and then you're not drawing at all. If your pair is behind, count the cards that improve it. A pocket pair has 2 outs to three of a kind. Q8 on this board has 5: two 8s and three queens. Next, turn your outs into a chance to hit. This is the rule of 4 and 2. With one card to come, multiply your outs by 2. Nine outs is about 18%. With two cards to come, multiply by 4. Nine outs is about 36%. But ×4 only counts if you surely see both cards, like when your opponent is all-in. If they can bet again on the turn, use ×2. Now compare that with the price. The pot is 10bb, and your opponent bets 5. Where does 20 come from? The 10 already in the pot, plus their bet of 5, plus your call of 5. So you pay 5 to play for a pot of 20. You need 25%. One card gives you 18%. That's less than you need, so on the numbers alone, you fold. But if that bet is all-in, you see both cards. 36% beats 25%. Now it's a call. On the turn, a small bet changes things. The pot is 20 and the bet is 5. 20, plus 5, plus your 5, makes 30. You pay 5 out of 30: 17%. Your flush draw hits about 18%, a little more if you count exactly. That's a call. RangeLab has a drill for exactly this. It's called Call or fold. Read the pot, the bet and your outs, then make the call. The answer shows both numbers: what you need, and how often you hit. So: count your outs, but only when you're behind. ×2 for one card. ×4 only against an all-in. If you hit more often than you need, call. If not, fold. One more edge: when you hit, you often win more chips later. That's why the solver calls some draws that are just a bit short. You're in the Big Blind. You called a raise, checked the flop, and the Button bets. How often should you keep playing? Fold too much, and your opponent can bet any two cards and make money. The fix is called minimum defense frequency. Start with the pot. The Button raised to 2.5, you called 2.5, and the Small Blind's 0.5 is in there too. 5.5bb. The Button bets 4bb into that pot. A bluff risks 4 to win 5.5. Add them up: the bettor is playing for 9.5 in total. 4 ÷ 9.5 is about 42%. If you fold more often than that, every bluff makes money. So you keep playing, by calling or raising, with the other 58%. That's the minimum defense frequency. The general rule: a bet of B into a pot of P needs you to fold B ÷ (P + B). This is pot odds, seen from the other side. Your call costs 4, to play for a pot of 13.5: 5.5, plus his 4, plus your 4. 4 out of 13.5 is about 30%. That's how often your hand must win for a call to pay off. Now the twist. On K-7-2, the solver's Big Blind folds about 52%, not 42. Why? The Big Blind's range is weaker. It re-raised its best hands before the flop, so it accepts that some bluffs will work. On 9-8-7, a board that hits the Big Blind, it folds only 44%. Much closer to the rule. So does minimum defense mean you must call with 58% of your hands, every time? No. It's a target for your whole range, not a rule for each hand. What matters is which hands keep playing. Pairs keep playing. 97, a pair of sevens, calls every time on K-7-2. An overcard with a backdoor draw, which needs help on both the turn and the river, keeps playing too. A4 of hearts folds only 36%. Random high cards don't. QJ with no draw folds 73% of the time. RangeLab's lesson shows both boards, straight from the solver. Then practice in Train → After the flop. Here you hold QJ, and the Button bets 4. No pair, no draw. Fold. Correct. The solver folds this hand 73% of the time, and your fold cost almost nothing. So: a bluff needs folds of B ÷ (P + B). Defend roughly the rest. Fold a bit more when your range is weaker, and keep the hands that can win: pairs, draws and good backdoors. Is this call actually worth it? The tool that answers that is expected value, or EV. It's one short sum. For each thing that can happen, multiply the chance by what you win or lose. Then add them up. Above zero, the play makes money on average. Below zero, it loses money. Let's use the same hand as in the quick math video. The pot is 10bb, your opponent bets 5, and you hold a flush draw. If you call, one card is to come, and you hit about 18% of the time. When you hit, you win 15: the 10 already in the pot, plus their bet of 5. Your own call is just your money coming back. When you miss, about 82% of the time, you lose your call of 5. 18% of 15 is 2.7. 82% of 5 is 4.1. 2.7 minus 4.1 is −1.4bb. Negative, so you fold, unless you expect to win extra chips later. That's called implied odds. Same hand, but your opponent is all-in. You see both cards, so you hit about 36%. Same win of 15, same loss of 5. 36% of 15 is 5.4. 64% of 5 is 3.2. That's +2.2bb: a clear call. This is pot odds in disguise. Break-even is where the EV is exactly zero. Your chance × 15 equals the rest × 5. So your chance is 5 ÷ 20: 25%. The same number as the pot odds lesson. EV works for bluffs too. Say you bet 5 into a pot of 10. If they fold, you win the 10. If they call, let's say you never win, and you lose your 5. So the EV is the fold % × 10, minus the rest × 5. Break-even is 5 ÷ 15: 33%. It's the same B ÷ (P + B) from the defense video. If they fold more than a third of the time, your bluff makes money. I made a plus EV call and lost. Was it wrong? No. EV is an average over many hands, not a promise about this one. Take that all-in call 100 times. About 36 wins at 15 is 540. 64 losses at 5 is 320. That's +220bb, or +2.2 per hand. Judge the decision, not the result. Practice this in RangeLab. Open Math, then Call or fold. Read the pot, the bet and your outs, then check the answer. So: above zero, call. Below zero, fold. Find the drill in RangeLab. It's free, right in your browser.",
+   "hasPart": [
+    {
+     "@type": "Clip",
+     "name": "Poker math: the four numbers",
+     "startOffset": 0,
+     "endOffset": 34,
+     "url": "https://www.youtube.com/watch?v=qd4BZFS3UyM&t=0s"
+    },
+    {
+     "@type": "Clip",
+     "name": "1. Pot odds: how often you must win to call",
+     "startOffset": 34,
+     "endOffset": 156,
+     "url": "https://www.youtube.com/watch?v=qd4BZFS3UyM&t=34s"
+    },
+    {
+     "@type": "Clip",
+     "name": "2. Outs and the rule of 4 and 2",
+     "startOffset": 156,
+     "endOffset": 329,
+     "url": "https://www.youtube.com/watch?v=qd4BZFS3UyM&t=156s"
+    },
+    {
+     "@type": "Clip",
+     "name": "3. Minimum defense frequency (MDF)",
+     "startOffset": 329,
+     "endOffset": 516,
+     "url": "https://www.youtube.com/watch?v=qd4BZFS3UyM&t=329s"
+    },
+    {
+     "@type": "Clip",
+     "name": "4. Expected value (EV)",
+     "startOffset": 516,
+     "endOffset": 717,
+     "url": "https://www.youtube.com/watch?v=qd4BZFS3UyM&t=516s"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://razhadas.github.io/rangelab/videos/math10/#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "What math do you need for poker?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Four numbers cover most decisions: pot odds, outs with the rule of 4 and 2, minimum defense frequency and expected value."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How do you calculate pot odds?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Divide what it costs to call by the pot after your call. Calling 1.5 into a pot of 5.5 needs about 27%."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What is the rule of 4 and 2?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Multiply your outs by 2 for one card to come, or by 4 when you surely see both cards, like against an all-in."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What is expected value in poker?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The average result of a play: chance times what you win, minus chance times what you lose. Above zero, the play makes money."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "WebPage",
+   "@id": "https://razhadas.github.io/rangelab/videos/math10/",
+   "url": "https://razhadas.github.io/rangelab/videos/math10/",
+   "name": "Poker Math Made Simple: Pot Odds, Outs, MDF and EV in One Lesson | RangeLab",
+   "mainEntity": {
+    "@id": "https://razhadas.github.io/rangelab/videos/math10/#video"
+   },
+   "isPartOf": {
+    "@type": "WebSite",
+    "@id": "https://razhadas.github.io/rangelab/#site",
+    "name": "RangeLab",
+    "url": "https://razhadas.github.io/rangelab/"
+   },
+   "speakable": {
+    "@type": "SpeakableSpecification",
+    "cssSelector": [
+     ".answer",
+     ".key-numbers"
+    ]
+   }
+  }
+ ]
+}
+</script>
+<script>try{var t=JSON.parse(localStorage.getItem("rangelab.v1")||"{}").theme;if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<!-- Google Search Console ownership + Google Analytics 4 (Consent Mode v2: no analytics cookies until the visitor accepts) -->
+<meta name="google-site-verification" content="dSUvFJRvcWisV1T8_1z223H-0BZWYoyN9zK79D6w_OM">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8QQ09DBDTC"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+(function () {
+  var c = null;
+  try { c = localStorage.getItem("rl.consent"); } catch (e) {}
+  gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied",
+    analytics_storage: c === "granted" ? "granted" : "denied" });
+  gtag("js", new Date());
+  gtag("config", "G-8QQ09DBDTC");
+  window.rlConsent = function (v) {
+    try { localStorage.setItem("rl.consent", v); } catch (e) {}
+    gtag("consent", "update", { analytics_storage: v });
+    var b = document.getElementById("rl-consent"); if (b) b.remove();
+  };
+  function show() {
+    if (c) return;
+    var b = document.createElement("div");
+    b.id = "rl-consent"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Cookie consent");
+    b.innerHTML = '<span>RangeLab uses Google Analytics cookies to learn which lessons help.</span>'
+      + '<button type="button" data-v="granted">Accept</button><button type="button" data-v="denied">No thanks</button>';
+    b.addEventListener("click", function (e) { var v = e.target && e.target.getAttribute("data-v"); if (v) window.rlConsent(v); });
+    document.body.appendChild(b);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show); else show();
+})();
+</script>
+<style>
+#rl-consent{position:fixed;left:12px;right:12px;bottom:88px;z-index:9999;max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px 14px;border-radius:12px;background:#1b2330;color:#e9eef5;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#rl-consent button{border:0;border-radius:8px;padding:7px 14px;font:600 13px system-ui,sans-serif;cursor:pointer}
+#rl-consent [data-v=granted]{background:#2e9d6a;color:#fff}
+#rl-consent [data-v=denied]{background:transparent;color:#c9d2de;text-decoration:underline}
+</style>
+<style>
+/* Barlow and Barlow Condensed, hosted with the app (SIL OFL 1.1, see fonts/OFL.txt) */
+@font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url(../../fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:500;font-display:swap;src:url(../../fonts/barlow-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(../../fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:700;font-display:swap;src:url(../../fonts/barlow-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(../../fonts/barlow-condensed-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(../../fonts/barlow-condensed-700.woff2) format("woff2")}
+:root{
+  --bg:#eef1f5; --surface:#ffffff; --surface2:#f5f7fa; --ink:#18202e; --muted:#5e6878; --line:#d6dce5;
+  --felt1:#1c6b5f; --felt2:#0f4a42; --rail:#3b2a22; --felt-ink:#e9f4f0; --felt-muted:#9cc3ba;
+  --seat:#ffffff; --seat-ink:#18202e;
+  --raise:#d23a43; --call:#1d7f4c; --fold:#5b7798; --on-color:#ffffff;
+  --fold-cell:#dfe5ec; --fold-cell-ink:#6d7a8b;
+  --good:#1f8a50; --bad:#d23a43; --close:#b97a12; --accent:#e0a526; --accent-ink:#18202e;
+  --card-bg:#ffffff; --card-line:#c9cfd8; --s-sp:#18202e; --s-he:#d23a43; --s-di:#2f6fb5; --s-cl:#1f8a50;
+  --focus:#2f6fb5; --shadow:0 2px 10px rgba(20,30,50,.10);
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161d; --surface:#1c222c; --surface2:#232a36; --ink:#eaeef4; --muted:#9aa4b3; --line:#2f3745;
+    --felt1:#17594f; --felt2:#0b3530; --rail:#2a1f1a; --felt-ink:#e4f1ec; --felt-muted:#86ada4;
+    --seat:#283040; --seat-ink:#eaeef4;
+    --raise:#d23a43; --call:#22804f; --fold:#58759a; --on-color:#ffffff;
+    --fold-cell:#2a3342; --fold-cell-ink:#8592a5;
+    --good:#45b778; --bad:#e5525b; --close:#e3a83a; --accent:#e9b23c; --accent-ink:#12161d;
+    --card-bg:#f6f7f9; --card-line:#3a4352; --focus:#80b2ec; --shadow:0 2px 12px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161d; --surface:#1c222c; --surface2:#232a36; --ink:#eaeef4; --muted:#9aa4b3; --line:#2f3745;
+  --felt1:#17594f; --felt2:#0b3530; --rail:#2a1f1a; --felt-ink:#e4f1ec; --felt-muted:#86ada4;
+  --seat:#283040; --seat-ink:#eaeef4;
+  --raise:#d23a43; --call:#22804f; --fold:#58759a; --on-color:#ffffff;
+  --fold-cell:#2a3342; --fold-cell-ink:#8592a5;
+  --good:#45b778; --bad:#e5525b; --close:#e3a83a; --accent:#e9b23c; --accent-ink:#12161d;
+  --card-bg:#f6f7f9; --card-line:#3a4352; --focus:#80b2ec; --shadow:0 2px 12px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+:root{padding:0}
+a{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.bar{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.bar .brand{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:24px;text-decoration:none;letter-spacing:.2px}
+.bar .brand i{font-style:normal;color:var(--accent)}
+.bar nav{margin-inline-start:auto;display:flex;gap:16px;font-weight:600;font-size:15px}
+.bar nav a{text-decoration:none}
+.bar nav a:hover{text-decoration:underline}
+main{max-width:760px;margin:0 auto;padding:20px 16px 56px}
+h1{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:clamp(30px,6vw,42px);line-height:1.1;margin:6px 0 14px}
+h2{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:26px;margin:32px 0 10px}
+h3{font-size:17px;margin:18px 0 4px}
+.crumb{font-size:14.5px;color:var(--muted);margin:0}
+.crumb a{color:var(--muted)}
+.meta{font-size:14.5px;color:var(--muted);margin:0 0 16px}
+.answer{font-size:19.5px;line-height:1.45;background:color-mix(in srgb,var(--accent) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));border-radius:14px;padding:14px 16px;margin:0 0 18px;box-shadow:var(--shadow)}
+.player{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:7px solid var(--rail);box-shadow:var(--shadow);margin:0 0 6px}
+.player iframe,.player img,.player button{position:absolute;inset:0;width:100%;height:100%;border:0}
+.player img{object-fit:cover}
+.player button{background:transparent;padding:0;display:grid;place-items:center}
+.player .play{width:76px;height:54px;border-radius:14px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;box-shadow:0 2px 12px rgba(0,0,0,.45)}
+.player .play svg{width:26px;height:26px;fill:currentColor}
+.note{font-size:14.5px;color:var(--muted);margin:0 0 6px}
+ul.key-numbers,ul.chapters{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+ul.key-numbers li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+ul.chapters li{display:flex;gap:12px;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 14px}
+ul.chapters a{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.faq h3{margin:16px 0 2px;font-size:18px}.faq p{margin:0}
+.transcript{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 16px 12px}
+.transcript h3{margin:16px 0 6px;color:var(--muted);font-size:15px;text-transform:uppercase;letter-spacing:.4px}
+.transcript p{margin:0 0 8px}
+.transcript .ts{color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums;margin-inline-end:6px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-block;text-decoration:none;font-weight:700;font-size:17px;border-radius:14px;padding:12px 18px;background:var(--ink);color:var(--bg);border:1px solid var(--ink)}
+.btn.alt{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn:hover{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:30px}
+.pn a{display:block;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.pn a:hover{border-color:var(--ink)}
+.pn small{display:block;color:var(--muted);font-size:13.5px}
+.pn .nx{text-align:end;grid-column:2}
+.how{font-size:15.5px;color:var(--muted)}
+.grid{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.card{display:block;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.card:hover{border-color:var(--ink)}
+.card b{display:block;font-size:18px}.card p{margin:4px 0 0;color:var(--muted);font-size:15.5px}
+.card small{display:block;margin-top:6px;color:var(--muted);font-size:13.5px}
+.soon{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+footer{max-width:760px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:14.5px}
+footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="bar"><a class="brand" href="../../">Range<i>Lab</i></a><nav aria-label="Site"><a href="../../videos/">Video lessons</a><a href="../../#train">Trainer</a></nav></header>
+<main>
+<p class="crumb"><a href="../../">RangeLab</a> &rsaquo; <a href="../">Video lessons</a> &rsaquo; Intermediate</p>
+<h1>Poker Math Made Simple: Pot Odds, Outs, MDF and EV in One Lesson</h1>
+<p class="meta">Intermediate &middot; 11:56 video &middot; Updated: 4 Dec 2026</p>
+<p class="answer">Poker math comes down to four numbers: pot odds (cost to call divided by the pot after you call), outs times 2 or 4 for how often a draw hits, minimum defense frequency B / (P + B), and expected value, chance times win minus chance times loss.</p>
+<div class="player" data-embed="https://www.youtube-nocookie.com/embed/qd4BZFS3UyM" data-title="Poker Math Made Simple: Pot Odds, Outs, MDF and EV in One Lesson | RangeLab Poker"><button type="button" aria-label="Play video: Poker Math Made Simple: Pot Odds, Outs, MDF and EV in One Lesson"><img src="https://i.ytimg.com/vi/qd4BZFS3UyM/hqdefault.jpg" alt="Video thumbnail: Poker Math Made Simple: Pot Odds, Outs, MDF and EV in One Lesson" loading="lazy" width="480" height="360"><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button>
+<noscript><iframe src="https://www.youtube-nocookie.com/embed/qd4BZFS3UyM" title="Poker Math Made Simple: Pot Odds, Outs, MDF and EV in One Lesson | RangeLab Poker" loading="lazy" allowfullscreen></iframe></noscript></div>
+<p class="note">Plays from YouTube (privacy-enhanced mode) when you press play. <a href="https://www.youtube.com/watch?v=qd4BZFS3UyM">Watch on YouTube</a></p>
+<h2>Key numbers</h2>
+<ul class="key-numbers">
+<li>Pot odds: Big Blind vs a Button raise, call 1.5 to play for 5.5: 1.5 / 5.5 = about 27%.</li>
+<li>Outs: flush draw 9, open-ended straight draw 8, gutshot 4. One card to come: outs x 2 (9 x 2 = 18%). Two cards (all-in): outs x 4 (36%).</li>
+<li>Draw vs half-pot bet: pot 10, bet 5, you call 5 for a pot of 20: 5 / 20 = 25% needed. 18% is less, so fold; 36% all-in is more, so call.</li>
+<li>MDF: a 4bb bet into 5.5bb needs 4 / 9.5 = about 42% folds, so defend about 58%.</li>
+<li>EV of the flush-draw call: 0.18 x 15 - 0.82 x 5 = -1.4bb. All-in: 0.36 x 15 - 0.64 x 5 = +2.2bb.</li>
+<li>Bluff break-even: bet 5 into 10 needs 5 / 15 = 33% folds, the same B / (P + B) as MDF.</li>
+</ul>
+<h2>Chapters</h2>
+<ul class="chapters">
+<li><a href="https://www.youtube.com/watch?v=qd4BZFS3UyM&amp;t=0s">0:00</a><span>Poker math: the four numbers</span></li>
+<li><a href="https://www.youtube.com/watch?v=qd4BZFS3UyM&amp;t=34s">0:34</a><span>1. Pot odds: how often you must win to call</span></li>
+<li><a href="https://www.youtube.com/watch?v=qd4BZFS3UyM&amp;t=156s">2:36</a><span>2. Outs and the rule of 4 and 2</span></li>
+<li><a href="https://www.youtube.com/watch?v=qd4BZFS3UyM&amp;t=329s">5:29</a><span>3. Minimum defense frequency (MDF)</span></li>
+<li><a href="https://www.youtube.com/watch?v=qd4BZFS3UyM&amp;t=516s">8:36</a><span>4. Expected value (EV)</span></li>
+</ul>
+<section class="faq" id="faq">
+<h2>Questions and answers</h2>
+<h3>What math do you need for poker?</h3>
+<p>Four numbers cover most decisions: pot odds, outs with the rule of 4 and 2, minimum defense frequency and expected value.</p>
+<h3>How do you calculate pot odds?</h3>
+<p>Divide what it costs to call by the pot after your call. Calling 1.5 into a pot of 5.5 needs about 27%.</p>
+<h3>What is the rule of 4 and 2?</h3>
+<p>Multiply your outs by 2 for one card to come, or by 4 when you surely see both cards, like against an all-in.</p>
+<h3>What is expected value in poker?</h3>
+<p>The average result of a play: chance times what you win, minus chance times what you lose. Above zero, the play makes money.</p>
+</section>
+<section id="transcript">
+<h2>Full transcript</h2>
+<div class="transcript">
+<h3>Poker math: the four numbers</h3>
+<p><span class="ts">[0:00]</span>This one is for players who know how a hand of hold&#x27;em works and want the math behind every call, without a calculator.</p>
+<p><span class="ts">[0:08]</span>In about 10 minutes you get the four numbers that decide most spots.</p>
+<p><span class="ts">[0:13]</span>Pot odds: how often you must win to call. Outs: how often your draw comes in.</p>
+<p><span class="ts">[0:19]</span>Defense: how often to keep playing against a bet. And expected value: does the play make money.</p>
+<p><span class="ts">[0:27]</span>Each part builds on the one before, so stay to the end.</p>
+<p><span class="ts">[0:31]</span>Let&#x27;s start with pot odds.</p>
+<h3>1. Pot odds: how often you must win to call</h3>
+<p><span class="ts">[0:34]</span>Every time you call a bet, you&#x27;re buying a chance to win the pot.</p>
+<p><span class="ts">[0:39]</span>Pot odds tell you how big that chance has to be for the call to pay off.</p>
+<p><span class="ts">[0:44]</span>The rule is simple. Take what it costs you to call.</p>
+<p><span class="ts">[0:48]</span>Divide it by the pot after you call.</p>
+<p><span class="ts">[0:51]</span>That&#x27;s the share of the time you need to win.</p>
+<p><span class="ts">[0:54]</span>Let&#x27;s try it. The Button raises to 2.5bb, and the Small Blind folds.</p>
+<p><span class="ts">[1:02]</span>You&#x27;re in the Big Blind. The pot is 4bb: 2.5, plus 0.5, plus your 1.</p>
+<p><span class="ts">[1:09]</span>To call, you put in 1.5bb more. After your call, the pot is 5.5bb.</p>
+<p><span class="ts">[1:15]</span>1.5 ÷ 5.5 is about 27%.</p>
+<p><span class="ts">[1:20]</span>So you only need to win about one time in four.</p>
+<p><span class="ts">[1:23]</span>That&#x27;s why the Big Blind defends so many hands.</p>
+<p><span class="ts">[1:27]</span>Now let&#x27;s see it in RangeLab.</p>
+<p><span class="ts">[1:29]</span>The Button opened, and you hold A2 offsuit in the Big Blind.</p>
+<p><span class="ts">[1:35]</span>It&#x27;s a weak ace, but against the Button&#x27;s wide range it wins more than 27%. Perfect play calls.</p>
+<p><span class="ts">[1:42]</span>Now J4 suited. Same spot, same price.</p>
+<p><span class="ts">[1:48]</span>This time the solver mostly folds. You play the hand out of position, so the weakest hands win too little, even at a good price.</p>
+<p><span class="ts">[1:57]</span>The same math works after the flop.</p>
+<p><span class="ts">[1:59]</span>The pot is 10bb, and your opponent bets 5.</p>
+<p><span class="ts">[2:04]</span>You call 5 to win 20, so you need 25%.</p>
+<p><span class="ts">[2:08]</span>A flush draw gets there about 36% of the time by the river.</p>
+<p><span class="ts">[2:12]</span>If you&#x27;ll see both cards cheaply, that call is fine.</p>
+<p><span class="ts">[2:17]</span>RangeLab has a pot odds quiz to make this automatic.</p>
+<p><span class="ts">[2:21]</span>Read the pot, read the bet, and pick the share you need to win.</p>
+<p><span class="ts">[2:26]</span>So remember: what it costs, divided by the pot after you call.</p>
+<p><span class="ts">[2:31]</span>If your hand wins more often than that, calling is usually right.</p>
+<h3>2. Outs and the rule of 4 and 2</h3>
+<p><span class="ts">[2:36]</span>You flopped a draw, and your opponent bets. Do you call, or let it go?</p>
+<p><span class="ts">[2:41]</span>You can answer that at the table in a few seconds, with two quick numbers.</p>
+<p><span class="ts">[2:47]</span>First, count your outs: the cards left in the deck that make your hand.</p>
+<p><span class="ts">[2:52]</span>A gutshot has 4. An open-ended straight draw has 8. A flush draw has 9.</p>
+<p><span class="ts">[2:59]</span>Bigger draws add up. A flush draw with an open-ended straight draw has 15.</p>
+<p><span class="ts">[3:05]</span>What about pairs? Outs only count when you&#x27;re behind. A pair may already be winning, and then you&#x27;re not drawing at all.</p>
+<p><span class="ts">[3:13]</span>If your pair is behind, count the cards that improve it.</p>
+<p><span class="ts">[3:17]</span>A pocket pair has 2 outs to three of a kind. Q8 on this board has 5: two 8s and three queens.</p>
+<p><span class="ts">[3:26]</span>Next, turn your outs into a chance to hit. This is the rule of 4 and 2.</p>
+<p><span class="ts">[3:32]</span>With one card to come, multiply your outs by 2. Nine outs is about 18%.</p>
+<p><span class="ts">[3:39]</span>With two cards to come, multiply by 4. Nine outs is about 36%.</p>
+<p><span class="ts">[3:45]</span>But ×4 only counts if you surely see both cards, like when your opponent is all-in.</p>
+<p><span class="ts">[3:51]</span>If they can bet again on the turn, use ×2.</p>
+<p><span class="ts">[3:55]</span>Now compare that with the price. The pot is 10bb, and your opponent bets 5.</p>
+<p><span class="ts">[4:02]</span>Where does 20 come from? The 10 already in the pot, plus their bet of 5, plus your call of 5.</p>
+<p><span class="ts">[4:08]</span>So you pay 5 to play for a pot of 20. You need 25%.</p>
+<p><span class="ts">[4:14]</span>One card gives you 18%. That&#x27;s less than you need, so on the numbers alone, you fold.</p>
+<p><span class="ts">[4:21]</span>But if that bet is all-in, you see both cards. 36% beats 25%. Now it&#x27;s a call.</p>
+<p><span class="ts">[4:29]</span>On the turn, a small bet changes things. The pot is 20 and the bet is 5.</p>
+<p><span class="ts">[4:35]</span>20, plus 5, plus your 5, makes 30.</p>
+<p><span class="ts">[4:38]</span>You pay 5 out of 30: 17%. Your flush draw hits about 18%, a little more if you count exactly. That&#x27;s a call.</p>
+<p><span class="ts">[4:49]</span>RangeLab has a drill for exactly this. It&#x27;s called Call or fold.</p>
+<p><span class="ts">[4:54]</span>Read the pot, the bet and your outs, then make the call.</p>
+<p><span class="ts">[5:00]</span>The answer shows both numbers: what you need, and how often you hit.</p>
+<p><span class="ts">[5:06]</span>So: count your outs, but only when you&#x27;re behind.</p>
+<p><span class="ts">[5:10]</span>×2 for one card. ×4 only against an all-in.</p>
+<p><span class="ts">[5:15]</span>If you hit more often than you need, call. If not, fold.</p>
+<p><span class="ts">[5:20]</span>One more edge: when you hit, you often win more chips later.</p>
+<p><span class="ts">[5:24]</span>That&#x27;s why the solver calls some draws that are just a bit short.</p>
+<h3>3. Minimum defense frequency (MDF)</h3>
+<p><span class="ts">[5:29]</span>You&#x27;re in the Big Blind. You called a raise, checked the flop, and the Button bets. How often should you keep playing?</p>
+<p><span class="ts">[5:36]</span>Fold too much, and your opponent can bet any two cards and make money. The fix is called minimum defense frequency.</p>
+<p><span class="ts">[5:45]</span>Start with the pot. The Button raised to 2.5, you called 2.5, and the Small Blind&#x27;s 0.5 is in there too. 5.5bb.</p>
+<p><span class="ts">[5:54]</span>The Button bets 4bb into that pot.</p>
+<p><span class="ts">[5:58]</span>A bluff risks 4 to win 5.5. Add them up: the bettor is playing for 9.5 in total.</p>
+<p><span class="ts">[6:07]</span>4 ÷ 9.5 is about 42%. If you fold more often than that, every bluff makes money.</p>
+<p><span class="ts">[6:14]</span>So you keep playing, by calling or raising, with the other 58%. That&#x27;s the minimum defense frequency.</p>
+<p><span class="ts">[6:23]</span>The general rule: a bet of B into a pot of P needs you to fold B ÷ (P + B).</p>
+<p><span class="ts">[6:31]</span>This is pot odds, seen from the other side.</p>
+<p><span class="ts">[6:35]</span>Your call costs 4, to play for a pot of 13.5: 5.5, plus his 4, plus your 4.</p>
+<p><span class="ts">[6:42]</span>4 out of 13.5 is about 30%. That&#x27;s how often your hand must win for a call to pay off.</p>
+<p><span class="ts">[6:52]</span>Now the twist. On K-7-2, the solver&#x27;s Big Blind folds about 52%, not 42.</p>
+<p><span class="ts">[7:00]</span>Why? The Big Blind&#x27;s range is weaker. It re-raised its best hands before the flop, so it accepts that some bluffs will work.</p>
+<p><span class="ts">[7:09]</span>On 9-8-7, a board that hits the Big Blind, it folds only 44%. Much closer to the rule.</p>
+<p><span class="ts">[7:17]</span>So does minimum defense mean you must call with 58% of your hands, every time? No.</p>
+<p><span class="ts">[7:25]</span>It&#x27;s a target for your whole range, not a rule for each hand.</p>
+<p><span class="ts">[7:29]</span>What matters is which hands keep playing.</p>
+<p><span class="ts">[7:32]</span>Pairs keep playing. 97, a pair of sevens, calls every time on K-7-2.</p>
+<p><span class="ts">[7:38]</span>An overcard with a backdoor draw, which needs help on both the turn and the river, keeps playing too. A4 of hearts folds only 36%.</p>
+<p><span class="ts">[7:49]</span>Random high cards don&#x27;t. QJ with no draw folds 73% of the time.</p>
+<p><span class="ts">[7:56]</span>RangeLab&#x27;s lesson shows both boards, straight from the solver.</p>
+<p><span class="ts">[8:01]</span>Then practice in Train → After the flop. Here you hold QJ, and the Button bets 4.</p>
+<p><span class="ts">[8:08]</span>No pair, no draw. Fold.</p>
+<p><span class="ts">[8:12]</span>Correct. The solver folds this hand 73% of the time, and your fold cost almost nothing.</p>
+<p><span class="ts">[8:20]</span>So: a bluff needs folds of B ÷ (P + B). Defend roughly the rest.</p>
+<p><span class="ts">[8:28]</span>Fold a bit more when your range is weaker, and keep the hands that can win: pairs, draws and good backdoors.</p>
+<h3>4. Expected value (EV)</h3>
+<p><span class="ts">[8:36]</span>Is this call actually worth it? The tool that answers that is expected value, or EV. It&#x27;s one short sum.</p>
+<p><span class="ts">[8:46]</span>For each thing that can happen, multiply the chance by what you win or lose.</p>
+<p><span class="ts">[8:51]</span>Then add them up.</p>
+<p><span class="ts">[8:53]</span>Above zero, the play makes money on average. Below zero, it loses money.</p>
+<p><span class="ts">[9:00]</span>Let&#x27;s use the same hand as in the quick math video.</p>
+<p><span class="ts">[9:03]</span>The pot is 10bb, your opponent bets 5, and you hold a flush draw.</p>
+<p><span class="ts">[9:08]</span>If you call, one card is to come, and you hit about 18% of the time.</p>
+<p><span class="ts">[9:15]</span>When you hit, you win 15: the 10 already in the pot, plus their bet of 5. Your own call is just your money coming back.</p>
+<p><span class="ts">[9:23]</span>When you miss, about 82% of the time, you lose your call of 5.</p>
+<p><span class="ts">[9:29]</span>18% of 15 is 2.7. 82% of 5 is 4.1. 2.7 minus 4.1 is −1.4bb.</p>
+<p><span class="ts">[9:43]</span>Negative, so you fold, unless you expect to win extra chips later. That&#x27;s called implied odds.</p>
+<p><span class="ts">[9:52]</span>Same hand, but your opponent is all-in. You see both cards, so you hit about 36%.</p>
+<p><span class="ts">[9:59]</span>Same win of 15, same loss of 5. 36% of 15 is 5.4. 64% of 5 is 3.2.</p>
+<p><span class="ts">[10:09]</span>That&#x27;s +2.2bb: a clear call.</p>
+<p><span class="ts">[10:14]</span>This is pot odds in disguise. Break-even is where the EV is exactly zero.</p>
+<p><span class="ts">[10:20]</span>Your chance × 15 equals the rest × 5. So your chance is 5 ÷ 20: 25%. The same number as the pot odds lesson.</p>
+<p><span class="ts">[10:34]</span>EV works for bluffs too. Say you bet 5 into a pot of 10.</p>
+<p><span class="ts">[10:38]</span>If they fold, you win the 10. If they call, let&#x27;s say you never win, and you lose your 5.</p>
+<p><span class="ts">[10:46]</span>So the EV is the fold % × 10, minus the rest × 5. Break-even is 5 ÷ 15: 33%.</p>
+<p><span class="ts">[10:56]</span>It&#x27;s the same B ÷ (P + B) from the defense video.</p>
+<p><span class="ts">[11:00]</span>If they fold more than a third of the time, your bluff makes money.</p>
+<p><span class="ts">[11:06]</span>I made a plus EV call and lost. Was it wrong? No. EV is an average over many hands, not a promise about this one.</p>
+<p><span class="ts">[11:15]</span>Take that all-in call 100 times. About 36 wins at 15 is 540. 64 losses at 5 is 320.</p>
+<p><span class="ts">[11:25]</span>That&#x27;s +220bb, or +2.2 per hand. Judge the decision, not the result.</p>
+<p><span class="ts">[11:33]</span>Practice this in RangeLab. Open Math, then Call or fold.</p>
+<p><span class="ts">[11:37]</span>Read the pot, the bet and your outs, then check the answer.</p>
+<p><span class="ts">[11:43]</span>So: above zero, call. Below zero, fold.</p>
+<p><span class="ts">[11:49]</span>Find the drill in RangeLab. It&#x27;s free, right in your browser.</p>
+</div>
+</section>
+<h2>Try it</h2>
+<div class="btns">
+<a class="btn" href="../../#math">Practice: Math → Call or fold</a>
+<a class="btn alt" href="https://www.youtube.com/watch?v=qd4BZFS3UyM">Watch on YouTube</a>
+</div>
+<h2>How the numbers are made</h2>
+<p class="how">The frequencies come from the solver data built into RangeLab: TexasSolver for the flop spots and exact Nash charts for push/fold. A solver is a program that works out the best play. The narration is an AI voice, and the visuals are made from the app itself. Updated: 2026-12-04.</p>
+<nav class="pn" aria-label="Lessons"><a href="../pot-odds/"><small>&lsaquo; Previous lesson</small>Pot Odds Explained: How Often You Must Win to Call</a><a class="nx" href="../preflop-quiz/"><small>Next lesson &rsaquo;</small>Poker Preflop Quiz: Can You Beat the Solver? 10 Spots</a></nav>
+<p style="margin-top:18px"><a href="../">All video lessons</a></p>
+</main>
+<script>document.querySelectorAll(".player button").forEach(function(b){b.addEventListener("click",function(){var p=b.parentNode,f=document.createElement("iframe");f.src=p.dataset.embed+"?autoplay=1&rel=0";f.title=p.dataset.title;f.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";f.allowFullscreen=true;p.innerHTML="";p.appendChild(f)})})</script>
+<footer><p>RangeLab is a free poker trainer for 6-max No-Limit Hold&rsquo;em. <a href="../../">Open the trainer</a> &middot; <a href="../../videos/">All video lessons</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker">RangeLab Poker on YouTube</a></p></footer>
+</body>
+</html>

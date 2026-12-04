@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://razhadas.github.io/rangelab/</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://razhadas.github.io/rangelab/videos/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://razhadas.github.io/rangelab/videos/</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://razhadas.github.io/rangelab/videos/pot-odds/</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://razhadas.github.io/rangelab/videos/math10/</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://razhadas.github.io/rangelab/videos/preflop-quiz/</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq></url>
 </urlset>

@@ -19,6 +19,6 @@ html = src("shell.html").replace("<!--ANALYTICS-->", src("analytics_head.html"))
 open(os.path.join(here, "index.html"), "w", encoding="utf-8", newline="\n").write(html)
 print("Built app/index.html,", len(html) // 1024, "KB")
 
-# static video-lesson pages (app/videos/, not committed) and the sitemap; only lessons whose publish time has passed
+# static video-lesson pages (app/videos/, committed) and the sitemap; skipped when the local-only content folder is missing; only lessons whose publish time has passed
 import build_videos
 build_videos.build(os.path.join(here, "sitemap.xml"))
