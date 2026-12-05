@@ -25,4 +25,10 @@ const fam = base(); Object.assign(fam, { kind: "famous", spot: null, event: "Exa
   steps: [{ street: "pre", actor: "UTG", action: "raise 2.2", text: "a" }, { street: "pre", actor: "BTN", action: "raise 6", text: "b" },
     { street: "pre", actor: "BB", action: "allin", text: "c" }, { street: "pre", actor: "UTG", action: "allin", text: "d" }, { street: "pre", actor: "BTN", action: "call", text: "e" }] });
 ok("famous_three_way_valid", validateHand(fam).length === 0, JSON.stringify(validateHand(fam)));
+const { replayBetting } = require("../../hands/validate.js");
+{ const r = replayBetting(base());   // BTN 2.5, BB calls: 5 + dead SB 0.5 = 5.5; flop bet 1.8 called -> 9.1
+  ok("pot_after_preflop_includes_dead_sb", Math.abs(r[1].pot - 5.5) < 1e-9, JSON.stringify(r[1]));
+  ok("pot_after_flop_call", Math.abs(r[4].pot - 9.1) < 1e-9, JSON.stringify(r[4])); }
+{ const h = base(); h.steps = h.steps.slice(0, 4).concat([{ street: "flop", actor: "BB", action: "fold", text: "x" }]);
+  const r = replayBetting(h); ok("fold_listed", r[4].folded.includes("BB") && !r[3].folded.includes("BB"), JSON.stringify(r)); }
 process.exit(fail ? 1 : 0);

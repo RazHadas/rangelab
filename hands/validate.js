@@ -6,8 +6,8 @@ const TEACHING_SPOTS = ["BTN_BB", "CO_BB", "SB_BB", "BTN_BB_3B"];
 const STREETS = ["pre", "flop", "turn", "river"], BOARD_LEN = { pre: 0, flop: 3, turn: 4, river: 5 };
 const CARD = /^[23456789TJQKA][shdc]$/;
 
-function validateHand(h) {
-  const err = [], cards = [];
+function check(h) {
+  const err = [], cards = [], trace = [];
   const addCards = (s, where) => {
     const list = (s || "").match(/../g) || [];
     if ((s || "").length % 2) err.push(`${where}: bad card string "${s}"`);
@@ -42,6 +42,8 @@ function validateHand(h) {
   const post = pre.filter(s => s === "SB" || s === "BB").concat(pre.filter(s => s !== "SB" && s !== "BB"));
   const stack = Object.fromEntries(seats.map(s => [s.seat, s.stack])), folded = new Set(), allin = new Set();
   let street = null, order = pre, put = {}, last = null;
+  // the pot: blinds of seats not in the hand are dead money (a teaching hand lists only the two players)
+  let pot = (h.dead || 0) + (h.kind === "teaching" && stack.SB === undefined ? 0.5 : 0);
   const live = s => !folded.has(s) && !allin.has(s);
   (h.steps || []).forEach((st, i) => {
     const at = `step ${i + 1}`;
@@ -51,7 +53,7 @@ function validateHand(h) {
     if (board.length < BOARD_LEN[st.street]) err.push(`${at}: the board has no ${st.street} card(s)`);
     if (st.street !== street) {                         // new street: blinds preflop, nothing after
       street = st.street; order = street === "pre" ? pre : post; last = null; put = {};
-      if (street === "pre") { if (stack.SB !== undefined) put.SB = 0.5; if (stack.BB !== undefined) put.BB = 1; }
+      if (street === "pre") { if (stack.SB !== undefined) { put.SB = 0.5; stack.SB -= 0.5; pot += 0.5; } if (stack.BB !== undefined) { put.BB = 1; stack.BB -= 1; pot += 1; } }
     }
     if (!stack.hasOwnProperty(st.actor)) { err.push(`${at}: "${st.actor}" is not at the table`); return; }
     // expected actor: the first live seat in street order, then the next live seat after the last actor
@@ -71,13 +73,17 @@ function validateHand(h) {
     else to = +m[2];
     const add = to - mine;
     if (add > stack[st.actor] + 1e-6) err.push(`${at}: ${st.actor} puts in ${+add.toFixed(2)}bb with a ${+stack[st.actor].toFixed(2)}bb stack`);
-    stack[st.actor] -= Math.max(0, add); put[st.actor] = to;
+    stack[st.actor] -= Math.max(0, add); put[st.actor] = to; pot += Math.max(0, add);
     if (stack[st.actor] <= 1e-6 && m[1] !== "fold") allin.add(st.actor);
+    trace.push({ pot: +pot.toFixed(2), folded: [...folded] });
   });
-  return err;
+  return { err, trace };
 }
+const validateHand = h => check(h).err;
+// after each step: the pot (bb) and the seats that have folded
+const replayBetting = h => check(h).trace;
 
-if (typeof module !== "undefined") module.exports = { validateHand, SEAT_ORDER, TEACHING_SPOTS };
+if (typeof module !== "undefined") module.exports = { validateHand, replayBetting, SEAT_ORDER, TEACHING_SPOTS };
 if (typeof require !== "undefined" && require.main === module) {
   const fs = require("fs"); let bad = 0;
   for (const f of process.argv.slice(2)) {
