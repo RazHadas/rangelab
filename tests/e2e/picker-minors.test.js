@@ -10,11 +10,11 @@ const ok = (n, c, d = "") => { console.log(`${c ? "PASS" : "FAIL"} ${n}${d ? " â
   let p = await page({ welcomed: true });
   ok("startup_deals_no_hidden_hand", await p.evaluate(() => spot === null && S.tipCount === 0), await p.evaluate(() => JSON.stringify([!!spot, S.tipCount])));
   // daily hand doesn't count toward the drill's 20
-  await p.click('#picker .drill[data-d="rfi"]'); await p.click("#drillBack"); await p.click("#dailyCard");
+  await p.click("#pathAllDrills"); await p.click('#picker .drill[data-d="rfi"]'); await p.click("#drillBack"); await p.click("#dailyCard");
   await p.waitForFunction(() => spot && spot.daily && !answered); await p.click("#actions .act >> nth=0");
   ok("daily_hand_not_counted_in_run", await p.evaluate(() => run.n === 0), await p.evaluate(() => run.n));
   // full hand: counted per finished hand
-  p = await page({ welcomed: true, mode: "hand", drill: "hand" });
+  p = await page({ welcomed: true, mode: "hand", drill: "hand" }); await p.evaluate(() => { if (document.querySelector('.view[data-view="train"]').classList.contains("picking") && S.drill) startDrill(S.drill); }); await p.waitForTimeout(300);
   await p.waitForFunction(() => !document.querySelector("#actionsWrap").hidden || (hand && hand.finished), null, { timeout: 20000 });
   let first = true, perDecision = -1;
   for (let i = 0; i < 20; i++) {
