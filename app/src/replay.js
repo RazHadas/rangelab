@@ -9,6 +9,7 @@ let rpStep = 0, rpId = "";
 
 const rpCards = s => (s.match(/../g) || []).map(cardOf);
 const rpSeatWord = s => SEAT_NAME[s] ? SEAT_NAME[s].replace(/ \(.*\)/, "") : s;
+const rpUnit = h => h.unit === "M" ? "M" : "bb";   // famous hands with unreported blinds are in millions of chips
 const rpWho = (h, seat) => { const s = h.seats.find(x => x.seat === seat); return s && s.name ? `${s.name} (${seat})` : seat; };
 // the table's seat positions: the app's six slots, or nine evenly round the oval for a full-ring hand
 function rpSlots(n) {
@@ -16,12 +17,17 @@ function rpSlots(n) {
   return Array.from({ length: n }, (_, k) => { const a = (90 + k * 360 / n) * Math.PI / 180; return [50 + 44 * Math.cos(a), 48.5 + 41.5 * Math.sin(a)]; });
 }
 function rpActionText(h, st) {
+  if (st.action === "deal") {                           // everyone is all in: the board runs out
+    const c = rpCards(h.board), cards = st.street === "flop" ? c.slice(0, 3) : st.street === "turn" ? c.slice(3, 4) : c.slice(4, 5);
+    return `the ${st.street}: ${cards.map(cardInline).join(" ")}.`;
+  }
   const who = rpWho(h, st.actor), [w, x] = st.action.split(" ");
   return w === "fold" ? `${who} folds.` : w === "check" ? `${who} checks.` : w === "call" ? `${who} calls.`
-    : w === "allin" ? `${who} goes all-in.` : w === "bet" ? `${who} bets ${x}bb.` : `${who} raises to ${x}bb.`;
+    : w === "allin" ? `${who} goes all-in.` : w === "bet" ? `${who} bets ${x}${rpUnit(h)}.` : `${who} raises to ${x}${rpUnit(h)}.`;
 }
 function rpTableHTML(h, st) {
-  const ring = h.seats.every(s => RP_SIX.includes(s.seat)) ? RP_SIX : RP_NINE, slots = rpSlots(ring.length);
+  // heads-up: just the two players, the small blind is the button
+  const ring = h.headsUp ? h.seats.map(s => s.seat) : h.seats.every(s => RP_SIX.includes(s.seat)) ? RP_SIX : RP_NINE, slots = rpSlots(ring.length);
   const focus = ring.indexOf(h.seats[0].seat), top = Math.max(...Object.values(st.eq));
   let html = `<div class="oval"></div>`;
   ring.forEach((seat, i) => {
@@ -33,16 +39,16 @@ function rpTableHTML(h, st) {
       if (!out) under += `<span class="eqbar${eq === top ? " lead" : ""}"><em>${eq}%</em><i><b style="width:${eq}%"></b></i></span>`;
     } else under = `<span class="st"></span>`;
     html += `<div class="seat ${out ? "folded" : "live"}${seat === st.actor ? " acting" : ""}" style="left:${slot[0]}%;top:${slot[1]}%">`
-      + `<div class="disc"><b>${seat}</b>${pl ? `<small>${pl.name ? pl.name : pl.stack + "bb"}</small>` : ""}</div>${under}</div>`;
-    if (seat === "BTN") html += `<div class="dealer" style="left:${slot[0] + (slot[0] <= 50 ? 10 : -10)}%;top:${slot[1]}%">D</div>`;   // beside the disc: the cards sit under it
+      + `<div class="disc"><b>${seat}</b>${pl ? `<small>${pl.name ? pl.name.split(" ").slice(-1)[0] : pl.stack + rpUnit(h)}</small>` : ""}</div>${under}</div>`;
+    if (seat === (h.headsUp ? "SB" : "BTN")) html += `<div class="dealer" style="left:${slot[0] + (slot[0] <= 50 ? 10 : -10)}%;top:${slot[1]}%">D</div>`;   // beside the disc: the cards sit under it
   });
-  html += `<div class="pot">Pot<b>${+st.pot.toFixed(2)}bb</b></div>`;
+  html += `<div class="pot">Pot<b>${+st.pot.toFixed(2)}${rpUnit(h)}</b></div>`;
   const board = rpCards(h.board).slice(0, RP_STREET_N[st.street]);
   if (board.length) html += `<div class="board">${board.map(cardHTML).join("")}</div>`;
   return html;
 }
 function rpInfoHTML(h, st, i) {
-  let html = `<p class="rp-act"><b>${STREET_NAME[st.street]}:</b> ${rpActionText(h, st)}${st.mistake ? ' <em class="g-bad">Mistake</em>' : ""}</p>`;
+  let html = `<p class="rp-act">${st.action === "deal" ? `<b>All in</b>, ${rpActionText(h, st)}` : `<b>${STREET_NAME[st.street]}:</b> ${rpActionText(h, st)}`}${st.mistake ? ' <em class="g-bad">Mistake</em>' : ""}</p>`;
   if (h.kind === "famous") html += `<p class="rp-note">${RP_FAMOUS_NOTE}</p>`;
   else if (st.solver) {
     html += `<p class="rp-solver">Solver: ${st.solver.filter(r => r[1] >= 1 || r[2]).sort((a, b) => b[1] - a[1])

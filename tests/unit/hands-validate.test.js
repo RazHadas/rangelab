@@ -31,4 +31,26 @@ const { replayBetting } = require("../../hands/validate.js");
   ok("pot_after_flop_call", Math.abs(r[4].pot - 9.1) < 1e-9, JSON.stringify(r[4])); }
 { const h = base(); h.steps = h.steps.slice(0, 4).concat([{ street: "flop", actor: "BB", action: "fold", text: "x" }]);
   const r = replayBetting(h); ok("fold_listed", r[4].folded.includes("BB") && !r[3].folded.includes("BB"), JSON.stringify(r)); }
+{ // heads-up: the small blind is the button, first preflop and last after the flop
+  const h = base(); Object.assign(h, { kind: "famous", spot: null, event: "HU", blinds: "1/2", headsUp: true, sources: ["a", "b"],
+    seats: [{ seat: "SB", name: "A", stack: 100, cards: "Ks7h" }, { seat: "BB", name: "B", stack: 100, cards: "Qs9h" }], board: "9s2d6s8s3h",
+    steps: [{ street: "pre", actor: "SB", action: "raise 2.5", text: "a" }, { street: "pre", actor: "BB", action: "call", text: "b" },
+      { street: "flop", actor: "BB", action: "check", text: "c" }, { street: "flop", actor: "SB", action: "check", text: "d" }] });
+  ok("heads_up_bb_first_after_flop", validateHand(h).length === 0, JSON.stringify(validateHand(h)));
+  delete h.headsUp; ok("sb_vs_bb_without_headsUp_sb_first", validateHand(h).some(e => e.includes("turn order")), JSON.stringify(validateHand(h))); }
+{ // blinds not reported: amounts in another unit, nothing posted automatically
+  const h = base(); Object.assign(h, { kind: "famous", spot: null, event: "X", blinds: null, headsUp: true, unit: "M", blindsPosted: false, sources: ["a", "b"],
+    seats: [{ seat: "SB", name: "A", stack: 119.8, cards: "9c9d" }, { seat: "BB", name: "B", stack: 75, cards: "QdJd" }], board: "8c2c7sKh7c",
+    steps: [{ street: "pre", actor: "SB", action: "raise 3", text: "a" }, { street: "pre", actor: "BB", action: "raise 8", text: "b" },
+      { street: "pre", actor: "SB", action: "allin", text: "c" }, { street: "pre", actor: "BB", action: "call", text: "d" }] });
+  const e = validateHand(h), r = replayBetting(h);
+  ok("no_blinds_posted_when_unreported", e.length === 0 && r[0].pot === 3 && r[1].pot === 11, JSON.stringify([e, r.map(x => x.pot)]));
+  ok("uncalled_part_of_allin_not_in_pot", r[3].pot === 150, JSON.stringify(r.map(x => x.pot))); }
+{ // a bet nobody calls goes back to the bettor: BB folds to a 9bb turn bet, the pot stays 13.5 + nothing
+  const h = base(); h.steps = h.steps.concat([{ street: "turn", actor: "BTN", action: "bet 9", text: "g" }, { street: "turn", actor: "BB", action: "fold", text: "h" }]);
+  const r = replayBetting(h); ok("uncalled_bet_returned_on_fold", r[6].pot === 18.1 && r[7].pot === 9.1, JSON.stringify(r.map(x => x.pot))); }
+{ // all in: the board is dealt with "deal" steps, no actor
+  const h = base(); h.steps = h.steps.slice(0, 2).concat([{ street: "flop", actor: null, action: "deal", text: "x" }]);
+  ok("deal_step_valid", validateHand(h).length === 0, JSON.stringify(validateHand(h)));
+  h.steps[2].actor = "BB"; ok("deal_step_has_no_actor", validateHand(h).some(e => e.includes("deal")), JSON.stringify(validateHand(h))); }
 process.exit(fail ? 1 : 0);

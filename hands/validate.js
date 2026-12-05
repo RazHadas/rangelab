@@ -6,6 +6,7 @@ const TEACHING_SPOTS = ["BTN_BB", "CO_BB", "SB_BB", "BTN_BB_3B"];
 const STREETS = ["pre", "flop", "turn", "river"], BOARD_LEN = { pre: 0, flop: 3, turn: 4, river: 5 };
 const CARD = /^[23456789TJQKA][shdc]$/;
 
+const stack0 = (seats, name) => seats.some(s => s.seat === name);
 function check(h) {
   const err = [], cards = [], trace = [];
   const addCards = (s, where) => {
@@ -26,6 +27,7 @@ function check(h) {
     if (!Array.isArray(h.sources) || h.sources.length < 2) err.push("sources: a famous hand needs at least two public sources");
     if (!h.event) err.push("event: missing");
     if (seats.length < 2) err.push("seats: at least two players");
+    if (h.headsUp && !(seats.length === 2 && stack0(seats, "SB") && stack0(seats, "BB"))) err.push("headsUp: needs exactly the SB (button) and the BB");
   }
   seats.forEach(s => {
     if (!SEAT_ORDER.includes(s.seat)) err.push(`seats: unknown seat "${s.seat}"`);
@@ -39,7 +41,9 @@ function check(h) {
 
   // replay the betting
   const pre = seats.map(s => s.seat).sort((a, b) => SEAT_ORDER.indexOf(a) - SEAT_ORDER.indexOf(b));
-  const post = pre.filter(s => s === "SB" || s === "BB").concat(pre.filter(s => s !== "SB" && s !== "BB"));
+  // after the flop the small blind acts first, except heads-up, where the small blind is the button and acts last
+  const post = h.headsUp ? ["BB", "SB"]
+    : pre.filter(s => s === "SB" || s === "BB").concat(pre.filter(s => s !== "SB" && s !== "BB"));
   const stack = Object.fromEntries(seats.map(s => [s.seat, s.stack])), folded = new Set(), allin = new Set();
   let street = null, order = pre, put = {}, last = null;
   // the pot: blinds of seats not in the hand are dead money (a teaching hand lists only the two players)
@@ -53,7 +57,12 @@ function check(h) {
     if (board.length < BOARD_LEN[st.street]) err.push(`${at}: the board has no ${st.street} card(s)`);
     if (st.street !== street) {                         // new street: blinds preflop, nothing after
       street = st.street; order = street === "pre" ? pre : post; last = null; put = {};
-      if (street === "pre") { if (stack.SB !== undefined) { put.SB = 0.5; stack.SB -= 0.5; pot += 0.5; } if (stack.BB !== undefined) { put.BB = 1; stack.BB -= 1; pot += 1; } }
+      if (street === "pre" && h.blindsPosted !== false) { if (stack.SB !== undefined) { put.SB = 0.5; stack.SB -= 0.5; pot += 0.5; } if (stack.BB !== undefined) { put.BB = 1; stack.BB -= 1; pot += 1; } }
+    }
+    if (st.action === "deal") {                         // the board is dealt with nobody acting (everyone is all in)
+      if (st.actor) err.push(`${at}: a deal step has no actor`);
+      trace.push({ pot: trace.length ? trace[trace.length - 1].pot : +pot.toFixed(2), folded: [...folded] });
+      return;
     }
     if (!stack.hasOwnProperty(st.actor)) { err.push(`${at}: "${st.actor}" is not at the table`); return; }
     // expected actor: the first live seat in street order, then the next live seat after the last actor
@@ -75,7 +84,14 @@ function check(h) {
     if (add > stack[st.actor] + 1e-6) err.push(`${at}: ${st.actor} puts in ${+add.toFixed(2)}bb with a ${+stack[st.actor].toFixed(2)}bb stack`);
     stack[st.actor] -= Math.max(0, add); put[st.actor] = to; pot += Math.max(0, add);
     if (stack[st.actor] <= 1e-6 && m[1] !== "fold") allin.add(st.actor);
-    trace.push({ pot: +pot.toFixed(2), folded: [...folded] });
+    // chips nobody can call go back to the bettor: when the top bettor faces only folded or all-in players
+    const live2 = Object.keys(stack).filter(x => !folded.has(x)), topP = Object.keys(put).sort((a, b) => put[b] - put[a])[0];
+    let shown = pot;
+    if (topP && live2.filter(x => x !== topP).every(x => allin.has(x))) {
+      const next = Math.max(0, ...Object.keys(put).filter(x => x !== topP).map(x => put[x]));
+      shown -= Math.max(0, put[topP] - next);
+    }
+    trace.push({ pot: +shown.toFixed(2), folded: [...folded] });
   });
   return { err, trace };
 }
