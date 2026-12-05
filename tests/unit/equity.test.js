@@ -12,4 +12,8 @@ run("river_exact_winner", () => { const r = C.equityMulti([c("AsAh"), c("KsKh")]
 run("three_way_sums_to_100", () => { const r = C.equityMulti([c("AsAh"), c("KsKh"), c("QsQh")], c("2c7d9h"), 5000, rng); ok("three_way_sums_to_100", Math.abs(r.reduce((a, b) => a + b, 0) - 100) < 1e-6 && r[0] > 75 && Math.abs(r[1] - r[2]) < 3, r.join("/")); });
 run("turn_enumerated_ignores_rng", () => { const a = C.equityMulti([c("AsKs"), c("QhQd")], c("2s7s9cJd"), 1, () => 0.1), b = C.equityMulti([c("AsKs"), c("QhQd")], c("2s7s9cJd"), 1, () => 0.9); ok("turn_enumerated_ignores_rng", JSON.stringify(a) === JSON.stringify(b), a.join("/")); });
 run("six_players", () => { const r = C.equityMulti([c("AsAh"), c("KsKh"), c("QsQh"), c("JsJh"), c("TsTh"), c("9s9h")], [], 3000, rng); ok("six_players", r.length === 6 && Math.abs(r.reduce((a, b) => a + b, 0) - 100) < 1e-6, r.map(x => x.toFixed(1)).join("/")); });
+run("exact_everywhere", () => { const a = C.equityMulti([c("9c9d"), c("QdJd")], [], 1, () => 0.1), b = C.equityMulti([c("9c9d"), c("QdJd")], [], 1, () => 0.7);
+  ok("exact_everywhere", JSON.stringify(a) === JSON.stringify(b) && Math.abs(a[0] - 52.04) < 0.05, a.map(x => x.toFixed(2)).join("/")); });
+run("flop_exact", () => { const a = C.equityMulti([c("AsKs"), c("QhQd")], c("2s7s9c"), 1, () => 0.1), b = C.equityMulti([c("AsKs"), c("QhQd")], c("2s7s9c"), 1, () => 0.9);
+  ok("flop_exact", JSON.stringify(a) === JSON.stringify(b), a.map(x => x.toFixed(2)).join("/")); });
 process.exit(fail ? 1 : 0);

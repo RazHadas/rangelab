@@ -172,27 +172,24 @@ function equity(h1, h2, iters) {
   return (win + tie / 2) / iters * 100;
 }
 
-// each player's share of the pot in % (ties split), any number of players: exact with 4-5 board cards
-// (every river is dealt), sampled before that. Used by the example-hand replays.
-function equityMulti(hands, board, iters, rng = Math.random) {
+// each player's share of the pot in % (ties split), any number of players, exact: every remaining board is dealt
+// (at most ~1.7M boards, heads-up before the flop). iters and rng are kept for callers but no longer used.
+// Used by the example-hand replays, where the bars must not move unless a card or a player changes.
+function equityMulti(hands, board, iters, rng) {
   const n = hands.length, used = new Set([...hands.flat(), ...board]), deck = [];
   for (let c = 0; c < 52; c++) if (!used.has(c)) deck.push(c);
-  const share = new Array(n).fill(0);
-  const score = b => {
-    const v = hands.map(h => eval7([...h, ...b])), best = Math.max(...v), w = v.filter(x => x === best).length;
-    v.forEach((x, i) => { if (x === best) share[i] += 1 / w; });
-  };
+  const share = new Array(n).fill(0), b = board.slice(), need = 5 - board.length, v = new Array(n);
   let runs = 0;
-  if (board.length === 5) { score(board); runs = 1; }
-  else if (board.length === 4) { for (const c of deck) score([...board, c]); runs = deck.length; }
-  else {
-    const need = 5 - board.length;
-    for (let i = 0; i < iters; i++) {
-      for (let j = 0; j < need; j++) { const k = j + Math.floor(rng() * (deck.length - j)); const t = deck[j]; deck[j] = deck[k]; deck[k] = t; }
-      score([...board, ...deck.slice(0, need)]);
+  const deal = (from, left) => {
+    if (!left) {
+      let best = -1, w = 0;
+      for (let i = 0; i < n; i++) { v[i] = eval7(hands[i].concat(b)); if (v[i] > best) { best = v[i]; w = 1; } else if (v[i] === best) w++; }
+      for (let i = 0; i < n; i++) if (v[i] === best) share[i] += 1 / w;
+      runs++; return;
     }
-    runs = iters;
-  }
+    for (let k = from; k <= deck.length - left; k++) { b.push(deck[k]); deal(k + 1, left - 1); b.pop(); }
+  };
+  deal(0, need);
   return share.map(x => x / runs * 100);
 }
 

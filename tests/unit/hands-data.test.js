@@ -10,6 +10,9 @@ ok("has_hands", Array.isArray(HANDS) && HANDS.length > 0);
 for (const h of HANDS) {
   const seats = h.seats.map(s => s.seat);
   h.steps.forEach((st, i) => {
+    const prev = h.steps[i - 1];   // no new card and the same players: the bars must not move
+    if (prev && prev.street === st.street && prev.folded.length === st.folded.length && JSON.stringify(prev.eq) !== JSON.stringify(st.eq))
+      ok("eq_stable_within_street", false, `${h.id} step ${i + 1}: ${JSON.stringify(prev.eq)} -> ${JSON.stringify(st.eq)}`);
     const at = `${h.id} step ${i + 1}`, live = seats.filter(s => !st.folded.includes(s)), sum = live.reduce((a, s) => a + (st.eq[s] || 0), 0);
     if (Math.abs(sum - 100) > 1) ok("eq_sums_to_100", false, `${at}: ${JSON.stringify(st.eq)}`);
     if (st.folded.some(s => st.eq[s] !== undefined)) ok("folded_has_no_eq", false, at);

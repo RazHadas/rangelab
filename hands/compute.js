@@ -7,10 +7,14 @@
   const cardsOf = s => (s.match(/../g) || []).map(cardOf);
   const round100 = xs => xs.map(x => Math.round(x));
 
+  // exact (core.js enumerates every board), and computed once per street and set of live players
+  const eqCache = new Map();
   function tvEquity(h, st, tr, board) {
     const live = h.seats.filter(s => !tr.folded.includes(s.seat));
     if (live.length === 1) return { [live[0].seat]: 100 };
-    const eq = round100(equityMulti(live.map(s => cardsOf(s.cards)), board.slice(0, BOARD_N[st.street]), 20000));
+    const key = h.id + "|" + st.street + "|" + live.map(s => s.seat).join(",");
+    if (!eqCache.has(key)) eqCache.set(key, round100(equityMulti(live.map(s => cardsOf(s.cards)), board.slice(0, BOARD_N[st.street]))));
+    const eq = eqCache.get(key);
     return Object.fromEntries(live.map((s, i) => [s.seat, eq[i]]));
   }
 

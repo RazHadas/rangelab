@@ -54,7 +54,7 @@
    "street": "pre",
    "actor": "BB",
    "action": "call",
-   "text": "Moon calls at once. Look at the bars: nines against two higher cards is a true coin flip, about 51% to 49% for Cada. Heads-up, Q-J suited is well ahead of many hands Cada could shove with, so the call is reasonable. Once both players are all in, the decisions are over and the rest is luck."
+   "text": "Moon calls at once. Look at the bars: nines against two higher cards is a near coin flip, about 52% to 48% for Cada. Moon was getting a good price: 67 million to win a pot of about 150 million needs only about 45%. Once both players are all in, the decisions are over and the rest is luck."
   },
   {
    "street": "flop",
@@ -72,7 +72,7 @@
    "street": "river",
    "actor": null,
    "action": "deal",
-   "text": "The 7 of clubs. Cada's nines hold. Joe Cada wins the 2009 Main Event and becomes, at 21, its youngest champion at the time. Moon played the hand well: getting all in as the underdog of a near coin flip isn't a mistake when the price is right; it just lost."
+   "text": "The 7 of clubs. Cada's nines hold. Joe Cada wins the 2009 Main Event and becomes, at 21, its youngest champion at the time. Moon was close to even when the chips went in; this time the coin landed for Cada."
   }
  ]
 }
