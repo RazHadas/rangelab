@@ -7,7 +7,8 @@ const { chromium } = require("./pw");
   const errs = []; p.on("pageerror", e => errs.push(e.message)); p.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
   await p.goto(process.argv[2]);
   await p.evaluate(() => localStorage.setItem("rangelab.v1", JSON.stringify({ welcomed: true, mode: "hand" })));
-  await p.reload();
+  await p.reload(); await p.waitForTimeout(800);   // the full-hand list loads first, then the saved drill (not the path's current stage) starts
+  await p.evaluate(() => { if (document.querySelector('.view[data-view="train"]').classList.contains("picking") && S.drill) startDrill(S.drill); }); await p.waitForTimeout(300);
   const out = (process.argv[3] || require('os').tmpdir()); let shot = 0, hands = 0, decisions = 0, rivers = 0;
   for (let step = 0; step < 60 && hands < 6; step++) {
     await p.waitForFunction(() => !document.querySelector("#actionsWrap").hidden || !document.querySelector("#result").hidden, null, { timeout: 30000 }).catch(() => {});
