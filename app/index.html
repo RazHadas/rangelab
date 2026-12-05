@@ -1808,11 +1808,24 @@ const POST_POOL = 12, POST_KEEP = 40;
 let postLoading = 0, postLoadError = "";
 const postPending = new Set();                          // flop loads in flight, so a second caller can wait for them
 const postWanted = i => S.postSpots.includes(POST_LIST[i].s) && POST_LIST[i].k.some(k => S.postKinds.includes(k));
+// One flop's JSON. The itch.io build (scripts/itch_build.py) packs POST_SHARD flops per file to stay under its
+// file-count limit and sets window.POST_SHARD; the website serves one file per flop.
+const postShards = new Map();
+function fetchFlop(i) {
+  const json = url => fetch(url).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+  const per = window.POST_SHARD;
+  if (!per) return json(`post/${POST_LIST[i].s}/${POST_LIST[i].b}.json`);
+  const n = Math.floor(i / per);
+  if (!postShards.has(n)) {
+    postShards.set(n, json(`post/shard-${n}.json`).catch(e => { postShards.delete(n); throw e; }));
+    if (postShards.size > 8) postShards.delete(postShards.keys().next().value);   // keep memory bounded
+  }
+  return postShards.get(n).then(list => list[i % per]);
+}
 function loadFlop(i) {
   if (POST[i] !== undefined) return Promise.resolve(POST[i]);
   POST[i] = null; postLoading++;
-  const job = fetch(`post/${POST_LIST[i].s}/${POST_LIST[i].b}.json`)
-    .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+  const job = fetchFlop(i)
     .then(f => { POST[i] = expandPost(f); postLoadError = ""; return POST[i]; })
     .catch(() => {
       delete POST[i];

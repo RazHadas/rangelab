@@ -14,3 +14,4 @@ app/content/videos/
 .claude/
 .playwright-mcp/
 *.log
+dist/
