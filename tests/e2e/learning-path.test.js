@@ -17,10 +17,11 @@ async function fresh(b, scheme, store) {
     const T = n => `${scheme} ${n}`;
     // 1. a brand-new player
     let p = await fresh(b, scheme, null);
-    ok(T("welcome_points_to_continue"), /press Continue/.test(await p.textContent("#welcome")));
+    ok(T("welcome_points_to_continue"), /Continue/.test(await p.textContent("#welcome")));
     await p.click("#startBtn"); await p.waitForTimeout(200);
     ok(T("train_lands_on_path_card"), await vis(p, "#pathCard") && await vis(p, "#pathGo") && !(await vis(p, "#drillList")));
     ok(T("card_says_stage_1_lesson_first"), /Stage 1 of \d/.test(await p.textContent("#pathCard")) && /Start the lesson/.test(await p.textContent("#pathGo")));
+    ok(T("welcome_names_the_first_button"), /Start the lesson/.test(await p.textContent("#welcome")));
     ok(T("no_horizontal_scroll"), await p.evaluate(() => document.documentElement.scrollWidth <= 390));
     await p.click("#pathGo"); await p.waitForTimeout(300);
     ok(T("continue_opens_stage_lesson"), (await p.evaluate(() => location.hash)) === "#learn/raise-first");
@@ -54,6 +55,14 @@ async function fresh(b, scheme, store) {
     await p.evaluate(() => showPicker()); await p.waitForTimeout(100);
     ok(T("existing_player_migrated"), /Stage 2 of/.test(await p.textContent("#pathCard")) && await p.evaluate(() => S.path.passed.open === "migrated"));
     await p.close();
+    // 2b. a returning player whose saved drill isn't the current stage lands on the card; one mid-stage resumes
+    p = await fresh(b, scheme, { welcomed: true, drill: "rfi", mode: "rfi", path: { recent: {}, passed: { open: "x" }, read: { open: true }, day: "", today: 0, warm: { day: "", left: 0, stage: "" } } });
+    ok(T("returning_player_off_stage_sees_card"), await vis(p, "#pathCard") && /Stage 2 of/.test(await p.textContent("#pathCard")));
+    await p.close();
+    p = await fresh(b, scheme, { welcomed: true, drill: "vs", mode: "vs", path: { recent: {}, passed: { open: "x" }, read: { open: true, "vs-raise": true }, day: "2099-01-01", today: 0, warm: { day: new Date().toISOString().slice(0, 10), left: 0, stage: "" } } });
+    await p.evaluate(() => { if (S.path.warm.day !== dayStr()) { S.path.warm.day = dayStr(); save(); } }); await p.reload(); await p.waitForTimeout(600);
+    ok(T("returning_player_mid_stage_resumes"), !(await vis(p, "#pathCard")) && (await p.evaluate(() => S.mode)) === "vs");
+    await p.close();
     // 3. warm-up on a new day, and skipping it
     p = await fresh(b, scheme, { welcomed: true, path: { recent: {}, passed: { open: "2026-01-01" }, read: { open: true, "vs-raise": true }, day: "2026-01-01", today: 4, warm: { day: "2026-01-01", left: 0, stage: "" } } });
     await p.evaluate(() => showPicker()); await p.waitForTimeout(100);
@@ -75,6 +84,10 @@ async function fresh(b, scheme, store) {
     ok(T("math_stage_opens_math_tab"), (await p.evaluate(() => location.hash + "|" + S.mathMode)) === "#math|odds" && await vis(p, "#pathMath") && /Stage 3/.test(await p.textContent("#pathMath")));
     await p.click("#oOpts .opt"); await p.waitForTimeout(100);
     ok(T("math_answer_counts"), /1\/20/.test(await p.textContent("#pathMath")));
+    await p.goto(base + "#train"); await p.waitForTimeout(200);
+    ok(T("card_refreshes_after_math_progress"), /1 of 20 hands played/.test(await p.textContent("#pathCard")), await p.textContent("#pathCard"));
+    await p.reload(); await p.evaluate(() => { location.hash = "#math"; }); await p.goto(base + "#math"); await p.reload(); await p.waitForTimeout(500);
+    ok(T("math_stage_line_on_direct_load"), await vis(p, "#pathMath"));
     ok(T("no_page_errors"), !p.errs.length, p.errs.join(" | "));
     await p.close();
   }

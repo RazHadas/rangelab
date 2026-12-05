@@ -142,6 +142,14 @@ $("#pathMathMsg") && $("#pathMathMsg").addEventListener("click", e => { if (e.ta
 const pathRenderPicker = renderPicker;
 renderPicker = function () { pathRenderPicker(); renderPathCard(); };
 var PATH_READY = true;
+// a returning player resumes their drill only if it is the current stage's (and no warm-up is due); otherwise the card
+function pathShouldResume() {
+  const P = S.path, stages = pathStages(), cur = currentStage(P, stages);
+  if (!cur || (P.warm.day !== pathToday() && stages.some(s => P.passed[s.id] && s.drill !== "math" && s.drill !== "hand"))) return false;
+  return cur.drill === S.mode && (cur.drill !== "post" || S.postKinds.every(k => (cur.kinds || []).includes(k)));
+}
+if (S.drill && !trainView().classList.contains("picking") && !pathShouldResume()) showPicker();
+pathMathLine();
 if (location.hash.startsWith("#learn/")) renderLearn();   // a lesson opened directly was drawn before the wrapper above
 if (trainView().classList.contains("picking")) renderPathCard();
 renderTop();

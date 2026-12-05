@@ -17,7 +17,7 @@ const ok = (n, c, d = "") => { console.log(`${c ? "PASS" : "FAIL"} ${n}${d ? " â
   ok("only_4bet_spots", seen.every(s => s.id && s.id.endsWith("_4B")), seen.map(s => s.id).join(" "));
   ok("hands_are_ones_hero_3bets", seen.every(s => s.three && s.three[0] >= 15), seen.map(s => s.key + ":" + (s.three || [])[0]).join(" "));
   ok("situation_and_buttons", /You 3-bet to .* 4-bet to/.test(seen[0].sit) && /5-bet/.test(seen[0].btns), seen[0].sit + " / " + seen[0].btns);
-  await p.evaluate(() => { S.mode = "vs"; S.drill = "vs"; save(); }); await p.reload(); await p.waitForTimeout(500);
+  await p.evaluate(() => { S.mode = "vs"; S.drill = "vs"; save(); }); await p.reload(); await p.waitForTimeout(500); await p.evaluate(() => { if (document.querySelector('.view[data-view="train"]').classList.contains("picking") && S.drill) startDrill(S.drill); }); await p.waitForTimeout(300);
   const ids = [];
   for (let i = 0; i < 10; i++) { await p.waitForFunction(() => spot && !answered, null, { timeout: 8000 }); ids.push(await p.evaluate(() => spot.vs)); await p.click("#actions .act >> nth=0"); await p.click("#nextBtn"); }
   ok("facing_a_raise_has_no_4bet_spots", ids.every(x => !/_(3|4)B$/.test(x)), ids.join(" "));

@@ -26,14 +26,15 @@ async function fresh(b, state, block) {
   await p.click("#optsBtn"); ok("Options shows the filters", await vis(p, "#filter"));
   await p.click("#optsBtn"); ok("Options hides them again", !(await vis(p, "#filter")));
   await p.reload(); await p.waitForTimeout(600);
-  ok("reload resumes the drill", !(await vis(p, "#picker")) && /^Stage 2 · /.test(await p.evaluate(() => document.querySelector("#drillName").textContent)));
+  ok("reload of a drill off the current stage shows the path card", await vis(p, "#pathCard") && /Stage 1 of/.test(await p.textContent("#pathCard")));
+  await p.evaluate(() => startDrill("vs")); await p.waitForTimeout(300);
   await p.click("#drillBack"); await p.waitForTimeout(200);
   ok("‹ Drills opens the picker", await vis(p, "#picker"));
   await p.click("#dailyCard"); await p.waitForTimeout(300);
   ok("daily hand opens in the drill view", !(await vis(p, "#picker")) && await p.evaluate(() => !!(spot && spot.daily)) && (await p.evaluate(() => document.querySelector("#drillName").textContent)) === "Today’s hand");
   ok("no errors (new user)", !p.errs.length, p.errs.join(" | "));
   p = await fresh(b, { welcomed: true, mode: "pf" });
-  ok("existing user resumes their drill", !(await vis(p, "#picker")) && /^Stage \d+ · /.test(await p.evaluate(() => document.querySelector("#drillName").textContent)) && (await p.evaluate(() => S.mode)) === "pf");
+  ok("existing user off the current stage lands on the path card", await vis(p, "#pathCard"));
   p = await fresh(b, { welcomed: true, mode: "hand", drill: "hand" }, true);
   await p.waitForTimeout(800);
   ok("full hand without data falls back to the picker", await vis(p, "#picker"), await p.evaluate(() => S.mode));
