@@ -63,14 +63,19 @@ function pathStart(id) {
   if (location.hash !== "#train") location.hash = "#train";
   startDrill(st.drill);
 }
+// any stage button: the stage's lesson the first time, its practice after that
+function pathOpen(id) {
+  const st = pathStage(id); if (!st) return;
+  if (!S.path.read[st.id]) { S.path.read[st.id] = true; save(); location.hash = "#learn/" + st.lessons[0]; return; }
+  pathStart(st.id);
+}
 function pathContinue() {
   const P = S.path, stages = pathStages();
   const warm = warmupPick(P, stages, pathToday(), Math.random);
   if (warm) { save(); pathStart(warm.id); return; }
   const st = currentStage(P, stages) || pathWeakest();
   if (!st) return;
-  if (!P.read[st.id]) { P.read[st.id] = true; save(); location.hash = "#learn/" + st.lessons[0]; return; }
-  pathStart(st.id);
+  pathOpen(st.id);
 }
 function renderPathCard() {
   const box = $("#pathCard"); if (!box) return;
@@ -97,8 +102,10 @@ document.addEventListener("click", e => {
   if (e.target.closest("#pathGo")) { pathContinue(); return; }
   if (e.target.closest("#pathSkipWarm")) { S.path.warm = { day: pathToday(), left: 0, stage: "" }; save(); renderPathCard(); return; }
   if (e.target.closest("#pathAllDrills")) { const open = trainView().classList.toggle("alldrills"); e.target.setAttribute("aria-expanded", open); return; }
+  const go = e.target.closest("[data-pathstart]");        // the end of a stage lesson: straight to practice
+  if (go) { S.path.read[go.dataset.pathstart] = true; save(); pathStart(go.dataset.pathstart); return; }
   const p = e.target.closest("[data-path]");
-  if (p) { const st = pathStage(p.dataset.path); if (st) { S.path.read[st.id] = true; save(); pathStart(st.id); } }
+  if (p) pathOpen(p.dataset.path);
 });
 // picking a drill yourself skips today's warm-up
 $("#drillList").addEventListener("click", e => { if (e.target.closest("[data-d]")) { S.path.warm = { day: pathToday(), left: 0, stage: "" }; save(); } }, true);
@@ -112,7 +119,7 @@ renderLearn = function () {
   // one way to practise: the stage button replaces the lesson's own practice buttons
   document.querySelectorAll("#learnBody .lesson .practice").forEach(b => b.remove());
   const more = st.hand && HANDS.some(h => h.id === st.hand) ? [`<a class="chip" href="#learn/hands/${st.hand}">Example hand: ${HANDS.find(h => h.id === st.hand).title}</a>`] : [];
-  $("#learnBody .lesson").insertAdjacentHTML("afterend", `<div class="pathend"><button class="primary" data-path="${st.id}">Start practising: Stage ${pathNum(st)} ›</button>${more.length ? `<div class="pmore">${more.join("")}</div>` : ""}</div>`);
+  $("#learnBody .lesson").insertAdjacentHTML("afterend", `<div class="pathend"><button class="primary" data-pathstart="${st.id}">Start practising: Stage ${pathNum(st)} ›</button>${more.length ? `<div class="pmore">${more.join("")}</div>` : ""}</div>`);
 };
 // the Math tab: progress for stage 3 above the question, messages under the answer
 const pathRenderMath = renderMath;
