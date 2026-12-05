@@ -543,7 +543,10 @@ function handTableHTML() {
     const state = isHero ? "hero" : folded ? "folded" : aggr ? "opener" : "";
     const label = isHero ? "You" : !active ? "Folded" : h.foldBy === pl ? "Folded" : w === "CHECK" ? "Checked" : w === "BET" ? "Bet" : w === "RAISE" ? "Raised" : w === "CALL" ? "Called" : "";
     const stack = active ? +(h.streetStack - c[pl]).toFixed(2) : 100;
-    html += `<div class="seat ${state}" style="left:${slot[0]}%;top:${slot[1]}%"><div class="disc"><b>${s}</b><small>${stack}bb</small></div><span class="st">${label}</span></div>`;
+    // at showdown the opponent's cards go face up under its seat, in place of its last action
+    const shown = h.over && h.showdown && !isHero && pl === 1 - h.hero;
+    const under = shown ? `<span class="vcards">${comboCards(h.combos[pl]).map(cardHTML).join("")}</span>` : `<span class="st">${label}</span>`;
+    html += `<div class="seat ${state}" style="left:${slot[0]}%;top:${slot[1]}%"><div class="disc"><b>${s}</b><small>${stack}bb</small></div>${under}</div>`;
     if (s === "BTN") html += dealerHTML(slot);
     if (active && c[pl] > 0) { const p = chipPos(slot); html += `<div class="bet ${aggr ? "raise" : ""}" style="left:${p[0]}%;top:${p[1]}%"><i></i>${+c[pl].toFixed(2)}</div>`; }
   });
