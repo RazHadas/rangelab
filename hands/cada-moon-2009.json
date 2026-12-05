@@ -1,0 +1,78 @@
+{
+ "id": "cada-moon-2009",
+ "kind": "famous",
+ "title": "A race for the world title",
+ "level": "Famous hand",
+ "lesson": "ev",
+ "drill": null,
+ "spot": null,
+ "event": "2009 WSOP Main Event, final hand",
+ "blinds": null,
+ "headsUp": true,
+ "unit": "M",
+ "blindsPosted": false,
+ "sources": [
+  "https://www.pokernews.com/tours/wsop/wsop-2009-final-table/november-nine/",
+  "http://www.cardplayer.com/poker-news/7925-joseph-cada-wins-2009-world-series-of-poker-main-event",
+  "https://en.wikipedia.org/wiki/Joe_Cada"
+ ],
+ "seats": [
+  {
+   "seat": "SB",
+   "name": "Joe Cada",
+   "stack": 119.8,
+   "cards": "9c9d"
+  },
+  {
+   "seat": "BB",
+   "name": "Darvin Moon",
+   "stack": 75,
+   "cards": "QdJd"
+  }
+ ],
+ "board": "8c2c7sKh7c",
+ "steps": [
+  {
+   "street": "pre",
+   "actor": "SB",
+   "action": "raise 3",
+   "text": "The 88th hand of heads-up, with about 195 million chips in play. Amounts here are in millions of chips; the reports don't give the exact blinds for this hand, so they are left out. Moon has 75 million, Cada the rest. Cada, on the button, raises to 3 million with pocket nines."
+  },
+  {
+   "street": "pre",
+   "actor": "BB",
+   "action": "raise 8",
+   "text": "Moon re-raises to 8 million with Q-J of diamonds, a strong hand heads-up."
+  },
+  {
+   "street": "pre",
+   "actor": "SB",
+   "action": "allin",
+   "text": "Cada moves all in. Moon now has to put his last 67 million in to win a pot of about 150 million."
+  },
+  {
+   "street": "pre",
+   "actor": "BB",
+   "action": "call",
+   "text": "Moon calls at once. Look at the bars: nines against two higher cards is a near coin flip, about 52% to 48% for Cada. Moon was getting a good price: 67 million to win a pot of about 150 million needs only about 45%. Once both players are all in, the decisions are over and the rest is luck."
+  },
+  {
+   "street": "flop",
+   "actor": null,
+   "action": "deal",
+   "text": "8-2-7 with two clubs. No queen or jack: Cada's nines pull further ahead. Moon now needs a queen or a jack, six cards, on the turn or river."
+  },
+  {
+   "street": "turn",
+   "actor": null,
+   "action": "deal",
+   "text": "The King of hearts. One card left, and Moon needs one of his six outs: about 6 cards in 44, roughly 14%."
+  },
+  {
+   "street": "river",
+   "actor": null,
+   "action": "deal",
+   "text": "The 7 of clubs. Cada's nines hold. Joe Cada wins the 2009 Main Event and becomes, at 21, its youngest champion at the time. Moon was close to even when the chips went in; this time the coin landed for Cada."
+  }
+ ]
+}

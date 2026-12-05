@@ -1,0 +1,76 @@
+{
+ "id": "ev-k73",
+ "kind": "teaching",
+ "title": "Fold and lose nothing more",
+ "level": "Intermediate",
+ "lesson": "ev",
+ "drill": "post",
+ "spot": "BTN_BB",
+ "event": null,
+ "blinds": null,
+ "seats": [
+  {
+   "seat": "BTN",
+   "name": null,
+   "stack": 100,
+   "cards": "Qs8s"
+  },
+  {
+   "seat": "BB",
+   "name": null,
+   "stack": 100,
+   "cards": "AsTd"
+  }
+ ],
+ "board": "Ks7h3s2d",
+ "steps": [
+  {
+   "street": "pre",
+   "actor": "BTN",
+   "action": "raise 2.5",
+   "text": "The Button opens Q-8 suited."
+  },
+  {
+   "street": "pre",
+   "actor": "BB",
+   "action": "call",
+   "text": "The Big Blind defends A-T offsuit."
+  },
+  {
+   "street": "flop",
+   "actor": "BB",
+   "action": "check",
+   "text": "Check to the raiser."
+  },
+  {
+   "street": "flop",
+   "actor": "BTN",
+   "action": "bet 2",
+   "text": "A small c-bet with a flush draw."
+  },
+  {
+   "street": "flop",
+   "actor": "BB",
+   "action": "call",
+   "text": "Ace high with the ace of spades (it blocks the nut flush) is good enough to call one small bet."
+  },
+  {
+   "street": "turn",
+   "actor": "BB",
+   "action": "check",
+   "text": "Check."
+  },
+  {
+   "street": "turn",
+   "actor": "BTN",
+   "action": "bet 6",
+   "text": "The Button bets again, now bigger."
+  },
+  {
+   "street": "turn",
+   "actor": "BB",
+   "action": "fold",
+   "text": "Look at the bars: ace high is ahead of Q-8 right now. The Big Blind can't see that. Against all the hands the Button bets twice with, A-T wins about 36%, and a call needs 28%. So why does the solver fold nine times in ten? Out of position, the Big Blind will face another bet on many rivers and rarely gets to showdown with ace high, so calling now loses chips on average. Folding is worth exactly 0: the chips already in the pot are gone either way."
+  }
+ ]
+}

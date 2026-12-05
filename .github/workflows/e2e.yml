@@ -25,6 +25,8 @@ jobs:
         run: |
           npm i --no-save playwright@1.61.1
           npx playwright install --with-deps chromium
+      - name: Unit tests
+        run: for f in tests/unit/*.test.js; do node "$f" || exit 1; done
       - name: Local build (pull requests and manual runs)
         if: github.event_name != 'workflow_run'
         run: |
