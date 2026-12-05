@@ -225,6 +225,31 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .lessons a:hover{border-color:var(--ink)}
 .lessons .ln{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px}
 .lessons b{display:block;font-size:17px}.lessons small{display:block;color:var(--muted);font-size:14.5px;margin-top:2px}
+/* example hands (replay.js) */
+.handscard{display:block;text-decoration:none;color:var(--ink);background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.handscard b{display:block;font-size:18px}.handscard small{display:block;color:var(--muted);font-size:14.5px;margin-top:3px}
+.rp-group{font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:18px 0 8px}
+.rp-head small{color:var(--muted);font-size:14px}
+.table.rp-table{margin:30px auto 84px}
+.rp-table .seat{transform:translate(-50%,-25px)}
+.rp-table .seat.acting .disc{border-color:var(--accent);border-width:3px}
+.rp-table .seat.folded .vcards{opacity:.38}
+.rp-table .pot{top:63%}
+.rp-table .board .card{width:clamp(28px,8.4vw,34px);height:clamp(40px,11.8vw,48px)}
+.rp-table .board .card .cr{font-size:clamp(17px,5.2vw,21px)}.rp-table .board .card .cs{font-size:clamp(12px,3.6vw,14px)}
+.eqbar{display:block;width:56px;margin:2px auto 0}
+.eqbar em{display:block;font-style:normal;font-weight:700;font-size:14px;line-height:1.1;color:var(--ink)}
+.eqbar i{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:2px}
+.eqbar b{display:block;height:100%;background:var(--fold)}
+.eqbar.lead b{background:var(--accent)}.eqbar.lead em{color:var(--accent-ink);background:var(--accent);border-radius:6px;display:inline-block;padding:0 5px}
+.rp-ctl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.rp-ctl span{font-weight:700}
+.rp-ctl button:disabled{opacity:.4;cursor:default}
+.rp-info{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.rp-info p{margin:0 0 8px}.rp-info p:last-child{margin-bottom:0}
+.rp-act{font-size:17px}.rp-solver,.rp-view,.rp-note,.rp-src{color:var(--muted);font-size:14.5px}
+.rp-solver b{color:var(--ink)}
+.rp-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .lesson{font-size:16.5px;line-height:1.55;max-width:68ch}
 .lesson h3{font-size:18px;margin:22px 0 6px}
 .lesson ul{padding-inline-start:20px;margin:8px 0}.lesson li{margin:6px 0}

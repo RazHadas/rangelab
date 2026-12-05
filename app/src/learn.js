@@ -372,9 +372,11 @@ LESSONS.find(l => l.id === "defend").body = () => `<p>If you fold too often agai
 function renderLearn() {
   const id = location.hash.split("/")[1], lesson = LESSONS.find(l => l.id === id), box = $("#learnBody");
   document.querySelectorAll("#learnSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === "lessons"));
+  if (id === "hands" && HANDS.length) { if (window.RP_READY) renderHands(location.hash.split("/")[2]); return; }   // replay.js, loaded after this file
   if (!lesson) {
     $("#learnTitle").textContent = "Learn"; $("#learnSub").hidden = false;
-    box.innerHTML = `<ol class="lessons">${LESSONS.map((l, i) => `<li><a href="#learn/${l.id}"><span class="ln">${i + 1}</span><span><b>${l.title}</b><small>${l.blurb}</small></span></a></li>`).join("")}</ol>`;
+    box.innerHTML = (HANDS.length ? `<a class="handscard" href="#learn/hands"><b>Example hands</b><small>Watch hands play out street by street: every player’s cards, their chance to win, and what perfect play does.</small></a>` : "")
+      + `<ol class="lessons">${LESSONS.map((l, i) => `<li><a href="#learn/${l.id}"><span class="ln">${i + 1}</span><span><b>${l.title}</b><small>${l.blurb}</small></span></a></li>`).join("")}</ol>`;
     return;
   }
   const i = LESSONS.indexOf(lesson), next = LESSONS[i + 1];
