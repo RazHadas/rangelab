@@ -119,7 +119,11 @@ renderLearn = function () {
   // one way to practise: the stage button replaces the lesson's own practice buttons
   document.querySelectorAll("#learnBody .lesson .practice").forEach(b => b.remove());
   const more = st.hand && HANDS.some(h => h.id === st.hand) ? [`<a class="chip" href="#learn/hands/${st.hand}">Example hand: ${HANDS.find(h => h.id === st.hand).title}</a>`] : [];
-  $("#learnBody .lesson").insertAdjacentHTML("afterend", `<div class="pathend"><button class="primary" data-pathstart="${st.id}">Start practising: Stage ${pathNum(st)} ›</button>${more.length ? `<div class="pmore">${more.join("")}</div>` : ""}</div>`);
+  // a stage with two lessons: the first one leads on to the second, the last one to practice
+  const nextId = st.lessons[st.lessons.indexOf(id) + 1], next = nextId && LESSONS.find(l => l.id === nextId);
+  const main = next ? `<a class="primary" href="#learn/${next.id}">Next: ${next.title} ›</a><button class="linkbtn" data-pathstart="${st.id}">Skip to practice</button>`
+    : `<button class="primary" data-pathstart="${st.id}">Start practising: Stage ${pathNum(st)} ›</button>`;
+  $("#learnBody .lesson").insertAdjacentHTML("afterend", `<div class="pathend">${main}${more.length ? `<div class="pmore">${more.join("")}</div>` : ""}</div>`);
 };
 // the Math tab: progress for stage 3 above the question, messages under the answer
 const pathRenderMath = renderMath;

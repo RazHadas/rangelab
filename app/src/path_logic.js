@@ -2,7 +2,7 @@
 // Eight stages, each a lesson, a drill and a pass bar on the most recent answers. Guided, not locked: path.js
 // shows the current stage, but every stage and drill stays open. A passed stage is never un-passed.
 var PATH = [
-  { id: "open", name: "Opening when everyone folded", lessons: ["raise-first", "position"], drill: "rfi", window: 30, bar: 0.85 },
+  { id: "open", name: "Opening when everyone folded", lessons: ["basics", "raise-first"], drill: "rfi", window: 30, bar: 0.85 },
   { id: "vs-raise", name: "Facing a raise", lessons: ["three-or-fold"], drill: "vs", window: 30, bar: 0.8 },
   { id: "odds", name: "Math: pot odds", lessons: ["pot-odds", "quick-math"], drill: "math", window: 20, bar: 0.8 },
   { id: "vs-3bet", name: "Facing a 3-bet", lessons: ["facing-3bet"], drill: "vs3", window: 30, bar: 0.8 },
