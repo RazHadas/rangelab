@@ -1070,6 +1070,72 @@ const HANDS = [
 {"id":"pot-odds-k73","kind":"teaching","title":"A flush draw: call the flop, fold the turn","level":"Beginner","lesson":"pot-odds","drill":"post","spot":"BTN_BB","event":null,"blinds":null,"seats":[{"seat":"BTN","name":null,"stack":100,"cards":"KdQh"},{"seat":"BB","name":null,"stack":100,"cards":"9s8s"}],"board":"Ks7h3s2d","steps":[{"street":"pre","actor":"BTN","action":"raise 2.5","text":"The Button opens K-Q.","pot":4,"folded":[],"eq":{"BTN":60,"BB":40},"solver":[["Fold",0,false],["Raise",100,true]]},{"street":"pre","actor":"BB","action":"call","text":"The Big Blind defends 9-8 suited.","pot":5.5,"folded":[],"eq":{"BTN":60,"BB":40},"solver":[["Fold",0,false],["Call",85,true],["3-bet",15,false]]},{"street":"flop","actor":"BB","action":"check","text":"Check to the raiser.","pot":5.5,"folded":[],"eq":{"BTN":60,"BB":40}},{"street":"flop","actor":"BTN","action":"bet 4","text":"Top pair with a good kicker: a big bet for value.","pot":9.5,"folded":[],"eq":{"BTN":60,"BB":40},"solver":[["Check",0,false],["Bet 2bb",39,false],["Bet 4bb",60,true]],"rangeEq":82},{"street":"flop","actor":"BB","action":"call","text":"The Big Blind has a flush draw. Calling 4bb to win a pot of 13.5bb needs 4 ÷ 13.5 ≈ 30%. With two cards to come, a flush draw hits about 35% of the time, and it can win more when it does. Call.","pot":13.5,"folded":[],"eq":{"BTN":60,"BB":40},"solver":[["Fold",0,false],["Call",100,true]],"rangeEq":42,"need":30},{"street":"turn","actor":"BB","action":"check","text":"The 2 of diamonds misses. Check.","pot":13.5,"folded":[],"eq":{"BTN":80,"BB":20}},{"street":"turn","actor":"BTN","action":"bet 9","text":"The Button bets big again with top pair.","pot":22.5,"folded":[],"eq":{"BTN":80,"BB":20},"solver":[["Check",1,false],["Bet 9bb",99,true]],"rangeEq":82},{"street":"turn","actor":"BB","action":"fold","text":"Now one card is left: nine spades out of 46 unseen cards is about 20%. Calling 9bb to win 31.5bb needs about 29%. 20% is less than 29%, so the flush draw folds. Same draw, different price.","pot":13.5,"folded":["BB"],"eq":{"BTN":100},"solver":[["Fold",100,true],["Call",0,false]],"rangeEq":21,"need":29}]}
 ];
 
+// ===== Learning path: the stages and the bookkeeping (no DOM; tested by tests/unit/path.test.js) =====
+// Eight stages, each a lesson, a drill and a pass bar on the most recent answers. Guided, not locked: path.js
+// shows the current stage, but every stage and drill stays open. A passed stage is never un-passed.
+var PATH = [
+  { id: "open", name: "Opening when everyone folded", lessons: ["raise-first", "position"], drill: "rfi", window: 30, bar: 0.85 },
+  { id: "vs-raise", name: "Facing a raise", lessons: ["three-or-fold"], drill: "vs", window: 30, bar: 0.8 },
+  { id: "odds", name: "Math: pot odds", lessons: ["pot-odds", "quick-math"], drill: "math", window: 20, bar: 0.8 },
+  { id: "vs-3bet", name: "Facing a 3-bet", lessons: ["facing-3bet"], drill: "vs3", window: 30, bar: 0.8 },
+  { id: "cbet", name: "After the flop: betting first", lessons: ["cbet"], hand: "cbet-k73", drill: "post", kinds: ["first", "vsCheck"], window: 30, bar: 0.75 },
+  { id: "defend", name: "After the flop: facing a bet", lessons: ["defend"], hand: "defend-k73", drill: "post", kinds: ["vsBet"], window: 30, bar: 0.75 },
+  { id: "full", name: "A whole hand", lessons: ["full-hand"], drill: "hand", window: 10, bar: 0.6 },
+  { id: "short", name: "Short stacks (tournaments)", lessons: ["push-fold"], drill: "pf", window: 30, bar: 0.85 },
+];
+const PATH_DAILY = 30, PATH_WARMUP = 5;
+
+function freshPath() { return { recent: {}, passed: {}, read: {}, day: "", today: 0, warm: { day: "", left: 0, stage: "" } }; }
+// which stage an answer belongs to: the drill played and, after the flop, the kind of spot dealt
+function stageForAnswer(mode, kind) {
+  if (mode === "post") return kind === "first" || kind === "vsCheck" ? "cbet" : kind === "vsBet" ? "defend" : null;
+  return { rfi: "open", vs: "vs-raise", vs3: "vs-3bet", hand: "full", pf: "short", math: "odds" }[mode] || null;
+}
+const pathStage = id => PATH.find(s => s.id === id);
+function rollDay(P, today) { if (P.day !== today) { P.day = today; P.today = 0; } }
+// one graded answer: counts toward today and the stage's recent window; passes the stage when the bar is met
+function recordAnswer(P, stageId, ok, today) {
+  rollDay(P, today); P.today++;
+  const st = pathStage(stageId); if (!st) return { passedNow: false };
+  const r = P.recent[stageId] = (P.recent[stageId] || []).concat(ok ? 1 : 0).slice(-st.window);
+  if (!P.passed[stageId] && r.length >= st.window && r.reduce((a, b) => a + b, 0) / st.window >= st.bar - 1e-9) { P.passed[stageId] = today; return { passedNow: true }; }
+  return { passedNow: false };
+}
+function stageProgress(P, st) {
+  const r = P.recent[st.id] || [], n = r.length;
+  return { n, window: st.window, pct: n ? Math.round(r.reduce((a, b) => a + b, 0) / n * 100) : null, passed: !!P.passed[st.id] };
+}
+const availableStages = avail => PATH.filter(s => avail(s.drill));
+const currentStage = (P, stages) => stages.find(s => !P.passed[s.id]) || null;
+// players who trained before the path: a stage their lifetime stats already pass (on a window's worth) counts as passed
+function migrate(P, stats, stages) {
+  const sum = list => list.reduce((a, b) => ({ n: a.n + (b ? b.n : 0), c: a.c + (b ? b.c : 0) }), { n: 0, c: 0 });
+  const ids = stats._ids || { vs: [], vs3: [] }, post = stats.post || {};
+  const kinds = ks => sum(Object.keys(post).filter(k => ks.includes(k.split(":")[1])).map(k => post[k]));
+  const of = {
+    open: () => sum(Object.values(stats.pos || {})), "vs-raise": () => sum(ids.vs.map(i => (stats.vs || {})[i])),
+    "vs-3bet": () => sum(ids.vs3.map(i => (stats.vs || {})[i])), odds: () => sum([stats.odds, stats.dec]),
+    cbet: () => kinds(["first", "vsCheck"]), defend: () => kinds(["vsBet"]), full: () => stats.hands || { n: 0, c: 0 },
+    short: () => sum(Object.values(stats.pf || {})),
+  };
+  const out = [];
+  for (const st of stages) {
+    if (P.passed[st.id]) continue;
+    const s = of[st.id]();
+    if (s.n >= st.window && s.c / s.n >= st.bar - 1e-9) { P.passed[st.id] = "migrated"; out.push(st.id); }
+  }
+  return out;
+}
+// the day's warm-up: once a day, a passed quick stage (not the math tab, not whole hands)
+function warmupPick(P, stages, today, rng) {
+  if (P.warm.day === today) return null;
+  const pool = stages.filter(s => P.passed[s.id] && s.drill !== "math" && s.drill !== "hand");
+  if (!pool.length) return null;
+  const st = pool[Math.floor(rng() * pool.length)];
+  P.warm = { day: today, left: PATH_WARMUP, stage: st.id };
+  return st;
+}
+
 // ===== Solver preflop (GTOpen) =====
 // With app/src/preflop_data.js embedded, its frequencies replace the hand-written charts (core.js applyPreflop).
 // Two solves can be embedded: with 5% rake (PREFLOP) and without (PREFLOP_NORAKE); the player picks in Options.
@@ -3598,6 +3664,7 @@ $("#optsBtn").onclick = () => {
 };
 if (!S.drill) showPicker();
 if (S.drill) renderTop();   // the drill name in the header needs DRILLS, defined just above
+// ===== Learning path: the card on Train, Continue, recording (logic in path_logic.js) =====
 
 </script>
 </body>
