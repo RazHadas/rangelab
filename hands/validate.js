@@ -49,22 +49,31 @@ function check(h) {
   // the pot: blinds of seats not in the hand are dead money (a teaching hand lists only the two players)
   let pot = (h.dead || 0) + (h.kind === "teaching" && stack.SB === undefined ? 0.5 : 0);
   const live = s => !folded.has(s) && !allin.has(s);
+  const inHand = () => Object.keys(stack).filter(s => !folded.has(s));
+  let toAct = new Set();                                // who still has to act before this betting round is over
+  const roundOpen = () => toAct.size > 0;
   (h.steps || []).forEach((st, i) => {
     const at = `step ${i + 1}`;
     if (!st.text) err.push(`${at}: text missing`);
     if (!STREETS.includes(st.street)) { err.push(`${at}: unknown street "${st.street}"`); return; }
     if (street && STREETS.indexOf(st.street) < STREETS.indexOf(street)) err.push(`${at}: streets go backwards`);
     if (board.length < BOARD_LEN[st.street]) err.push(`${at}: the board has no ${st.street} card(s)`);
+    if (street !== null && inHand().length <= 1) { err.push(`${at}: the hand is over, everyone else folded`); return; }
     if (st.street !== street) {                         // new street: blinds preflop, nothing after
+      if (street !== null && roundOpen()) err.push(`${at}: the ${street} betting round is still open (${[...toAct].join(", ")} to act)`);
       street = st.street; order = street === "pre" ? pre : post; last = null; put = {};
+      toAct = new Set(Object.keys(stack).filter(live));
       if (street === "pre" && h.blindsPosted !== false) { if (stack.SB !== undefined) { put.SB = 0.5; stack.SB -= 0.5; pot += 0.5; } if (stack.BB !== undefined) { put.BB = 1; stack.BB -= 1; pot += 1; } }
     }
     if (st.action === "deal") {                         // the board is dealt with nobody acting (everyone is all in)
       if (st.actor) err.push(`${at}: a deal step has no actor`);
+      if (inHand().filter(s => !allin.has(s)).length > 1) err.push(`${at}: deal only when everyone (or all but one) is all in`);
+      toAct = new Set();
       trace.push({ pot: trace.length ? trace[trace.length - 1].pot : +pot.toFixed(2), folded: [...folded] });
       return;
     }
     if (!stack.hasOwnProperty(st.actor)) { err.push(`${at}: "${st.actor}" is not at the table`); return; }
+    if (!roundOpen()) err.push(`${at}: the ${street} betting round is already closed`);
     // expected actor: the first live seat in street order, then the next live seat after the last actor
     const start = last === null ? 0 : order.indexOf(last) + 1;
     let exp = null;
@@ -77,13 +86,20 @@ function check(h) {
     let to = mine;
     if (m[1] === "fold") folded.add(st.actor);
     else if (m[1] === "check") { if (top > mine + 1e-9) err.push(`${at}: ${st.actor} can't check facing a bet`); }
-    else if (m[1] === "call") to = Math.min(top, mine + stack[st.actor]);
+    else if (m[1] === "call") { if (top <= mine + 1e-9) err.push(`${at}: ${st.actor} has nothing to call`); to = Math.min(top, mine + stack[st.actor]); }
     else if (m[1] === "allin") to = mine + stack[st.actor];
-    else to = +m[2];
+    else {
+      to = +m[2];
+      if (m[1] === "bet" && top > 1e-9) err.push(`${at}: ${st.actor} can't bet facing a bet (use raise)`);
+      if (m[1] === "raise" && !(to > top + 1e-9)) err.push(`${at}: a raise must be to more than the current ${+top.toFixed(2)}`);
+    }
     const add = to - mine;
     if (add > stack[st.actor] + 1e-6) err.push(`${at}: ${st.actor} puts in ${+add.toFixed(2)}bb with a ${+stack[st.actor].toFixed(2)}bb stack`);
     stack[st.actor] -= Math.max(0, add); put[st.actor] = to; pot += Math.max(0, add);
     if (stack[st.actor] <= 1e-6 && m[1] !== "fold") allin.add(st.actor);
+    toAct.delete(st.actor);
+    if (to > top + 1e-9) toAct = new Set(Object.keys(stack).filter(x => x !== st.actor && live(x)));   // a raise reopens the round
+    if (inHand().length <= 1) toAct = new Set();
     // chips nobody can call go back to the bettor: when the top bettor faces only folded or all-in players
     const live2 = Object.keys(stack).filter(x => !folded.has(x)), topP = Object.keys(put).sort((a, b) => put[b] - put[a])[0];
     let shown = pot;

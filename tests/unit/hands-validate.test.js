@@ -50,7 +50,19 @@ const { replayBetting } = require("../../hands/validate.js");
   const h = base(); h.steps = h.steps.concat([{ street: "turn", actor: "BTN", action: "bet 9", text: "g" }, { street: "turn", actor: "BB", action: "fold", text: "h" }]);
   const r = replayBetting(h); ok("uncalled_bet_returned_on_fold", r[6].pot === 18.1 && r[7].pot === 9.1, JSON.stringify(r.map(x => x.pot))); }
 { // all in: the board is dealt with "deal" steps, no actor
-  const h = base(); h.steps = h.steps.slice(0, 2).concat([{ street: "flop", actor: null, action: "deal", text: "x" }]);
+  const h = base(); h.steps = [{ street: "pre", actor: "BTN", action: "allin", text: "a" }, { street: "pre", actor: "BB", action: "call", text: "b" }, { street: "flop", actor: null, action: "deal", text: "x" }];
   ok("deal_step_valid", validateHand(h).length === 0, JSON.stringify(validateHand(h)));
   h.steps[2].actor = "BB"; ok("deal_step_has_no_actor", validateHand(h).some(e => e.includes("deal")), JSON.stringify(validateHand(h))); }
+{ // illegal betting the validator must catch (final review)
+  const bad = (name, steps, word) => { const h = base(); h.steps = steps; const e = validateHand(h); ok(name, e.some(x => x.includes(word)), JSON.stringify(e)); };
+  const P = (street, actor, action) => ({ street, actor, action, text: "t" });
+  bad("raise_below_current_bet", [P("pre", "BTN", "raise 2.5"), P("pre", "BB", "raise 2")], "raise");
+  bad("raise_zero", [P("pre", "BTN", "raise 0")], "raise");
+  bad("bet_facing_bet", [P("pre", "BTN", "raise 2.5"), P("pre", "BB", "call"), P("flop", "BB", "check"), P("flop", "BTN", "bet 2"), P("flop", "BB", "bet 4")], "bet");
+  bad("call_with_nothing_to_call", [P("pre", "BTN", "raise 2.5"), P("pre", "BB", "call"), P("flop", "BB", "call")], "call");
+  bad("street_change_with_open_bet", [P("pre", "BTN", "raise 2.5"), P("pre", "BB", "call"), P("flop", "BB", "check"), P("flop", "BTN", "bet 2"), P("turn", "BB", "check")], "round");
+  bad("action_after_round_closed", [P("pre", "BTN", "raise 2.5"), P("pre", "BB", "call"), P("pre", "BTN", "check")], "round");
+  bad("action_after_everyone_folded", [P("pre", "BTN", "raise 2.5"), P("pre", "BB", "fold"), P("flop", "BTN", "check")], "over");
+  bad("deal_without_allin", [P("pre", "BTN", "raise 2.5"), P("pre", "BB", "call"), { street: "flop", actor: null, action: "deal", text: "t" }], "deal");
+}
 process.exit(fail ? 1 : 0);
