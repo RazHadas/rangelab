@@ -27,7 +27,9 @@ function rpActionText(h, st) {
 }
 function rpTableHTML(h, st) {
   // heads-up: just the two players, the small blind is the button
-  const ring = h.headsUp ? h.seats.map(s => s.seat) : h.seats.every(s => RP_SIX.includes(s.seat)) ? RP_SIX : RP_NINE, slots = rpSlots(ring.length);
+  // full ring: only the seats in the hand, spread round the oval (a table of 7+ uses smaller seats, see .rp-table.many)
+  const ring = h.headsUp ? h.seats.map(s => s.seat) : h.seats.every(s => RP_SIX.includes(s.seat)) ? RP_SIX
+    : RP_NINE.filter(x => h.seats.some(s => s.seat === x)), slots = rpSlots(ring.length);
   const focus = ring.indexOf(h.seats[0].seat), top = Math.max(...Object.values(st.eq));
   let html = `<div class="oval"></div>`;
   ring.forEach((seat, i) => {
@@ -73,7 +75,7 @@ function rpRender() {
   const st = h.steps[rpStep], n = h.steps.length;
   $("#learnBody").innerHTML = `<a class="back" href="#learn/hands">‹ All example hands</a>`
     + `<div class="rp-head"><small>${h.kind === "famous" ? `${h.event}${h.blinds ? ` · blinds ${h.blinds}` : ""}` : h.level}</small></div>`
-    + `<div class="table rp-table">${rpTableHTML(h, st)}</div>`
+    + `<div class="table rp-table${h.seats.length > 6 ? " many" : ""}">${rpTableHTML(h, st)}</div>`
     + `<div class="rp-ctl"><button class="chip" id="rpBack" ${rpStep === 0 ? "disabled" : ""}>‹ Back</button><span id="rpStep">Step ${rpStep + 1}/${n}</span><button class="chip" id="rpNext" ${rpStep === n - 1 ? "disabled" : ""}>Next ›</button></div>`
     + `<div class="rp-info">${rpInfoHTML(h, st, rpStep)}</div>`;
 }

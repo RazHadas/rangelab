@@ -235,6 +235,12 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .rp-table .seat.acting .disc{border-color:var(--accent);border-width:3px}
 .rp-table .seat.folded .vcards{opacity:.38}
 .rp-table .pot{top:66%}
+/* 7-9 players: a taller table and smaller seats so neighbours don't touch at phone width */
+.table.rp-table.many{aspect-ratio:1/1.2}
+.rp-table.many .seat{width:54px;transform:translate(-50%,-20px)}
+.rp-table.many .disc{width:40px;height:40px}.rp-table.many .disc b{font-size:13px}
+.rp-table.many .seat .vcards .card{width:22px;height:31px;border-radius:4px}.rp-table.many .seat .vcards .card .cr{font-size:14px}.rp-table.many .seat .vcards .card .cs{font-size:10px}
+.rp-table.many .eqbar{width:46px}.rp-table.many .eqbar em{font-size:12px}
 .rp-table .board{top:50%}
 .rp-table .disc small{font-size:9.5px;white-space:nowrap;max-width:64px;overflow:hidden;text-overflow:ellipsis}
 .rp-table .board .card{width:clamp(28px,8.4vw,34px);height:clamp(40px,11.8vw,48px)}

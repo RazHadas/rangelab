@@ -10,6 +10,18 @@ const SIX = { id: "zz-six", kind: "famous", title: "Six players", level: "Test",
     { street: "pre", actor: "UTG", action: "raise 2", text: "x", pot: 4.5, folded: [], eq: { UTG: 30, HJ: 18, CO: 15, BTN: 13, SB: 12, BB: 12 } },
     { street: "pre", actor: "HJ", action: "fold", text: "y", pot: 4.5, folded: ["HJ"], eq: { UTG: 35, CO: 18, BTN: 16, SB: 16, BB: 15 } },
     { street: "flop", actor: "SB", action: "check", text: "z", pot: 4.5, folded: ["HJ"], eq: { UTG: 40, CO: 15, BTN: 15, SB: 15, BB: 15 } }] };
+const NINE = { id: "zz-nine", kind: "famous", title: "Nine players", level: "Test", event: "Fixture Open", blinds: "1/2", sources: ["a", "b"], spot: null,
+  seats: ["UTG", "UTG+1", "UTG+2", "LJ", "HJ", "CO", "BTN", "SB", "BB"].map((s, i) => ({ seat: s, name: "Player" + i, stack: 50,
+    cards: ["AsAh", "KsKh", "QsQh", "JsJh", "TsTh", "9s9h", "8s8h", "7s7h", "6s6h"][i] })),
+  board: "2c3d4h5c9d",
+  steps: [{ street: "flop", actor: null, action: "deal", text: "x", pot: 10, folded: [], eq: { UTG: 20, "UTG+1": 10, "UTG+2": 10, LJ: 10, HJ: 10, CO: 10, BTN: 10, SB: 10, BB: 10 } }] };
+// any two seats, or a seat and the board/pot, that cover each other
+const crowded = () => {
+  const r = el => el.getBoundingClientRect(), hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+  const seats = [...document.querySelectorAll("#learnBody .table .seat")], out = [];
+  seats.forEach((a, i) => seats.slice(i + 1).forEach(b => { if (hit(r(a), r(b))) out.push(a.querySelector("b").textContent + "/" + b.querySelector("b").textContent); }));
+  return out;
+};
 const overlaps = () => {
   const r = el => el.getBoundingClientRect(), hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
   const fixed = [...document.querySelectorAll("#learnBody .table .board, #learnBody .table .pot")].map(r);
@@ -57,6 +69,9 @@ const overlaps = () => {
     ok(`${scheme} six_seat_no_overlap_with_board`, await p.locator("#learnBody .table .board .card").count() === 3 && (await p.evaluate(overlaps)).length === 0, JSON.stringify(await p.evaluate(overlaps)));
     await p.click("#rpBack");
     ok(`${scheme} folded_stays_greyed_after_back`, await p.evaluate(() => [...document.querySelectorAll("#learnBody .table .seat")].find(x => x.querySelector("b").textContent === "HJ").classList.contains("folded")));
+    await p.evaluate(nine => { HANDS.push(nine); location.hash = "#learn/hands/" + nine.id; }, NINE); await p.waitForTimeout(250);
+    const c9 = await p.evaluate(crowded), o9 = await p.evaluate(overlaps);
+    ok(`${scheme} nine_seats_no_overlap`, await p.locator("#learnBody .table .seat.live").count() === 9 && !c9.length && !o9.length, JSON.stringify([c9, o9]));
     ok(`${scheme} no_horizontal_scroll`, await p.evaluate(() => document.documentElement.scrollWidth <= 390));
     if (process.argv[3]) await p.screenshot({ path: `${process.argv[3]}/replay-six-${scheme}.png`, fullPage: true });
     await p.evaluate(() => { location.hash = "#learn/hands/nope"; }); await p.waitForTimeout(200);
