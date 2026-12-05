@@ -236,6 +236,8 @@ function renderTop() {
   $("#scorePill").innerHTML = session.n ? `<b>${session.c}</b>/${session.n} right` : "0 hands";
   $("#tipsBtn").setAttribute("aria-pressed", tipsOn());
   $("#drillName").textContent = spot && spot.daily ? "Today’s hand" : ((window.DRILLS || []).find(d => d.id === S.mode) || { name: "" }).name;   // DRILLS is defined later in the script
+  const pathLabel = window.PATH_READY && !(spot && spot.daily) ? pathDrillLabel() : "";   // path.js, later in the script
+  if (pathLabel) $("#drillName").textContent = pathLabel;
   const chip = (group, val, label, on) => `<button class="chip ${on ? "on" : ""}" data-g="${group}" data-p="${val}" aria-pressed="${on}">${label}</button>`;
   let h = `<span>Practice:</span>`;
   if (S.mode === "hand") {
@@ -994,7 +996,7 @@ function newOdds() {
 }
 $("#oOpts").addEventListener("click", e => {
   const b = e.target.closest("[data-v]"); if (!b || oDone) return; oDone = true;
-  const ok = +b.dataset.v === oq.answer; bump(S.stats.odds, ok); save();
+  const ok = +b.dataset.v === oq.answer; bump(S.stats.odds, ok); save(); if (window.PATH_READY) pathMathAnswer(ok);
   [...$("#oOpts").children].forEach(x => { if (+x.dataset.v === oq.answer) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); x.disabled = true; });
   $("#oResult").className = "result " + (ok ? "good" : "bad");
   $("#oIcon").textContent = ok ? "✓" : "✕";
@@ -1023,7 +1025,7 @@ function newDecision() {
 }
 $("#dOpts").addEventListener("click", e => {
   const b = e.target.closest("[data-v]"); if (!b || dDone) return; dDone = true;
-  const ok = b.dataset.v === dq.answer; bump(S.stats.dec, ok); save();
+  const ok = b.dataset.v === dq.answer; bump(S.stats.dec, ok); save(); if (window.PATH_READY) pathMathAnswer(ok);
   [...$("#dOpts").children].forEach(x => { if (x.dataset.v === dq.answer) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); x.disabled = true; });
   $("#dResult").className = "result " + (ok ? "good" : "bad");
   $("#dIcon").textContent = ok ? "✓" : "✕";

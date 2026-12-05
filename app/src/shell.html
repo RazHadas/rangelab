@@ -191,7 +191,24 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .view[data-view="train"].picking>:not(#picker){display:none!important}
 .ptitle{font-family:"Barlow Condensed",sans-serif;font-size:28px;line-height:1.1;margin:2px 0 12px}
 .dgroup{font-size:14px;font-weight:700;color:var(--muted);text-transform:none;margin:18px 0 8px}
-#drillList{display:grid;gap:8px}
+#drillList{display:none;gap:8px}
+.view[data-view="train"].alldrills #drillList{display:grid}
+.pathcard{background:var(--surface);border:2px solid var(--accent);border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.pathcard .ph b{display:block;font-size:18px;line-height:1.25}
+.pathcard .ph small{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.pathcard .ptoday{font-weight:600}
+.pbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}.pbar i{display:block;height:100%;background:var(--accent)}
+.pathcard .pgo{width:100%;margin-top:12px}
+.pathcard .linkbtn{display:block;margin:10px auto 0}
+.pstages{margin-top:10px}.pstages summary{cursor:pointer;font-weight:600;color:var(--muted)}
+.pstages ol{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.pstages button{display:flex;gap:10px;align-items:center;width:100%;text-align:start;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--ink)}
+.pstages li.cur button{border-color:var(--accent)}
+.pstages .pn{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:13px}
+.pstages small{display:block;color:var(--muted);font-size:13px}
+.pathend{margin:18px 0}.pathend .primary{width:100%}.pmore{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pathmath{font-weight:700;color:var(--muted);margin:0 0 10px}
+.suggest .pdaily{margin:8px 0 0}
 .drill{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink)}
 .drill:hover{border-color:var(--ink)}
 .drill.rec{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
@@ -444,11 +461,11 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
 <main>
   <section class="view" data-view="train">
     <div id="picker">
-      <h2 class="ptitle">Choose a drill</h2>
+      <div class="pathcard" id="pathCard"></div>
       <button class="daily" id="dailyCard"></button>
       <div id="drillList"></div>
     </div>
-    <div class="drillbar" id="drillBar"><button class="back" id="drillBack">‹ Drills</button><b id="drillName"></b><button class="chip" id="optsBtn" aria-expanded="false" aria-controls="filter">Options</button></div>
+    <div class="drillbar" id="drillBar"><button class="back" id="drillBack">‹ Path</button><b id="drillName"></b><button class="chip" id="optsBtn" aria-expanded="false" aria-controls="filter">Options</button></div>
     <div class="filter" id="filter"></div>
     <div class="table" id="table"></div>
     <span class="review" id="reviewTag" hidden></span>
@@ -491,6 +508,8 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
     <h2 id="mathTitle">Who wins?</h2>
     <p class="sub" id="mathSub">Both players go all-in now. Guess how often your hand wins.</p>
     <div class="seg" id="mathSeg" role="group" aria-label="Math drill" style="margin-bottom:12px;--n:3"><button data-m="eq">Who wins</button><button data-m="odds">Pot odds</button><button data-m="dec">Call or fold</button></div>
+    <p class="pathmath" id="pathMath" hidden></p>
+    <div class="suggest" id="pathMathMsg" hidden></div>
     <div id="mathEq">
     <div class="matchup">
       <div class="side">You<div class="hand" id="eqHero"></div></div>
@@ -601,15 +620,9 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
         <li><b>AKs</b><span>Ace and King, <b>s</b>ame suit.</span></li>
         <li><b>AKo</b><span>Ace and King, different suits (<b>o</b>ffsuit). T means Ten.</span></li>
       </ul>
-      <p>Pick a drill on the Train tab. Start with the first and work down:</p>
-      <ul class="wlist modes">
-        <li><b>No raise yet</b><span>Everyone before you folded. Raise or fold?</span></li>
-        <li><b>Facing a raise</b><span>Someone raised. Fold, call or raise again?</span></li>
-        <li><b>Facing a 3-bet</b><span>You raised and got re-raised.</span></li>
-        <li><b>Short stack</b><span>Few chips left: all-in or fold.</span></li>
-        <li><b>After the flop</b><span>Three cards are on the table. Play like a solver.</span></li>
-      </ul>
-      <p>The Learn tab explains the ideas behind the answers.</p>
+      <p>You don’t have to choose anything. On the Train tab press <b>Continue</b>: the app walks you through 8 stages,
+        from opening hands to whole hands. Each stage is a short lesson, then practice, until you pass it.</p>
+      <p>About 30 hands a day (15 minutes) is plenty. Every drill and lesson stays open if you want to explore.</p>
       <p>Tap any dotted word to see what it means. The ? button shows all words.</p>
       <button class="primary" id="startBtn">Start</button>
     </div>

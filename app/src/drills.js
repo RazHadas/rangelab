@@ -64,8 +64,12 @@ function drillTick(ok) {
   if (run.drill !== S.mode) Object.assign(run, { drill: S.mode, n: 0, c: 0, shown: false });
   run.n++; if (ok) run.c++;
   const box = $("#suggest"); box.hidden = true;
+  // a drill that is a path stage: the path's messages (stage passed, warm-up over, done for today) replace the suggestion
+  const pr = window.PATH_READY ? pathRecord(S.mode, ok) : { stage: null, msg: "" };
+  if (pr.msg) { box.innerHTML = pr.msg; box.hidden = false; return; }
   if (run.n !== SUGGEST_AT || run.shown) return;
   const pct = Math.round(run.c / run.n * 100), i = DRILLS.findIndex(d => d.id === S.mode), d = DRILLS[i];
+  if (pct >= 80 && pr.stage) return;                   // a path stage moves on by its own bar (path.js)
   if (pct >= 80) {
     const next = DRILLS.slice(i + 1).find(x => drillAvailable(x.id));
     if (!next) return;
@@ -88,5 +92,5 @@ $("#optsBtn").onclick = () => {
   const open = trainView().classList.toggle("opts-open");
   $("#optsBtn").setAttribute("aria-expanded", open);
 };
-if (!S.drill) showPicker();
+if (!S.drill) showPicker();   // new players land on the learning path card (path.js); returning ones resume their drill
 if (S.drill) renderTop();   // the drill name in the header needs DRILLS, defined just above

@@ -191,7 +191,24 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .view[data-view="train"].picking>:not(#picker){display:none!important}
 .ptitle{font-family:"Barlow Condensed",sans-serif;font-size:28px;line-height:1.1;margin:2px 0 12px}
 .dgroup{font-size:14px;font-weight:700;color:var(--muted);text-transform:none;margin:18px 0 8px}
-#drillList{display:grid;gap:8px}
+#drillList{display:none;gap:8px}
+.view[data-view="train"].alldrills #drillList{display:grid}
+.pathcard{background:var(--surface);border:2px solid var(--accent);border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.pathcard .ph b{display:block;font-size:18px;line-height:1.25}
+.pathcard .ph small{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.pathcard .ptoday{font-weight:600}
+.pbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}.pbar i{display:block;height:100%;background:var(--accent)}
+.pathcard .pgo{width:100%;margin-top:12px}
+.pathcard .linkbtn{display:block;margin:10px auto 0}
+.pstages{margin-top:10px}.pstages summary{cursor:pointer;font-weight:600;color:var(--muted)}
+.pstages ol{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.pstages button{display:flex;gap:10px;align-items:center;width:100%;text-align:start;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--ink)}
+.pstages li.cur button{border-color:var(--accent)}
+.pstages .pn{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:13px}
+.pstages small{display:block;color:var(--muted);font-size:13px}
+.pathend{margin:18px 0}.pathend .primary{width:100%}.pmore{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pathmath{font-weight:700;color:var(--muted);margin:0 0 10px}
+.suggest .pdaily{margin:8px 0 0}
 .drill{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink)}
 .drill:hover{border-color:var(--ink)}
 .drill.rec{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
@@ -480,11 +497,11 @@ function gtag(){ dataLayer.push(arguments); }
 <main>
   <section class="view" data-view="train">
     <div id="picker">
-      <h2 class="ptitle">Choose a drill</h2>
+      <div class="pathcard" id="pathCard"></div>
       <button class="daily" id="dailyCard"></button>
       <div id="drillList"></div>
     </div>
-    <div class="drillbar" id="drillBar"><button class="back" id="drillBack">‹ Drills</button><b id="drillName"></b><button class="chip" id="optsBtn" aria-expanded="false" aria-controls="filter">Options</button></div>
+    <div class="drillbar" id="drillBar"><button class="back" id="drillBack">‹ Path</button><b id="drillName"></b><button class="chip" id="optsBtn" aria-expanded="false" aria-controls="filter">Options</button></div>
     <div class="filter" id="filter"></div>
     <div class="table" id="table"></div>
     <span class="review" id="reviewTag" hidden></span>
@@ -527,6 +544,8 @@ function gtag(){ dataLayer.push(arguments); }
     <h2 id="mathTitle">Who wins?</h2>
     <p class="sub" id="mathSub">Both players go all-in now. Guess how often your hand wins.</p>
     <div class="seg" id="mathSeg" role="group" aria-label="Math drill" style="margin-bottom:12px;--n:3"><button data-m="eq">Who wins</button><button data-m="odds">Pot odds</button><button data-m="dec">Call or fold</button></div>
+    <p class="pathmath" id="pathMath" hidden></p>
+    <div class="suggest" id="pathMathMsg" hidden></div>
     <div id="mathEq">
     <div class="matchup">
       <div class="side">You<div class="hand" id="eqHero"></div></div>
@@ -637,15 +656,9 @@ function gtag(){ dataLayer.push(arguments); }
         <li><b>AKs</b><span>Ace and King, <b>s</b>ame suit.</span></li>
         <li><b>AKo</b><span>Ace and King, different suits (<b>o</b>ffsuit). T means Ten.</span></li>
       </ul>
-      <p>Pick a drill on the Train tab. Start with the first and work down:</p>
-      <ul class="wlist modes">
-        <li><b>No raise yet</b><span>Everyone before you folded. Raise or fold?</span></li>
-        <li><b>Facing a raise</b><span>Someone raised. Fold, call or raise again?</span></li>
-        <li><b>Facing a 3-bet</b><span>You raised and got re-raised.</span></li>
-        <li><b>Short stack</b><span>Few chips left: all-in or fold.</span></li>
-        <li><b>After the flop</b><span>Three cards are on the table. Play like a solver.</span></li>
-      </ul>
-      <p>The Learn tab explains the ideas behind the answers.</p>
+      <p>You don’t have to choose anything. On the Train tab press <b>Continue</b>: the app walks you through 8 stages,
+        from opening hands to whole hands. Each stage is a short lesson, then practice, until you pass it.</p>
+      <p>About 30 hands a day (15 minutes) is plenty. Every drill and lesson stays open if you want to explore.</p>
       <p>Tap any dotted word to see what it means. The ? button shows all words.</p>
       <button class="primary" id="startBtn">Start</button>
     </div>
@@ -1374,6 +1387,8 @@ function renderTop() {
   $("#scorePill").innerHTML = session.n ? `<b>${session.c}</b>/${session.n} right` : "0 hands";
   $("#tipsBtn").setAttribute("aria-pressed", tipsOn());
   $("#drillName").textContent = spot && spot.daily ? "Today’s hand" : ((window.DRILLS || []).find(d => d.id === S.mode) || { name: "" }).name;   // DRILLS is defined later in the script
+  const pathLabel = window.PATH_READY && !(spot && spot.daily) ? pathDrillLabel() : "";   // path.js, later in the script
+  if (pathLabel) $("#drillName").textContent = pathLabel;
   const chip = (group, val, label, on) => `<button class="chip ${on ? "on" : ""}" data-g="${group}" data-p="${val}" aria-pressed="${on}">${label}</button>`;
   let h = `<span>Practice:</span>`;
   if (S.mode === "hand") {
@@ -2132,7 +2147,7 @@ function newOdds() {
 }
 $("#oOpts").addEventListener("click", e => {
   const b = e.target.closest("[data-v]"); if (!b || oDone) return; oDone = true;
-  const ok = +b.dataset.v === oq.answer; bump(S.stats.odds, ok); save();
+  const ok = +b.dataset.v === oq.answer; bump(S.stats.odds, ok); save(); if (window.PATH_READY) pathMathAnswer(ok);
   [...$("#oOpts").children].forEach(x => { if (+x.dataset.v === oq.answer) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); x.disabled = true; });
   $("#oResult").className = "result " + (ok ? "good" : "bad");
   $("#oIcon").textContent = ok ? "✓" : "✕";
@@ -2161,7 +2176,7 @@ function newDecision() {
 }
 $("#dOpts").addEventListener("click", e => {
   const b = e.target.closest("[data-v]"); if (!b || dDone) return; dDone = true;
-  const ok = b.dataset.v === dq.answer; bump(S.stats.dec, ok); save();
+  const ok = b.dataset.v === dq.answer; bump(S.stats.dec, ok); save(); if (window.PATH_READY) pathMathAnswer(ok);
   [...$("#dOpts").children].forEach(x => { if (x.dataset.v === dq.answer) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); x.disabled = true; });
   $("#dResult").className = "result " + (ok ? "good" : "bad");
   $("#dIcon").textContent = ok ? "✓" : "✕";
@@ -3638,8 +3653,12 @@ function drillTick(ok) {
   if (run.drill !== S.mode) Object.assign(run, { drill: S.mode, n: 0, c: 0, shown: false });
   run.n++; if (ok) run.c++;
   const box = $("#suggest"); box.hidden = true;
+  // a drill that is a path stage: the path's messages (stage passed, warm-up over, done for today) replace the suggestion
+  const pr = window.PATH_READY ? pathRecord(S.mode, ok) : { stage: null, msg: "" };
+  if (pr.msg) { box.innerHTML = pr.msg; box.hidden = false; return; }
   if (run.n !== SUGGEST_AT || run.shown) return;
   const pct = Math.round(run.c / run.n * 100), i = DRILLS.findIndex(d => d.id === S.mode), d = DRILLS[i];
+  if (pct >= 80 && pr.stage) return;                   // a path stage moves on by its own bar (path.js)
   if (pct >= 80) {
     const next = DRILLS.slice(i + 1).find(x => drillAvailable(x.id));
     if (!next) return;
@@ -3662,9 +3681,148 @@ $("#optsBtn").onclick = () => {
   const open = trainView().classList.toggle("opts-open");
   $("#optsBtn").setAttribute("aria-expanded", open);
 };
-if (!S.drill) showPicker();
+if (!S.drill) showPicker();   // new players land on the learning path card (path.js); returning ones resume their drill
 if (S.drill) renderTop();   // the drill name in the header needs DRILLS, defined just above
 // ===== Learning path: the card on Train, Continue, recording (logic in path_logic.js) =====
+// Train opens on the path card: the current stage, progress to its bar, today's count and one Continue button.
+// Continue runs the day's warm-up, then the stage's lesson (once), then its drill with the stage's options, so the
+// player never picks a drill or touches a setting. "All stages" and "All drills" stay open to anyone who wants them.
+const pathToday = () => dayStr();
+const pathAvail = d => d === "math" ? true : drillAvailable(d);
+const pathStages = () => availableStages(pathAvail);
+const pathNum = st => pathStages().indexOf(st) + 1;
+if (!S.path || typeof S.path !== "object") {
+  S.path = freshPath();
+  migrate(S.path, Object.assign({}, S.stats, { _ids: { vs: openIds(), vs3: reIds() } }), PATH);
+  save();
+}
+S.path = Object.assign(freshPath(), S.path);
+
+// the stage a Train answer belongs to right now (post: by the kind of spot dealt)
+function pathStageNow(mode) {
+  const kind = mode === "post" && spot && spot.path !== undefined ? nodeKind(spot.path) : null;
+  return stageForAnswer(mode, kind);
+}
+// record one graded answer; returns the message to show (stage passed, warm-up over, done for today) or ""
+function pathRecord(mode, ok) {
+  const id = mode === "math" ? "odds" : pathStageNow(mode), P = S.path;
+  const r = recordAnswer(P, id, ok, pathToday());
+  let msg = "";
+  if (P.warm.left > 0 && P.warm.day === pathToday() && id === P.warm.stage) {
+    P.warm.left--;
+    if (!P.warm.left) { const st = currentStage(P, pathStages()); msg = `<b>Warm-up done.</b>${st ? `Now: Stage ${pathNum(st)}, ${st.name}.<span class="sbtns"><button class="primary" data-path="${st.id}">Continue ›</button></span>` : ""}`; }
+  }
+  if (r.passedNow) {
+    const st = pathStage(id), next = currentStage(P, pathStages());
+    msg = `<b>Stage ${pathNum(st)} passed!</b>${next ? `Next: Stage ${pathNum(next)}, ${next.name}.<span class="sbtns"><button class="primary" data-path="${next.id}">Start ›</button><button class="ghost" data-keep>Keep practising</button></span>` : "That was the last stage. The path card now picks your weakest stage for practice."}`;
+  }
+  if (P.today >= PATH_DAILY && P.dailyShown !== pathToday()) {   // once a day, alongside any other message
+    P.dailyShown = pathToday();
+    msg += `<p class="pdaily"><b>Done for today: ${PATH_DAILY} hands.</b> Come back tomorrow, or keep going.</p>`;
+  }
+  save();
+  return { msg, stage: id };
+}
+// what the drill bar says while a stage's drill runs: "Stage 2 · 18/30 · 78%"
+function pathDrillLabel() {
+  const id = pathStageNow(S.mode) || (S.mode === "post" ? (S.postKinds.every(k => ["first", "vsCheck"].includes(k)) ? "cbet" : S.postKinds.every(k => k === "vsBet") ? "defend" : null) : null);
+  const st = id && pathStage(id); if (!st || !pathStages().includes(st)) return "";
+  const pr = stageProgress(S.path, st);
+  return `Stage ${pathNum(st)} · ${pr.passed ? "✓ passed" : pr.n < st.window ? `${pr.n}/${st.window}` : `${pr.pct}% · need ${Math.round(st.bar * 100)}%`}`;
+}
+function pathWeakest() {
+  const list = pathStages().filter(s => s.drill !== "hand");
+  return list.slice().sort((a, b) => (stageProgress(S.path, a).pct ?? 0) - (stageProgress(S.path, b).pct ?? 0))[0];
+}
+// start a stage's drill with the stage's options (all positions, spots and stacks; the stage's postflop kinds)
+function pathStart(id) {
+  const st = pathStage(id); if (!st) return;
+  if (st.drill === "math") { S.mathMode = "odds"; save(); location.hash = "#math"; renderMath(); return; }
+  S.positions = POSITIONS.slice(); S.vsSpots = openIds(); S.vs3Spots = reIds();
+  S.pfRoles = ["push", "call"]; S.pfStacks = PF_STACKS.slice();
+  if (st.kinds) S.postKinds = st.kinds.filter(k => POST_KINDS_PRESENT.includes(k));
+  if (!S.postKinds.length) S.postKinds = POST_KINDS_PRESENT.slice();
+  S.postSpots = POST_SPOTS_PRESENT.slice();
+  if (window.FH && FH.index) S.handSpots = [...new Set(FH.index.map(x => x.s))].filter(sp => !/_LR?$/.test(sp));
+  save();
+  if (location.hash !== "#train") location.hash = "#train";
+  startDrill(st.drill);
+}
+function pathContinue() {
+  const P = S.path, stages = pathStages();
+  const warm = warmupPick(P, stages, pathToday(), Math.random);
+  if (warm) { save(); pathStart(warm.id); return; }
+  const st = currentStage(P, stages) || pathWeakest();
+  if (!st) return;
+  if (!P.read[st.id]) { P.read[st.id] = true; save(); location.hash = "#learn/" + st.lessons[0]; return; }
+  pathStart(st.id);
+}
+function renderPathCard() {
+  const box = $("#pathCard"); if (!box) return;
+  const P = S.path, stages = pathStages(), cur = currentStage(P, stages), today = P.day === pathToday() ? P.today : 0;
+  const warmDue = P.warm.day !== pathToday() && stages.some(s => P.passed[s.id] && s.drill !== "math" && s.drill !== "hand");
+  let head, bar = "", sub;
+  if (cur) {
+    const pr = stageProgress(P, cur), need = Math.round(cur.bar * 100);
+    head = `Stage ${pathNum(cur)} of ${stages.length} · ${cur.name}`;
+    const fill = pr.n < cur.window ? pr.n / cur.window * 100 : Math.min(100, pr.pct / need * 100);
+    bar = `<div class="pbar"><i style="width:${fill}%"></i></div>`;
+    sub = !P.read[cur.id] ? "Starts with a short lesson." : pr.n < cur.window ? `${pr.n} of ${cur.window} hands played${pr.n ? ` · ${pr.pct}% right` : ""}` : `${pr.pct}% right · need ${need}% on the last ${cur.window}`;
+  } else { head = "All stages passed"; sub = "Continue practises your weakest stage."; }
+  const label = warmDue ? `Warm-up: ${PATH_WARMUP} hands ›` : cur && !P.read[cur.id] ? "Start the lesson ›" : "Continue ›";
+  const rows = stages.map(s => { const pr = stageProgress(P, s), mark = pr.passed ? "✓" : s === cur ? "›" : "";
+    return `<li class="${s === cur ? "cur" : ""}"><button data-path="${s.id}"><span class="pn">${mark || pathNum(s)}</span><span>${s.name}<small>${pr.passed ? "Passed" : pr.n ? `${pr.pct}% on ${pr.n}` : "Not started"}</small></span></button></li>`; }).join("");
+  box.innerHTML = `<div class="ph"><b>${head}</b>${bar}<small>${sub}</small><small class="ptoday">Today: ${Math.min(today, PATH_DAILY)}/${PATH_DAILY} hands${today >= PATH_DAILY ? " ✓" : ""}</small></div>`
+    + `<button class="primary pgo" id="pathGo">${label}</button>`
+    + (warmDue ? `<button class="linkbtn" id="pathSkipWarm">Skip the warm-up</button>` : "")
+    + `<details class="pstages"><summary>All stages</summary><ol>${rows}</ol></details>`
+    + `<button class="linkbtn" id="pathAllDrills" aria-expanded="false">All drills</button>`;
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("#pathGo")) { pathContinue(); return; }
+  if (e.target.closest("#pathSkipWarm")) { S.path.warm = { day: pathToday(), left: 0, stage: "" }; save(); renderPathCard(); return; }
+  if (e.target.closest("#pathAllDrills")) { const open = trainView().classList.toggle("alldrills"); e.target.setAttribute("aria-expanded", open); return; }
+  const p = e.target.closest("[data-path]");
+  if (p) { const st = pathStage(p.dataset.path); if (st) { S.path.read[st.id] = true; save(); pathStart(st.id); } }
+});
+// picking a drill yourself skips today's warm-up
+$("#drillList").addEventListener("click", e => { if (e.target.closest("[data-d]")) { S.path.warm = { day: pathToday(), left: 0, stage: "" }; save(); } }, true);
+
+// the end of a stage's lesson: a button back to practice, and the stage's other lesson / example hand
+const pathRenderLearn = renderLearn;
+renderLearn = function () {
+  pathRenderLearn();
+  const id = location.hash.split("/")[1], st = PATH.find(s => s.lessons.includes(id) && pathStages().includes(s));
+  if (!st || !$("#learnBody .lesson")) return;
+  // one way to practise: the stage button replaces the lesson's own practice buttons
+  document.querySelectorAll("#learnBody .lesson .practice").forEach(b => b.remove());
+  const more = st.hand && HANDS.some(h => h.id === st.hand) ? [`<a class="chip" href="#learn/hands/${st.hand}">Example hand: ${HANDS.find(h => h.id === st.hand).title}</a>`] : [];
+  $("#learnBody .lesson").insertAdjacentHTML("afterend", `<div class="pathend"><button class="primary" data-path="${st.id}">Start practising: Stage ${pathNum(st)} ›</button>${more.length ? `<div class="pmore">${more.join("")}</div>` : ""}</div>`);
+};
+// the Math tab: progress for stage 3 above the question, messages under the answer
+const pathRenderMath = renderMath;
+renderMath = function () { pathRenderMath(); pathMathLine(); };
+function pathMathLine() {
+  const el = $("#pathMath"), st = pathStage("odds");
+  if (!el) return;
+  const on = (S.mathMode === "odds" || S.mathMode === "dec") && pathStages().includes(st);
+  el.hidden = !on; if (!on) return;
+  const pr = stageProgress(S.path, st);
+  el.innerHTML = `Stage ${pathNum(st)} · ${st.name} · ${pr.passed ? "✓ passed" : pr.n < st.window ? `${pr.n}/${st.window}` : `${pr.pct}% · need ${Math.round(st.bar * 100)}%`}`;
+}
+function pathMathAnswer(ok) {
+  const r = pathRecord("math", ok), box = $("#pathMathMsg");
+  pathMathLine();
+  if (box) { box.innerHTML = r.msg; box.hidden = !r.msg; }
+}
+$("#pathMathMsg") && $("#pathMathMsg").addEventListener("click", e => { if (e.target.closest("[data-keep]")) $("#pathMathMsg").hidden = true; });
+// the landing: the path card first; the picker list only behind "All drills"
+const pathRenderPicker = renderPicker;
+renderPicker = function () { pathRenderPicker(); renderPathCard(); };
+var PATH_READY = true;
+if (location.hash.startsWith("#learn/")) renderLearn();   // a lesson opened directly was drawn before the wrapper above
+if (trainView().classList.contains("picking")) renderPathCard();
+renderTop();
 
 </script>
 </body>

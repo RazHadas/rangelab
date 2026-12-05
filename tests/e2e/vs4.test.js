@@ -7,7 +7,7 @@ const ok = (n, c, d = "") => { console.log(`${c ? "PASS" : "FAIL"} ${n}${d ? " â
   await p.goto(base); await p.evaluate(() => localStorage.setItem("rangelab.v1", JSON.stringify({ welcomed: true }))); await p.reload(); await p.waitForTimeout(500);
   const names = await p.evaluate(() => [...document.querySelectorAll("#picker .drill b")].map(x => x.textContent));
   ok("picker_lists_facing_a_4bet_after_3bet", names[2] === "Facing a 3-bet" && names[3] === "Facing a 4-bet", names.join("|"));
-  await p.click('#picker .drill[data-d="vs4"]');
+  await p.evaluate(() => document.querySelector('.view[data-view=\"train\"]').classList.add('alldrills')); await p.click('#picker .drill[data-d="vs4"]');
   const seen = [];
   for (let i = 0; i < 8; i++) {
     await p.waitForFunction(() => spot && !answered, null, { timeout: 8000 });
