@@ -15,6 +15,7 @@ const base = process.argv[2];
       await page.goto(base + "#train");
       await page.evaluate(m => localStorage.setItem("rangelab.v1", JSON.stringify({ welcomed: true, mode: m })), mode);
       await page.reload();
+      await page.evaluate(() => { if (document.querySelector('.view[data-view="train"]').classList.contains("picking") && S.drill) startDrill(S.drill); }); await page.waitForTimeout(300);
       if (mode === "post") await page.waitForFunction(() => spot && spot.post, null, { timeout: 20000 });
       let played = 0;
       for (let i = 0; i < 6; i++) {

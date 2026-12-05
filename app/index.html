@@ -191,7 +191,26 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .view[data-view="train"].picking>:not(#picker){display:none!important}
 .ptitle{font-family:"Barlow Condensed",sans-serif;font-size:28px;line-height:1.1;margin:2px 0 12px}
 .dgroup{font-size:14px;font-weight:700;color:var(--muted);text-transform:none;margin:18px 0 8px}
-#drillList{display:grid;gap:8px}
+#drillList{display:none;gap:8px}
+.view[data-view="train"].alldrills #drillList{display:grid}
+.pathcard{background:var(--surface);border:2px solid var(--accent);border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.pathcard .ph b{display:block;font-size:18px;line-height:1.25}
+.pathcard .ph small{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.pathcard .ptoday{font-weight:600}
+.pbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}.pbar i{display:block;height:100%;background:var(--accent)}
+.pathcard .pgo{width:100%;margin-top:12px}
+.pathcard .linkbtn{display:block;margin:10px auto 0}
+.pstages{margin-top:10px}.pstages summary{cursor:pointer;font-weight:600;color:var(--muted)}
+.pstages ol{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.pstages button{display:flex;gap:10px;align-items:center;width:100%;text-align:start;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--ink)}
+.pstages li.cur button{border-color:var(--accent)}
+.pstages .pn{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:13px}
+.pstages small{display:block;color:var(--muted);font-size:13px}
+.pathend{margin:18px 0}.pathend .primary{width:100%}.pmore{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pathmath{font-weight:700;color:var(--muted);margin:0 0 10px}
+.suggest .pdaily{margin:8px 0 0}
+.sitefoot small{display:block;margin-top:6px;color:var(--muted);font-size:13px}
+.welfree{color:var(--muted);font-size:14.5px}
 .drill{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink)}
 .drill:hover{border-color:var(--ink)}
 .drill.rec{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
@@ -480,11 +499,11 @@ function gtag(){ dataLayer.push(arguments); }
 <main>
   <section class="view" data-view="train">
     <div id="picker">
-      <h2 class="ptitle">Choose a drill</h2>
+      <div class="pathcard" id="pathCard"></div>
       <button class="daily" id="dailyCard"></button>
       <div id="drillList"></div>
     </div>
-    <div class="drillbar" id="drillBar"><button class="back" id="drillBack">‹ Drills</button><b id="drillName"></b><button class="chip" id="optsBtn" aria-expanded="false" aria-controls="filter">Options</button></div>
+    <div class="drillbar" id="drillBar"><button class="back" id="drillBack">‹ Path</button><b id="drillName"></b><button class="chip" id="optsBtn" aria-expanded="false" aria-controls="filter">Options</button></div>
     <div class="filter" id="filter"></div>
     <div class="table" id="table"></div>
     <span class="review" id="reviewTag" hidden></span>
@@ -527,6 +546,8 @@ function gtag(){ dataLayer.push(arguments); }
     <h2 id="mathTitle">Who wins?</h2>
     <p class="sub" id="mathSub">Both players go all-in now. Guess how often your hand wins.</p>
     <div class="seg" id="mathSeg" role="group" aria-label="Math drill" style="margin-bottom:12px;--n:3"><button data-m="eq">Who wins</button><button data-m="odds">Pot odds</button><button data-m="dec">Call or fold</button></div>
+    <p class="pathmath" id="pathMath" hidden></p>
+    <div class="suggest" id="pathMathMsg" hidden></div>
     <div id="mathEq">
     <div class="matchup">
       <div class="side">You<div class="hand" id="eqHero"></div></div>
@@ -607,7 +628,8 @@ function gtag(){ dataLayer.push(arguments); }
     <button class="ghost" id="resetBtn">Reset progress</button>
   </section>
 </main>
-<p class="sitefoot"><a href="videos/">Video lessons</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker">RangeLab Poker on YouTube</a></p>
+<p class="sitefoot"><a href="videos/">Video lessons</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker" target="_blank" rel="noopener">YouTube channel</a> &middot; <a href="https://github.com/RazHadas/rangelab" target="_blank" rel="noopener">Source code on GitHub</a><br>
+  <small>Free and open source (MIT). No ads, no accounts, no real money: a hobby project to help people learn.</small></p>
 <nav class="tabs" aria-label="Sections">
   <a href="#train"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="11" height="15" rx="2"/><path d="M14.5 7.5l3.6 1a1.6 1.6 0 0 1 1.1 2L16.6 20"/><path d="M9 9.5c-1.6 1.4-2.5 2.2-2.5 3.2a1.3 1.3 0 0 0 2.5.5 1.3 1.3 0 0 0 2.5-.5c0-1-.9-1.8-2.5-3.2zM9 13.5v2"/></svg></i>Train</a>
   <a href="#build"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/></svg></i>Build</a>
@@ -637,15 +659,10 @@ function gtag(){ dataLayer.push(arguments); }
         <li><b>AKs</b><span>Ace and King, <b>s</b>ame suit.</span></li>
         <li><b>AKo</b><span>Ace and King, different suits (<b>o</b>ffsuit). T means Ten.</span></li>
       </ul>
-      <p>Pick a drill on the Train tab. Start with the first and work down:</p>
-      <ul class="wlist modes">
-        <li><b>No raise yet</b><span>Everyone before you folded. Raise or fold?</span></li>
-        <li><b>Facing a raise</b><span>Someone raised. Fold, call or raise again?</span></li>
-        <li><b>Facing a 3-bet</b><span>You raised and got re-raised.</span></li>
-        <li><b>Short stack</b><span>Few chips left: all-in or fold.</span></li>
-        <li><b>After the flop</b><span>Three cards are on the table. Play like a solver.</span></li>
-      </ul>
-      <p>The Learn tab explains the ideas behind the answers.</p>
+      <p>You don’t have to choose anything. On the Train tab press the big button (<b>Start the lesson</b>, later <b>Continue</b>): the app walks you through up to 8 stages,
+        from opening hands to whole hands. Each stage is a short lesson, then practice, until you pass it.</p>
+      <p>About 30 hands a day (15 minutes) is plenty. Every drill and lesson stays open if you want to explore.</p>
+      <p class="welfree">RangeLab is free and <a href="https://github.com/RazHadas/rangelab" target="_blank" rel="noopener">open source</a>: no ads, no sign-up, no real-money gambling.</p>
       <p>Tap any dotted word to see what it means. The ? button shows all words.</p>
       <button class="primary" id="startBtn">Start</button>
     </div>
@@ -1070,6 +1087,72 @@ const HANDS = [
 {"id":"pot-odds-k73","kind":"teaching","title":"A flush draw: call the flop, fold the turn","level":"Beginner","lesson":"pot-odds","drill":"post","spot":"BTN_BB","event":null,"blinds":null,"seats":[{"seat":"BTN","name":null,"stack":100,"cards":"KdQh"},{"seat":"BB","name":null,"stack":100,"cards":"9s8s"}],"board":"Ks7h3s2d","steps":[{"street":"pre","actor":"BTN","action":"raise 2.5","text":"The Button opens K-Q.","pot":4,"folded":[],"eq":{"BTN":60,"BB":40},"solver":[["Fold",0,false],["Raise",100,true]]},{"street":"pre","actor":"BB","action":"call","text":"The Big Blind defends 9-8 suited.","pot":5.5,"folded":[],"eq":{"BTN":60,"BB":40},"solver":[["Fold",0,false],["Call",85,true],["3-bet",15,false]]},{"street":"flop","actor":"BB","action":"check","text":"Check to the raiser.","pot":5.5,"folded":[],"eq":{"BTN":60,"BB":40}},{"street":"flop","actor":"BTN","action":"bet 4","text":"Top pair with a good kicker: a big bet for value.","pot":9.5,"folded":[],"eq":{"BTN":60,"BB":40},"solver":[["Check",0,false],["Bet 2bb",39,false],["Bet 4bb",60,true]],"rangeEq":82},{"street":"flop","actor":"BB","action":"call","text":"The Big Blind has a flush draw. Calling 4bb to win a pot of 13.5bb needs 4 ÷ 13.5 ≈ 30%. With two cards to come, a flush draw hits about 35% of the time, and it can win more when it does. Call.","pot":13.5,"folded":[],"eq":{"BTN":60,"BB":40},"solver":[["Fold",0,false],["Call",100,true]],"rangeEq":42,"need":30},{"street":"turn","actor":"BB","action":"check","text":"The 2 of diamonds misses. Check.","pot":13.5,"folded":[],"eq":{"BTN":80,"BB":20}},{"street":"turn","actor":"BTN","action":"bet 9","text":"The Button bets big again with top pair.","pot":22.5,"folded":[],"eq":{"BTN":80,"BB":20},"solver":[["Check",1,false],["Bet 9bb",99,true]],"rangeEq":82},{"street":"turn","actor":"BB","action":"fold","text":"Now one card is left: nine spades out of 46 unseen cards is about 20%. Calling 9bb to win 31.5bb needs about 29%. 20% is less than 29%, so the flush draw folds. Same draw, different price.","pot":13.5,"folded":["BB"],"eq":{"BTN":100},"solver":[["Fold",100,true],["Call",0,false]],"rangeEq":21,"need":29}]}
 ];
 
+// ===== Learning path: the stages and the bookkeeping (no DOM; tested by tests/unit/path.test.js) =====
+// Eight stages, each a lesson, a drill and a pass bar on the most recent answers. Guided, not locked: path.js
+// shows the current stage, but every stage and drill stays open. A passed stage is never un-passed.
+var PATH = [
+  { id: "open", name: "Opening when everyone folded", lessons: ["raise-first", "position"], drill: "rfi", window: 30, bar: 0.85 },
+  { id: "vs-raise", name: "Facing a raise", lessons: ["three-or-fold"], drill: "vs", window: 30, bar: 0.8 },
+  { id: "odds", name: "Math: pot odds", lessons: ["pot-odds", "quick-math"], drill: "math", window: 20, bar: 0.8 },
+  { id: "vs-3bet", name: "Facing a 3-bet", lessons: ["facing-3bet"], drill: "vs3", window: 30, bar: 0.8 },
+  { id: "cbet", name: "After the flop: betting first", lessons: ["cbet"], hand: "cbet-k73", drill: "post", kinds: ["first", "vsCheck"], window: 30, bar: 0.75 },
+  { id: "defend", name: "After the flop: facing a bet", lessons: ["defend"], hand: "defend-k73", drill: "post", kinds: ["vsBet"], window: 30, bar: 0.75 },
+  { id: "full", name: "A whole hand", lessons: ["full-hand"], drill: "hand", window: 10, bar: 0.6 },
+  { id: "short", name: "Short stacks (tournaments)", lessons: ["push-fold"], drill: "pf", window: 30, bar: 0.85 },
+];
+const PATH_DAILY = 30, PATH_WARMUP = 5;
+
+function freshPath() { return { recent: {}, passed: {}, read: {}, day: "", today: 0, warm: { day: "", left: 0, stage: "" } }; }
+// which stage an answer belongs to: the drill played and, after the flop, the kind of spot dealt
+function stageForAnswer(mode, kind) {
+  if (mode === "post") return kind === "first" || kind === "vsCheck" ? "cbet" : kind === "vsBet" ? "defend" : null;
+  return { rfi: "open", vs: "vs-raise", vs3: "vs-3bet", hand: "full", pf: "short", math: "odds" }[mode] || null;
+}
+const pathStage = id => PATH.find(s => s.id === id);
+function rollDay(P, today) { if (P.day !== today) { P.day = today; P.today = 0; } }
+// one graded answer: counts toward today and the stage's recent window; passes the stage when the bar is met
+function recordAnswer(P, stageId, ok, today) {
+  rollDay(P, today); P.today++;
+  const st = pathStage(stageId); if (!st) return { passedNow: false };
+  const r = P.recent[stageId] = (P.recent[stageId] || []).concat(ok ? 1 : 0).slice(-st.window);
+  if (!P.passed[stageId] && r.length >= st.window && r.reduce((a, b) => a + b, 0) / st.window >= st.bar - 1e-9) { P.passed[stageId] = today; return { passedNow: true }; }
+  return { passedNow: false };
+}
+function stageProgress(P, st) {
+  const r = P.recent[st.id] || [], n = r.length;
+  return { n, window: st.window, pct: n ? Math.round(r.reduce((a, b) => a + b, 0) / n * 100) : null, passed: !!P.passed[st.id] };
+}
+const availableStages = avail => PATH.filter(s => avail(s.drill));
+const currentStage = (P, stages) => stages.find(s => !P.passed[s.id]) || null;
+// players who trained before the path: a stage their lifetime stats already pass (on a window's worth) counts as passed
+function migrate(P, stats, stages) {
+  const sum = list => list.reduce((a, b) => ({ n: a.n + (b ? b.n : 0), c: a.c + (b ? b.c : 0) }), { n: 0, c: 0 });
+  const ids = stats._ids || { vs: [], vs3: [] }, post = stats.post || {};
+  const kinds = ks => sum(Object.keys(post).filter(k => ks.includes(k.split(":")[1])).map(k => post[k]));
+  const of = {
+    open: () => sum(Object.values(stats.pos || {})), "vs-raise": () => sum(ids.vs.map(i => (stats.vs || {})[i])),
+    "vs-3bet": () => sum(ids.vs3.map(i => (stats.vs || {})[i])), odds: () => sum([stats.odds, stats.dec]),
+    cbet: () => kinds(["first", "vsCheck"]), defend: () => kinds(["vsBet"]), full: () => stats.hands || { n: 0, c: 0 },
+    short: () => sum(Object.values(stats.pf || {})),
+  };
+  const out = [];
+  for (const st of stages) {
+    if (P.passed[st.id]) continue;
+    const s = of[st.id]();
+    if (s.n >= st.window && s.c / s.n >= st.bar - 1e-9) { P.passed[st.id] = "migrated"; out.push(st.id); }
+  }
+  return out;
+}
+// the day's warm-up: once a day, a passed quick stage (not the math tab, not whole hands)
+function warmupPick(P, stages, today, rng) {
+  if (P.warm.day === today) return null;
+  const pool = stages.filter(s => P.passed[s.id] && s.drill !== "math" && s.drill !== "hand");
+  if (!pool.length) return null;
+  const st = pool[Math.floor(rng() * pool.length)];
+  P.warm = { day: today, left: PATH_WARMUP, stage: st.id };
+  return st;
+}
+
 // ===== Solver preflop (GTOpen) =====
 // With app/src/preflop_data.js embedded, its frequencies replace the hand-written charts (core.js applyPreflop).
 // Two solves can be embedded: with 5% rake (PREFLOP) and without (PREFLOP_NORAKE); the player picks in Options.
@@ -1308,6 +1391,8 @@ function renderTop() {
   $("#scorePill").innerHTML = session.n ? `<b>${session.c}</b>/${session.n} right` : "0 hands";
   $("#tipsBtn").setAttribute("aria-pressed", tipsOn());
   $("#drillName").textContent = spot && spot.daily ? "Today’s hand" : ((window.DRILLS || []).find(d => d.id === S.mode) || { name: "" }).name;   // DRILLS is defined later in the script
+  const pathLabel = window.PATH_READY && !(spot && spot.daily) ? pathDrillLabel() : "";   // path.js, later in the script
+  if (pathLabel) $("#drillName").textContent = pathLabel;
   const chip = (group, val, label, on) => `<button class="chip ${on ? "on" : ""}" data-g="${group}" data-p="${val}" aria-pressed="${on}">${label}</button>`;
   let h = `<span>Practice:</span>`;
   if (S.mode === "hand") {
@@ -1721,11 +1806,12 @@ const POST = [];
 const HAS_POST = POST_LIST.length > 0;
 const POST_POOL = 12, POST_KEEP = 40;
 let postLoading = 0, postLoadError = "";
+const postPending = new Set();                          // flop loads in flight, so a second caller can wait for them
 const postWanted = i => S.postSpots.includes(POST_LIST[i].s) && POST_LIST[i].k.some(k => S.postKinds.includes(k));
 function loadFlop(i) {
   if (POST[i] !== undefined) return Promise.resolve(POST[i]);
   POST[i] = null; postLoading++;
-  return fetch(`post/${POST_LIST[i].s}/${POST_LIST[i].b}.json`)
+  const job = fetch(`post/${POST_LIST[i].s}/${POST_LIST[i].b}.json`)
     .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(f => { POST[i] = expandPost(f); postLoadError = ""; return POST[i]; })
     .catch(() => {
@@ -1733,7 +1819,9 @@ function loadFlop(i) {
       postLoadError = location.protocol === "file:" ? "Open RangeLab from its web address (not as a saved file) to load the flops."
         : "Couldn’t load the flop data. Check your connection and try again.";
     })
-    .finally(() => { postLoading--; });
+    .finally(() => { postLoading--; postPending.delete(job); });
+  postPending.add(job);
+  return job;
 }
 const loadedWanted = () => POST.map((f, i) => (f ? i : -1)).filter(i => i >= 0 && postWanted(i));
 function topUpPool(extra = 0) {
@@ -1750,6 +1838,9 @@ function topUpPool(extra = 0) {
     const mine = cand.filter(i => POST_LIST[i].s === sp), pick = mine[Math.floor(Math.random() * mine.length)];
     cand.splice(cand.indexOf(pick), 1); jobs.push(loadFlop(pick));
   }
+  // nothing new to fetch: wait for the loads already in flight; with none either, say so ("idle"), so callers
+  // don't loop straight back here (showPostLoading -> nextSpot -> showPostLoading froze the page)
+  if (!jobs.length) return postPending.size ? Promise.all([...postPending]) : Promise.resolve("idle");
   return Promise.all(jobs);
 }
 const spotMeta = f => POST_SPOTS[f.spot] || { name: f.spot, ip: "BTN", oop: "BB" };
@@ -1852,7 +1943,7 @@ function showPostLoading() {
   $("#situation").textContent = postLoadError || "Loading flops…";
   $("#actionsWrap").hidden = true; $("#result").hidden = true; $("#tip").hidden = true; $("#reviewTag").hidden = true;
   if (postLoadError && !postLoading) return;
-  topUpPool().then(() => { if (S.mode === "post" && (!spot || !spot.post)) nextSpot(); });
+  topUpPool().then(r => { if (r !== "idle" && S.mode === "post" && (!spot || !spot.post)) nextSpot(); });
 }
 // With EVs: grade by bb lost against the best play (a mixed play the solver uses 40%+ is always fine).
 // Without: by how often the solver picks the play.
@@ -2066,7 +2157,7 @@ function newOdds() {
 }
 $("#oOpts").addEventListener("click", e => {
   const b = e.target.closest("[data-v]"); if (!b || oDone) return; oDone = true;
-  const ok = +b.dataset.v === oq.answer; bump(S.stats.odds, ok); save();
+  const ok = +b.dataset.v === oq.answer; bump(S.stats.odds, ok); save(); if (window.PATH_READY) pathMathAnswer(ok);
   [...$("#oOpts").children].forEach(x => { if (+x.dataset.v === oq.answer) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); x.disabled = true; });
   $("#oResult").className = "result " + (ok ? "good" : "bad");
   $("#oIcon").textContent = ok ? "✓" : "✕";
@@ -2095,7 +2186,7 @@ function newDecision() {
 }
 $("#dOpts").addEventListener("click", e => {
   const b = e.target.closest("[data-v]"); if (!b || dDone) return; dDone = true;
-  const ok = b.dataset.v === dq.answer; bump(S.stats.dec, ok); save();
+  const ok = b.dataset.v === dq.answer; bump(S.stats.dec, ok); save(); if (window.PATH_READY) pathMathAnswer(ok);
   [...$("#dOpts").children].forEach(x => { if (x.dataset.v === dq.answer) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); x.disabled = true; });
   $("#dResult").className = "result " + (ok ? "good" : "bad");
   $("#dIcon").textContent = ok ? "✓" : "✕";
@@ -2293,6 +2384,8 @@ function route() {
   try { window.scrollTo(0, 0); } catch (e) {}
 }
 window.addEventListener("hashchange", route);
+// back on Train with the landing showing: redraw the path card (progress may have changed on Math or in a lesson)
+window.addEventListener("hashchange", () => { if ((location.hash.slice(1) || "train").split("/")[0] === "train" && window.PATH_READY && trainView().classList.contains("picking")) renderPathCard(); });
 document.addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; // Ctrl/Cmd+F, +R, +C are browser shortcuts, not answers
   if ($("#gloss").open || $("#welcome").open || (location.hash.slice(1) || "train") !== "train") return;
@@ -3572,8 +3665,12 @@ function drillTick(ok) {
   if (run.drill !== S.mode) Object.assign(run, { drill: S.mode, n: 0, c: 0, shown: false });
   run.n++; if (ok) run.c++;
   const box = $("#suggest"); box.hidden = true;
+  // a drill that is a path stage: the path's messages (stage passed, warm-up over, done for today) replace the suggestion
+  const pr = window.PATH_READY ? pathRecord(S.mode, ok) : { stage: null, msg: "" };
+  if (pr.msg) { box.innerHTML = pr.msg; box.hidden = false; return; }
   if (run.n !== SUGGEST_AT || run.shown) return;
   const pct = Math.round(run.c / run.n * 100), i = DRILLS.findIndex(d => d.id === S.mode), d = DRILLS[i];
+  if (pct >= 80 && pr.stage) return;                   // a path stage moves on by its own bar (path.js)
   if (pct >= 80) {
     const next = DRILLS.slice(i + 1).find(x => drillAvailable(x.id));
     if (!next) return;
@@ -3596,8 +3693,163 @@ $("#optsBtn").onclick = () => {
   const open = trainView().classList.toggle("opts-open");
   $("#optsBtn").setAttribute("aria-expanded", open);
 };
-if (!S.drill) showPicker();
+if (!S.drill) showPicker();   // new players land on the learning path card (path.js); returning ones resume their drill
 if (S.drill) renderTop();   // the drill name in the header needs DRILLS, defined just above
+// ===== Learning path: the card on Train, Continue, recording (logic in path_logic.js) =====
+// Train opens on the path card: the current stage, progress to its bar, today's count and one Continue button.
+// Continue runs the day's warm-up, then the stage's lesson (once), then its drill with the stage's options, so the
+// player never picks a drill or touches a setting. "All stages" and "All drills" stay open to anyone who wants them.
+const pathToday = () => dayStr();
+const pathAvail = d => d === "math" ? true : drillAvailable(d);
+const pathStages = () => availableStages(pathAvail);
+const pathNum = st => pathStages().indexOf(st) + 1;
+if (!S.path || typeof S.path !== "object") {
+  S.path = freshPath();
+  migrate(S.path, Object.assign({}, S.stats, { _ids: { vs: openIds(), vs3: reIds() } }), PATH);
+  save();
+}
+S.path = Object.assign(freshPath(), S.path);
+
+// the stage a Train answer belongs to right now (post: by the kind of spot dealt)
+function pathStageNow(mode) {
+  const kind = mode === "post" && spot && spot.path !== undefined ? nodeKind(spot.path) : null;
+  return stageForAnswer(mode, kind);
+}
+// record one graded answer; returns the message to show (stage passed, warm-up over, done for today) or ""
+function pathRecord(mode, ok) {
+  const id = mode === "math" ? "odds" : pathStageNow(mode), P = S.path;
+  const r = recordAnswer(P, id, ok, pathToday());
+  let msg = "";
+  if (P.warm.left > 0 && P.warm.day === pathToday() && id === P.warm.stage) {
+    P.warm.left--;
+    if (!P.warm.left) { const st = currentStage(P, pathStages()); msg = `<b>Warm-up done.</b>${st ? `Now: Stage ${pathNum(st)}, ${st.name}.<span class="sbtns"><button class="primary" data-path="${st.id}">Continue ›</button></span>` : ""}`; }
+  }
+  if (r.passedNow) {
+    const st = pathStage(id), next = currentStage(P, pathStages());
+    msg = `<b>Stage ${pathNum(st)} passed!</b>${next ? `Next: Stage ${pathNum(next)}, ${next.name}.<span class="sbtns"><button class="primary" data-path="${next.id}">Start ›</button><button class="ghost" data-keep>Keep practising</button></span>` : "That was the last stage. The path card now picks your weakest stage for practice."}`;
+  }
+  if (P.today >= PATH_DAILY && P.dailyShown !== pathToday()) {   // once a day, alongside any other message
+    P.dailyShown = pathToday();
+    msg += `<p class="pdaily"><b>Done for today: ${PATH_DAILY} hands.</b> Come back tomorrow, or keep going.</p>`;
+  }
+  save();
+  return { msg, stage: id };
+}
+// what the drill bar says while a stage's drill runs: "Stage 2 · 18/30 · 78%"
+function pathDrillLabel() {
+  const id = pathStageNow(S.mode) || (S.mode === "post" ? (S.postKinds.every(k => ["first", "vsCheck"].includes(k)) ? "cbet" : S.postKinds.every(k => k === "vsBet") ? "defend" : null) : null);
+  const st = id && pathStage(id); if (!st || !pathStages().includes(st)) return "";
+  const pr = stageProgress(S.path, st);
+  return `Stage ${pathNum(st)} · ${pr.passed ? "✓ passed" : pr.n < st.window ? `${pr.n}/${st.window}` : `${pr.pct}% · need ${Math.round(st.bar * 100)}%`}`;
+}
+function pathWeakest() {
+  const list = pathStages().filter(s => s.drill !== "hand");
+  return list.slice().sort((a, b) => (stageProgress(S.path, a).pct ?? 0) - (stageProgress(S.path, b).pct ?? 0))[0];
+}
+// start a stage's drill with the stage's options (all positions, spots and stacks; the stage's postflop kinds)
+function pathStart(id) {
+  const st = pathStage(id); if (!st) return;
+  if (st.drill === "math") { S.mathMode = "odds"; save(); location.hash = "#math"; renderMath(); return; }
+  S.positions = POSITIONS.slice(); S.vsSpots = openIds(); S.vs3Spots = reIds();
+  S.pfRoles = ["push", "call"]; S.pfStacks = PF_STACKS.slice();
+  if (st.kinds) S.postKinds = st.kinds.filter(k => POST_KINDS_PRESENT.includes(k));
+  if (!S.postKinds.length) S.postKinds = POST_KINDS_PRESENT.slice();
+  S.postSpots = POST_SPOTS_PRESENT.slice();
+  if (window.FH && FH.index) S.handSpots = [...new Set(FH.index.map(x => x.s))].filter(sp => !/_LR?$/.test(sp));
+  save();
+  if (location.hash !== "#train") location.hash = "#train";
+  startDrill(st.drill);
+}
+// any stage button: the stage's lesson the first time, its practice after that
+function pathOpen(id) {
+  const st = pathStage(id); if (!st) return;
+  if (!S.path.read[st.id]) { S.path.read[st.id] = true; save(); location.hash = "#learn/" + st.lessons[0]; return; }
+  pathStart(st.id);
+}
+function pathContinue() {
+  const P = S.path, stages = pathStages();
+  const warm = warmupPick(P, stages, pathToday(), Math.random);
+  if (warm) { save(); pathStart(warm.id); return; }
+  const st = currentStage(P, stages) || pathWeakest();
+  if (!st) return;
+  pathOpen(st.id);
+}
+function renderPathCard() {
+  const box = $("#pathCard"); if (!box) return;
+  const P = S.path, stages = pathStages(), cur = currentStage(P, stages), today = P.day === pathToday() ? P.today : 0;
+  const warmDue = P.warm.day !== pathToday() && stages.some(s => P.passed[s.id] && s.drill !== "math" && s.drill !== "hand");
+  let head, bar = "", sub;
+  if (cur) {
+    const pr = stageProgress(P, cur), need = Math.round(cur.bar * 100);
+    head = `Stage ${pathNum(cur)} of ${stages.length} · ${cur.name}`;
+    const fill = pr.n < cur.window ? pr.n / cur.window * 100 : Math.min(100, pr.pct / need * 100);
+    bar = `<div class="pbar"><i style="width:${fill}%"></i></div>`;
+    sub = !P.read[cur.id] ? "Starts with a short lesson." : pr.n < cur.window ? `${pr.n} of ${cur.window} hands played${pr.n ? ` · ${pr.pct}% right` : ""}` : `${pr.pct}% right · need ${need}% on the last ${cur.window}`;
+  } else { head = "All stages passed"; sub = "Continue practises your weakest stage."; }
+  const label = warmDue ? `Warm-up: ${PATH_WARMUP} hands ›` : cur && !P.read[cur.id] ? "Start the lesson ›" : "Continue ›";
+  const rows = stages.map(s => { const pr = stageProgress(P, s), mark = pr.passed ? "✓" : s === cur ? "›" : "";
+    return `<li class="${s === cur ? "cur" : ""}"><button data-path="${s.id}"><span class="pn">${mark || pathNum(s)}</span><span>${s.name}<small>${pr.passed ? "Passed" : pr.n ? `${pr.pct}% on ${pr.n}` : "Not started"}</small></span></button></li>`; }).join("");
+  box.innerHTML = `<div class="ph"><b>${head}</b>${bar}<small>${sub}</small><small class="ptoday">Today: ${Math.min(today, PATH_DAILY)}/${PATH_DAILY} hands${today >= PATH_DAILY ? " ✓" : ""}</small></div>`
+    + `<button class="primary pgo" id="pathGo">${label}</button>`
+    + (warmDue ? `<button class="linkbtn" id="pathSkipWarm">Skip the warm-up</button>` : "")
+    + `<details class="pstages"><summary>All stages</summary><ol>${rows}</ol></details>`
+    + `<button class="linkbtn" id="pathAllDrills" aria-expanded="false">All drills</button>`;
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("#pathGo")) { pathContinue(); return; }
+  if (e.target.closest("#pathSkipWarm")) { S.path.warm = { day: pathToday(), left: 0, stage: "" }; save(); renderPathCard(); return; }
+  if (e.target.closest("#pathAllDrills")) { const open = trainView().classList.toggle("alldrills"); e.target.setAttribute("aria-expanded", open); return; }
+  const go = e.target.closest("[data-pathstart]");        // the end of a stage lesson: straight to practice
+  if (go) { S.path.read[go.dataset.pathstart] = true; save(); pathStart(go.dataset.pathstart); return; }
+  const p = e.target.closest("[data-path]");
+  if (p) pathOpen(p.dataset.path);
+});
+// picking a drill yourself skips today's warm-up
+$("#drillList").addEventListener("click", e => { if (e.target.closest("[data-d]")) { S.path.warm = { day: pathToday(), left: 0, stage: "" }; save(); } }, true);
+
+// the end of a stage's lesson: a button back to practice, and the stage's other lesson / example hand
+const pathRenderLearn = renderLearn;
+renderLearn = function () {
+  pathRenderLearn();
+  const id = location.hash.split("/")[1], st = PATH.find(s => s.lessons.includes(id) && pathStages().includes(s));
+  if (!st || !$("#learnBody .lesson")) return;
+  // one way to practise: the stage button replaces the lesson's own practice buttons
+  document.querySelectorAll("#learnBody .lesson .practice").forEach(b => b.remove());
+  const more = st.hand && HANDS.some(h => h.id === st.hand) ? [`<a class="chip" href="#learn/hands/${st.hand}">Example hand: ${HANDS.find(h => h.id === st.hand).title}</a>`] : [];
+  $("#learnBody .lesson").insertAdjacentHTML("afterend", `<div class="pathend"><button class="primary" data-pathstart="${st.id}">Start practising: Stage ${pathNum(st)} ›</button>${more.length ? `<div class="pmore">${more.join("")}</div>` : ""}</div>`);
+};
+// the Math tab: progress for stage 3 above the question, messages under the answer
+const pathRenderMath = renderMath;
+renderMath = function () { pathRenderMath(); pathMathLine(); };
+function pathMathLine() {
+  const el = $("#pathMath"), st = pathStage("odds");
+  if (!el) return;
+  const on = (S.mathMode === "odds" || S.mathMode === "dec") && pathStages().includes(st);
+  el.hidden = !on; if (!on) return;
+  const pr = stageProgress(S.path, st);
+  el.innerHTML = `Stage ${pathNum(st)} · ${st.name} · ${pr.passed ? "✓ passed" : pr.n < st.window ? `${pr.n}/${st.window}` : `${pr.pct}% · need ${Math.round(st.bar * 100)}%`}`;
+}
+function pathMathAnswer(ok) {
+  const r = pathRecord("math", ok), box = $("#pathMathMsg");
+  pathMathLine();
+  if (box) { box.innerHTML = r.msg; box.hidden = !r.msg; }
+}
+$("#pathMathMsg") && $("#pathMathMsg").addEventListener("click", e => { if (e.target.closest("[data-keep]")) $("#pathMathMsg").hidden = true; });
+// the landing: the path card first; the picker list only behind "All drills"
+const pathRenderPicker = renderPicker;
+renderPicker = function () { pathRenderPicker(); renderPathCard(); };
+var PATH_READY = true;
+// a returning player resumes their drill only if it is the current stage's (and no warm-up is due); otherwise the card
+function pathShouldResume() {
+  const P = S.path, stages = pathStages(), cur = currentStage(P, stages);
+  if (!cur || (P.warm.day !== pathToday() && stages.some(s => P.passed[s.id] && s.drill !== "math" && s.drill !== "hand"))) return false;
+  return cur.drill === S.mode && (cur.drill !== "post" || S.postKinds.every(k => (cur.kinds || []).includes(k)));
+}
+if (S.drill && !trainView().classList.contains("picking") && !pathShouldResume()) showPicker();
+pathMathLine();
+if (location.hash.startsWith("#learn/")) renderLearn();   // a lesson opened directly was drawn before the wrapper above
+if (trainView().classList.contains("picking")) renderPathCard();
+renderTop();
 
 </script>
 </body>

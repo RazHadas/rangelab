@@ -236,6 +236,8 @@ function renderTop() {
   $("#scorePill").innerHTML = session.n ? `<b>${session.c}</b>/${session.n} right` : "0 hands";
   $("#tipsBtn").setAttribute("aria-pressed", tipsOn());
   $("#drillName").textContent = spot && spot.daily ? "Today’s hand" : ((window.DRILLS || []).find(d => d.id === S.mode) || { name: "" }).name;   // DRILLS is defined later in the script
+  const pathLabel = window.PATH_READY && !(spot && spot.daily) ? pathDrillLabel() : "";   // path.js, later in the script
+  if (pathLabel) $("#drillName").textContent = pathLabel;
   const chip = (group, val, label, on) => `<button class="chip ${on ? "on" : ""}" data-g="${group}" data-p="${val}" aria-pressed="${on}">${label}</button>`;
   let h = `<span>Practice:</span>`;
   if (S.mode === "hand") {
@@ -649,11 +651,12 @@ const POST = [];
 const HAS_POST = POST_LIST.length > 0;
 const POST_POOL = 12, POST_KEEP = 40;
 let postLoading = 0, postLoadError = "";
+const postPending = new Set();                          // flop loads in flight, so a second caller can wait for them
 const postWanted = i => S.postSpots.includes(POST_LIST[i].s) && POST_LIST[i].k.some(k => S.postKinds.includes(k));
 function loadFlop(i) {
   if (POST[i] !== undefined) return Promise.resolve(POST[i]);
   POST[i] = null; postLoading++;
-  return fetch(`post/${POST_LIST[i].s}/${POST_LIST[i].b}.json`)
+  const job = fetch(`post/${POST_LIST[i].s}/${POST_LIST[i].b}.json`)
     .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(f => { POST[i] = expandPost(f); postLoadError = ""; return POST[i]; })
     .catch(() => {
@@ -661,7 +664,9 @@ function loadFlop(i) {
       postLoadError = location.protocol === "file:" ? "Open RangeLab from its web address (not as a saved file) to load the flops."
         : "Couldn’t load the flop data. Check your connection and try again.";
     })
-    .finally(() => { postLoading--; });
+    .finally(() => { postLoading--; postPending.delete(job); });
+  postPending.add(job);
+  return job;
 }
 const loadedWanted = () => POST.map((f, i) => (f ? i : -1)).filter(i => i >= 0 && postWanted(i));
 function topUpPool(extra = 0) {
@@ -678,6 +683,9 @@ function topUpPool(extra = 0) {
     const mine = cand.filter(i => POST_LIST[i].s === sp), pick = mine[Math.floor(Math.random() * mine.length)];
     cand.splice(cand.indexOf(pick), 1); jobs.push(loadFlop(pick));
   }
+  // nothing new to fetch: wait for the loads already in flight; with none either, say so ("idle"), so callers
+  // don't loop straight back here (showPostLoading -> nextSpot -> showPostLoading froze the page)
+  if (!jobs.length) return postPending.size ? Promise.all([...postPending]) : Promise.resolve("idle");
   return Promise.all(jobs);
 }
 const spotMeta = f => POST_SPOTS[f.spot] || { name: f.spot, ip: "BTN", oop: "BB" };
@@ -780,7 +788,7 @@ function showPostLoading() {
   $("#situation").textContent = postLoadError || "Loading flops…";
   $("#actionsWrap").hidden = true; $("#result").hidden = true; $("#tip").hidden = true; $("#reviewTag").hidden = true;
   if (postLoadError && !postLoading) return;
-  topUpPool().then(() => { if (S.mode === "post" && (!spot || !spot.post)) nextSpot(); });
+  topUpPool().then(r => { if (r !== "idle" && S.mode === "post" && (!spot || !spot.post)) nextSpot(); });
 }
 // With EVs: grade by bb lost against the best play (a mixed play the solver uses 40%+ is always fine).
 // Without: by how often the solver picks the play.
@@ -994,7 +1002,7 @@ function newOdds() {
 }
 $("#oOpts").addEventListener("click", e => {
   const b = e.target.closest("[data-v]"); if (!b || oDone) return; oDone = true;
-  const ok = +b.dataset.v === oq.answer; bump(S.stats.odds, ok); save();
+  const ok = +b.dataset.v === oq.answer; bump(S.stats.odds, ok); save(); if (window.PATH_READY) pathMathAnswer(ok);
   [...$("#oOpts").children].forEach(x => { if (+x.dataset.v === oq.answer) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); x.disabled = true; });
   $("#oResult").className = "result " + (ok ? "good" : "bad");
   $("#oIcon").textContent = ok ? "✓" : "✕";
@@ -1023,7 +1031,7 @@ function newDecision() {
 }
 $("#dOpts").addEventListener("click", e => {
   const b = e.target.closest("[data-v]"); if (!b || dDone) return; dDone = true;
-  const ok = b.dataset.v === dq.answer; bump(S.stats.dec, ok); save();
+  const ok = b.dataset.v === dq.answer; bump(S.stats.dec, ok); save(); if (window.PATH_READY) pathMathAnswer(ok);
   [...$("#dOpts").children].forEach(x => { if (x.dataset.v === dq.answer) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); x.disabled = true; });
   $("#dResult").className = "result " + (ok ? "good" : "bad");
   $("#dIcon").textContent = ok ? "✓" : "✕";
@@ -1221,6 +1229,8 @@ function route() {
   try { window.scrollTo(0, 0); } catch (e) {}
 }
 window.addEventListener("hashchange", route);
+// back on Train with the landing showing: redraw the path card (progress may have changed on Math or in a lesson)
+window.addEventListener("hashchange", () => { if ((location.hash.slice(1) || "train").split("/")[0] === "train" && window.PATH_READY && trainView().classList.contains("picking")) renderPathCard(); });
 document.addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; // Ctrl/Cmd+F, +R, +C are browser shortcuts, not answers
   if ($("#gloss").open || $("#welcome").open || (location.hash.slice(1) || "train") !== "train") return;

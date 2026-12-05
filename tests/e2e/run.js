@@ -7,7 +7,7 @@ const base = process.argv[2], noFh = process.argv.includes("--no-fh");
 if (!base) { console.error("usage: node tests/e2e/run.js <url> [--no-fh]"); process.exit(2); }
 const TESTS = [
   ["smoke"], ["postflop-spots"], ["vs3-split"], ["vs4"], ["drill-picker"], ["suggestion"], ["welcome-picker"],
-  ["pf-edge"], ["rake-option"], ["lessons"], ["hand-replays"], ["picker-minors", "fh"], ["full-hand", "fh"],
+  ["pf-edge"], ["rake-option"], ["lessons"], ["hand-replays"], ["learning-path"], ["post-double-start"], ["picker-minors", "fh"], ["full-hand", "fh"],
 ];
 let failed = 0;
 for (const [name, needs] of TESTS) {
