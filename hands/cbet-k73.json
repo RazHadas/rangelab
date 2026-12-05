@@ -1,0 +1,82 @@
+{
+ "id": "cbet-k73",
+ "kind": "teaching",
+ "title": "A small c-bet that loses",
+ "level": "Beginner",
+ "lesson": "cbet",
+ "drill": "post",
+ "spot": "BTN_BB",
+ "event": null,
+ "blinds": null,
+ "seats": [
+  {
+   "seat": "BTN",
+   "name": null,
+   "stack": 100,
+   "cards": "AhQd"
+  },
+  {
+   "seat": "BB",
+   "name": null,
+   "stack": 100,
+   "cards": "7d6d"
+  }
+ ],
+ "board": "Ks7h3s2dJc",
+ "steps": [
+  {
+   "street": "pre",
+   "actor": "BTN",
+   "action": "raise 2.5",
+   "text": "The Button opens A-Q, a hand it always raises."
+  },
+  {
+   "street": "pre",
+   "actor": "BB",
+   "action": "call",
+   "text": "7-6 suited is a good hand to defend from the Big Blind: it plays well after the flop."
+  },
+  {
+   "street": "flop",
+   "actor": "BB",
+   "action": "check",
+   "text": "The Big Blind checks to the player who raised before the flop. In this solve it never bets first here."
+  },
+  {
+   "street": "flop",
+   "actor": "BTN",
+   "action": "bet 2",
+   "text": "A-Q missed, but the King-high board hits the Button's range much more than the Big Blind's. So the solver bets small, a third of the pot, with almost every hand, A-Q included."
+  },
+  {
+   "street": "flop",
+   "actor": "BB",
+   "action": "call",
+   "text": "Middle pair is too good to fold to a small bet. Calling 2bb to win 7.5bb needs only about 21%, and 7-6 has more than that against the Button's betting range."
+  },
+  {
+   "street": "turn",
+   "actor": "BB",
+   "action": "check",
+   "text": "The 2 changes nothing. The Big Blind checks again."
+  },
+  {
+   "street": "turn",
+   "actor": "BTN",
+   "action": "check",
+   "text": "A second bet with ace high would mostly get called by better hands like the pair of sevens. The solver checks and takes a free look at the river."
+  },
+  {
+   "street": "river",
+   "actor": "BB",
+   "action": "check",
+   "text": "The Jack doesn't help either player."
+  },
+  {
+   "street": "river",
+   "actor": "BTN",
+   "action": "check",
+   "text": "Showdown: the Big Blind's pair of sevens beats ace high. The Button lost the pot, but every play was right: the small c-bet makes money over all the hands it is used with, even when this one loses."
+  }
+ ]
+}

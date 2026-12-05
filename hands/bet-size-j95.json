@@ -1,0 +1,76 @@
+{
+ "id": "bet-size-j95",
+ "kind": "teaching",
+ "title": "Big bet on a wet board",
+ "level": "Intermediate",
+ "lesson": "bet-size",
+ "drill": "post",
+ "spot": "BTN_BB",
+ "event": null,
+ "blinds": null,
+ "seats": [
+  {
+   "seat": "BTN",
+   "name": null,
+   "stack": 100,
+   "cards": "KhKd"
+  },
+  {
+   "seat": "BB",
+   "name": null,
+   "stack": 100,
+   "cards": "Td8d"
+  }
+ ],
+ "board": "Js9s5h2c",
+ "steps": [
+  {
+   "street": "pre",
+   "actor": "BTN",
+   "action": "raise 2.5",
+   "text": "The Button opens pocket Kings."
+  },
+  {
+   "street": "pre",
+   "actor": "BB",
+   "action": "call",
+   "text": "The Big Blind defends T-8 suited."
+  },
+  {
+   "street": "flop",
+   "actor": "BB",
+   "action": "check",
+   "text": "Check to the raiser."
+  },
+  {
+   "street": "flop",
+   "actor": "BTN",
+   "action": "bet 4",
+   "text": "J-9-5 with two spades connects with many calling hands: straight draws, flush draws, pairs. Kings are strong now but can lose on many turns, so the solver bets big (about 75% of the pot) almost every time: draws must pay to see the next card."
+  },
+  {
+   "street": "flop",
+   "actor": "BB",
+   "action": "call",
+   "text": "T-8 has an open-ended straight draw (any Queen or 7) and calls."
+  },
+  {
+   "street": "turn",
+   "actor": "BB",
+   "action": "check",
+   "text": "The 2 of clubs misses. Check."
+  },
+  {
+   "street": "turn",
+   "actor": "BTN",
+   "action": "bet 9",
+   "text": "Kings bet big again."
+  },
+  {
+   "street": "turn",
+   "actor": "BB",
+   "action": "fold",
+   "text": "Eight outs with one card to come is about 17%, and the call needs about 29%. The big bets made the draw pay too much, which is exactly why the Button chose them."
+  }
+ ]
+}

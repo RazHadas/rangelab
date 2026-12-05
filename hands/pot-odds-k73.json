@@ -1,0 +1,76 @@
+{
+ "id": "pot-odds-k73",
+ "kind": "teaching",
+ "title": "A flush draw: call the flop, fold the turn",
+ "level": "Beginner",
+ "lesson": "pot-odds",
+ "drill": "post",
+ "spot": "BTN_BB",
+ "event": null,
+ "blinds": null,
+ "seats": [
+  {
+   "seat": "BTN",
+   "name": null,
+   "stack": 100,
+   "cards": "KdQh"
+  },
+  {
+   "seat": "BB",
+   "name": null,
+   "stack": 100,
+   "cards": "9s8s"
+  }
+ ],
+ "board": "Ks7h3s2d",
+ "steps": [
+  {
+   "street": "pre",
+   "actor": "BTN",
+   "action": "raise 2.5",
+   "text": "The Button opens K-Q."
+  },
+  {
+   "street": "pre",
+   "actor": "BB",
+   "action": "call",
+   "text": "The Big Blind defends 9-8 suited."
+  },
+  {
+   "street": "flop",
+   "actor": "BB",
+   "action": "check",
+   "text": "Check to the raiser."
+  },
+  {
+   "street": "flop",
+   "actor": "BTN",
+   "action": "bet 4",
+   "text": "Top pair with a good kicker: a big bet for value."
+  },
+  {
+   "street": "flop",
+   "actor": "BB",
+   "action": "call",
+   "text": "The Big Blind has a flush draw. Calling 4bb to win a pot of 13.5bb needs 4 ÷ 13.5 ≈ 30%. With two cards to come, a flush draw hits about 35% of the time, and it can win more when it does. Call."
+  },
+  {
+   "street": "turn",
+   "actor": "BB",
+   "action": "check",
+   "text": "The 2 of diamonds misses. Check."
+  },
+  {
+   "street": "turn",
+   "actor": "BTN",
+   "action": "bet 9",
+   "text": "The Button bets big again with top pair."
+  },
+  {
+   "street": "turn",
+   "actor": "BB",
+   "action": "fold",
+   "text": "Now one card is left: nine spades out of 46 unseen cards is about 20%. Calling 9bb to win 31.5bb needs about 29%. 20% is less than 29%, so the flush draw folds. Same draw, different price."
+  }
+ ]
+}

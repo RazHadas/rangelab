@@ -76,7 +76,7 @@ function renderHands(id) {
   $("#learnSub").hidden = true;
   if (!h) {
     rpId = ""; $("#learnTitle").textContent = "Example hands";
-    const group = (kind, name) => { const l = HANDS.filter(x => x.kind === kind); return l.length ? `<h2 class="rp-group">${name}</h2><ol class="lessons">${l.map((x, i) =>
+    const group = (kind, name) => { const at = x => { const i = LESSONS.findIndex(l => l.id === x.lesson); return i < 0 ? 99 : i; }, l = HANDS.filter(x => x.kind === kind).sort((a, b) => at(a) - at(b)); return l.length ? `<h2 class="rp-group">${name}</h2><ol class="lessons">${l.map((x, i) =>
       `<li><a href="#learn/hands/${x.id}"><span class="ln">${i + 1}</span><span><b>${x.title}</b><small>${x.kind === "famous" ? x.event : x.level}</small></span></a></li>`).join("")}</ol>` : ""; };
     $("#learnBody").innerHTML = `<a class="back" href="#learn">‹ All lessons</a>` + group("teaching", "Teaching hands") + group("famous", "Famous hands");
     return;

@@ -1,0 +1,76 @@
+{
+ "id": "defend-k73",
+ "kind": "teaching",
+ "title": "Defend, then let go",
+ "level": "Intermediate",
+ "lesson": "defend",
+ "drill": "post",
+ "spot": "BTN_BB",
+ "event": null,
+ "blinds": null,
+ "seats": [
+  {
+   "seat": "BTN",
+   "name": null,
+   "stack": 100,
+   "cards": "Qs8s"
+  },
+  {
+   "seat": "BB",
+   "name": null,
+   "stack": 100,
+   "cards": "7d6d"
+  }
+ ],
+ "board": "Ks7h3s2d",
+ "steps": [
+  {
+   "street": "pre",
+   "actor": "BTN",
+   "action": "raise 2.5",
+   "text": "The Button opens Q-8 suited."
+  },
+  {
+   "street": "pre",
+   "actor": "BB",
+   "action": "call",
+   "text": "The Big Blind defends 7-6 suited."
+  },
+  {
+   "street": "flop",
+   "actor": "BB",
+   "action": "check",
+   "text": "Check to the raiser."
+  },
+  {
+   "street": "flop",
+   "actor": "BTN",
+   "action": "bet 4",
+   "text": "Q-8 of spades has a flush draw. The solver mixes the big and the small bet here; the big bet puts more pressure on hands like middle pair."
+  },
+  {
+   "street": "flop",
+   "actor": "BB",
+   "action": "call",
+   "text": "If the Big Blind folds too often, the Button can bet any two cards and profit. Against a bet of 4bb into 5.5bb the Big Blind must defend a good share of its hands, and middle pair is clearly one of them."
+  },
+  {
+   "street": "turn",
+   "actor": "BB",
+   "action": "check",
+   "text": "The 2 is a blank. Check."
+  },
+  {
+   "street": "turn",
+   "actor": "BTN",
+   "action": "bet 9",
+   "text": "The Button keeps betting its draw: it can win now if the Big Blind folds, and it still has nine spades to make a flush."
+  },
+  {
+   "street": "turn",
+   "actor": "BB",
+   "action": "fold",
+   "text": "This one is close. Against everything the Button bets twice with, 7-6 wins about 41% and the call needs 29%, which looks like a call. But the Big Blind is out of position and will often face another big bet on the river, so it can't count on that 41%. The solver is nearly split: fold 55%, call 45%. Either is fine. Notice the bars: 7-6 was actually ahead of this Q-8. The Big Blind can't see that; a good fold can still give up the best hand."
+  }
+ ]
+}
