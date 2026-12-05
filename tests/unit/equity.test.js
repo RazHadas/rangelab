@@ -1,0 +1,13 @@
+// equityMulti: each player's share of the pot in %, any number of players. Run: node tests/unit/equity.test.js
+const C = require("../../app/src/core.js");
+const c = s => s.match(/../g).map(x => "23456789TJQKA".indexOf(x[0]) * 4 + "shdc".indexOf(x[1]));
+let fail = 0;
+const ok = (n, cond, d = "") => { console.log(`${cond ? "PASS" : "FAIL"} ${n}${d ? " — " + d : ""}`); if (!cond) fail++; };
+const run = (n, f) => { try { f(); } catch (e) { ok(n, false, e.message); } };
+run("aa_vs_kk_preflop", () => { const r = C.equityMulti([c("AsAh"), c("KsKh")], [], 20000); ok("aa_vs_kk_preflop", Math.abs(r[0] - 81.5) < 1.5, r.join("/")); });
+run("river_board_straight_splits", () => { const r = C.equityMulti([c("2c3d"), c("4c5d")], c("6h7s8d9cTh"), 1).map(Math.round); ok("river_board_straight_splits", r[0] === 50 && r[1] === 50, r.join("/")); });
+run("river_exact_winner", () => { const r = C.equityMulti([c("AsAh"), c("KsKh")], c("2c7d9hJsQd"), 1); ok("river_exact_winner", r[0] === 100 && r[1] === 0, r.join("/")); });
+run("three_way_sums_to_100", () => { const r = C.equityMulti([c("AsAh"), c("KsKh"), c("QsQh")], c("2c7d9h"), 5000); ok("three_way_sums_to_100", Math.abs(r.reduce((a, b) => a + b, 0) - 100) < 1e-6 && r[0] > 75 && Math.abs(r[1] - r[2]) < 3, r.join("/")); });
+run("turn_enumerated_ignores_rng", () => { const a = C.equityMulti([c("AsKs"), c("QhQd")], c("2s7s9cJd"), 1, () => 0.1), b = C.equityMulti([c("AsKs"), c("QhQd")], c("2s7s9cJd"), 1, () => 0.9); ok("turn_enumerated_ignores_rng", JSON.stringify(a) === JSON.stringify(b), a.join("/")); });
+run("six_players", () => { const r = C.equityMulti([c("AsAh"), c("KsKh"), c("QsQh"), c("JsJh"), c("TsTh"), c("9s9h")], [], 3000); ok("six_players", r.length === 6 && Math.abs(r.reduce((a, b) => a + b, 0) - 100) < 1e-6, r.map(x => x.toFixed(1)).join("/")); });
+process.exit(fail ? 1 : 0);

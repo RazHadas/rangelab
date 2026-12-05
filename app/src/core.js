@@ -172,6 +172,30 @@ function equity(h1, h2, iters) {
   return (win + tie / 2) / iters * 100;
 }
 
+// each player's share of the pot in % (ties split), any number of players: exact with 4-5 board cards
+// (every river is dealt), sampled before that. Used by the example-hand replays.
+function equityMulti(hands, board, iters, rng = Math.random) {
+  const n = hands.length, used = new Set([...hands.flat(), ...board]), deck = [];
+  for (let c = 0; c < 52; c++) if (!used.has(c)) deck.push(c);
+  const share = new Array(n).fill(0);
+  const score = b => {
+    const v = hands.map(h => eval7([...h, ...b])), best = Math.max(...v), w = v.filter(x => x === best).length;
+    v.forEach((x, i) => { if (x === best) share[i] += 1 / w; });
+  };
+  let runs = 0;
+  if (board.length === 5) { score(board); runs = 1; }
+  else if (board.length === 4) { for (const c of deck) score([...board, c]); runs = deck.length; }
+  else {
+    const need = 5 - board.length;
+    for (let i = 0; i < iters; i++) {
+      for (let j = 0; j < need; j++) { const k = j + Math.floor(rng() * (deck.length - j)); const t = deck[j]; deck[j] = deck[k]; deck[k] = t; }
+      score([...board, ...deck.slice(0, need)]);
+    }
+    runs = iters;
+  }
+  return share.map(x => x / runs * 100);
+}
+
 // ===== Odds questions =====
 const BET_SIZES = [[0.25,"a quarter of the pot"],[0.33,"a third of the pot"],[0.5,"half the pot"],[0.66,"two thirds of the pot"],[0.75,"three quarters of the pot"],[1,"the full pot"],[1.5,"an overbet, 150% of the pot"],[2,"an overbet, 200% of the pot"]];
 const OUTS = [[4,"a gutshot straight draw"],[8,"an open-ended straight draw"],[9,"a flush draw"],[12,"a flush draw plus an overcard"],[15,"a flush draw plus an open-ended straight draw"]];
@@ -378,4 +402,4 @@ function applyPreflop(P) {
   return true;
 }
 
-if (typeof module !== "undefined") module.exports = { RANKS, RANGES, POSITIONS, ALL_KEYS, cellKey, actionOf, rangeStats, EDGES, sampleSpot, cardsForKey, eval7, equity, oddsQuestion, parseRange, VS_SPOTS, VS, vsAction, vsStats, sampleVs };
+if (typeof module !== "undefined") module.exports = { RANKS, RANGES, POSITIONS, ALL_KEYS, cellKey, actionOf, rangeStats, EDGES, sampleSpot, cardsForKey, eval7, equity, equityMulti, oddsQuestion, parseRange, VS_SPOTS, VS, vsAction, vsStats, sampleVs };
