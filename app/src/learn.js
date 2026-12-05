@@ -94,6 +94,37 @@ const practice = (label, set) => `<button class="primary practice" data-set='${J
 
 var LESSONS = [   // var: ui.js may route to #learn before this part of the script has run
 
+  { id: "basics", title: "The words of poker", blurb: "Seats, blinds, hand names and what you can do. The first two minutes.",
+    body: () => {
+      const hand = k => `<span class="ex-cards inline">${cardsForKey(k).map(cardHTML).join("")}</span>`;
+      return `<p>Everything in RangeLab uses a few short words. Here they are, once. You can always tap a dotted word to see it again, or press ? for the full list.</p>
+      <h3>The table</h3>
+      <p>Six players sit at the table. Each seat has a short name, in the order they act before the flop:
+      ${T("UTG")}, ${T("HJ")}, ${T("CO")}, ${T("BTN")} (the Button, the dealer), ${T("SB")} and ${T("BB")} (the two blinds).
+      The Button acts last after the flop, which is why it is the best seat.</p>
+      <h3>Blinds and big blinds</h3>
+      <p>Before the cards come, the Small Blind puts in half a chip and the Big Blind one chip, so there is something to win.
+      All bets here are counted in big blinds, written ${T("bb")}: "raise to 2.5bb" means two and a half big blinds. Everyone starts with ${T("100bb")}.</p>
+      <h3>Hand names</h3>
+      <p>Your two cards get a short name: the two ranks, highest first, then <b>s</b> if they share a suit (${T("suited")}) or <b>o</b> if they don't (${T("offsuit")}).
+      ${T("T")} means Ten.</p>
+      <ul class="basics-hands">
+        <li>${hand("AKs")}<span><b>AKs</b>: Ace and King of the same suit</span></li>
+        <li>${hand("AKo")}<span><b>AKo</b>: Ace and King of different suits</span></li>
+        <li>${hand("88")}<span><b>88</b>: a pair of eights (pairs need no letter)</span></li>
+      </ul>
+      <h3>What you can do</h3>
+      <ul>
+        <li><b>${T("fold")}</b>: give up the hand.</li>
+        <li><b>check</b>: pass without betting, when nobody has bet.</li>
+        <li><b>${T("call")}</b>: match the bet.</li>
+        <li><b>bet / raise</b>: put in more. The first raise is an ${T("open")}; a re-raise before the flop is a ${T("3-bet")}.</li>
+      </ul>
+      <h3>The four rounds</h3>
+      <p>${T("preflop")} (just your two cards), then the flop (three cards on the table), the turn (one more) and the river (the last).
+      You'll start with preflop, where most of the money is won or lost, and reach the later rounds step by step.</p>`;
+    } },
+
   { id: "raise-first", title: "Raise first, don’t limp", blurb: "Why the solver opens with a raise from every seat but the Small Blind.",
     body: () => {
       const seats = ["UTG", "HJ", "CO", "BTN"].map(p => `${p} ${fq(rfiF(p).raise)}`).join(", "), sb = rfiF("SB");

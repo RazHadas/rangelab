@@ -24,7 +24,10 @@ async function fresh(b, scheme, store) {
     ok(T("welcome_names_the_first_button"), /Start the lesson/.test(await p.textContent("#welcome")));
     ok(T("no_horizontal_scroll"), await p.evaluate(() => document.documentElement.scrollWidth <= 390));
     await p.click("#pathGo"); await p.waitForTimeout(300);
-    ok(T("continue_opens_stage_lesson"), (await p.evaluate(() => location.hash)) === "#learn/raise-first");
+    ok(T("continue_opens_the_words_lesson_first"), (await p.evaluate(() => location.hash)) === "#learn/basics");
+    ok(T("words_lesson_leads_to_next_stage_lesson"), /Next: Raise first/.test(await p.textContent(".pathend .primary")));
+    await p.click(".pathend a.primary"); await p.waitForTimeout(300);
+    ok(T("second_lesson_then_practice"), (await p.evaluate(() => location.hash)) === "#learn/raise-first");
     ok(T("lesson_has_one_way_to_practise"), await p.locator("#learnBody .practice").count() === 0 && await p.locator(".pathend [data-pathstart]").count() === 1);
     await p.click(".pathend [data-pathstart]"); await p.waitForTimeout(400);
     const st = await p.evaluate(() => ({ hash: location.hash, mode: S.mode, pos: S.positions.length, label: document.querySelector("#drillName").textContent }));

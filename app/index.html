@@ -206,7 +206,9 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .pstages li.cur button{border-color:var(--accent)}
 .pstages .pn{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:13px}
 .pstages small{display:block;color:var(--muted);font-size:13px}
-.pathend{margin:18px 0}.pathend .primary{width:100%}.pmore{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pathend{margin:18px 0;display:grid;gap:4px}.pathend .primary{width:100%;display:block;text-align:center;text-decoration:none;box-sizing:border-box}.pathend .linkbtn{justify-self:center}
+.basics-hands{list-style:none;padding:0;display:grid;gap:8px}.basics-hands li{display:flex;gap:12px;align-items:center}
+.ex-cards.inline{display:inline-flex;gap:4px;flex:none}.pmore{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .pathmath{font-weight:700;color:var(--muted);margin:0 0 10px}
 .suggest .pdaily{margin:8px 0 0}
 .sitefoot small{display:block;margin-top:6px;color:var(--muted);font-size:13px}
@@ -652,15 +654,8 @@ function gtag(){ dataLayer.push(arguments); }
     <header><h2 id="welTitle">Welcome to RangeLab</h2></header>
     <div class="body">
       <p>You get two cards. You decide what to do. The app tells you right away if it was a good choice.</p>
-      <p>Four short words you’ll see all the time:</p>
-      <ul class="wlist">
-        <li><b>BTN</b><span>Your seat at the table. Each seat has a short name. The tips (bulb button) explain them.</span></li>
-        <li><b>bb</b><span>Big blind. The unit for bets. “Raise to 2.5bb” means two and a half big blinds.</span></li>
-        <li><b>AKs</b><span>Ace and King, <b>s</b>ame suit.</span></li>
-        <li><b>AKo</b><span>Ace and King, different suits (<b>o</b>ffsuit). T means Ten.</span></li>
-      </ul>
       <p>You don’t have to choose anything. On the Train tab press the big button (<b>Start the lesson</b>, later <b>Continue</b>): the app walks you through up to 8 stages,
-        from opening hands to whole hands. Each stage is a short lesson, then practice, until you pass it.</p>
+        from opening hands to whole hands. Each stage is a short lesson, then practice, until you pass it. The first lesson teaches the words of poker.</p>
       <p>About 30 hands a day (15 minutes) is plenty. Every drill and lesson stays open if you want to explore.</p>
       <p class="welfree">RangeLab is free and <a href="https://github.com/RazHadas/rangelab" target="_blank" rel="noopener">open source</a>: no ads, no sign-up, no real-money gambling.</p>
       <p>Tap any dotted word to see what it means. The ? button shows all words.</p>
@@ -1091,7 +1086,7 @@ const HANDS = [
 // Eight stages, each a lesson, a drill and a pass bar on the most recent answers. Guided, not locked: path.js
 // shows the current stage, but every stage and drill stays open. A passed stage is never un-passed.
 var PATH = [
-  { id: "open", name: "Opening when everyone folded", lessons: ["raise-first", "position"], drill: "rfi", window: 30, bar: 0.85 },
+  { id: "open", name: "Opening when everyone folded", lessons: ["basics", "raise-first"], drill: "rfi", window: 30, bar: 0.85 },
   { id: "vs-raise", name: "Facing a raise", lessons: ["three-or-fold"], drill: "vs", window: 30, bar: 0.8 },
   { id: "odds", name: "Math: pot odds", lessons: ["pot-odds", "quick-math"], drill: "math", window: 20, bar: 0.8 },
   { id: "vs-3bet", name: "Facing a 3-bet", lessons: ["facing-3bet"], drill: "vs3", window: 30, bar: 0.8 },
@@ -3198,6 +3193,37 @@ const practice = (label, set) => `<button class="primary practice" data-set='${J
 
 var LESSONS = [   // var: ui.js may route to #learn before this part of the script has run
 
+  { id: "basics", title: "The words of poker", blurb: "Seats, blinds, hand names and what you can do. The first two minutes.",
+    body: () => {
+      const hand = k => `<span class="ex-cards inline">${cardsForKey(k).map(cardHTML).join("")}</span>`;
+      return `<p>Everything in RangeLab uses a few short words. Here they are, once. You can always tap a dotted word to see it again, or press ? for the full list.</p>
+      <h3>The table</h3>
+      <p>Six players sit at the table. Each seat has a short name, in the order they act before the flop:
+      ${T("UTG")}, ${T("HJ")}, ${T("CO")}, ${T("BTN")} (the Button, the dealer), ${T("SB")} and ${T("BB")} (the two blinds).
+      The Button acts last after the flop, which is why it is the best seat.</p>
+      <h3>Blinds and big blinds</h3>
+      <p>Before the cards come, the Small Blind puts in half a chip and the Big Blind one chip, so there is something to win.
+      All bets here are counted in big blinds, written ${T("bb")}: "raise to 2.5bb" means two and a half big blinds. Everyone starts with ${T("100bb")}.</p>
+      <h3>Hand names</h3>
+      <p>Your two cards get a short name: the two ranks, highest first, then <b>s</b> if they share a suit (${T("suited")}) or <b>o</b> if they don't (${T("offsuit")}).
+      ${T("T")} means Ten.</p>
+      <ul class="basics-hands">
+        <li>${hand("AKs")}<span><b>AKs</b>: Ace and King of the same suit</span></li>
+        <li>${hand("AKo")}<span><b>AKo</b>: Ace and King of different suits</span></li>
+        <li>${hand("88")}<span><b>88</b>: a pair of eights (pairs need no letter)</span></li>
+      </ul>
+      <h3>What you can do</h3>
+      <ul>
+        <li><b>${T("fold")}</b>: give up the hand.</li>
+        <li><b>check</b>: pass without betting, when nobody has bet.</li>
+        <li><b>${T("call")}</b>: match the bet.</li>
+        <li><b>bet / raise</b>: put in more. The first raise is an ${T("open")}; a re-raise before the flop is a ${T("3-bet")}.</li>
+      </ul>
+      <h3>The four rounds</h3>
+      <p>${T("preflop")} (just your two cards), then the flop (three cards on the table), the turn (one more) and the river (the last).
+      You'll start with preflop, where most of the money is won or lost, and reach the later rounds step by step.</p>`;
+    } },
+
   { id: "raise-first", title: "Raise first, don’t limp", blurb: "Why the solver opens with a raise from every seat but the Small Blind.",
     body: () => {
       const seats = ["UTG", "HJ", "CO", "BTN"].map(p => `${p} ${fq(rfiF(p).raise)}`).join(", "), sb = rfiF("SB");
@@ -3829,7 +3855,11 @@ renderLearn = function () {
   // one way to practise: the stage button replaces the lesson's own practice buttons
   document.querySelectorAll("#learnBody .lesson .practice").forEach(b => b.remove());
   const more = st.hand && HANDS.some(h => h.id === st.hand) ? [`<a class="chip" href="#learn/hands/${st.hand}">Example hand: ${HANDS.find(h => h.id === st.hand).title}</a>`] : [];
-  $("#learnBody .lesson").insertAdjacentHTML("afterend", `<div class="pathend"><button class="primary" data-pathstart="${st.id}">Start practising: Stage ${pathNum(st)} ›</button>${more.length ? `<div class="pmore">${more.join("")}</div>` : ""}</div>`);
+  // a stage with two lessons: the first one leads on to the second, the last one to practice
+  const nextId = st.lessons[st.lessons.indexOf(id) + 1], next = nextId && LESSONS.find(l => l.id === nextId);
+  const main = next ? `<a class="primary" href="#learn/${next.id}">Next: ${next.title} ›</a><button class="linkbtn" data-pathstart="${st.id}">Skip to practice</button>`
+    : `<button class="primary" data-pathstart="${st.id}">Start practising: Stage ${pathNum(st)} ›</button>`;
+  $("#learnBody .lesson").insertAdjacentHTML("afterend", `<div class="pathend">${main}${more.length ? `<div class="pmore">${more.join("")}</div>` : ""}</div>`);
 };
 // the Math tab: progress for stage 3 above the question, messages under the answer
 const pathRenderMath = renderMath;
