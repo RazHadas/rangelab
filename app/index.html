@@ -2463,6 +2463,7 @@ function fhInit() {
   fetch("fh/index.json").then(r => (r.ok ? r.json() : null)).then(ix => {
     if (!Array.isArray(ix) || !ix.length) throw new Error("no index");
     FH.index = ix;
+    renderOffline();                                   // the "Play offline" list on the Progress tab gains the full-hand packs
     const spots = [...new Set(ix.map(x => x.s))].filter(s => !/_LR?$/.test(s));   // limped pots ride along with SB vs BB
     S.handSpots = (S.handSpots || []).filter(s => spots.includes(s));
     if (!S.handSpots.length) S.handSpots = spots.slice();
@@ -3917,7 +3918,7 @@ function offPacks() {
   if (HAS_POST) packs.push({ id: "post", name: "After the flop drills", kb: 72, urls: POST_LIST.map(x => `post/${x.s}/${x.b}.json`) });
   if (FH.index) [...new Set(FH.index.map(x => x.s))].forEach(s => packs.push({
     id: "fh-" + s, name: "Full hands: " + ((POST_SPOTS[s] || {}).name || s), kb: 420,
-    urls: ["fh/index.json", ...FH.index.filter(x => x.s === s).map(x => `fh/${s}/${x.b}.json.gz`)] }));
+    urls: FH.index.filter(x => x.s === s).map(x => `fh/${s}/${x.b}.json.gz`), extra: ["fh/index.json"] }));
   return packs;
 }
 const offHref = u => new URL(u, location.href).href;
@@ -3947,7 +3948,7 @@ async function offDownload(p) {
   offBusy = p.id; offStop = false; offMsg = "";
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
   const c = await caches.open("rangelab-data"), have = new Set((await c.keys()).map(r => r.url));
-  const todo = p.urls.filter(u => !have.has(offHref(u)));
+  const todo = [...(p.extra || []), ...p.urls.filter(u => !have.has(offHref(u)))];   // extra: the list itself, refreshed
   let failed = 0, last = 0;
   renderOffline();
   const worker = async () => {
@@ -3969,7 +3970,7 @@ async function offDownload(p) {
 
 async function offDelete(p) {
   const c = await caches.open("rangelab-data");
-  await Promise.all(p.urls.filter(u => u !== "fh/index.json").map(u => c.delete(offHref(u))));
+  await Promise.all(p.urls.map(u => c.delete(offHref(u))));
   offMsg = ""; renderOffline();
 }
 

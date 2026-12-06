@@ -24,6 +24,12 @@ const base = process.argv[2];
   await page.waitForFunction(() => navigator.serviceWorker.controller && !document.querySelector("#offline").hidden);
   await page.waitForSelector('.offrow[data-id="post"] button[data-off="get"]');
   ok("shown with ?offline", true);
+  // with full-hand data (the live site), each spot gets its own pack once fh/index.json arrives
+  const fh = await page.evaluate(() => fetch("fh/index.json").then(r => r.ok).catch(() => false));
+  if (fh) {
+    await page.waitForSelector('.offrow[data-id^="fh-"]', { timeout: 15000 }).catch(() => {});
+    ok("full-hand packs listed", await page.$$eval('.offrow[data-id^="fh-"]', r => r.length) > 0);
+  }
 
   const N = 12;
   await page.evaluate(n => { const orig = offPacks; window.offPacks = () => orig().map(p => ({ ...p, urls: p.urls.slice(0, n) })); renderOffline(); }, N);
