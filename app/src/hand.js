@@ -26,6 +26,7 @@ function fhInit() {
   fetch("fh/index.json").then(r => (r.ok ? r.json() : null)).then(ix => {
     if (!Array.isArray(ix) || !ix.length) throw new Error("no index");
     FH.index = ix;
+    renderOffline();                                   // the "Play offline" list on the Progress tab gains the full-hand packs
     const spots = [...new Set(ix.map(x => x.s))].filter(s => !/_LR?$/.test(s));   // limped pots ride along with SB vs BB
     S.handSpots = (S.handSpots || []).filter(s => spots.includes(s));
     if (!S.handSpots.length) S.handSpots = spots.slice();
