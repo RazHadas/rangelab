@@ -18,7 +18,7 @@ pre += open(norake_path, encoding="utf-8").read() if os.path.exists(norake_path)
 # example hands (hands/freeze.js -> app/src/hands_data.js); none yet -> an empty list
 hands_path = os.path.join(here, "src", "hands_data.js")
 pre += open(hands_path, encoding="utf-8").read() if os.path.exists(hands_path) else "const HANDS = [];\n"
-html = src("shell.html").replace("<!--ANALYTICS-->", src("analytics_head.html")).replace("/*CORE*/", core).replace("/*NASH*/", nash + post + pre).replace("/*UI*/", src("path_logic.js").split("if (typeof module")[0] + src("ui.js") + src("hand.js") + src("learn.js") + src("replay.js") + src("drills.js") + src("path.js"))
+html = src("shell.html").replace("<!--ANALYTICS-->", src("analytics_head.html")).replace("/*CORE*/", core).replace("/*NASH*/", nash + post + pre).replace("/*UI*/", src("path_logic.js").split("if (typeof module")[0] + src("ui.js") + src("hand.js") + src("learn.js") + src("replay.js") + src("drills.js") + src("path.js") + src("offline.js"))
 open(os.path.join(here, "index.html"), "w", encoding="utf-8", newline="\n").write(html)
 print("Built app/index.html,", len(html) // 1024, "KB")
 

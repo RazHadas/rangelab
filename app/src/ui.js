@@ -1238,7 +1238,7 @@ function route() {
   if (v === "charts") renderCharts();
   if (v === "build") renderBuild();
   if (v === "math") renderMath();
-  if (v === "stats") renderStats();
+  if (v === "stats") { renderStats(); renderOffline(); }
   try { window.scrollTo(0, 0); } catch (e) {}
 }
 window.addEventListener("hashchange", route);

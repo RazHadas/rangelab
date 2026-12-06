@@ -398,6 +398,9 @@ input[type=range]{width:100%;accent-color:var(--ink);height:34px;margin-top:6px}
 .miss li.empty{color:var(--muted);border:0}
 .ghost{background:none;border:1px solid var(--line);border-radius:12px;padding:8px 14px;color:var(--muted);margin-top:20px}
 .note{color:var(--muted);font-size:14px;margin-top:12px}
+.offrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.offrow small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.offbtns{display:flex;gap:8px;flex-shrink:0}.offbtns .ghost{margin:0}
 .term{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:help;padding-block:8px;margin-block:-8px}
 
 /* tabs */
@@ -591,6 +594,10 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
     <div id="buildBars"></div>
     <h3>Hands you get wrong most</h3>
     <ul class="miss" id="missList"></ul>
+    <div id="offline" hidden><h3>Play offline</h3>
+    <p class="note">Preflop drills, math and lessons already work without internet. Save these too to play them offline. Use Wi-Fi: they are big.</p>
+    <div id="offPacks"></div>
+    <p class="note" id="offInfo"></p></div>
     <button class="ghost" id="resetBtn">Reset progress</button>
   </section>
 </main>

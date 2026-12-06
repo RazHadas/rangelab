@@ -2,7 +2,7 @@
 
 Headless Playwright tests that drive the real page: every drill and tab at phone and desktop sizes, every
 postflop spot, the drill picker, the 20-hand suggestion, the 3-bet / 4-bet drills, the rake option,
-borderline short-stack hands, all lessons, and full hands.
+borderline short-stack hands, all lessons, full hands, and saving flops for offline play.
 
 ```bash
 npm i -D playwright@1.61.1 && npx playwright install chromium   # once
