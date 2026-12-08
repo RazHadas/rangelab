@@ -13,6 +13,11 @@ const { chromium } = require("./pw");
       await p.goto(process.argv[2] + "#learn/" + id); await p.waitForTimeout(1500);
       const t = await p.evaluate(() => ({ title: document.querySelector("#learnTitle").textContent, ex: document.querySelectorAll(".ex").length, loading: document.querySelectorAll(".ex .note").length, len: document.querySelector(".lesson").textContent.length, und: /undefined|NaN/.test(document.querySelector(".lesson").textContent) }));
       console.log(w, id, JSON.stringify(t));
+      // reading units for lesson audio (app/src/listen.js): a title plus text, no suit symbols or loading notes read aloud
+      const u = await p.evaluate(async () => { for (let i = 0; i < 40 && !lessonReady(document.querySelector('.view[data-view="learn"]')); i++) await new Promise(r => setTimeout(r, 100));
+        const raw = sayUnits(document.querySelector('.view[data-view="learn"]')), us = raw.map(x => speakable(x.text));
+        return { n: us.length, first: raw[0] && raw[0].text, bad: us.filter(t => /[♠♥♦♣]|Loading/.test(t)) }; });
+      if (u.n < 3 || u.first !== t.title || u.bad.length) console.log(`FAIL reading units ${id}: ${JSON.stringify(u)}`);
       // every dotted (glossary) word in the lesson has a glossary entry
       for (const tid of await p.evaluate(() => [...document.querySelectorAll(".lesson button.term[data-t]")].map(b => b.dataset.t))) {
         termsSeen.add(tid);
