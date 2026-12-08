@@ -8,12 +8,23 @@ const { chromium } = require("./pw");
     await p.goto(process.argv[2] + "#learn"); await p.waitForTimeout(500);
     if (w === 390) await p.screenshot({ path: `${(process.argv[3] || require('os').tmpdir())}/learn_list_${w}.png` });
     const ids = await p.evaluate(() => LESSONS.map(l => l.id));
+    const termsSeen = new Set(), termsMissing = new Set();
     for (const id of ids) {
       await p.goto(process.argv[2] + "#learn/" + id); await p.waitForTimeout(1500);
       const t = await p.evaluate(() => ({ title: document.querySelector("#learnTitle").textContent, ex: document.querySelectorAll(".ex").length, loading: document.querySelectorAll(".ex .note").length, len: document.querySelector(".lesson").textContent.length, und: /undefined|NaN/.test(document.querySelector(".lesson").textContent) }));
       console.log(w, id, JSON.stringify(t));
+      // every dotted (glossary) word in the lesson has a glossary entry
+      for (const tid of await p.evaluate(() => [...document.querySelectorAll(".lesson button.term[data-t]")].map(b => b.dataset.t))) {
+        termsSeen.add(tid);
+        if (!(await p.evaluate(t => GLOSSARY.some(g => g[0] === t && g[1]), tid))) termsMissing.add(id + ":" + tid);
+      }
       if (["raise-first", "cbet", "defend"].includes(id)) await p.screenshot({ path: `${(process.argv[3] || require('os').tmpdir())}/learn_${id}_${w}.png`, fullPage: true });
     }
+    console.log(termsMissing.size ? "FAIL glossary entries missing: " + [...termsMissing].join(", ") : "PASS every lesson term is in the glossary");
+    // poker words a beginner may not know are explained in the glossary and linked from the lessons (lesson audio proofread)
+    const need = ["range", "stack", "showdown", "dominated", "rake", "4-bet", "suited connectors", "kicker", "set", "overcard", "backdoor draw", "gutshot", "open-ended", "closes the action", "street"];
+    const unlinked = need.filter(t => !termsSeen.has(t));
+    console.log(unlinked.length ? "FAIL not linked from any lesson: " + unlinked.join(", ") : "PASS beginner terms linked");
     await p.goto(process.argv[2] + "#learn/facing-3bet"); await p.waitForTimeout(500);
     for (let i = 0; i < 12 && await p.locator(".lnext").count(); i++) { await p.click(".lnext"); await p.waitForTimeout(60); }
     await p.click(".practice, .pathend [data-pathstart]");
