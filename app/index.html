@@ -200,12 +200,26 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .pbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}.pbar i{display:block;height:100%;background:var(--accent)}
 .pathcard .pgo{width:100%;margin-top:12px}
 .pathcard .linkbtn{display:block;margin:10px auto 0}
-.pstages{margin-top:10px}.pstages summary{cursor:pointer;font-weight:600;color:var(--muted)}
-.pstages ol{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
-.pstages button{display:flex;gap:10px;align-items:center;width:100%;text-align:start;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--ink)}
-.pstages li.cur button{border-color:var(--accent)}
-.pstages .pn{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:13px}
-.pstages small{display:block;color:var(--muted);font-size:13px}
+.pmap{margin-top:12px}
+.amap{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.amap .ch>details{background:var(--surface2);border:1px solid var(--line);border-radius:12px}
+.amap .ch.current>details{border:2px solid var(--accent);background:var(--surface)}
+.amap summary{display:flex;gap:12px;align-items:center;padding:10px 12px;cursor:pointer;list-style:none}
+.amap summary::-webkit-details-marker{display:none}
+.amap summary b{display:block;font-size:16px;line-height:1.25}.amap summary small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+.amap .cn,.amap .nm{flex:none;display:grid;place-items:center;border-radius:50%;font-weight:700}
+.amap .cn{width:30px;height:30px;font-size:15px;background:var(--line);color:var(--muted)}
+.amap .done .cn,.amap .nd.done .nm{background:var(--good);color:var(--on-color)}
+.amap .current>details>summary .cn,.amap .nd.current .nm{background:var(--accent);color:var(--accent-ink)}
+.amap .locked summary{opacity:.72}
+.amap .nodes{list-style:none;margin:0;padding:0 12px 12px 26px;display:grid;gap:6px;border-inline-start:2px dashed var(--line);margin-inline-start:26px;padding-inline-start:14px}
+.amap .nd>a,.amap .nd>button,.amap .nd>.ndi{display:flex;gap:10px;align-items:center;width:100%;box-sizing:border-box;text-align:start;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-size:15px}
+.amap .nd .nm{width:24px;height:24px;font-size:12px;background:var(--line);color:var(--muted)}
+.amap .nd.current>a,.amap .nd.current>button{border:2px solid var(--accent);font-weight:600}
+.amap .nd.locked>a,.amap .nd.locked>button,.amap .nd>.ndi{color:var(--muted)}
+.amap .nd.boss>button{background:var(--surface2);font-weight:600}
+.amap .nd>button:disabled{cursor:default}
+.amap .skipbtn{display:block;margin:0 12px 12px;text-align:start}
 .pathend{margin:18px 0;display:grid;gap:4px}.pathend .primary{width:100%;display:block;text-align:center;text-decoration:none;box-sizing:border-box}.pathend .linkbtn{justify-self:center}
 .basics-hands{list-style:none;padding:0;display:grid;gap:8px}.basics-hands li{display:flex;gap:12px;align-items:center}
 .ex-cards.inline{display:inline-flex;gap:4px;flex:none}.pmore{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -1138,21 +1152,23 @@ const HANDS = [
 ];
 
 // ===== Learning path: the stages and the bookkeeping (no DOM; tested by tests/unit/path.test.js) =====
-// Eight stages, each a lesson, a drill and a pass bar on the most recent answers. Guided, not locked: path.js
-// shows the current stage, but every stage and drill stays open. A passed stage is never un-passed.
+// Eight stages ("chapters" on the map), each a few lessons, a drill and a pass bar on the most recent answers.
+// Every lesson belongs to exactly one stage. Soft lock: the map shows later stages locked, but a skip test
+// (a short run of the stage before) opens them, and every drill stays open under "All drills".
+// A passed stage is never un-passed.
 var PATH = [
-  { id: "open", name: "Opening when everyone folded", lessons: ["basics", "raise-first"], drill: "rfi", window: 30, bar: 0.85 },
-  { id: "vs-raise", name: "Facing a raise", lessons: ["three-or-fold"], drill: "vs", window: 30, bar: 0.8 },
-  { id: "odds", name: "Math: pot odds", lessons: ["pot-odds", "quick-math"], drill: "math", window: 20, bar: 0.8 },
+  { id: "open", name: "Opening when everyone folded", lessons: ["basics", "raise-first", "position"], drill: "rfi", window: 30, bar: 0.85 },
+  { id: "vs-raise", name: "Facing a raise", lessons: ["three-or-fold", "mixing"], drill: "vs", window: 30, bar: 0.8 },
+  { id: "odds", name: "Math: pot odds", lessons: ["pot-odds", "quick-math", "ev"], drill: "math", window: 20, bar: 0.8 },
   { id: "vs-3bet", name: "Facing a 3-bet", lessons: ["facing-3bet"], drill: "vs3", window: 30, bar: 0.8 },
-  { id: "cbet", name: "After the flop: betting first", lessons: ["cbet"], hand: "cbet-k73", drill: "post", kinds: ["first", "vsCheck"], window: 30, bar: 0.75 },
-  { id: "defend", name: "After the flop: facing a bet", lessons: ["defend"], hand: "defend-k73", drill: "post", kinds: ["vsBet"], window: 30, bar: 0.75 },
-  { id: "full", name: "A whole hand", lessons: ["full-hand"], drill: "hand", window: 10, bar: 0.6 },
+  { id: "cbet", name: "After the flop: betting first", lessons: ["cbet", "bet-size", "which-hands", "textures"], hand: "cbet-k73", drill: "post", kinds: ["first", "vsCheck"], window: 30, bar: 0.75 },
+  { id: "defend", name: "After the flop: facing a bet", lessons: ["defend", "check-raise", "three-bet-pots"], hand: "defend-k73", drill: "post", kinds: ["vsBet"], window: 30, bar: 0.75 },
+  { id: "full", name: "A whole hand", lessons: ["turn-cards", "full-hand", "slowplay", "weak-players"], drill: "hand", window: 10, bar: 0.6 },
   { id: "short", name: "Short stacks (tournaments)", lessons: ["push-fold"], drill: "pf", window: 30, bar: 0.85 },
 ];
 const PATH_DAILY = 30, PATH_WARMUP = 5;
 
-function freshPath() { return { recent: {}, passed: {}, read: {}, day: "", today: 0, warm: { day: "", left: 0, stage: "" } }; }
+function freshPath() { return { recent: {}, passed: {}, read: {}, done: {}, test: null, day: "", today: 0, warm: { day: "", left: 0, stage: "" } }; }
 // which stage an answer belongs to: the drill played and, after the flop, the kind of spot dealt
 function stageForAnswer(mode, kind) {
   if (mode === "post") return kind === "first" || kind === "vsCheck" ? "cbet" : kind === "vsBet" ? "defend" : null;
@@ -1201,6 +1217,55 @@ function warmupPick(P, stages, today, rng) {
   const st = pool[Math.floor(rng() * pool.length)];
   P.warm = { day: today, left: PATH_WARMUP, stage: st.id };
   return st;
+}
+
+// ===== The map: which lessons are done, where "you are here" is, what is locked =====
+// A lesson is done once finished (P.done[id]); every lesson of a passed stage counts as done. A stage with no drill
+// here (its data missing) is done when its lessons are. Map stages run in PATH order.
+const lessonDone = (P, st, id) => !!(P.done && P.done[id]) || !!P.passed[st.id];
+function mapState(P, avail) {
+  let found = false, next = null;
+  const chapters = PATH.map(st => {
+    const boss = avail(st.drill), lessonsDone = st.lessons.every(id => lessonDone(P, st, id));
+    const done = boss ? !!P.passed[st.id] : lessonsDone;
+    let state = done ? "done" : found ? "locked" : "current";
+    if (state === "current") found = true;
+    let here = false;
+    const lessons = st.lessons.map(id => {
+      if (state === "done" || lessonDone(P, st, id)) return { id, state: "done" };
+      if (state === "current" && !here) { here = true; if (!next) next = { kind: "lesson", stage: st.id, id }; return { id, state: "current" }; }
+      return { id, state: "locked" };
+    });
+    const bossState = !boss ? null : state === "done" ? "done" : state === "current" && !here ? "current" : "locked";
+    if (bossState === "current" && !next) next = { kind: "boss", stage: st.id };
+    return { id: st.id, state, boss, bossState, lessons };
+  });
+  return { chapters, next };
+}
+// players from before the map: a stage whose lesson they had opened counts its lessons as done (once)
+function migrateRead(P) {
+  if (P.doneMigrated) return false;
+  P.done = P.done || {};
+  for (const st of PATH) if (P.read && P.read[st.id]) st.lessons.forEach(id => { P.done[id] = P.done[id] || "migrated"; });
+  P.doneMigrated = true; return true;
+}
+// Skip test: to open a locked stage, play SKIP_TEST hands of the nearest stage before it that has a drill;
+// SKIP_PASS right passes every stage before the target. Returns the test, or null if there is nothing to test on.
+const SKIP_TEST = 10, SKIP_PASS = 8;
+function skipTestFor(target, avail) {
+  const i = PATH.findIndex(s => s.id === target);
+  for (let j = i - 1; j >= 0; j--) if (avail(PATH[j].drill)) return { target, stage: PATH[j].id, n: 0, c: 0 };
+  return null;
+}
+// one answer during a skip test; returns null while running, else { passed, c, n }
+function skipTestAnswer(P, stageId, ok, today) {
+  const t = P.test; if (!t || t.stage !== stageId) return null;
+  t.n++; if (ok) t.c++;
+  if (t.n < SKIP_TEST) return null;
+  const passed = t.c >= SKIP_PASS;
+  if (passed) for (const st of PATH) { if (st.id === t.target) break; if (!P.passed[st.id]) P.passed[st.id] = "skipped:" + today; }
+  P.test = null;
+  return { passed, c: t.c, n: t.n, target: t.target };
 }
 
 // ===== Solver preflop (GTOpen) =====
@@ -3789,20 +3854,24 @@ $("#optsBtn").onclick = () => {
 };
 if (!S.drill) showPicker();   // new players land on the learning path card (path.js); returning ones resume their drill
 if (S.drill) renderTop();   // the drill name in the header needs DRILLS, defined just above
-// ===== Learning path: the card on Train, Continue, recording (logic in path_logic.js) =====
+// ===== Learning path: the card on Train, the map, Continue, recording (logic in path_logic.js) =====
+// The map (Learn tab and the Train card): stages as chapters, each lesson ✓ / ▶ / 🔒, then the stage's practice.
 // Train opens on the path card: the current stage, progress to its bar, today's count and one Continue button.
 // Continue runs the day's warm-up, then the stage's lesson (once), then its drill with the stage's options, so the
 // player never picks a drill or touches a setting. "All stages" and "All drills" stay open to anyone who wants them.
 const pathToday = () => dayStr();
 const pathAvail = d => d === "math" ? true : drillAvailable(d);
 const pathStages = () => availableStages(pathAvail);
-const pathNum = st => pathStages().indexOf(st) + 1;
+const pathNum = st => PATH.indexOf(st) + 1;
+const lessonTitle = id => ((window.LESSONS || []).find(l => l.id === id) || {}).title || id;
+const pathMap = () => mapState(S.path, pathAvail);
 if (!S.path || typeof S.path !== "object") {
   S.path = freshPath();
   migrate(S.path, Object.assign({}, S.stats, { _ids: { vs: openIds(), vs3: reIds() } }), PATH);
   save();
 }
 S.path = Object.assign(freshPath(), S.path);
+if (migrateRead(S.path)) save();
 
 // the stage a Train answer belongs to right now (post: by the kind of spot dealt)
 function pathStageNow(mode) {
@@ -3814,11 +3883,17 @@ function pathRecord(mode, ok) {
   const id = mode === "math" ? "odds" : pathStageNow(mode), P = S.path;
   const r = recordAnswer(P, id, ok, pathToday());
   let msg = "";
+  const t = skipTestAnswer(P, id, ok, pathToday());
+  if (t) {
+    const tg = pathStage(t.target);
+    msg = t.passed ? `<b>Skip test passed: ${t.c} of ${t.n}.</b>Stage ${pathNum(tg)}, ${tg.name}, is open.<span class="sbtns"><button class="primary" data-path="${tg.id}">Go to Stage ${pathNum(tg)} ›</button><button class="ghost" data-keep>Keep practising</button></span>`
+      : `<b>Skip test: ${t.c} of ${t.n}.</b>You need ${SKIP_PASS} of ${SKIP_TEST}. Practise this stage a bit more, then try again from the map.`;
+  }
   if (P.warm.left > 0 && P.warm.day === pathToday() && id === P.warm.stage) {
     P.warm.left--;
     if (!P.warm.left) { const st = currentStage(P, pathStages()); msg = `<b>Warm-up done.</b>${st ? `Now: Stage ${pathNum(st)}, ${st.name}.<span class="sbtns"><button class="primary" data-path="${st.id}">Continue ›</button></span>` : ""}`; }
   }
-  if (r.passedNow) {
+  if (r.passedNow && !t) {
     const st = pathStage(id), next = currentStage(P, pathStages());
     msg = `<b>Stage ${pathNum(st)} passed!</b>${next ? `Next: Stage ${pathNum(next)}, ${next.name}.<span class="sbtns"><button class="primary" data-path="${next.id}">Start ›</button><button class="ghost" data-keep>Keep practising</button></span>` : "That was the last stage. The path card now picks your weakest stage for practice."}`;
   }
@@ -3833,6 +3908,7 @@ function pathRecord(mode, ok) {
 function pathDrillLabel() {
   const id = pathStageNow(S.mode) || (S.mode === "post" ? (S.postKinds.every(k => ["first", "vsCheck"].includes(k)) ? "cbet" : S.postKinds.every(k => k === "vsBet") ? "defend" : null) : null);
   const st = id && pathStage(id); if (!st || !pathStages().includes(st)) return "";
+  if (S.path.test && S.path.test.stage === id) return `Skip test · ${S.path.test.n}/${SKIP_TEST} · need ${SKIP_PASS}`;
   const pr = stageProgress(S.path, st);
   return `Stage ${pathNum(st)} · ${pr.passed ? "✓ passed" : pr.n < st.window ? `${pr.n}/${st.window}` : `${pr.pct}% · need ${Math.round(st.bar * 100)}%`}`;
 }
@@ -3857,42 +3933,65 @@ function pathStart(id) {
 // any stage button: the stage's lesson the first time, its practice after that
 function pathOpen(id) {
   const st = pathStage(id); if (!st) return;
-  if (!S.path.read[st.id]) { S.path.read[st.id] = true; save(); location.hash = "#learn/" + st.lessons[0]; return; }
+  const ch = pathMap().chapters.find(c => c.id === id), l = ch && ch.lessons.find(x => x.state !== "done");
+  if (l) { S.path.read[st.id] = true; save(); location.hash = "#learn/" + l.id; return; }
   pathStart(st.id);
 }
 function pathContinue() {
   const P = S.path, stages = pathStages();
   const warm = warmupPick(P, stages, pathToday(), Math.random);
   if (warm) { save(); pathStart(warm.id); return; }
-  const st = currentStage(P, stages) || pathWeakest();
-  if (!st) return;
-  pathOpen(st.id);
+  const nx = pathMap().next;
+  if (nx && nx.kind === "lesson") { location.hash = "#learn/" + nx.id; return; }
+  if (nx) { pathStart(nx.stage); return; }
+  const st = pathWeakest(); if (st) pathStart(st.id);
+}
+// the map: one entry per stage; the current one open, done ones ✓, later ones 🔒 with a skip test
+const MARK = { done: "✓", current: "▶", locked: "🔒" };
+function mapHTML() {
+  const P = S.path;
+  return `<ol class="amap">` + pathMap().chapters.map((c, i) => {
+    const st = PATH[i], pr = stageProgress(P, st), nDone = c.lessons.filter(l => l.state === "done").length;
+    const sub = c.state === "done" ? "Done" : c.state === "locked" ? `Locked · ${c.lessons.length} lesson${c.lessons.length > 1 ? "s" : ""}`
+      : c.bossState === "current" ? (pr.n ? `Practice: ${pr.pct}% right on ${pr.n}` : "Lessons done. Practice next.") : `${nDone} of ${c.lessons.length} lessons done`;
+    const nodes = c.lessons.map(l => {
+      const t = `<span class="nm">${MARK[l.state]}</span><span>${lessonTitle(l.id)}</span>`;
+      return `<li class="nd ${l.state}">${c.state === "locked" ? `<span class="ndi">${t}</span>` : `<a href="#learn/${l.id}">${t}</a>`}</li>`;
+    }).join("") + (c.boss ? `<li class="nd boss ${c.bossState}"><button data-boss="${c.id}"${c.state === "locked" ? " disabled" : ""}><span class="nm">${MARK[c.bossState]}</span><span>Practice: ${st.window} ${st.drill === "math" ? "questions" : "hands"}, ${Math.round(st.bar * 100)}% to pass</span></button></li>` : "");
+    const skip = c.state === "locked" && skipTestFor(c.id, pathAvail)
+      ? `<button class="linkbtn skipbtn" data-skiptest="${c.id}">Know this already? Skip test: ${SKIP_PASS} of ${SKIP_TEST} right opens it ›</button>` : "";
+    return `<li class="ch ${c.state}"><details${c.state === "current" ? " open" : ""}><summary><span class="cn">${MARK[c.state]}</span><span><b>Stage ${i + 1} · ${st.name}</b><small>${sub}</small></span></summary><ol class="nodes">${nodes}</ol>${skip}</details></li>`;
+  }).join("") + `</ol>`;
 }
 function renderPathCard() {
   const box = $("#pathCard"); if (!box) return;
-  const P = S.path, stages = pathStages(), cur = currentStage(P, stages), today = P.day === pathToday() ? P.today : 0;
+  const P = S.path, stages = pathStages(), nx = pathMap().next, cur = nx ? pathStage(nx.stage) : null, today = P.day === pathToday() ? P.today : 0;
   const warmDue = P.warm.day !== pathToday() && stages.some(s => P.passed[s.id] && s.drill !== "math" && s.drill !== "hand");
   let head, bar = "", sub;
   if (cur) {
     const pr = stageProgress(P, cur), need = Math.round(cur.bar * 100);
-    head = `Stage ${pathNum(cur)} of ${stages.length} · ${cur.name}`;
+    head = `Stage ${pathNum(cur)} of ${PATH.length} · ${cur.name}`;
     const fill = pr.n < cur.window ? pr.n / cur.window * 100 : Math.min(100, pr.pct / need * 100);
     bar = `<div class="pbar"><i style="width:${fill}%"></i></div>`;
-    sub = !P.read[cur.id] ? "Starts with a short lesson." : pr.n < cur.window ? `${pr.n} of ${cur.window} hands played${pr.n ? ` · ${pr.pct}% right` : ""}` : `${pr.pct}% right · need ${need}% on the last ${cur.window}`;
+    sub = nx.kind === "lesson" ? `Next: the lesson “${lessonTitle(nx.id)}”` : pr.n < cur.window ? `${pr.n} of ${cur.window} hands played${pr.n ? ` · ${pr.pct}% right` : ""}` : `${pr.pct}% right · need ${need}% on the last ${cur.window}`;
   } else { head = "All stages passed"; sub = "Continue practises your weakest stage."; }
-  const label = warmDue ? `Warm-up: ${PATH_WARMUP} hands ›` : cur && !P.read[cur.id] ? "Start the lesson ›" : "Continue ›";
-  const rows = stages.map(s => { const pr = stageProgress(P, s), mark = pr.passed ? "✓" : s === cur ? "›" : "";
-    return `<li class="${s === cur ? "cur" : ""}"><button data-path="${s.id}"><span class="pn">${mark || pathNum(s)}</span><span>${s.name}<small>${pr.passed ? "Passed" : pr.n ? `${pr.pct}% on ${pr.n}` : "Not started"}</small></span></button></li>`; }).join("");
+  const label = warmDue ? `Warm-up: ${PATH_WARMUP} hands ›` : nx && nx.kind === "lesson" ? "Start the lesson ›" : "Continue ›";
   box.innerHTML = `<div class="ph"><b>${head}</b>${bar}<small>${sub}</small><small class="ptoday">Today: ${Math.min(today, PATH_DAILY)}/${PATH_DAILY} hands${today >= PATH_DAILY ? " ✓" : ""}</small></div>`
     + `<button class="primary pgo" id="pathGo">${label}</button>`
     + (warmDue ? `<button class="linkbtn" id="pathSkipWarm">Skip the warm-up</button>` : "")
-    + `<details class="pstages"><summary>All stages</summary><ol>${rows}</ol></details>`
+    + `<div class="pmap">${mapHTML()}</div>`
     + `<button class="linkbtn" id="pathAllDrills" aria-expanded="false">All drills</button>`;
 }
 document.addEventListener("click", e => {
   if (e.target.closest("#pathGo")) { pathContinue(); return; }
   if (e.target.closest("#pathSkipWarm")) { S.path.warm = { day: pathToday(), left: 0, stage: "" }; save(); renderPathCard(); return; }
   if (e.target.closest("#pathAllDrills")) { const open = trainView().classList.toggle("alldrills"); e.target.setAttribute("aria-expanded", open); return; }
+  const dn = e.target.closest("[data-done]");               // finishing a lesson marks it ✓ on the map
+  if (dn) { S.path.done[dn.dataset.done] = S.path.done[dn.dataset.done] || pathToday(); save(); }
+  const sk = e.target.closest("[data-skiptest]");
+  if (sk) { const t = skipTestFor(sk.dataset.skiptest, pathAvail); if (t) { S.path.test = t; save(); pathStart(t.stage); } return; }
+  const bs = e.target.closest("[data-boss]");
+  if (bs) { pathStart(bs.dataset.boss); return; }
   const go = e.target.closest("[data-pathstart]");        // the end of a stage lesson: straight to practice
   if (go) { S.path.read[go.dataset.pathstart] = true; save(); pathStart(go.dataset.pathstart); return; }
   const p = e.target.closest("[data-path]");
@@ -3905,15 +4004,21 @@ $("#drillList").addEventListener("click", e => { if (e.target.closest("[data-d]"
 const pathRenderLearn = renderLearn;
 renderLearn = function () {
   pathRenderLearn();
-  const id = location.hash.split("/")[1], st = PATH.find(s => s.lessons.includes(id) && pathStages().includes(s));
+  const id = location.hash.split("/")[1];
+  if (!id) { const ol = $("#learnBody ol.lessons"); if (ol) ol.outerHTML = mapHTML(); return; }   // the lesson list is the map
+  const st = PATH.find(s => s.lessons.includes(id));
   if (!st || !$("#learnBody .lesson")) return;
+  const boss = pathStages().includes(st);
+  document.querySelectorAll("#learnBody .nextlesson").forEach(b => b.remove());   // the stage decides what comes next
+  const back = $("#learnBody .back"); if (back) back.textContent = "‹ The map";
   // one way to practise: the stage button replaces the lesson's own practice buttons
   document.querySelectorAll("#learnBody .lesson .practice").forEach(b => b.remove());
   const more = st.hand && HANDS.some(h => h.id === st.hand) ? [`<a class="chip" href="#learn/hands/${st.hand}">Example hand: ${HANDS.find(h => h.id === st.hand).title}</a>`] : [];
   // a stage with two lessons: the first one leads on to the second, the last one to practice
   const nextId = st.lessons[st.lessons.indexOf(id) + 1], next = nextId && LESSONS.find(l => l.id === nextId);
-  const main = next ? `<a class="primary" href="#learn/${next.id}">Next: ${next.title} ›</a><button class="linkbtn" data-pathstart="${st.id}">Skip to practice</button>`
-    : `<button class="primary" data-pathstart="${st.id}">Start practising: Stage ${pathNum(st)} ›</button>`;
+  const main = next ? `<a class="primary" href="#learn/${next.id}" data-done="${id}">Next: ${next.title} ›</a>` + (boss ? `<button class="linkbtn" data-pathstart="${st.id}">Skip to practice</button>` : "")
+    : boss ? `<button class="primary" data-pathstart="${st.id}" data-done="${id}">Start practising: Stage ${pathNum(st)} ›</button>`
+    : `<a class="primary" href="#learn" data-done="${id}">Done ✓ Back to the map</a>`;
   $("#learnBody .lesson").insertAdjacentHTML("afterend", `<div class="pathend">${main}${more.length ? `<div class="pmore">${more.join("")}</div>` : ""}</div>`);
 };
 // the Math tab: progress for stage 3 above the question, messages under the answer
@@ -3925,6 +4030,7 @@ function pathMathLine() {
   const on = (S.mathMode === "odds" || S.mathMode === "dec") && pathStages().includes(st);
   el.hidden = !on; if (!on) return;
   const pr = stageProgress(S.path, st);
+  if (S.path.test && S.path.test.stage === "odds") { el.innerHTML = `Skip test · ${S.path.test.n}/${SKIP_TEST} · need ${SKIP_PASS}`; return; }
   el.innerHTML = `Stage ${pathNum(st)} · ${st.name} · ${pr.passed ? "✓ passed" : pr.n < st.window ? `${pr.n}/${st.window}` : `${pr.pct}% · need ${Math.round(st.bar * 100)}%`}`;
 }
 function pathMathAnswer(ok) {
@@ -3945,7 +4051,7 @@ function pathShouldResume() {
 }
 if (S.drill && !trainView().classList.contains("picking") && !pathShouldResume()) showPicker();
 pathMathLine();
-if (location.hash.startsWith("#learn/")) renderLearn();   // a lesson opened directly was drawn before the wrapper above
+if (location.hash.startsWith("#learn")) renderLearn();   // the map or a lesson opened directly was drawn before the wrapper above
 if (trainView().classList.contains("picking")) renderPathCard();
 renderTop();
 // ===== Play offline: save the flop data on the phone =====

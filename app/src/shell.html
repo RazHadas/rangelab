@@ -200,12 +200,26 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .pbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}.pbar i{display:block;height:100%;background:var(--accent)}
 .pathcard .pgo{width:100%;margin-top:12px}
 .pathcard .linkbtn{display:block;margin:10px auto 0}
-.pstages{margin-top:10px}.pstages summary{cursor:pointer;font-weight:600;color:var(--muted)}
-.pstages ol{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
-.pstages button{display:flex;gap:10px;align-items:center;width:100%;text-align:start;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--ink)}
-.pstages li.cur button{border-color:var(--accent)}
-.pstages .pn{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:13px}
-.pstages small{display:block;color:var(--muted);font-size:13px}
+.pmap{margin-top:12px}
+.amap{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.amap .ch>details{background:var(--surface2);border:1px solid var(--line);border-radius:12px}
+.amap .ch.current>details{border:2px solid var(--accent);background:var(--surface)}
+.amap summary{display:flex;gap:12px;align-items:center;padding:10px 12px;cursor:pointer;list-style:none}
+.amap summary::-webkit-details-marker{display:none}
+.amap summary b{display:block;font-size:16px;line-height:1.25}.amap summary small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+.amap .cn,.amap .nm{flex:none;display:grid;place-items:center;border-radius:50%;font-weight:700}
+.amap .cn{width:30px;height:30px;font-size:15px;background:var(--line);color:var(--muted)}
+.amap .done .cn,.amap .nd.done .nm{background:var(--good);color:var(--on-color)}
+.amap .current>details>summary .cn,.amap .nd.current .nm{background:var(--accent);color:var(--accent-ink)}
+.amap .locked summary{opacity:.72}
+.amap .nodes{list-style:none;margin:0;padding:0 12px 12px 26px;display:grid;gap:6px;border-inline-start:2px dashed var(--line);margin-inline-start:26px;padding-inline-start:14px}
+.amap .nd>a,.amap .nd>button,.amap .nd>.ndi{display:flex;gap:10px;align-items:center;width:100%;box-sizing:border-box;text-align:start;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-size:15px}
+.amap .nd .nm{width:24px;height:24px;font-size:12px;background:var(--line);color:var(--muted)}
+.amap .nd.current>a,.amap .nd.current>button{border:2px solid var(--accent);font-weight:600}
+.amap .nd.locked>a,.amap .nd.locked>button,.amap .nd>.ndi{color:var(--muted)}
+.amap .nd.boss>button{background:var(--surface2);font-weight:600}
+.amap .nd>button:disabled{cursor:default}
+.amap .skipbtn{display:block;margin:0 12px 12px;text-align:start}
 .pathend{margin:18px 0;display:grid;gap:4px}.pathend .primary{width:100%;display:block;text-align:center;text-decoration:none;box-sizing:border-box}.pathend .linkbtn{justify-self:center}
 .basics-hands{list-style:none;padding:0;display:grid;gap:8px}.basics-hands li{display:flex;gap:12px;align-items:center}
 .ex-cards.inline{display:inline-flex;gap:4px;flex:none}.pmore{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
