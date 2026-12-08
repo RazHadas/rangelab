@@ -195,7 +195,25 @@ function equityMulti(hands, board, iters, rng) {
 
 // ===== Odds questions =====
 const BET_SIZES = [[0.25,"a quarter of the pot"],[0.33,"a third of the pot"],[0.5,"half the pot"],[0.66,"two thirds of the pot"],[0.75,"three quarters of the pot"],[1,"the full pot"],[1.5,"an overbet, 150% of the pot"],[2,"an overbet, 200% of the pot"]];
-const OUTS = [[4,"a gutshot straight draw"],[8,"an open-ended straight draw"],[9,"a flush draw"],[12,"a flush draw plus an overcard"],[15,"a flush draw plus an open-ended straight draw"]];
+const OUTS = [[2,"a pocket pair hoping for a set"],[4,"a gutshot straight draw"],[5,"one pair hoping for two pair or trips"],[6,"two overcards"],
+  [8,"an open-ended straight draw"],[9,"a flush draw"],[12,"a flush draw plus an overcard"],[15,"a flush draw plus an open-ended straight draw"]];
+// Don't ask the same math question again soon. mem = { recent: [keys], right: { key: times answered right } }:
+// skip the last MATH_RECENT questions and any answered right MATH_KNOWN times; relax those rules only if nothing else turns up.
+const MATH_RECENT = 30, MATH_KNOWN = 3;
+function freshQuestion(gen, mem) {
+  mem = mem || { recent: [], right: {} };
+  let q = gen();
+  for (const known of [true, false]) for (let i = 0; i < 80; i++) {
+    if (!mem.recent.includes(q.key) && !(known && (mem.right[q.key] || 0) >= MATH_KNOWN)) return q;
+    q = gen();
+  }
+  return q;
+}
+function rememberQuestion(mem, key, ok) {
+  mem.recent = mem.recent.filter(k => k !== key).concat(key).slice(-MATH_RECENT);
+  if (ok) mem.right[key] = (mem.right[key] || 0) + 1;
+  return mem;
+}
 function makeOptions(correct) {
   const opts = new Set([correct]);
   const deltas = [-12, -8, -5, 5, 8, 12, -16, 16];
@@ -209,17 +227,17 @@ function makeOptions(correct) {
 function oddsQuestion() {
   if (Math.random() < 0.5) {
     const [f, label] = BET_SIZES[Math.floor(Math.random() * BET_SIZES.length)];
-    const pots = [6, 8, 10, 12, 20, 24, 30, 40, 60];
+    const pots = [5, 6, 7, 8, 9, 10, 12, 14, 15, 16, 18, 20, 24, 25, 30, 36, 40, 45, 50, 60];
     const pot = pots[Math.floor(Math.random() * pots.length)];
-    const bet = Math.round(pot * f * 10) / 10;
+    const bet = Math.max(0.5, Math.round(pot * f * 2) / 2);
     const ans = Math.round(bet / (pot + 2 * bet) * 100);
-    return { type: "pot", pot, bet, label, answer: ans, options: makeOptions(ans) };
+    return { type: "pot", key: `p:${pot}:${bet}`, pot, bet, label, answer: ans, options: makeOptions(ans) };
   }
   const [o, label] = OUTS[Math.floor(Math.random() * OUTS.length)];
   const flop = Math.random() < 0.5;
   const exact = flop ? 1 - ((47 - o) * (46 - o)) / (47 * 46) : o / 46;
   const ans = Math.round(exact * 100);
-  return { type: "outs", outs: o, label, flop, answer: ans, rule: o * (flop ? 4 : 2), options: makeOptions(ans) };
+  return { type: "outs", key: `o:${o}:${flop ? 2 : 1}`, outs: o, label, flop, answer: ans, rule: o * (flop ? 4 : 2), options: makeOptions(ans) };
 }
 
 // Call or fold with a draw: compare the chance to hit (rule of 4 and 2) with the price (pot odds).
@@ -239,10 +257,10 @@ function decisionQuestion() {
     const hit = (allin ? 1 - ((47 - o) * (46 - o)) / (47 * 46) : o / unseen) * 100;
     const rule = o * (allin ? 4 : 2);
     if (Math.abs(hit - need) < 4 || (rule >= need) !== (hit >= need)) continue;
-    return { type: "dec", outs: o, label, street, allin, pot, bet, need: Math.round(need), hit: Math.round(hit), rule,
+    return { type: "dec", key: `d:${o}:${street}:${allin ? 1 : 0}:${pot}:${bet}`, outs: o, label, street, allin, pot, bet, need: Math.round(need), hit: Math.round(hit), rule,
       answer: hit >= need ? "call" : "fold" };
   }
-  return { type: "dec", outs: 9, label: "a flush draw", street: "flop", allin: true, pot: 10, bet: 5, need: 25, hit: 35, rule: 36, answer: "call" };
+  return { type: "dec", key: "d:fallback", outs: 9, label: "a flush draw", street: "flop", allin: true, pot: 10, bet: 5, need: 25, hit: 35, rule: 36, answer: "call" };
 }
 
 
@@ -328,8 +346,38 @@ function mixLetters(freqs, letters) {
   const best = letters[freqs.indexOf(Math.max(...freqs))];
   return letters.filter(x => top.includes(x) || (!top.length && x === best)).join("");
 }
+// Solver noise: with few iterations, a hand whose plays are worth almost the same can land pure on either side, so a
+// row reads "call Q5o, fold Q4o, call Q3o". One cell that plays clearly differently from both kicker neighbours, while
+// those two agree, is blended half-way toward them: it shows as mixed and either play is graded right.
+// Rows only (same top card, suited or offsuit); pairs and the last kicker are left alone. A5 is kept as solved: it is
+// the classic exception (blocks AA/AK, makes the wheel), so it really does play unlike A6 and A4. Mutates; returns the keys changed.
+const SMOOTH_PURE = 80, SMOOTH_KEEP = new Set(["A5s", "A5o"]);
+function smoothHands(hands) {
+  const top = f => f.indexOf(Math.max(...f)), changed = [];
+  const orig = {}; for (const k in hands) orig[k] = hands[k];
+  for (let hi = 12; hi >= 2; hi--) for (const s of ["s", "o"]) {
+    for (let lo = hi - 2; lo >= 1; lo--) {          // a kicker with a neighbour on both sides
+      const k = RANKS[hi] + RANKS[lo] + s, a = orig[RANKS[hi] + RANKS[lo + 1] + s], b = orig[RANKS[hi] + RANKS[lo - 1] + s], f = orig[k];
+      if (!f || !a || !b || SMOOTH_KEEP.has(k)) continue;
+      const t = top(f), ta = top(a), tb = top(b);
+      if (ta !== tb || t === ta || f[t] < SMOOTH_PURE || a[ta] < SMOOTH_PURE || b[tb] < SMOOTH_PURE) continue;
+      hands[k] = f.map((v, i) => Math.round((v + (a[i] + b[i]) / 2) / 2));
+      changed.push(k);
+    }
+  }
+  return changed;
+}
+function smoothPreflop(P) {
+  if (P._smoothed) return P._smoothed;
+  const out = [];
+  const each = (grp, name) => { for (const id in grp || {}) if (grp[id] && grp[id].hands) smoothHands(grp[id].hands).forEach(k => out.push(name + ":" + id + ":" + k)); };
+  each(P.rfi, "rfi"); each(P.vs, "vs"); each(P.vs3, "vs3"); each(P.vs4, "vs4"); each(P.limp, "limp");
+  Object.defineProperty(P, "_smoothed", { value: out, enumerable: false });
+  return out;
+}
 function applyPreflop(P) {
   if (!P || !P.rfi) return false;
+  smoothPreflop(P);
   for (const p of POSITIONS) {
     const t = P.rfi[p]; if (!t) continue;
     const r = new Set(), m = new Set(), l = new Set();
@@ -399,4 +447,4 @@ function applyPreflop(P) {
   return true;
 }
 
-if (typeof module !== "undefined") module.exports = { RANKS, RANGES, POSITIONS, ALL_KEYS, cellKey, actionOf, rangeStats, EDGES, sampleSpot, cardsForKey, eval7, equity, equityMulti, oddsQuestion, parseRange, VS_SPOTS, VS, vsAction, vsStats, sampleVs };
+if (typeof module !== "undefined") module.exports = { RANKS, RANGES, POSITIONS, ALL_KEYS, cellKey, actionOf, rangeStats, EDGES, sampleSpot, cardsForKey, eval7, smoothHands, smoothPreflop, equity, equityMulti, oddsQuestion, decisionQuestion, freshQuestion, rememberQuestion, OUTS, parseRange, VS_SPOTS, VS, vsAction, vsStats, sampleVs };

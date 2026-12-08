@@ -69,7 +69,7 @@ function freshState() {
     welcomed: false, tips: true, tipCount: 0, vsTips: true, vsTipCount: 0, pfTips: true, pfTipCount: 0, postTips: true, postTipCount: 0,
     postKinds: [], postSpots: [], handSpots: [],   // filled from the data on load
     pfRoles: ["push", "call"], pfStacks: PF_STACKS.slice(), chartPf: "push", chartStack: 10,
-    buildMode: "rfi", buildPos: "BTN", buildVs: "BB_vs_BTN", buildBest: {}, mathMode: "eq",
+    buildMode: "rfi", buildPos: "BTN", buildVs: "BB_vs_BTN", buildBest: {}, mathMode: "eq", mathMem: { recent: [], right: {} },
     daily: { last: "", streak: 0, best: 0 }, stats: freshStats() };
 }
 let S = freshState();
@@ -1004,18 +1004,17 @@ $("#eqNext").onclick = newEquity;
 
 // ===== Quick math =====
 let oq = null, oDone = false;
-const OUT_NAME = { 4: "an inside straight draw", 8: "an open straight draw", 9: "a flush draw", 12: "a flush draw and an overcard", 15: "a flush draw and an open straight draw" };
 function newOdds() {
-  oq = oddsQuestion(); oDone = false;
+  oq = freshQuestion(oddsQuestion, S.mathMem); oDone = false;
   $("#oQ").innerHTML = oq.type === "pot"
     ? `Pot: <b>${oq.pot}bb</b><br>Opponent bets: <b>${oq.bet}bb</b><br>How often must you win for a call to pay off?`
-    : `You have ${OUT_NAME[oq.outs]}: <b>${oq.outs} ${T("outs")}</b>.<br>${oq.flop ? "Two cards to come." : "One card to come."}<br>What’s your chance to hit?`;
+    : `You have ${oq.label}: <b>${oq.outs} ${T("outs")}</b>.<br>${oq.flop ? "Two cards to come." : "One card to come."}<br>What’s your chance to hit?`;
   $("#oOpts").innerHTML = oq.options.map(o => `<button class="opt" data-v="${o}">${o}%</button>`).join("");
   $("#oResult").hidden = true;
 }
 $("#oOpts").addEventListener("click", e => {
   const b = e.target.closest("[data-v]"); if (!b || oDone) return; oDone = true;
-  const ok = +b.dataset.v === oq.answer; bump(S.stats.odds, ok); save(); if (window.PATH_READY) pathMathAnswer(ok);
+  const ok = +b.dataset.v === oq.answer; bump(S.stats.odds, ok); rememberQuestion(S.mathMem, oq.key, ok); save(); if (window.PATH_READY) pathMathAnswer(ok);
   [...$("#oOpts").children].forEach(x => { if (+x.dataset.v === oq.answer) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); x.disabled = true; });
   $("#oResult").className = "result " + (ok ? "good" : "bad");
   $("#oIcon").textContent = ok ? "✓" : "✕";
@@ -1035,7 +1034,7 @@ $("#oNext").onclick = newOdds;
 // ===== Call or fold: chance to hit vs. the price =====
 let dq = null, dDone = false;
 function newDecision() {
-  dq = decisionQuestion(); dDone = false;
+  dq = freshQuestion(decisionQuestion, S.mathMem); dDone = false;
   const when = dq.allin ? "Your opponent is <b>all-in</b>, so you see both the turn and the river."
     : dq.street === "flop" ? "On the <b>flop</b>. You see one more card before the next bet." : "On the <b>turn</b>. One card to come.";
   $("#dQ").innerHTML = `Pot: <b>${dq.pot}bb</b><br>Opponent bets: <b>${dq.bet}bb</b><br>You have ${dq.label}: <b>${dq.outs} ${T("outs")}</b>.<br>${when}`;
@@ -1044,7 +1043,7 @@ function newDecision() {
 }
 $("#dOpts").addEventListener("click", e => {
   const b = e.target.closest("[data-v]"); if (!b || dDone) return; dDone = true;
-  const ok = b.dataset.v === dq.answer; bump(S.stats.dec, ok); save(); if (window.PATH_READY) pathMathAnswer(ok);
+  const ok = b.dataset.v === dq.answer; bump(S.stats.dec, ok); rememberQuestion(S.mathMem, dq.key, ok); save(); if (window.PATH_READY) pathMathAnswer(ok);
   [...$("#dOpts").children].forEach(x => { if (x.dataset.v === dq.answer) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); x.disabled = true; });
   $("#dResult").className = "result " + (ok ? "good" : "bad");
   $("#dIcon").textContent = ok ? "✓" : "✕";
@@ -1061,7 +1060,7 @@ $("#dNext").onclick = newDecision;
 
 // ===== Charts =====
 function renderCharts() {
-  if (PRE_SOLVED) $("#chartSource").textContent = `The first two chart types come from a preflop solve (GTOpen, ${PRE_DATA.meta.players}-max, ${PRE_DATA.meta.stack}bb, ${PRE_DATA.meta.rake_pct ? PRE_DATA.meta.rake_pct + "% rake" : "no rake"}). A cell with two colors is a hand the solver mixes.`;
+  if (PRE_SOLVED) $("#chartSource").textContent = `The first two chart types come from a preflop solve (GTOpen, ${PRE_DATA.meta.players}-max, ${PRE_DATA.meta.stack}bb, ${PRE_DATA.meta.rake_pct ? PRE_DATA.meta.rake_pct + "% rake" : "no rake"}). A cell with two colors is a hand the solver mixes, or one so close between two plays that either is fine.`;
   document.querySelectorAll("#chartSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.chartMode));
   if (S.chartMode === "pf") {
     const c = (g, v, l, on) => `<button class="chip ${on ? "on" : ""}" data-g="${g}" data-p="${v}" aria-pressed="${on}">${l}</button>`;
