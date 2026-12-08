@@ -129,6 +129,14 @@ h1,h2,h3{margin:0}
 .iconbtn{background:var(--surface);border:1px solid var(--line);border-radius:999px;width:40px;height:40px;display:grid;place-items:center;font-size:17px;font-weight:700;flex:none}
 .iconbtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
+#listenBar{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;align-items:center;gap:8px;
+  padding:8px 14px;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.08)}
+#listenBar[hidden]{display:none}
+#lsNote{flex:1;min-width:0;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.listening main{padding-bottom:84px}
+.listenbtn{margin:0 0 12px}
+.lesson .saying{background:color-mix(in srgb,var(--accent) 24%,transparent);border-radius:8px;box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 24%,transparent);transition:background .2s}
+.lesson [data-say]{scroll-margin:80px}
 
 /* segmented + filter */
 .seg{display:grid;grid-template-columns:repeat(var(--n,2),1fr);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
@@ -675,6 +683,14 @@ function gtag(){ dataLayer.push(arguments); }
 </main>
 <p class="sitefoot"><a href="videos/">Video lessons</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker" target="_blank" rel="noopener">YouTube channel</a> &middot; <a href="https://github.com/RazHadas/rangelab" target="_blank" rel="noopener">Source code on GitHub</a><br>
   <small>Free and open source (MIT). No ads, no accounts, no real money: a hobby project to help people learn.</small></p>
+<div id="listenBar" role="region" aria-label="Lesson audio" hidden>
+  <button class="iconbtn" id="lsPrev" type="button" aria-label="Previous paragraph">⏮</button>
+  <button class="iconbtn" id="lsPlay" type="button" aria-label="Pause">⏸</button>
+  <button class="iconbtn" id="lsNext" type="button" aria-label="Next paragraph">⏭</button>
+  <button class="pill" id="lsRate" type="button" aria-label="Speed">1×</button>
+  <span id="lsNote" aria-live="polite"></span>
+  <button class="iconbtn" id="lsClose" type="button" aria-label="Stop listening">✕</button>
+</div>
 <nav class="tabs" aria-label="Sections">
   <a href="#train"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="11" height="15" rx="2"/><path d="M14.5 7.5l3.6 1a1.6 1.6 0 0 1 1.1 2L16.6 20"/><path d="M9 9.5c-1.6 1.4-2.5 2.2-2.5 3.2a1.3 1.3 0 0 0 2.5.5 1.3 1.3 0 0 0 2.5-.5c0-1-.9-1.8-2.5-3.2zM9 13.5v2"/></svg></i>Train</a>
   <a href="#build"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/></svg></i>Build</a>
@@ -1492,6 +1508,7 @@ function sanitizeState() {
   S.buildVs = one(S.buildVs, vsIds.filter(x => !x.endsWith("_3B") && !x.endsWith("_4B")), "BB_vs_BTN");
   S.mathMode = one(S.mathMode, ["eq", "odds", "dec"], "eq");
   S.theme = one(S.theme, ["light", "dark"], "");
+  S.audioRate = one(S.audioRate, [1, 1.25, 1.5], 1);
   if (!S.daily || typeof S.daily !== "object") S.daily = freshState().daily;
   if (!S.buildBest || typeof S.buildBest !== "object") S.buildBest = {};
   // most-missed list: keep only entries whose spot still exists (POST entries are checked when shown)
@@ -4322,6 +4339,8 @@ function offPacks() {
   if (FH.index) [...new Set(FH.index.map(x => x.s))].forEach(s => packs.push({
     id: "fh-" + s, name: "Full hands: " + ((POST_SPOTS[s] || {}).name || s), kb: 420,
     urls: FH.index.filter(x => x.s === s).map(x => `fh/${s}/${x.b}.json.gz`), extra: ["fh/index.json"] }));
+  // lesson audio: about 40 KB per paragraph; the list of recorded paragraphs is loaded when the Listen code first runs
+  if (window.listenManifest && listenAudioList) packs.push({ id: "audio", name: "Lesson audio", kb: 40, urls: listenAudioList.map(h => `audio/lessons/${h}.mp3`), extra: ["audio/lessons/index.json"] });
   return packs;
 }
 const offHref = u => new URL(u, location.href).href;
@@ -4351,7 +4370,9 @@ async function offDownload(p) {
   offBusy = p.id; offStop = false; offMsg = "";
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
   const c = await caches.open("rangelab-data"), have = new Set((await c.keys()).map(r => r.url));
-  const todo = [...(p.extra || []), ...p.urls.filter(u => !have.has(offHref(u)))];   // extra: the list itself, refreshed
+  const todo = [...(p.extra || []), ...p.urls.filter(u => !have.has(offHref(u)))];
+  // re-recorded paragraphs get new file names: drop saved lesson audio the current list doesn't use
+  if (p.id === "audio") { const keep = new Set(p.urls.map(offHref)); await Promise.all([...have].filter(u => /\/audio\/lessons\/[0-9a-f]+\.mp3$/.test(u) && !keep.has(u)).map(u => c.delete(u))); }   // extra: the list itself, refreshed
   let failed = 0, last = 0;
   renderOffline();
   const worker = async () => {
@@ -4386,6 +4407,184 @@ $("#offPacks").addEventListener("click", e => {
   else if (b.dataset.off === "get" && !offBusy) offDownload(p);
   else if (b.dataset.off === "del" && !offBusy) offDelete(p);
 });
+// ===== Listen: lesson audio =====
+// Every lesson can be read aloud by a pre-recorded voice, one file per paragraph ("reading unit"). The same
+// functions decide what a unit is, what the voice says for it, and the file name (a hash of the spoken text),
+// here in the app and in the recording script (scripts/lesson_audio.py drives them through a browser), so the
+// two always agree. Design: docs/superpowers/specs/2026-12-07-lesson-audio-design.md
+
+// ---- what the voice says (pronunciation; the screen text is unchanged) ----
+const SAY_RANK = { A: "Ace", K: "King", Q: "Queen", J: "Jack", T: "Ten", "10": "Ten", 9: "nine", 8: "eight", 7: "seven", 6: "six", 5: "five", 4: "four", 3: "three", 2: "two" };
+const SAY_RANKS = { A: "Aces", K: "Kings", Q: "Queens", J: "Jacks", T: "Tens", 9: "nines", 8: "eights", 7: "sevens", 6: "sixes", 5: "fives", 4: "fours", 3: "threes", 2: "twos" };
+const SAY_SUIT = { "♠": "spades", "♥": "hearts", "♦": "diamonds", "♣": "clubs" };
+const SAY_SEAT = { UTG: "under the gun", HJ: "hijack", CO: "cutoff", BTN: "Button", SB: "Small Blind", BB: "Big Blind" };
+
+function speakable(text) {
+  let s = " " + text + " ";
+  // cards with a suit, alone or in a row: "K♠ 7♥ 2♦" -> "King of spades, seven of hearts, two of diamonds"
+  s = s.replace(/(?:10|[AKQJT2-9])[♠♥♦♣](?:\s*(?:10|[AKQJT2-9])[♠♥♦♣])*/g,
+    run => run.match(/(?:10|[AKQJT2-9])[♠♥♦♣]/g).map(c => `${SAY_RANK[c.slice(0, -1)]} of ${SAY_SUIT[c.slice(-1)]}`).join(", "));
+  // boards written with dashes: "K-7-2" -> "King, seven, two"
+  s = s.replace(/\b[AKQJT2-9](?:-[AKQJT2-9]){2,}\b/g, b => b.split("-").map(r => SAY_RANK[r]).join(", "));
+  // hand names: AKs, KTo, Q5s, AQ, 88, AA (two digits only as a pair, and not a number like 22bb or 33%)
+  s = s.replace(/(^|[^\w.])([AKQJT2-9])([AKQJT2-9])([so])?(?![\w.%])/g, (m, pre, a, b, so) => {
+    const digits = /\d/.test(a) && /\d/.test(b);
+    if (a === b) return `${pre}pocket ${SAY_RANKS[a]}`;
+    if (!so && digits) return m;
+    return `${pre}${SAY_RANK[a]} ${SAY_RANK[b]}${so === "s" ? " suited" : so === "o" ? " offsuit" : ""}`;
+  });
+  s = s.replace(/\b(UTG|HJ|CO|BTN|SB|BB)\b/g, (m, p) => SAY_SEAT[p]);
+  s = s.replace(/(\d+(?:\.\d+)?)bb\b/g, (m, n) => `${n} big blind${n === "1" ? "" : "s"}`).replace(/\bbb\b/g, "b b");
+  s = s.replace(/\b3-bet/g, "three-bet").replace(/\b4-bet/g, "four-bet");
+  s = s.replace(/\bEV\b/g, "E V").replace(/\bvs\.?(?=\s)/g, "versus");
+  s = s.replace(/\+(?=\d)/g, " plus ").replace(/−/g, " minus ").replace(/×/g, " times ").replace(/÷/g, " divided by ").replace(/ = /g, " equals ");
+  s = s.replace(/%/g, " percent").replace(/\bpress \? /g, "press the question mark key ");
+  return s.replace(/\s+/g, " ").replace(/ ([,.:;)])/g, "$1").trim();
+}
+
+// cyrb53 (public domain), as 16 hex characters: short, stable file names without Web Crypto
+function hashText(str) {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
+}
+
+// ---- reading units: the lesson's visible text in screen order, one unit per title, heading, paragraph, list item
+// and worked-hand header. Bars, charts, card pictures and buttons are skipped; dotted glossary words keep their text.
+function sayUnits(root) {
+  const els = [...root.querySelectorAll("#learnTitle, .lesson h3, .lesson p, .lesson li, .lesson .ex-head")]
+    .filter(el => !el.classList.contains("note") && !el.closest(".strat, .pbars"));
+  const units = [];
+  for (const el of els) {
+    let text;
+    if (el.classList.contains("ex-head")) text = [...el.querySelectorAll("b, small")].map(e => e.textContent.trim()).join(". ");
+    else {
+      const c = el.cloneNode(true);
+      c.querySelectorAll(".card, .ex-cards, svg, button:not(.term)").forEach(e => e.remove());
+      text = c.textContent;
+    }
+    text = text.replace(/\s+/g, " ").trim();
+    if (!text) { delete el.dataset.say; continue; }
+    el.dataset.say = units.length;
+    units.push({ el, text });
+  }
+  return units;
+}
+const lessonHashes = root => sayUnits(root).map(u => hashText(speakable(u.text)));
+// true once every worked example of the open lesson has loaded (they fill in after their data arrives)
+const lessonReady = root => !root.querySelector(".lesson .ex .note");
+
+// ---- the player ----
+// Listen shows only when every unit of the open lesson matches the recorded list (audio/lessons/index.json), so the
+// voice never says something the screen doesn't. One <audio> plays, a second preloads the next paragraph.
+var LA = null, listenManifest = null;
+const listenRoot = () => document.querySelector('.view[data-view="learn"]');
+function listenState() {
+  if (!LA) {
+    LA = { a: new Audio(), pre: new Audio(), id: "", hs: [], units: [], i: 0, fails: 0, on: false, userScroll: 0, autoScroll: 0 };
+    LA.a.addEventListener("ended", () => { if (LA.on) listenGo(LA.i + 1); });
+    // a missing file (offline, not saved): skip it; two misses in a row means the lesson isn't saved, so wait here
+    LA.a.addEventListener("error", () => { if (!LA.on || !LA.a.getAttribute("src")) return;
+      if (++LA.fails >= 2) { LA.a.pause(); $("#lsNote").textContent = "Lesson audio isn’t saved for offline. Save it in Progress."; listenButtons(); return; }
+      $("#lsNote").textContent = "Some parts aren’t saved for offline."; listenGo(LA.i + 1); });
+    LA.a.addEventListener("playing", () => { LA.fails = 0; });
+    LA.a.addEventListener("play", () => listenButtons());
+    LA.a.addEventListener("pause", () => listenButtons());
+    addEventListener("scroll", () => { if (Date.now() > LA.autoScroll) LA.userScroll = Date.now(); }, { passive: true });
+  }
+  return LA;
+}
+var listenAudioList = null;   // every recorded paragraph, for the "Lesson audio" offline pack
+const listenLoadManifest = () => listenManifest || (listenManifest = fetch("audio/lessons/index.json")
+  .then(r => (r.ok ? r.json() : null)).catch(() => null)
+  .then(m => { if (m && m.lessons) { listenAudioList = [...new Set([...Object.values(m.lessons), ...Object.values(m.rake0 || {})].flat())]; if (typeof renderOffline === "function") renderOffline(); } return m; }));
+if (typeof location !== "undefined" && location.protocol.startsWith("http")) listenLoadManifest();
+
+// called after a lesson is drawn: decide whether this lesson can be listened to
+async function listenLesson() {
+  listenStop();
+  document.querySelectorAll("#listenBtn").forEach(b => b.remove());
+  const id = location.hash.split("/")[1], lesson = id && window.LESSONS && LESSONS.find(l => l.id === id && l.body);
+  const art = document.querySelector("#learnBody .lesson");
+  if (!lesson || !art) return;
+  const m = await listenLoadManifest(), want = m && m.lessons && ((S.rake === "0" && m.rake0 && m.rake0[id]) || m.lessons[id]);   // rake off: some lessons quote other numbers
+  if (!want) return;
+  const root = listenRoot();
+  for (let k = 0; k < 150 && !lessonReady(root); k++) await new Promise(r => setTimeout(r, 100));
+  if (location.hash.split("/")[1] !== id || !art.isConnected) return;
+  const units = sayUnits(root), hs = units.map(u => hashText(speakable(u.text)));
+  if (hs.length !== want.length || hs.some((h, k) => h !== want[k])) return;   // text changed since the recording: no Listen
+  art.insertAdjacentHTML("beforebegin", `<button class="ghost listenbtn" id="listenBtn" type="button" aria-label="Listen to this lesson">▶ Listen</button>`);
+  $("#listenBtn").onclick = () => { const s = listenState(); Object.assign(s, { id, hs, units }); listenGo(0); };
+}
+
+function listenGo(i) {
+  const s = listenState();
+  if (i < 0) i = 0;
+  if (i >= s.units.length) { listenStop(); return; }
+  s.on = true; s.i = i;
+  $("#listenBar").hidden = false; document.body.classList.add("listening");
+  document.querySelectorAll(".saying").forEach(e => e.classList.remove("saying"));
+  const el = s.units[i].el;
+  // a lesson in steps: open the steps up to this paragraph, as "Next step" would
+  for (let k = 0; k < 20 && el.closest(".lstep[hidden]") && $(".lesson .lnext"); k++) $(".lesson .lnext").click();
+  el.classList.add("saying");
+  if (Date.now() - s.userScroll > 3000) {
+    const r = el.getBoundingClientRect(), bar = $("#listenBar").getBoundingClientRect().top;
+    if (r.top < 70 || r.bottom > bar - 10) { s.autoScroll = Date.now() + 900; el.scrollIntoView({ block: "center", behavior: "smooth" }); }
+  }
+  s.a.src = `audio/lessons/${s.hs[i]}.mp3`;
+  s.a.playbackRate = S.audioRate;
+  s.a.play().catch(() => {});
+  if (s.hs[i + 1]) { s.pre.src = `audio/lessons/${s.hs[i + 1]}.mp3`; s.pre.preload = "auto"; }
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: $("#learnTitle").textContent, artist: "RangeLab" });
+    navigator.mediaSession.setActionHandler("previoustrack", () => listenGo(LA.i - 1));
+    navigator.mediaSession.setActionHandler("nexttrack", () => listenGo(LA.i + 1));
+  }
+}
+
+function listenStop() {
+  if (!LA) return;
+  LA.on = false;
+  LA.a.pause(); LA.a.removeAttribute("src"); LA.a.load();
+  document.querySelectorAll(".saying").forEach(e => e.classList.remove("saying"));
+  const bar = $("#listenBar"); if (bar) bar.hidden = true;
+  document.body.classList.remove("listening");
+  const note = $("#lsNote"); if (note) note.textContent = "";
+}
+
+function listenButtons() {
+  const p = $("#lsPlay"); if (!p || !LA) return;
+  const playing = !LA.a.paused;
+  p.textContent = playing ? "⏸" : "▶"; p.setAttribute("aria-label", playing ? "Pause" : "Play");
+  $("#lsRate").textContent = S.audioRate + "×";
+}
+
+// wiring to the page (skipped when the unit tests load this file in Node)
+if (typeof document !== "undefined") {
+  $("#lsPlay").onclick = () => { const s = listenState(); s.a.paused ? s.a.play().catch(() => {}) : s.a.pause(); };
+  $("#lsPrev").onclick = () => listenGo(listenState().i - 1);
+  $("#lsNext").onclick = () => listenGo(listenState().i + 1);
+  $("#lsClose").onclick = () => listenStop();
+  $("#lsRate").onclick = () => {
+    S.audioRate = { 1: 1.25, 1.25: 1.5, 1.5: 1 }[S.audioRate] || 1; save();
+    if (LA) LA.a.playbackRate = S.audioRate; listenButtons();
+  };
+  // tap a paragraph while listening: the voice jumps there (glossary words, links and buttons keep their own job)
+  $("#learnBody").addEventListener("click", e => {
+    if (!LA || !LA.on || e.target.closest("button, a")) return;
+    const u = e.target.closest("[data-say]"); if (u) listenGo(+u.dataset.say);
+  });
+  // leaving the lesson stops the voice
+  addEventListener("hashchange", () => { if (LA && LA.on && location.hash.split("/")[1] !== LA.id) listenStop(); });
+  const listenRenderLearn = renderLearn;
+  renderLearn = function () { listenRenderLearn(); listenLesson(); };
+  if (location.hash.startsWith("#learn/")) listenLesson();   // a lesson opened directly was drawn before this wrapper
+}
+
 
 </script>
 </body>

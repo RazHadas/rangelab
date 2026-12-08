@@ -16,6 +16,8 @@ function offPacks() {
   if (FH.index) [...new Set(FH.index.map(x => x.s))].forEach(s => packs.push({
     id: "fh-" + s, name: "Full hands: " + ((POST_SPOTS[s] || {}).name || s), kb: 420,
     urls: FH.index.filter(x => x.s === s).map(x => `fh/${s}/${x.b}.json.gz`), extra: ["fh/index.json"] }));
+  // lesson audio: about 40 KB per paragraph; the list of recorded paragraphs is loaded when the Listen code first runs
+  if (window.listenManifest && listenAudioList) packs.push({ id: "audio", name: "Lesson audio", kb: 40, urls: listenAudioList.map(h => `audio/lessons/${h}.mp3`), extra: ["audio/lessons/index.json"] });
   return packs;
 }
 const offHref = u => new URL(u, location.href).href;
@@ -45,7 +47,9 @@ async function offDownload(p) {
   offBusy = p.id; offStop = false; offMsg = "";
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
   const c = await caches.open("rangelab-data"), have = new Set((await c.keys()).map(r => r.url));
-  const todo = [...(p.extra || []), ...p.urls.filter(u => !have.has(offHref(u)))];   // extra: the list itself, refreshed
+  const todo = [...(p.extra || []), ...p.urls.filter(u => !have.has(offHref(u)))];
+  // re-recorded paragraphs get new file names: drop saved lesson audio the current list doesn't use
+  if (p.id === "audio") { const keep = new Set(p.urls.map(offHref)); await Promise.all([...have].filter(u => /\/audio\/lessons\/[0-9a-f]+\.mp3$/.test(u) && !keep.has(u)).map(u => c.delete(u))); }   // extra: the list itself, refreshed
   let failed = 0, last = 0;
   renderOffline();
   const worker = async () => {

@@ -35,6 +35,7 @@ jobs:
           cp -r app/fonts site/
           [ -d app/post ] && cp -r app/post site/ || true
           cp -r app/river site/
+          [ -d app/audio ] && cp -r app/audio site/ || true
       - name: Full-hand data (flop + turn) from the fullhand-data release, if there is one
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |

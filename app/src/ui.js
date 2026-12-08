@@ -117,6 +117,7 @@ function sanitizeState() {
   S.buildVs = one(S.buildVs, vsIds.filter(x => !x.endsWith("_3B") && !x.endsWith("_4B")), "BB_vs_BTN");
   S.mathMode = one(S.mathMode, ["eq", "odds", "dec"], "eq");
   S.theme = one(S.theme, ["light", "dark"], "");
+  S.audioRate = one(S.audioRate, [1, 1.25, 1.5], 1);
   if (!S.daily || typeof S.daily !== "object") S.daily = freshState().daily;
   if (!S.buildBest || typeof S.buildBest !== "object") S.buildBest = {};
   // most-missed list: keep only entries whose spot still exists (POST entries are checked when shown)

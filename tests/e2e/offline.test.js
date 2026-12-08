@@ -31,12 +31,23 @@ const base = process.argv[2];
     ok("full-hand packs listed", await page.$$eval('.offrow[data-id^="fh-"]', r => r.length) > 0);
   }
 
+  // lesson audio: its own pack once the list of recordings has loaded
+  if (await page.evaluate(() => fetch("audio/lessons/index.json").then(r => r.ok).catch(() => false))) {
+    await page.waitForSelector('.offrow[data-id="audio"]', { timeout: 10000 }).catch(() => {});
+    ok("lesson audio pack listed", await page.$$eval('.offrow[data-id="audio"]', r => r.length) === 1);
+  }
   const N = 12;
   await page.evaluate(n => { const orig = offPacks; window.offPacks = () => orig().map(p => ({ ...p, urls: p.urls.slice(0, n) })); renderOffline(); }, N);
   await page.click('.offrow[data-id="post"] button[data-off="get"]');
   await page.waitForFunction(() => /Saved on this device/.test(document.querySelector('.offrow[data-id="post"]').textContent), null, { timeout: 30000 });
   ok("download finishes", true, await page.textContent('.offrow[data-id="post"] small'));
   ok("storage line", /RangeLab uses/.test(await page.textContent("#offInfo")), await page.textContent("#offInfo"));
+  // lesson audio: a saved file answers a byte-range request with 206 and just those bytes (Safari plays only that)
+  await page.click('.offrow[data-id="audio"] button[data-off="get"]');
+  await page.waitForFunction(() => /Saved on this device/.test(document.querySelector('.offrow[data-id="audio"]').textContent), null, { timeout: 30000 });
+  const rg = await page.evaluate(async () => { const r = await fetch(`audio/lessons/${listenAudioList[0]}.mp3`, { headers: { Range: "bytes=10-19" } });
+    return { status: r.status, len: (await r.arrayBuffer()).byteLength, cr: r.headers.get("Content-Range") }; });
+  ok("saved audio answers a range with 206", rg.status === 206 && rg.len === 10 && /^bytes 10-19\/\d+$/.test(rg.cr), JSON.stringify(rg));
 
   await ctx.setOffline(true);
   await page.reload();

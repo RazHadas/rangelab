@@ -14,7 +14,7 @@ POST_SHARD = 8
 
 shutil.rmtree(out, ignore_errors=True)
 os.makedirs(os.path.join(out, "post"))
-skip_dirs = {"post", "fh", "videos", "content", "src", "__pycache__", "river"}
+skip_dirs = {"post", "fh", "videos", "content", "src", "__pycache__", "river", "audio"}   # audio: lesson audio stays on the website (Listen hides without it)
 for name in os.listdir(app):
     src = os.path.join(app, name)
     if os.path.isdir(src):
