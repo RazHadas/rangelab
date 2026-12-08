@@ -104,7 +104,7 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
       The Button acts last after the flop, which is why it is the best seat.</p>
       <h3>Blinds and big blinds</h3>
       <p>Before the cards come, the Small Blind puts in half a chip and the Big Blind one chip, so there is something to win.
-      All bets here are counted in big blinds, written ${T("bb")}: "raise to 2.5bb" means two and a half big blinds. Everyone starts with ${T("100bb")}.</p>
+      All bets here are counted in big blinds, written ${T("bb")}: "raise to 2.5bb" means two and a half big blinds. Everyone starts with ${T("100bb")}: that is your ${T("stack")}, the chips you have left.</p>
       <h3>Hand names</h3>
       <p>Your two cards get a short name: the two ranks, highest first, then <b>s</b> if they share a suit (${T("suited")}) or <b>o</b> if they don't (${T("offsuit")}).
       ${T("T")} means Ten.</p>
@@ -121,8 +121,11 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
         <li><b>bet / raise</b>: put in more. The first raise is an ${T("open")}; a re-raise before the flop is a ${T("3-bet")}.</li>
       </ul>
       <h3>The four rounds</h3>
-      <p>${T("preflop")} (just your two cards), then the flop (three cards on the table), the turn (one more) and the river (the last).
-      You'll start with preflop, where most of the money is won or lost, and reach the later rounds step by step.</p>`;
+      <p>${T("preflop")} (just your two cards), then the flop (three cards on the table), the turn (one more) and the river (the last). Each round is also called a ${T("street")}.
+      You'll start with preflop, where most of the money is won or lost, and reach the later rounds step by step.</p>
+      <h3>Solver and range</h3>
+      <p>The answers in RangeLab come from a ${T("solver")}: a program that works out the best play. It doesn't guess your opponent's exact cards.
+      It thinks about their ${T("range")}: all the hands they could have, given what they did so far.</p>`;
     } },
 
   { id: "raise-first", title: "Raise first, don’t limp", blurb: "Why the solver opens with a raise from every seat but the Small Blind.",
@@ -138,19 +141,19 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
         <li><b>You build the pot with good hands.</b> The hands you play are better than average, so you want more chips in the middle.</li>
       </ul>
       <h3>The one exception: the Small Blind</h3>
-      <p>When everyone folds to the Small Blind, only the Big Blind is left, and it closes the action. The Small Blind already has 0.5bb in,
+      <p>When everyone folds to the Small Blind, only the Big Blind is left, and it ${T("closes the action")}: it acts last, so nobody can raise after it. The Small Blind already has 0.5bb in,
       so a limp costs only 0.5bb more. Here the solver limps about ${fq(sb.limp)} of hands and raises about ${fq(sb.raise)}.
       It limps medium hands that play well against one opponent and are too weak to raise, like Q5s or KTo.</p>
-      ${rfiEx("UTG", "A9o", "From the first seat five players are still to act, so the solver mixes A9o: it raises most of the time and folds the rest. Weak offsuit aces get dominated by stronger aces.")}
+      ${rfiEx("UTG", "A9o", `From the first seat five players are still to act, so the solver mixes A9o: it raises most of the time and folds the rest. Weak offsuit aces get ${T("dominated")} by stronger aces: when both hit the Ace, the better second card wins.`)}
       ${rfiEx("BTN", "Q5s", "On the Button only the two blinds are left, and you will act last after the flop. Even Q5s is a raise.")}
       ${rfiEx("SB", "KTo", "Against the Big Blind alone, KTo is often a limp: good enough to see a flop, not strong enough to raise when the Big Blind can 3-bet you.")}
       ${practice("Practice: no raise yet", { mode: "rfi" })}`;
     } },
   { id: "position", title: "Position: why the Button plays more hands", blurb: "The later you act, the more hands you can play.",
-    body: () => `<p>${T("position", "Position")} is the order of acting after the flop. The Button acts last on every street, so it sees what the others do
-      before it decides. Acting last is worth so much that the solver almost doubles its range from the first seat to the Button:</p>
+    body: () => `<p>${T("position", "Position")} is the order of acting after the flop. The Button acts last on every ${T("street")} (betting round), so it sees what the others do
+      before it decides. Acting last is worth so much that the solver almost doubles its ${T("range")} (the hands it plays) from the first seat to the Button:</p>
       <div class="pbars">${["UTG", "HJ", "CO", "BTN", "SB"].map(p => `<div class="bar"><span>${p}</span><div class="track"><div class="fill" style="width:${rfiF(p).raise + rfiF(p).limp}%"></div></div><b>${fq(rfiF(p).raise + rfiF(p).limp)}</b></div>`).join("")}</div>
-      <p>Two more reasons the range grows: there are fewer players left who can wake up with a big hand, and on the Button only the two blinds
+      <p>Two more reasons the range grows: there are fewer players left who could be holding a big hand, and on the Button only the two blinds
       are left, and both will play the hand out of position.</p>
       ${rfiEx("UTG", "KTo", "Five players are still to act behind you. Against strong ranges KTo is usually beaten by better kings and aces, so the solver folds it.")}
       ${rfiEx("CO", "KTo", "Two seats later the same hand is a clear raise: fewer players can have you beaten, and you will often have position.")}
@@ -159,16 +162,16 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
     body: () => {
       const btn = vsF("BTN_vs_CO"), bb = vsF("BB_vs_BTN"), sb = vsF("SB_vs_BTN");
       return `<p>When someone opens and you are in the Hijack, Cutoff or Button, the solver almost never calls.
-      On the Button against a Cutoff open it re-raises (${T("3-bet")}) ${btn ? fq(btn.threebet) : "about 10%"} of hands and calls only ${btn ? fq(btn.call) : "about 0%"}.</p>
+      On the Button against a Cutoff open it re-raises (${T("3-bet")}) ${btn ? fq(btn.threebet) : "about 10%"} of hands and ${btn && btn.call < 0.5 ? "never calls" : `calls only ${btn ? fq(btn.call) : "a little"}`}.</p>
       <h3>Why not call?</h3>
       <ul>
         <li><b>The blinds are still behind you.</b> If you call, the Small Blind or Big Blind can raise again (a "squeeze"), and your call gets wasted.</li>
         <li><b>A 3-bet can win now.</b> The opener folds a lot of hands to a 3-bet, and you win the pot without a flop.</li>
-        <li><b>Rake.</b> This solve uses 5% rake (up to 3bb). Rake makes small, close calls lose money, so marginal hands turn into folds.</li>
+        <li><b>${T("rake", "Rake")}.</b> The cardroom takes a small cut of each pot: this solve uses 5% (up to 3bb). That cut makes small, close calls lose money, so borderline hands turn into folds.</li>
         <li><b>You keep the lead</b> when you 3-bet and get called, just like when you open.</li>
       </ul>
       <h3>The blinds are different</h3>
-      <p>The Big Blind already has 1bb in and closes the action, so it gets a good price and no one can squeeze behind it.
+      <p>The Big Blind already has 1bb in and ${T("closes the action")}, so it gets a good price and no one can squeeze behind it.
       Against a Button open it calls ${bb ? fq(bb.call) : "a lot"} and 3-bets ${bb ? fq(bb.threebet) : "some"} of hands.
       The Small Blind calls a little (${sb ? fq(sb.call) : "some"}) because the Big Blind can still squeeze it.</p>
       ${vsEx("BTN_vs_CO", "77", "A medium pair on the Button. Calling would let the blinds squeeze; the solver 3-bets it and often takes the pot right there.")}
@@ -182,8 +185,9 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
       <h3>Example: Big Blind against a Button open</h3>
       <p>The Button raises to 2.5bb. The Small Blind folds. The pot is 2.5 + 0.5 + 1 = 4bb, and you need to put in 1.5bb more.
       After you call the pot is 5.5bb, so you need to win 1.5 ÷ 5.5 = <b>27%</b> of the time.</p>
-      <p>Most hands have 27% ${T("equity")} against a wide Button range, so the Big Blind defends a lot of hands. Real play is a bit worse than
-      raw equity (you play the hand out of position, and you don't always see a showdown), so the solver still folds the very weakest hands.</p>
+      <p>Most hands have 27% ${T("equity")} (chance to win if all the cards were dealt now) against a wide Button ${T("range")}, so the Big Blind defends a lot of hands.
+      A hand wins a bit less often than that number says: you act first after the flop, and you don't always get to see a ${T("showdown")} (the end of the hand, when cards are shown).
+      So the solver still folds the very weakest hands.</p>
       <h3>Example: facing a bet after the flop</h3>
       <p>The pot is 10bb and your opponent bets 5bb. You call 5 to win 20, so you need 5 ÷ 20 = 25%. A flush draw has about 36% to hit by the river
       with two cards to come, so calling is fine if you'll see both cards cheaply.</p>
@@ -196,10 +200,10 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
       <h3>1. Count your outs</h3>
       <p>${T("outs", "Outs")} are the cards left in the deck that make your hand.</p>
       <ul>
-        <li>Gutshot straight draw: <b>4</b> outs</li>
-        <li>Open-ended straight draw: <b>8</b> outs</li>
+        <li>${T("gutshot", "Gutshot")} straight draw (needs one card in the middle, like 9-8-6-5 needing a 7): <b>4</b> outs</li>
+        <li>${T("open-ended", "Open-ended")} straight draw (open at both ends, like 9-8-7-6): <b>8</b> outs</li>
         <li>Flush draw: <b>9</b> outs</li>
-        <li>Flush draw plus an overcard: about <b>12</b> outs</li>
+        <li>Flush draw plus an ${T("overcard")} (a card higher than the board): about <b>12</b> outs</li>
         <li>Flush draw plus an open-ended straight draw: <b>15</b> outs</li>
       </ul>
       <h3>2. Turn outs into a chance to hit</h3>
@@ -213,7 +217,7 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
       <ul>
         <li><b>Flop, flush draw, half-pot bet.</b> Pot 10, bet 5: you need 5 ÷ 20 = 25%. One card is 9 × 2 = 18%. On the numbers alone, fold.</li>
         <li><b>Same, but the bet is all-in.</b> Now you see both cards: 9 × 4 = 36% beats 25%. Call.</li>
-        <li><b>Turn, flush draw, small bet.</b> Pot 20, bet 5: you need 5 ÷ 30 = 17%. You hit 9 × 2 = 18% (exactly 20%). Call.</li>
+        <li><b>Turn, flush draw, small bet.</b> Pot 20, bet 5: you need 5 ÷ 30 = 17%. You hit 9 × 2 = 18% (the exact figure is about 20%). Call.</li>
         <li><b>Gutshot against a half-pot bet.</b> 4 × 2 = 8% against 25%. Fold.</li>
       </ul>
       <p>Real play adds one more thing: when you hit, you often win more bets later (${T("implied odds")}). That's why the solver keeps calling some
@@ -233,7 +237,7 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
       Win more often than that and the call has positive EV.</p>
       <h3>EV of a bluff</h3>
       <p>You bet 5 into 10. If they fold you win 10; if they call you lose 5. <b>EV = fold% × 10 − (1 − fold%) × 5.</b> It breaks even when they fold
-      5 ÷ 15 = <b>33%</b> of the time. That is B ÷ (P + B), the same formula as the minimum defense frequency, seen from the bluffer's side.</p>
+      5 ÷ 15 = <b>33%</b> of the time. In general, a bet of B into a pot of P breaks even when they fold B ÷ (P + B) of the time. The c-bet defense lesson uses the same formula from the other side.</p>
       <h3>Plus EV, and you still lost?</h3>
       <p>Take the all-in call above and play it 100 times. You win 36 times: 36 × 15 = 540bb. You lose 64 times: 64 × 5 = 320bb.
       Net <b>+220bb, which is +2.2bb per hand.</b> Any single hand can lose; the average is what counts. Judge your decisions, not your results.</p>
@@ -242,13 +246,13 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
     body: () => {
       const a = vs3F("UTG_vs_BTN"), b = vs3F("BTN_vs_BB");
       return `<p>You open, and a player behind you 3-bets. Now you have to decide with the hands you opened.
-      The solver keeps playing about half of its opening hands: from the first seat against a Button 3-bet it 4-bets ${a ? fq(a.fourbet) : "~15%"}
+      The solver keeps playing about half of its opening hands: from the first seat against a Button 3-bet it ${T("4-bet")}s (raises again) ${a ? fq(a.fourbet) : "~15%"}
       and calls ${a ? fq(a.call) : "~50%"} of the hands it opened.</p>
       <ul>
         <li><b>4-bet</b> the best hands (AA, KK, QQ, often AKs and JJ). They want to build a big pot.</li>
-        <li><b>Call</b> strong hands that play well after the flop: suited aces, suited connectors, medium pairs. You get a good price,
+        <li><b>Call</b> strong hands that play well after the flop: suited aces, ${T("suited connectors")} (like 76s), medium pairs. You get a good price,
         because you already put 2.5bb in.</li>
-        <li><b>Fold</b> the weak offsuit hands you opened (AJo, KJo against an early 3-bet). They are often dominated.</li>
+        <li><b>Fold</b> the weak offsuit hands you opened (AJo, KJo against an early 3-bet). They are often ${T("dominated")}: the 3-bettor has a better hand with the same Ace or King.</li>
       </ul>
       <p>The Button calls a 3-bet from the Big Blind with many hands too, because the Button will have position after the flop.</p>
       ${vsEx("UTG_vs_BTN_3B", "AKo", "Strong, but from the first seat the solver mostly calls with AKo and 4-bets only some of the time. That keeps its 4-bets strong and its calling range protected.")}
@@ -268,9 +272,9 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
       ${rfiEx("UTG", "KTo", "Here the mix is almost all fold. Raising KTo from the first seat is a real mistake.")}
       ${practice("Practice: no raise yet", { mode: "rfi" })}` },
   { id: "push-fold", title: "Short stacks: all-in or fold", blurb: "With 15bb or less, the best play is often all-in.",
-    body: () => `<p>With a short stack, a normal raise commits a big part of your chips anyway. Going ${T("all-in")} puts maximum pressure on your
+    body: () => `<p>With a short ${T("stack")}, a normal raise commits a big part of your chips anyway. Going ${T("all-in")} puts maximum pressure on your
       opponent and you can never be bluffed after the flop. The charts here are exact (${T("Nash")} equilibrium), for the Small Blind against
-      the Big Blind with no antes.</p>
+      the Big Blind with no antes (no extra chips from every player before the deal).</p>
       <div class="pbars">${[5, 10, 15, 20].map(st => `<div class="bar"><span>${st}bb</span><div class="track"><div class="fill" style="width:${pfPct("push", st)}%"></div></div><b>${fq(pfPct("push", st))}</b></div>`).join("")}</div>
       <p>That is how often the Small Blind goes all-in with each stack. The shorter the stack, the wider the range: with 5bb the blinds are
       a big prize compared with what you risk.</p>
@@ -306,10 +310,10 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
     body: () => `<p>A good betting range has two kinds of hands: <b>value bets</b> that want to be called by worse, and <b>bluffs</b> that want better hands to fold.
       The best bluffs have a draw (a semi-bluff): if they are called, they can still improve. Medium hands, not good enough to bet for value and
       too good to turn into a bluff, often check.</p>
-      ${flopHandEx("BTN_BB", "Ks7h2d", "CHECK", "KdQd", "Top pair with a good kicker. Worse kings and sevens will call, so it bets for value, mostly small.")}
-      ${flopHandEx("BTN_BB", "Ks7h2d", "CHECK", "JsTs", "No pair, but two overcards to the seven, a backdoor straight draw and, with the K♠ on board, a backdoor flush draw. It bets almost every time: a bluff that can still improve.")}
-      ${flopHandEx("BTN_BB", "Ks7h2d", "CHECK", "AcQc", "Ace high beats many of the hands that would fold to a bet. Perfect play checks it a bit more than half the time to keep it as a showdown hand, and bets small the rest.")}
-      ${flopHandEx("BTN_BB", "Ks7h2d", "CHECK", "5c4c", "Little showdown value and almost nothing to hit, so it checks and gives up. The bluffs come from hands with backdoor draws, like J♠10♠ above.")}
+      ${flopHandEx("BTN_BB", "Ks7h2d", "CHECK", "KdQd", `Top pair with a good ${T("kicker")} (the Queen, the second card). Worse kings and sevens will call, so it bets for value, mostly small.`)}
+      ${flopHandEx("BTN_BB", "Ks7h2d", "CHECK", "JsTs", `No pair, but two ${T("overcard", "overcards")} to the seven, a ${T("backdoor draw", "backdoor")} straight draw and, with the K♠ on board, a backdoor flush draw (each needs both the turn and the river). It bets almost every time: a bluff that can still improve.`)}
+      ${flopHandEx("BTN_BB", "Ks7h2d", "CHECK", "AcQc", `Ace high beats many of the hands that would fold to a bet. Perfect play checks it a bit more than half the time to keep it as a hand that can win at ${T("showdown")}, and bets small the rest.`)}
+      ${flopHandEx("BTN_BB", "Ks7h2d", "CHECK", "5c4c", "Little chance to win at showdown and almost nothing to hit, so it checks and gives up. The bluffs come from hands with backdoor draws, like J♠ T♠ above.")}
       ${practice("Practice: after a check", { mode: "post", postKinds: ["vsCheck"] })}` },
   { id: "check-raise", title: "The Big Blind's check-raise", blurb: "How often the defender fights back, and on which boards.",
     body: () => `<p>Out of position, the Big Blind checks to the raiser and then can fold, call or raise when the raiser bets. A ${T("check-raise")}
@@ -322,7 +326,7 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
   { id: "three-bet-pots", title: "3-bet pots: the 3-bettor leads", blurb: "When the Big Blind 3-bets and is called, it bets first and often.",
     body: () => `<p>In a 3-bet pot the player who made the last raise before the flop has the stronger range, even when it is out of position.
       When the Big Blind 3-bets the Button and gets called, the Big Blind usually bets the flop itself instead of checking to the Button.</p>
-      <p>The pot is also big compared with the stacks: about 22bb in the middle and about 89bb behind. A small bet already puts on real pressure,
+      <p>The pot is also big compared with the stacks: about 22bb in the middle and about 89bb behind (left in each ${T("stack")}). A small bet already puts on real pressure,
       and one or two more bets get all the chips in.</p>
       ${flopEx("BTN_BB_3B", "Ks7h3s", "", (sh, node) => `On K-7-3 the Big Blind bets about ${fq(node.a.reduce((t, a, j) => t + (a.startsWith("BET") ? sh[j] : 0), 0))} of its range.`)}
       ${flopEx("BTN_BB_3B", "9s8h5d", "", (sh, node) => `Even on 9-8-5, a board that is better for the caller, it still bets about ${fq(node.a.reduce((t, a, j) => t + (a.startsWith("BET") ? sh[j] : 0), 0))}, more often with the big size.`)}
@@ -346,9 +350,9 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
       <p>The exception is the Small Blind when everyone else folded. Only the Big Blind is left, it already has 1bb in, and the Small Blind's
       limping range needs strong hands too, or the Big Blind could attack every limp.</p>
       ${rfiEx("SB", "AA", "Here perfect play limps about half the time. The limps are protected: if the Big Blind raises, aces are happy to re-raise.")}
-      <h3>After the flop: bet your monsters on dry boards</h3>
+      <h3>After the flop: bet your very strong hands on dry boards</h3>
       <p>On a dry board like K♠7♥2♦ almost nothing can catch up, so you might think checking is free. But the opponent has few strong hands to bet
-      for you, so perfect play bets its sets for value.</p>
+      for you, so perfect play bets its ${T("set", "sets")} (three of a kind with a pocket pair) for value.</p>
       ${flopHandEx("BTN_BB", "Ks7h2d", "CHECK", "7s7d", "A set of sevens. The Button bets it every time: worse kings and sevens will pay.")}
       ${flopHandEx("BTN_BB", "Ks7h2d", "CHECK/BET 2.000000", "2s2c", "In the Big Blind facing a small bet, a set doesn't just call. It raises to build the pot while the Button still has hands that pay.")}
       <p><b>When slowplaying makes sense:</b> very strong hands on boards where your opponent has many bluffs or medium hands that will bet,
@@ -361,15 +365,15 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
       <ul>
         <li><b>Calls too much (a "calling station"):</b> stop bluffing, bet your good hands bigger and more often. They pay with worse.</li>
         <li><b>Folds too much:</b> bluff more, especially with small c-bets on dry boards. Give up quickly when they do fight back.</li>
-        <li><b>Bets and raises too much:</b> check your strong hands more and let them bet for you; call down lighter with medium hands.</li>
-        <li><b>Plays too many hands before the flop:</b> raise bigger with your strong hands (isolate them), and play fewer speculative hands.</li>
+        <li><b>Bets and raises too much:</b> check your strong hands more and let them bet for you; call their bets with more of your medium hands, even to the river.</li>
+        <li><b>Plays too many hands before the flop:</b> raise bigger with your strong hands, so you play the pot against them alone, and play fewer hands that only win when they hit something big, like small suited cards.</li>
         <li><b>Too tight before the flop:</b> steal their blinds more often, and fold medium hands when they finally raise.</li>
       </ul>
       <p>Rule of thumb: start from perfect play, change <i>one</i> thing to attack the mistake you see, and go back to perfect play when you are not sure.</p>` },
   { id: "turn-cards", title: "The turn: which cards help whom", blurb: "A new card changes who is ahead. How betting changes card by card.",
-    body: () => `<p>After the flop is checked through, both players still have wide ranges. The turn card decides who gains: high cards (kings, aces)
+    body: () => `<p>When both players check on the flop, both players still have wide ranges. The turn card decides who gains: high cards (kings, aces)
       mostly help the preflop raiser, who holds more of them, while low and middle cards, and cards that complete straights and flushes, help the
-      caller, who has more small pairs, suited connectors and draws.</p>
+      caller, who has more small pairs, ${T("suited connectors")} and draws.</p>
       <p>Perfect play follows that: the player a card helps bets more on it.</p>
       ${turnEx("BTN_BB", "Ks7h3s", "", ["Ts", "9s", "5h", "Kd", "Ad"], "Big Blind leads the turn on K♠ 7♥ 3♠", rows => `The Big Blind bets about ${fq(rows[0][2])} on the 10♠ but only about ${fq(rows[rows.length - 1][2])} on the A♦: aces and kings belong to the Button.`)}
       ${turnEx("BTN_BB", "Ks7h3s", "CHECK", ["Kh", "As", "5h", "7s"], "Button bets after the Big Blind checks", rows => `The Button bets about ${fq(rows[0][2])} when another king arrives, and about ${fq(rows[rows.length - 1][2])} when the turn pairs the 7.`)}
@@ -377,25 +381,25 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
       thinking about your own two cards.</p>
       ${practice("Play a full hand", { mode: "hand" })}` },
   { id: "full-hand", title: "Turn and river: ranges get narrower", blurb: "How every action tells you something, and how the full-hand mode works.",
-    body: () => `<p>Every action narrows a range. A player who calls a flop bet rarely has nothing at all; a player who checks twice rarely has a monster.
+    body: () => `<p>Every action narrows a range. A player who calls a flop bet rarely has nothing at all; a player who checks twice rarely has a very strong hand.
       By the river, each player's range is much narrower than before the flop.</p>
       <ul>
         <li><b>Turn:</b> cards that complete draws help the caller; high cards often help the preflop raiser.</li>
         <li><b>River:</b> no more cards are coming, so draws are either made or worthless. Bets get "polarized": very strong hands and bluffs bet,
         medium hands check and hope to win at showdown.</li>
       </ul>
-      <p>In <b>Full hand</b> mode the flop and turn come from precomputed solves. The river is solved on your phone the moment it is dealt,
+      <p>In <b>Full hand</b> mode the flop and turn come from precomputed solves. The river is solved on your device the moment it is dealt,
       using both players' ranges as the flop and turn actions left them. The opponent plays each hand by sampling the solver's strategy for the
       cards it really holds.</p>
       ${practice("Play a full hand", { mode: "hand" })}` },
 ];
 LESSONS.find(l => l.id === "defend").body = () => `<p>If you fold too often against bets, your opponent can bet any two cards and profit. A bet of B into a pot P is a
       profitable bluff when it makes you fold more than B ÷ (P + B) of the time.</p>
-      <p>Against a bet of 73% of the pot (4bb into 5.5bb) a bluff needs folds 4 ÷ 9.5 = 42% of the time. So the rule of thumb is to keep playing
+      <p>Against a bet of 73% of the pot (4bb into 5.5bb) a bluff needs you to fold 4 ÷ 9.5 = 42% of the time. So the rule of thumb is to keep playing
       (call or raise) with about <b>58%</b> of your range. That is the minimum defense frequency.</p>
       <p>It is a starting point, not a law. The Big Blind's range is weaker than the raiser's (it would have 3-bet its best hands), so the solver
       folds more than 42% here and accepts that some bluffs work. What matters is <i>which</i> hands keep playing: pairs, draws and
-      overcards with backdoor draws, not random high cards.</p>
+      ${T("overcard", "overcards")} with ${T("backdoor draw", "backdoor draws")}, not random high cards.</p>
       ${flopEx("BTN_BB", "Ks7h2d", "CHECK/BET 4.000000", (sh, node) => { const fi = node.a.indexOf("FOLD"); return `Facing the big bet on this dry king-high board, the Big Blind folds about ${fq(fi >= 0 ? sh[fi] : 0)} of its range and keeps playing the rest.`; })}
       ${flopEx("BTN_BB", "9s8h7d", "CHECK/BET 4.000000", (sh, node) => { const fi = node.a.indexOf("FOLD"); return `On 9-8-7 it folds about ${fq(fi >= 0 ? sh[fi] : 0)}. Here many of the hands it keeps are straights, two pairs and straight draws, so it also raises more.`; })}
       ${practice("Practice: facing a bet", { mode: "post", postKinds: ["vsBet"] })}`;
