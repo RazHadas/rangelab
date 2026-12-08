@@ -17,6 +17,16 @@ self.addEventListener("activate", e => {
     .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== DATA).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
+async function ranged(res, range) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec(range || "");
+  if (!m) return res;
+  const buf = await res.arrayBuffer(), len = buf.byteLength;
+  let start = m[1] === "" ? Math.max(0, len - +m[2]) : +m[1], end = m[1] !== "" && m[2] !== "" ? Math.min(+m[2], len - 1) : len - 1;
+  if (start >= len || start > end) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${len}` } });
+  return new Response(buf.slice(start, end + 1), { status: 206, headers: {
+    "Content-Type": res.headers.get("Content-Type") || "audio/mpeg", "Content-Range": `bytes ${start}-${end}/${len}`,
+    "Content-Length": String(end - start + 1), "Accept-Ranges": "bytes" } });
+}
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
@@ -40,6 +50,12 @@ self.addEventListener("fetch", e => {
     return;
   }
   if (url.origin !== location.origin) return;
+  // lesson audio: the player asks for byte ranges, and Safari plays only a real 206 answer, so a saved file is cut to
+  // the range asked for. Files not saved go to the network untouched (the "Lesson audio" pack is what saves them).
+  if (here("./audio/") && url.pathname.endsWith(".mp3")) {
+    e.respondWith(caches.match(req).then(hit => (hit ? ranged(hit, req.headers.get("range")) : fetch(req))));
+    return;
+  }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
     if (res.ok || res.type === "opaque") { const copy = res.clone(); caches.open(isData ? DATA : CACHE).then(c => c.put(req, copy)); }
     return res;

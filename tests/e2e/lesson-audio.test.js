@@ -15,7 +15,7 @@ const base = process.argv[2];
   await page.evaluate(() => localStorage.setItem("rangelab.v1", JSON.stringify({ welcomed: true })));
   const open = async id => {
     await page.goto(base + "#learn/" + id); await page.reload();
-    await page.waitForFunction(() => window.listenLoadManifest && lessonReady(document.querySelector('.view[data-view="learn"]')), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => typeof listenLoadManifest === "function" && lessonReady(document.querySelector('.view[data-view="learn"]')), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(600);
   };
 
@@ -23,21 +23,29 @@ const base = process.argv[2];
   const manifest = await page.evaluate(() => fetch("audio/lessons/index.json").then(r => (r.ok ? r.json() : null)).catch(() => null));
   const fhOk = await page.evaluate(() => fetch("fh/index.json").then(r => r.ok).catch(() => false));
   const ids = await page.evaluate(() => LESSONS.filter(l => l.body).map(l => l.id));
-  const stale = [], matching = [];
-  for (const id of ids) {
-    await open(id);
-    const hs = await page.evaluate(() => lessonHashes(document.querySelector('.view[data-view="learn"]')));
-    const want = manifest && manifest.lessons && manifest.lessons[id];
-    const same = !!want && want.length === hs.length && want.every((h, i) => h === hs[i]);
-    const shown = await page.locator("#listenBtn").count() > 0;
-    // without full-hand data (a local build) the turn examples are missing, so those lessons can't match here
-    const needsFh = await page.evaluate(() => /turnEx|Full hand/.test(String(LESSONS.find(l => l.id === location.hash.split("/")[1]).body)));
-    if (same) matching.push(id); else if (fhOk || !needsFh) stale.push(id);
-    if (shown !== same) ok(`Listen ${same ? "shown" : "hidden"} on ${id}`, false, `matches recording: ${same}, button: ${shown}`);
+  const stale = new Set(), matching = [];
+  // read every lesson twice: with the default 5% rake and with rake off (lessons that quote the solve read differently)
+  for (const rake of ["5", "0"]) {
+    await page.evaluate(r => localStorage.setItem("rangelab.v1", JSON.stringify(r === "0" ? { welcomed: true, rake: r } : { welcomed: true })), rake);
+    for (const id of ids) {
+      // without full-hand data (a local build) the turn examples are missing: those lessons can't match here, skip them
+      const needsFh = await page.evaluate(i => /turnEx|Full hand/.test(String(LESSONS.find(l => l.id === i).body)), id);
+      if (!fhOk && needsFh) continue;
+      await open(id);
+      // examples that didn't load (a slow CDN) would look like changed text: fail here instead of reporting it as stale
+      if (!(await page.evaluate(() => lessonReady(document.querySelector('.view[data-view="learn"]'))))) { ok(`examples load on ${id} (rake ${rake})`, false); continue; }
+      const hs = await page.evaluate(() => lessonHashes(document.querySelector('.view[data-view="learn"]')));
+      const want = manifest && manifest.lessons && ((rake === "0" && manifest.rake0 && manifest.rake0[id]) || manifest.lessons[id]);
+      const same = !!want && want.length === hs.length && want.every((h, i) => h === hs[i]);
+      const shown = await page.locator("#listenBtn").count() > 0;
+      if (same) { if (rake === "5") matching.push(id); } else stale.add(id);
+      if (shown !== same) ok(`Listen ${same ? "shown" : "hidden"} on ${id} (rake ${rake})`, false, `matches recording: ${same}, button: ${shown}`);
+    }
   }
-  console.log(`recorded and matching: ${matching.length}/${ids.length}${stale.length ? "; out of date or not recorded: " + stale.join(", ") : ""}`);
-  fs.writeFileSync("lesson-audio-stale.json", JSON.stringify(stale));
-  if (stale.length) console.log(`::warning::Lesson audio out of date or missing: ${stale.join(", ")}. Run: py -3 scripts/lesson_audio.py --only ${stale.join(",")}`);
+  await page.evaluate(() => localStorage.setItem("rangelab.v1", JSON.stringify({ welcomed: true })));
+  console.log(`recorded and matching: ${matching.length}/${ids.length}${stale.size ? "; out of date or not recorded: " + [...stale].join(", ") : ""}`);
+  fs.writeFileSync("lesson-audio-stale.json", JSON.stringify([...stale]));
+  if (stale.size) console.log(`::warning::Lesson audio out of date or missing: ${[...stale].join(", ")}. Run: py -3 scripts/lesson_audio.py --only ${[...stale].join(",")}`);
 
   // the player, on the first lesson that has audio
   const id = matching[0];

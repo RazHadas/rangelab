@@ -4499,8 +4499,8 @@ function listenState() {
 var listenAudioList = null;   // every recorded paragraph, for the "Lesson audio" offline pack
 const listenLoadManifest = () => listenManifest || (listenManifest = fetch("audio/lessons/index.json")
   .then(r => (r.ok ? r.json() : null)).catch(() => null)
-  .then(m => { if (m && m.lessons) { listenAudioList = [...new Set(Object.values(m.lessons).flat())]; if (typeof renderOffline === "function") renderOffline(); } return m; }));
-if (location.protocol.startsWith("http")) listenLoadManifest();
+  .then(m => { if (m && m.lessons) { listenAudioList = [...new Set([...Object.values(m.lessons), ...Object.values(m.rake0 || {})].flat())]; if (typeof renderOffline === "function") renderOffline(); } return m; }));
+if (typeof location !== "undefined" && location.protocol.startsWith("http")) listenLoadManifest();
 
 // called after a lesson is drawn: decide whether this lesson can be listened to
 async function listenLesson() {
@@ -4509,7 +4509,7 @@ async function listenLesson() {
   const id = location.hash.split("/")[1], lesson = id && window.LESSONS && LESSONS.find(l => l.id === id && l.body);
   const art = document.querySelector("#learnBody .lesson");
   if (!lesson || !art) return;
-  const m = await listenLoadManifest(), want = m && m.lessons && m.lessons[id];
+  const m = await listenLoadManifest(), want = m && m.lessons && ((S.rake === "0" && m.rake0 && m.rake0[id]) || m.lessons[id]);   // rake off: some lessons quote other numbers
   if (!want) return;
   const root = listenRoot();
   for (let k = 0; k < 150 && !lessonReady(root); k++) await new Promise(r => setTimeout(r, 100));
@@ -4563,24 +4563,27 @@ function listenButtons() {
   $("#lsRate").textContent = S.audioRate + "×";
 }
 
-$("#lsPlay").onclick = () => { const s = listenState(); s.a.paused ? s.a.play().catch(() => {}) : s.a.pause(); };
-$("#lsPrev").onclick = () => listenGo(listenState().i - 1);
-$("#lsNext").onclick = () => listenGo(listenState().i + 1);
-$("#lsClose").onclick = () => listenStop();
-$("#lsRate").onclick = () => {
-  S.audioRate = { 1: 1.25, 1.25: 1.5, 1.5: 1 }[S.audioRate] || 1; save();
-  if (LA) LA.a.playbackRate = S.audioRate; listenButtons();
-};
-// tap a paragraph while listening: the voice jumps there (glossary words, links and buttons keep their own job)
-$("#learnBody").addEventListener("click", e => {
-  if (!LA || !LA.on || e.target.closest("button, a")) return;
-  const u = e.target.closest("[data-say]"); if (u) listenGo(+u.dataset.say);
-});
-// leaving the lesson stops the voice
-addEventListener("hashchange", () => { if (LA && LA.on && location.hash.split("/")[1] !== LA.id) listenStop(); });
-const listenRenderLearn = renderLearn;
-renderLearn = function () { listenRenderLearn(); listenLesson(); };
-if (location.hash.startsWith("#learn/")) listenLesson();   // a lesson opened directly was drawn before this wrapper
+// wiring to the page (skipped when the unit tests load this file in Node)
+if (typeof document !== "undefined") {
+  $("#lsPlay").onclick = () => { const s = listenState(); s.a.paused ? s.a.play().catch(() => {}) : s.a.pause(); };
+  $("#lsPrev").onclick = () => listenGo(listenState().i - 1);
+  $("#lsNext").onclick = () => listenGo(listenState().i + 1);
+  $("#lsClose").onclick = () => listenStop();
+  $("#lsRate").onclick = () => {
+    S.audioRate = { 1: 1.25, 1.25: 1.5, 1.5: 1 }[S.audioRate] || 1; save();
+    if (LA) LA.a.playbackRate = S.audioRate; listenButtons();
+  };
+  // tap a paragraph while listening: the voice jumps there (glossary words, links and buttons keep their own job)
+  $("#learnBody").addEventListener("click", e => {
+    if (!LA || !LA.on || e.target.closest("button, a")) return;
+    const u = e.target.closest("[data-say]"); if (u) listenGo(+u.dataset.say);
+  });
+  // leaving the lesson stops the voice
+  addEventListener("hashchange", () => { if (LA && LA.on && location.hash.split("/")[1] !== LA.id) listenStop(); });
+  const listenRenderLearn = renderLearn;
+  renderLearn = function () { listenRenderLearn(); listenLesson(); };
+  if (location.hash.startsWith("#learn/")) listenLesson();   // a lesson opened directly was drawn before this wrapper
+}
 
 
 </script>

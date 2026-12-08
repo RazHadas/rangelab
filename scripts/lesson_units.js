@@ -1,12 +1,14 @@
 // Prints every lesson's reading units as JSON: {lessonId: [{hash, spoken}]}, read from the rendered page with the
 // app's own functions (sayUnits / speakable / hashText in app/src/listen.js), so the recording matches the app.
-// Usage: node scripts/lesson_units.js http://127.0.0.1:PORT/index.html [lessonId ...]
+// Usage: node scripts/lesson_units.js http://127.0.0.1:PORT/index.html [--rake=0] [lessonId ...]
+// --rake=0 reads the lessons as a player who turned rake off sees them (some lessons quote the solve's numbers).
 // A local build has no full-hand data (fh/); those requests are answered from the live site, so lessons with
 // turn examples read the same as on the site.
 const { chromium } = require("../tests/e2e/pw");
 const LIVE = "https://razhadas.github.io/rangelab/";
 (async () => {
-  const [base, ...only] = process.argv.slice(2);
+  const [base, ...rest] = process.argv.slice(2);
+  const rake = (rest.find(x => x.startsWith("--rake=")) || "").slice(7), only = rest.filter(x => !x.startsWith("--"));
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ serviceWorkers: "block" });
   await ctx.route(/\/fh\//, async route => { try {
@@ -19,7 +21,7 @@ const LIVE = "https://razhadas.github.io/rangelab/";
   const page = await ctx.newPage();
   const errors = []; page.on("pageerror", e => errors.push(e.message));
   await page.goto(base);
-  await page.evaluate(() => localStorage.setItem("rangelab.v1", JSON.stringify({ welcomed: true })));
+  await page.evaluate(r => localStorage.setItem("rangelab.v1", JSON.stringify(r ? { welcomed: true, rake: r } : { welcomed: true })), rake);
   const ids = await page.evaluate(() => LESSONS.filter(l => l.body).map(l => l.id));
   const out = {};
   for (const id of ids.filter(i => !only.length || only.includes(i))) {

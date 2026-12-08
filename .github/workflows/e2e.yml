@@ -11,6 +11,8 @@ on:
 permissions:
   contents: read
   issues: write   # the live-site run opens or closes the "Lesson audio is out of date" issue
+# live-site runs one at a time, so two quick deploys can't both open the issue; pull requests run in their own group
+concurrency: { group: "e2e-${{ github.event_name == 'workflow_run' && 'live' || github.run_id }}", cancel-in-progress: false }
 jobs:
   e2e:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'

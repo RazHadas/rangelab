@@ -282,5 +282,55 @@
    "19324f7b22b7e9a2",
    "fdf8c2cebfba423e"
   ]
+ },
+ "rake0": {
+  "raise-first": [
+   "739ddf1f65cee09e",
+   "5cc26d41ccaa09b7",
+   "08bc6a8f43d1a0f3",
+   "3f526624161759ea",
+   "07b6832f0175d199",
+   "8d621f9958b4e5c4",
+   "5b225e08c850b6a0",
+   "b740d380f58c7acf",
+   "cf596c37c4f369b0",
+   "ac091bbdefb00e37",
+   "2325b8f76041faab",
+   "3bc10ba3698b5c0a",
+   "813928990133353d",
+   "fb030795f909204a",
+   "cf3770f8a5fe3b51"
+  ],
+  "three-or-fold": [
+   "8b16a53566f807f5",
+   "244b72604c70638a",
+   "d0a5ee4ff936c160",
+   "8d7aaaa737fc8cdd",
+   "7df4a7f70a14ef3b",
+   "b107419361e7e81a",
+   "275b1867bcce30ed",
+   "46bf955f945c00ae",
+   "5cabed187affc15f",
+   "4cf86f740458b732",
+   "68460f9c6f3b31ed",
+   "901d4abec4ade624",
+   "aa6bca90ef1fd30b",
+   "1a01ecb10f4990c1",
+   "45ff9c4ab4d1947f"
+  ],
+  "facing-3bet": [
+   "6b9ffba94cefa41c",
+   "81b11118a8fa29a3",
+   "ddff68e5b1624264",
+   "1e1f30c7cbba3a1c",
+   "d2037d62cb01148a",
+   "0b0c80fd8bc1515a",
+   "4dd02beeb9459936",
+   "e3aca581a5193a57",
+   "b3627787de10f4b3",
+   "dcb5caea9a7c2abb",
+   "f7910c2bfe7ca902",
+   "92a81be5295f5848"
+  ]
  }
 }

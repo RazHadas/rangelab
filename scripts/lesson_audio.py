@@ -41,17 +41,21 @@ handler = partial(Quiet, directory=APP)
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), handler)
 srv.handle_error = lambda *x: None   # the browser drops connections when it moves between lessons
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-r = subprocess.run(["node", os.path.join(ROOT, "scripts", "lesson_units.js"), f"http://127.0.0.1:{port}/index.html", *only],
-                   cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+def read_units(*extra):
+    r = subprocess.run(["node", os.path.join(ROOT, "scripts", "lesson_units.js"), f"http://127.0.0.1:{port}/index.html", *extra, *only],
+                       cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+    if r.returncode:
+        srv.shutdown(); sys.exit("reading the lessons failed:" + chr(10) + r.stderr)
+    return json.loads(r.stdout)
+units = read_units()                 # with 5% rake, the default
+units0 = read_units("--rake=0")      # rake off: lessons that quote the solve read differently; those get a second list
 srv.shutdown()
-if r.returncode:
-    sys.exit("reading the lessons failed:\n" + r.stderr)
-units = json.loads(r.stdout)
+rake0 = {lid: us for lid, us in units0.items() if [u["hash"] for u in us] != [u["hash"] for u in units.get(lid, [])]}
 
 os.makedirs(OUT, exist_ok=True)
 manifest = json.load(open(MANIFEST, encoding="utf-8")) if os.path.exists(MANIFEST) else {"voice": "", "lessons": {}}
 todo = {}
-for lid, us in units.items():
+for lid, us in [*units.items(), *rake0.items()]:
     for u in us:
         if not os.path.exists(os.path.join(OUT, u["hash"] + ".mp3")):
             todo[u["hash"]] = u["spoken"]
@@ -155,11 +159,14 @@ if todo:
         print(f"CHECK BY EAR {h}.mp3\n  text:  {text}\n  heard: {heard}")
 
 # ---- manifest and cleanup ----
+manifest.setdefault("rake0", {})
 for lid, us in units.items():
     manifest["lessons"][lid] = [u["hash"] for u in us]
+    if lid in rake0: manifest["rake0"][lid] = [u["hash"] for u in rake0[lid]]
+    else: manifest["rake0"].pop(lid, None)
 json.dump(manifest, open(MANIFEST, "w", encoding="utf-8", newline="\n"), indent=1)
 if not only:  # with --only, other lessons weren't read, so their files can't be judged unused
-    used = {h for hs in manifest["lessons"].values() for h in hs}
+    used = {h for part in ("lessons", "rake0") for hs in manifest.get(part, {}).values() for h in hs}
     for f in os.listdir(OUT):
         if f.endswith(".mp3") and f[:-4] not in used:
             os.remove(os.path.join(OUT, f)); print("removed unused", f)
