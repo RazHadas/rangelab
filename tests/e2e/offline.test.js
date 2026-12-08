@@ -31,6 +31,11 @@ const base = process.argv[2];
     ok("full-hand packs listed", await page.$$eval('.offrow[data-id^="fh-"]', r => r.length) > 0);
   }
 
+  // lesson audio: its own pack once the list of recordings has loaded
+  if (await page.evaluate(() => fetch("audio/lessons/index.json").then(r => r.ok).catch(() => false))) {
+    await page.waitForSelector('.offrow[data-id="audio"]', { timeout: 10000 }).catch(() => {});
+    ok("lesson audio pack listed", await page.$$eval('.offrow[data-id="audio"]', r => r.length) === 1);
+  }
   const N = 12;
   await page.evaluate(n => { const orig = offPacks; window.offPacks = () => orig().map(p => ({ ...p, urls: p.urls.slice(0, n) })); renderOffline(); }, N);
   await page.click('.offrow[data-id="post"] button[data-off="get"]');

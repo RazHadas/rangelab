@@ -10,6 +10,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  issues: write   # the live-site run opens or closes the "Lesson audio is out of date" issue
 jobs:
   e2e:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
@@ -39,3 +40,28 @@ jobs:
         run: |
           sleep 30   # let the CDN pick up the new deploy
           node tests/e2e/run.js "https://razhadas.github.io/rangelab/index.html?v=${{ github.run_id }}"
+      - name: Lesson audio issue (after a deploy)
+        if: always() && github.event_name == 'workflow_run'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          # lesson-audio-stale.json is written by tests/e2e/lesson-audio.test.js: lessons whose text no longer matches the recording
+          [ -f lesson-audio-stale.json ] || { echo "no stale list (test did not run)"; exit 0; }
+          stale=$(node -p "require('./lesson-audio-stale.json').join(' ')")
+          title="Lesson audio is out of date"
+          num=$(gh issue list --state open --label priority-high --search "\"$title\" in:title" --json number -q '.[0].number')
+          if [ -n "$stale" ]; then
+            body=$(printf 'The text of these lessons changed after their audio was recorded, so their Listen button is hidden on the site:
+
+%s
+
+Record them again on a computer with the Google Cloud key, then commit the audio:
+
+```
+py -3 scripts/lesson_audio.py --only %s
+```
+
+This issue updates after every deploy and closes itself when all lessons match.' "$(for l in $stale; do echo "- $l"; done)" "$(echo $stale | tr ' ' ',')")
+            if [ -n "$num" ]; then gh issue edit "$num" --body "$body"; else gh issue create --title "$title" --label priority-high --body "$body"; fi
+          elif [ -n "$num" ]; then
+            gh issue close "$num" --comment "All lesson audio matches the text again."
+          fi

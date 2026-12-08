@@ -3,7 +3,7 @@
 // Fonts (hosted with the app) and icons: cache first.
 // Flop data (post/, fh/) goes into a second cache, DATA, that a new version leaves alone, so flops saved for
 // offline play (the "Play offline" downloads on the Progress tab) survive updates.
-const CACHE = "rangelab-v5", DATA = "rangelab-data";
+const CACHE = "rangelab-v6", DATA = "rangelab-data";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
   "./fonts/barlow-400.woff2", "./fonts/barlow-500.woff2", "./fonts/barlow-600.woff2", "./fonts/barlow-700.woff2",
   "./fonts/barlow-condensed-600.woff2", "./fonts/barlow-condensed-700.woff2",
@@ -25,9 +25,9 @@ self.addEventListener("fetch", e => {
   // the static /videos/ pages are separate documents: leave them to the network, never cache them as the app shell
   if (here("./videos/")) return;
   const isPage = req.mode === "navigate" || url.pathname.endsWith(".html");
-  const isData = here("./post/") || here("./fh/");
+  const isData = here("./post/") || here("./fh/") || here("./audio/");
   // the full-hand list and the river solver: network first too, so new data and builds show up
-  if (url.pathname.endsWith("/fh/index.json") || here("./river/")) {
+  if (url.pathname.endsWith("/fh/index.json") || url.pathname.endsWith("/audio/lessons/index.json") || here("./river/")) {
     e.respondWith(fetch(req)
       .then(res => { if (res.ok) { const copy = res.clone(); caches.open(isData ? DATA : CACHE).then(c => c.put(req, copy)); } return res; })
       .catch(() => caches.match(req)));
