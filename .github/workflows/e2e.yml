@@ -52,17 +52,9 @@ jobs:
           title="Lesson audio is out of date"
           num=$(gh issue list --state open --label priority-high --search "\"$title\" in:title" --json number -q '.[0].number')
           if [ -n "$stale" ]; then
-            body=$(printf 'The text of these lessons changed after their audio was recorded, so their Listen button is hidden on the site:
-
-%s
-
-Record them again on a computer with the Google Cloud key, then commit the audio:
-
-```
-py -3 scripts/lesson_audio.py --only %s
-```
-
-This issue updates after every deploy and closes itself when all lessons match.' "$(for l in $stale; do echo "- $l"; done)" "$(echo $stale | tr ' ' ',')")
+            list=$(for l in $stale; do echo "- $l"; done); ids=$(echo $stale | tr " " ",")
+            fence='```'
+            body=$(printf 'The text of these lessons changed after their audio was recorded, so their Listen button is hidden on the site:\n\n%s\n\nRecord them again on a computer with the Google Cloud key, then commit the audio:\n\n%s\npy -3 scripts/lesson_audio.py --only %s\n%s\n\nThis issue updates after every deploy and closes itself when all lessons match.' "$list" "$fence" "$ids" "$fence")
             if [ -n "$num" ]; then gh issue edit "$num" --body "$body"; else gh issue create --title "$title" --label priority-high --body "$body"; fi
           elif [ -n "$num" ]; then
             gh issue close "$num" --comment "All lesson audio matches the text again."
