@@ -67,4 +67,110 @@ const lessonHashes = root => sayUnits(root).map(u => hashText(speakable(u.text))
 // true once every worked example of the open lesson has loaded (they fill in after their data arrives)
 const lessonReady = root => !root.querySelector(".lesson .ex .note");
 
+// ---- the player ----
+// Listen shows only when every unit of the open lesson matches the recorded list (audio/lessons/index.json), so the
+// voice never says something the screen doesn't. One <audio> plays, a second preloads the next paragraph.
+var LA = null, listenManifest = null;
+const listenRoot = () => document.querySelector('.view[data-view="learn"]');
+function listenState() {
+  if (!LA) {
+    LA = { a: new Audio(), pre: new Audio(), id: "", hs: [], units: [], i: 0, fails: 0, on: false, userScroll: 0, autoScroll: 0 };
+    LA.a.addEventListener("ended", () => { if (LA.on) listenGo(LA.i + 1); });
+    // a missing file (offline, not saved): skip it; two misses in a row means the lesson isn't saved, so wait here
+    LA.a.addEventListener("error", () => { if (!LA.on || !LA.a.getAttribute("src")) return;
+      if (++LA.fails >= 2) { LA.a.pause(); $("#lsNote").textContent = "Lesson audio isn’t saved for offline. Save it in Progress."; listenButtons(); return; }
+      $("#lsNote").textContent = "Some parts aren’t saved for offline."; listenGo(LA.i + 1); });
+    LA.a.addEventListener("playing", () => { LA.fails = 0; });
+    LA.a.addEventListener("play", () => listenButtons());
+    LA.a.addEventListener("pause", () => listenButtons());
+    addEventListener("scroll", () => { if (Date.now() > LA.autoScroll) LA.userScroll = Date.now(); }, { passive: true });
+  }
+  return LA;
+}
+var listenAudioList = null;   // every recorded paragraph, for the "Lesson audio" offline pack
+const listenLoadManifest = () => listenManifest || (listenManifest = fetch("audio/lessons/index.json")
+  .then(r => (r.ok ? r.json() : null)).catch(() => null)
+  .then(m => { if (m && m.lessons) { listenAudioList = [...new Set(Object.values(m.lessons).flat())]; if (typeof renderOffline === "function") renderOffline(); } return m; }));
+if (location.protocol.startsWith("http")) listenLoadManifest();
+
+// called after a lesson is drawn: decide whether this lesson can be listened to
+async function listenLesson() {
+  listenStop();
+  document.querySelectorAll("#listenBtn").forEach(b => b.remove());
+  const id = location.hash.split("/")[1], lesson = id && window.LESSONS && LESSONS.find(l => l.id === id && l.body);
+  const art = document.querySelector("#learnBody .lesson");
+  if (!lesson || !art) return;
+  const m = await listenLoadManifest(), want = m && m.lessons && m.lessons[id];
+  if (!want) return;
+  const root = listenRoot();
+  for (let k = 0; k < 150 && !lessonReady(root); k++) await new Promise(r => setTimeout(r, 100));
+  if (location.hash.split("/")[1] !== id || !art.isConnected) return;
+  const units = sayUnits(root), hs = units.map(u => hashText(speakable(u.text)));
+  if (hs.length !== want.length || hs.some((h, k) => h !== want[k])) return;   // text changed since the recording: no Listen
+  art.insertAdjacentHTML("beforebegin", `<button class="ghost listenbtn" id="listenBtn" type="button" aria-label="Listen to this lesson">▶ Listen</button>`);
+  $("#listenBtn").onclick = () => { const s = listenState(); Object.assign(s, { id, hs, units }); listenGo(0); };
+}
+
+function listenGo(i) {
+  const s = listenState();
+  if (i < 0) i = 0;
+  if (i >= s.units.length) { listenStop(); return; }
+  s.on = true; s.i = i;
+  $("#listenBar").hidden = false; document.body.classList.add("listening");
+  document.querySelectorAll(".saying").forEach(e => e.classList.remove("saying"));
+  const el = s.units[i].el;
+  // a lesson in steps: open the steps up to this paragraph, as "Next step" would
+  for (let k = 0; k < 20 && el.closest(".lstep[hidden]") && $(".lesson .lnext"); k++) $(".lesson .lnext").click();
+  el.classList.add("saying");
+  if (Date.now() - s.userScroll > 3000) {
+    const r = el.getBoundingClientRect(), bar = $("#listenBar").getBoundingClientRect().top;
+    if (r.top < 70 || r.bottom > bar - 10) { s.autoScroll = Date.now() + 900; el.scrollIntoView({ block: "center", behavior: "smooth" }); }
+  }
+  s.a.src = `audio/lessons/${s.hs[i]}.mp3`;
+  s.a.playbackRate = S.audioRate;
+  s.a.play().catch(() => {});
+  if (s.hs[i + 1]) { s.pre.src = `audio/lessons/${s.hs[i + 1]}.mp3`; s.pre.preload = "auto"; }
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: $("#learnTitle").textContent, artist: "RangeLab" });
+    navigator.mediaSession.setActionHandler("previoustrack", () => listenGo(LA.i - 1));
+    navigator.mediaSession.setActionHandler("nexttrack", () => listenGo(LA.i + 1));
+  }
+}
+
+function listenStop() {
+  if (!LA) return;
+  LA.on = false;
+  LA.a.pause(); LA.a.removeAttribute("src"); LA.a.load();
+  document.querySelectorAll(".saying").forEach(e => e.classList.remove("saying"));
+  const bar = $("#listenBar"); if (bar) bar.hidden = true;
+  document.body.classList.remove("listening");
+  const note = $("#lsNote"); if (note) note.textContent = "";
+}
+
+function listenButtons() {
+  const p = $("#lsPlay"); if (!p || !LA) return;
+  const playing = !LA.a.paused;
+  p.textContent = playing ? "⏸" : "▶"; p.setAttribute("aria-label", playing ? "Pause" : "Play");
+  $("#lsRate").textContent = S.audioRate + "×";
+}
+
+$("#lsPlay").onclick = () => { const s = listenState(); s.a.paused ? s.a.play().catch(() => {}) : s.a.pause(); };
+$("#lsPrev").onclick = () => listenGo(listenState().i - 1);
+$("#lsNext").onclick = () => listenGo(listenState().i + 1);
+$("#lsClose").onclick = () => listenStop();
+$("#lsRate").onclick = () => {
+  S.audioRate = { 1: 1.25, 1.25: 1.5, 1.5: 1 }[S.audioRate] || 1; save();
+  if (LA) LA.a.playbackRate = S.audioRate; listenButtons();
+};
+// tap a paragraph while listening: the voice jumps there (glossary words, links and buttons keep their own job)
+$("#learnBody").addEventListener("click", e => {
+  if (!LA || !LA.on || e.target.closest("button, a")) return;
+  const u = e.target.closest("[data-say]"); if (u) listenGo(+u.dataset.say);
+});
+// leaving the lesson stops the voice
+addEventListener("hashchange", () => { if (LA && LA.on && location.hash.split("/")[1] !== LA.id) listenStop(); });
+const listenRenderLearn = renderLearn;
+renderLearn = function () { listenRenderLearn(); listenLesson(); };
+if (location.hash.startsWith("#learn/")) listenLesson();   // a lesson opened directly was drawn before this wrapper
+
 if (typeof module !== "undefined") module.exports = { speakable, hashText };

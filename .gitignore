@@ -15,3 +15,4 @@ app/content/videos/
 .playwright-mcp/
 *.log
 dist/
+lesson-audio-stale.json
