@@ -51,7 +51,7 @@ run("warmup_once_per_day_quick_stages_only", () => {
   ok("warmup_once_per_day_quick_stages_only", none === null && w && w.id === "open" && again === null, JSON.stringify([none, w && w.id, again]));
 });
 run("every_lesson_in_one_stage", () => {
-  const ids = L.PATH.flatMap(s => s.lessons), src = fs.readFileSync(__dirname + "/../../app/src/learn.js", "utf8");
+  const ids = L.PATH.flatMap(s => s.lessons), src = ["learn.js", "learn_more.js"].map(f => fs.readFileSync(__dirname + "/../../app/src/" + f, "utf8")).join(" ");
   const lessons = [...src.matchAll(/{ id: "([a-z0-9-]+)", title:/g)].map(m => m[1]);
   ok("every_lesson_in_one_stage", new Set(ids).size === ids.length && lessons.every(l => ids.includes(l)) && ids.every(l => lessons.includes(l)),
     "missing: " + lessons.filter(l => !ids.includes(l)) + " extra: " + ids.filter(l => !lessons.includes(l)));

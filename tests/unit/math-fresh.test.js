@@ -34,4 +34,12 @@ const ok = (n, c, d = "") => { console.log(`${c ? "PASS" : "FAIL"} ${n}${d ? " â
   const bad = C.OUTS.filter(([o]) => Math.abs(o * 4 - (1 - ((47 - o) * (46 - o)) / (47 * 46)) * 100) > 8);
   ok("outs_rule_close", bad.length === 0, JSON.stringify(bad));
 }
+{ // real cards: every draw shows exactly its number of outs, none of them already in sight
+  let bad = [];
+  for (const [o] of C.OUTS) for (const n of [1, 2]) for (let k = 0; k < 30; k++) {
+    const ex = C.outsExample(o, n), seen = new Set([...ex.hand, ...ex.board]);
+    if (ex.outs.length !== o || ex.outs.some(c => seen.has(c)) || ex.board.length !== (n === 2 ? 3 : 4) || seen.size !== ex.hand.length + ex.board.length) bad.push(o + "/" + n + ":" + ex.outs.length);
+  }
+  ok("outs_examples_match", !bad.length, [...new Set(bad)].join());
+}
 process.exit(fail ? 1 : 0);

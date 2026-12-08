@@ -197,6 +197,31 @@ function equityMulti(hands, board, iters, rng) {
 const BET_SIZES = [[0.25,"a quarter of the pot"],[0.33,"a third of the pot"],[0.5,"half the pot"],[0.66,"two thirds of the pot"],[0.75,"three quarters of the pot"],[1,"the full pot"],[1.5,"an overbet, 150% of the pot"],[2,"an overbet, 200% of the pot"]];
 const OUTS = [[2,"a pocket pair hoping for a set"],[4,"a gutshot straight draw"],[5,"one pair hoping for two pair or trips"],[6,"two overcards"],
   [8,"an open-ended straight draw"],[9,"a flush draw"],[12,"a flush draw plus an overcard"],[15,"a flush draw plus an open-ended straight draw"]];
+// Real cards for each draw, so the question can be seen, not only read. Suits a-d are shuffled each time.
+// [hand, flop, turn card, outs ("*a" = every card of suit a not in sight, "7*" = every 7 not in sight)]
+const OUT_CARDS = {
+  2: ["6a6b", "Kc9d2a", "Jb", ["6c", "6d"]],
+  4: ["9a8b", "6c5dKa", "2b", ["7*"]],
+  5: ["Aa7b", "7cJd2a", "4b", ["7a", "7d", "Ab", "Ac", "Ad"]],
+  6: ["AaKb", "7c4d2a", "9b", ["Ab", "Ac", "Ad", "Ka", "Kc", "Kd"]],
+  8: ["9a8b", "7c6dKa", "2b", ["T*", "5*"]],
+  9: ["Ja8a", "Ka5a2c", "Qd", ["*a"]],
+  12: ["Aa8a", "Ja5a3c", "Kd", ["*a", "Ab", "Ac", "Ad"]],
+  15: ["9a8a", "7a6a2c", "Kd", ["*a", "T*", "5*"]],
+};
+function outsExample(o, cardsToCome, rng = Math.random) {
+  const t = OUT_CARDS[o]; if (!t) return null;
+  const perm = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
+  const card = rs => RANKS.indexOf(rs[0]) * 4 + perm["abcd".indexOf(rs[1])];
+  const split = s => s.match(/../g).map(card);
+  const hand = split(t[0]), board = split(t[1]).concat(cardsToCome === 1 ? [card(t[2])] : []);
+  const seen = new Set([...hand, ...board]), outs = new Set();
+  for (const pat of t[3]) for (let c = 0; c < 52; c++) {
+    if (seen.has(c)) continue;
+    if (pat[0] === "*" ? (c & 3) === perm["abcd".indexOf(pat[1])] : pat[1] === "*" ? (c >> 2) === RANKS.indexOf(pat[0]) : c === card(pat)) outs.add(c);
+  }
+  return { hand, board, outs: [...outs] };
+}
 // Don't ask the same math question again soon. mem = { recent: [keys], right: { key: times answered right } }:
 // skip the last MATH_RECENT questions and any answered right MATH_KNOWN times; relax those rules only if nothing else turns up.
 const MATH_RECENT = 30, MATH_KNOWN = 3;
@@ -261,6 +286,64 @@ function decisionQuestion() {
       answer: hit >= need ? "call" : "fold" };
   }
   return { type: "dec", key: "d:fallback", outs: 9, label: "a flush draw", street: "flop", allin: true, pot: 10, bet: 5, need: 25, hit: 35, rule: 36, answer: "call" };
+}
+
+// ===== Why a hand plays the way it does (facing a raise) =====
+// A plain-words reason from the hand's type and the solver's top play, so the feedback says *why* instead of
+// listing percentages (the bars show those). Types: premium, strong, pair, wheel ace (A5s-A2s), suited ace,
+// suited broadway, suited connector, offsuit broadway, weak offsuit ace, other.
+function handClass(key) {
+  const a = RANKS.indexOf(key[0]), b = RANKS.indexOf(key[1]), s = key[2] === "s";
+  if (a === b) return a >= 10 ? "premium" : a >= 8 ? "strong" : "pair";
+  if (key === "AKs" || key === "AKo") return "premium";
+  if (["AQs", "AQo", "AJs", "KQs"].includes(key)) return "strong";
+  if (a === 12 && s) return b <= 3 ? "wheel" : "sace";
+  if (s && a >= 8 && b >= 8) return "sbroad";
+  if (s && a - b <= 2 && b >= 2) return "sconn";
+  if (!s && a >= 8 && b >= 8) return "obroad";
+  if (!s && a === 12) return "oace";
+  return "other";
+}
+const WHY = {
+  premium: { "3": "Value: it is ahead of almost every hand that keeps playing, so it re-raises to build a bigger pot.",
+    C: "Strong enough to keep playing, but a re-raise here gets called mostly by better hands. Calling keeps the opponent's weaker hands in.",
+    F: "Even a strong hand can't continue against a range this narrow." },
+  strong: { "3": "Value: it beats most of the hands that call a re-raise.",
+    C: "Too good to fold, but a re-raise is called mostly by better hands (AA, KK, AK). Calling keeps the pot smaller.",
+    F: "Against this strong range it is often dominated: it loses to the opponent's bigger pairs and better aces." },
+  pair: { "3": "A re-raise often wins the pot right away, and when called the pair still has fair chances.",
+    C: "Set-mining: the pair mostly wins by hitting a set, about one flop in eight, and then it wins a big pot. The price makes that worth it.",
+    F: "A set comes only about one flop in eight, and this price doesn't pay for the misses." },
+  wheel: { "3": "A bluff with a blocker: holding an ace makes AA and AK less likely for the opponent, and if called it can still make a straight (A-2-3-4-5) or the best flush.",
+    C: "Plays well after the flop: it can make the best flush or a small straight, at a fair price.",
+    F: "Too weak to call, and other hands make better bluffs here." },
+  sace: { "3": "A semi-bluff: the ace blocks the opponent's best hands, and the suit gives it the best flush draw if called.",
+    C: "A suited ace makes the best flush and top pairs. Fine to call at this price.",
+    F: "When it pairs the ace it often loses to a better ace, and the flush comes too rarely to pay for that." },
+  sbroad: { "3": "Strong enough to re-raise, and it blocks the opener's best high-card hands.",
+    C: "Makes top pairs, straights and flushes: it plays well after the flop.",
+    F: "Often dominated by the opener's better high cards (AK, AQ, KQ)." },
+  sconn: { "3": "A bluff that can improve: if called, it can still make straights and flushes.",
+    C: "Makes straights and flushes that win big pots, and the call is cheap enough to see a flop.",
+    F: "It needs a cheap price or position to win money; here it has neither, so it folds." },
+  obroad: { "3": "Strong enough to re-raise for value against this opener's many weaker hands.",
+    C: "Its pairs come with a decent kicker; at this price a call is fine.",
+    F: "Often dominated: when the opener has a better ace or king, it wins small pots and loses big ones." },
+  oace: { "3": "Re-raises as a bluff: the ace blocks the opener's best hands.",
+    C: "Against a wide opener an ace is often the best hand, and the price is good.",
+    F: "Weak kicker: when it pairs the ace it often loses to a better ace." },
+  other: { "3": "A rare bluff: the opener folds often enough that it works now and then.",
+    C: "The price is so good that even this hand wins often enough to call.",
+    F: "It rarely makes a strong hand, and the price doesn't make up for that." },
+};
+const PLAY_WORD = { "3": "re-raise", C: "call", F: "fold" };
+// freqs: [re-raise, call, fold] in %
+function handWhy(key, freqs) {
+  const order = ["3", "C", "F"], top = order[freqs.indexOf(Math.max(...freqs))];
+  let why = WHY[handClass(key)][top];
+  const second = order.filter(x => x !== top).sort((x, y) => freqs[order.indexOf(y)] - freqs[order.indexOf(x)])[0];
+  if (freqs[order.indexOf(second)] >= 15) why = `A close one: perfect play mixes ${PLAY_WORD[top]} and ${PLAY_WORD[second]}, which earn about the same. ` + why;
+  return why;
 }
 
 
@@ -447,4 +530,4 @@ function applyPreflop(P) {
   return true;
 }
 
-if (typeof module !== "undefined") module.exports = { RANKS, RANGES, POSITIONS, ALL_KEYS, cellKey, actionOf, rangeStats, EDGES, sampleSpot, cardsForKey, eval7, smoothHands, smoothPreflop, equity, equityMulti, oddsQuestion, decisionQuestion, freshQuestion, rememberQuestion, OUTS, parseRange, VS_SPOTS, VS, vsAction, vsStats, sampleVs };
+if (typeof module !== "undefined") module.exports = { RANKS, RANGES, POSITIONS, ALL_KEYS, cellKey, actionOf, rangeStats, EDGES, sampleSpot, cardsForKey, eval7, outsExample, handClass, handWhy, smoothHands, smoothPreflop, equity, equityMulti, oddsQuestion, decisionQuestion, freshQuestion, rememberQuestion, OUTS, parseRange, VS_SPOTS, VS, vsAction, vsStats, sampleVs };

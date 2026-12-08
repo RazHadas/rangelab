@@ -160,11 +160,61 @@ renderLearn = function () {
   const more = st.hand && HANDS.some(h => h.id === st.hand) ? [`<a class="chip" href="#learn/hands/${st.hand}">Example hand: ${HANDS.find(h => h.id === st.hand).title}</a>`] : [];
   // a stage with two lessons: the first one leads on to the second, the last one to practice
   const nextId = st.lessons[st.lessons.indexOf(id) + 1], next = nextId && LESSONS.find(l => l.id === nextId);
-  const main = next ? `<a class="primary" href="#learn/${next.id}" data-done="${id}">Next: ${next.title} ›</a>` + (boss ? `<button class="linkbtn" data-pathstart="${st.id}">Skip to practice</button>` : "")
-    : boss ? `<button class="primary" data-pathstart="${st.id}" data-done="${id}">Start practising: Stage ${pathNum(st)} ›</button>`
-    : `<a class="primary" href="#learn" data-done="${id}">Done ✓ Back to the map</a>`;
-  $("#learnBody .lesson").insertAdjacentHTML("afterend", `<div class="pathend">${main}${more.length ? `<div class="pmore">${more.join("")}</div>` : ""}</div>`);
+  const main = next ? `<a class="primary" href="#learn/${next.id}">Next: ${next.title} ›</a>` + (boss ? `<button class="linkbtn" data-pathstart="${st.id}">Skip to practice</button>` : "")
+    : boss ? `<button class="primary" data-pathstart="${st.id}">Start practising: Stage ${pathNum(st)} ›</button>`
+    : `<a class="primary" href="#learn">Back to the map</a>`;
+  const done = !!S.path.done[id] || !!S.path.passed[st.id];
+  $("#learnBody .lesson").insertAdjacentHTML("afterend", checkHTML(id, done) + `<div class="pathend">${main}${more.length ? `<div class="pmore">${more.join("")}</div>` : ""}</div>`);
+  lessonSteps(done);
 };
+// ===== Lessons in steps =====
+// The lesson opens one step at a time (a step = a heading and what follows it, or one worked example), so a new
+// player meets one idea at a time. "Next step" opens the next; the check question and the way on come after the last.
+// A lesson already done opens whole. Steps only hide parts of the rendered page; the lesson text is unchanged.
+function lessonSteps(done) {
+  const art = $("#learnBody .lesson"); if (!art) return;
+  const kids = [...art.children], steps = [];
+  const heads = kids.filter(k => k.tagName === "H3").length;
+  for (const k of kids) {
+    const brk = heads >= 2 ? k.tagName === "H3" : k.classList.contains("ex");
+    if (!steps.length || (brk && steps[steps.length - 1].some(x => x.tagName !== "H3"))) steps.push([]);
+    steps[steps.length - 1].push(k);
+  }
+  const after = ["#learnBody .lcheck", "#learnBody .pathend"].map(q => $(q)).filter(Boolean);
+  if (done || steps.length < 2) return;
+  // each step goes into its own box, so an example that loads later (and replaces its placeholder) stays in its step
+  steps.forEach((g, i) => { const sec = document.createElement("section"); sec.className = "lstep"; sec.dataset.step = i; sec.hidden = i > 0; g[0].before(sec); g.forEach(k => sec.append(k)); });
+  after.forEach(el => el.hidden = true);
+  art.insertAdjacentHTML("afterbegin", `<div class="lsteps" aria-live="polite"><span class="lsdots">${steps.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</span><small>Step <b>1</b> of ${steps.length}</small></div>`);
+  art.insertAdjacentHTML("beforeend", `<button class="primary lnext" data-steps="${steps.length}">Next step ›</button>`);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".lnext"); if (!b) return;
+  const art = $("#learnBody .lesson"), n = +b.dataset.steps;
+  const shown = art.querySelectorAll(".lstep:not([hidden])").length;
+  art.querySelectorAll(`.lstep[data-step="${shown}"]`).forEach(k => k.hidden = false);
+  art.querySelectorAll(".lsdots i").forEach((d, i) => d.classList.toggle("on", i <= shown));
+  art.querySelector(".lsteps b").textContent = shown + 1;
+  const first = art.querySelector(`.lstep[data-step="${shown}"]`);
+  if (shown + 1 >= n) { b.remove(); ["#learnBody .lcheck", "#learnBody .pathend"].forEach(q => { const el = $(q); if (el) el.hidden = false; }); }
+  if (first) first.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+// the check question at the end of a lesson: a right answer marks the lesson ✓ on the map
+function checkHTML(id, done) {
+  const c = window.LESSON_CHECKS && LESSON_CHECKS[id]; if (!c) return "";
+  const [q, opts] = c;
+  return `<div class="lcheck" data-lesson="${id}"><b>Check: ${q}</b><div class="lcopts">${opts.map((o, i) => `<button class="opt" data-ci="${i}">${o}</button>`).join("")}</div>`
+    + `<p class="lcres" ${done ? "" : "hidden"}>${done ? "✓ Lesson done." : ""}</p></div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".lcheck [data-ci]"); if (!b) return;
+  const box = b.closest(".lcheck"), id = box.dataset.lesson, [, , right, why] = LESSON_CHECKS[id], ok = +b.dataset.ci === right;
+  box.querySelectorAll("[data-ci]").forEach(x => x.classList.remove("right", "wrong"));
+  b.classList.add(ok ? "right" : "wrong");
+  const res = box.querySelector(".lcres"); res.hidden = false;
+  res.innerHTML = ok ? `✓ Right. ${why} <b>Lesson done.</b>` : `Not quite. Try another answer.`;
+  if (ok) { box.querySelectorAll("[data-ci]").forEach(x => x.disabled = true); S.path.done[id] = S.path.done[id] || pathToday(); save(); }
+});
 // the Math tab: progress for stage 3 above the question, messages under the answer
 const pathRenderMath = renderMath;
 renderMath = function () { pathRenderMath(); pathMathLine(); };
