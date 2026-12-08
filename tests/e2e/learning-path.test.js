@@ -3,6 +3,7 @@
 const { chromium } = require("./pw");
 const base = process.argv[2].replace(/#.*$/, ""); let fail = 0;
 const ok = (n, c, d = "") => { console.log(`${c ? "PASS" : "FAIL"} ${n}${d ? " — " + d : ""}`); if (!c) fail++; };
+const steps = async p => { for (let i = 0; i < 12 && await p.locator(".lnext").count(); i++) { await p.click(".lnext"); await p.waitForTimeout(60); } };
 const vis = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); return !!e && e.offsetParent !== null; }, sel);
 async function fresh(b, scheme, store) {
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme, serviceWorkers: "block" })).newPage();
@@ -25,11 +26,18 @@ async function fresh(b, scheme, store) {
     ok(T("no_horizontal_scroll"), await p.evaluate(() => document.documentElement.scrollWidth <= 390));
     await p.click("#pathGo"); await p.waitForTimeout(300);
     ok(T("continue_opens_the_words_lesson_first"), (await p.evaluate(() => location.hash)) === "#learn/basics");
+    ok(T("lesson_opens_in_steps"), await p.locator(".lsteps").count() === 1 && !(await vis(p, ".pathend")) && await vis(p, ".lnext"));
+    await steps(p);
+    ok(T("last_step_shows_check_and_way_on"), await vis(p, ".lcheck") && await vis(p, ".pathend"));
+    await p.click(".lcheck [data-ci=\"0\"]");
+    ok(T("wrong_check_answer_not_done"), !(await p.evaluate(() => !!S.path.done.basics)));
+    await p.click(".lcheck [data-ci=\"1\"]");
+    ok(T("right_check_answer_marks_done"), await p.evaluate(() => !!S.path.done.basics) && /Lesson done/.test(await p.textContent(".lcheck")));
     ok(T("words_lesson_leads_to_next_stage_lesson"), /Next: Raise first/.test(await p.textContent(".pathend .primary")));
-    await p.click(".pathend a.primary"); await p.waitForTimeout(300);
+    await steps(p); await p.click(".pathend a.primary"); await p.waitForTimeout(300);
     ok(T("second_lesson_then_practice"), (await p.evaluate(() => location.hash)) === "#learn/raise-first");
     ok(T("lesson_has_one_way_to_practise"), await p.locator("#learnBody .practice").count() === 0 && await p.locator(".pathend [data-pathstart]").count() === 1);
-    await p.click(".pathend [data-pathstart]"); await p.waitForTimeout(400);
+    await steps(p); await p.click(".pathend [data-pathstart]"); await p.waitForTimeout(400);
     const st = await p.evaluate(() => ({ hash: location.hash, mode: S.mode, pos: S.positions.length, label: document.querySelector("#drillName").textContent }));
     ok(T("practice_starts_stage_drill_with_all_options"), st.hash === "#train" && st.mode === "rfi" && st.pos === 5 && st.label === "Stage 1 · 0/30", JSON.stringify(st));
     // 30 correct answers pass stage 1 (and reach the daily goal)
@@ -43,12 +51,14 @@ async function fresh(b, scheme, store) {
     ok(T("daily_goal_message"), /Done for today: 30 hands/.test(sg.text), sg.text);
     await p.click("#suggest [data-path]"); await p.waitForTimeout(300);
     ok(T("next_stage_starts_with_its_lesson"), (await p.evaluate(() => location.hash)) === "#learn/three-or-fold");
-    await p.click(".pathend [data-pathstart]"); await p.waitForTimeout(400);
+    await steps(p); await p.click(".pathend [data-pathstart]"); await p.waitForTimeout(400);
     ok(T("then_stage_2_drill"), (await p.evaluate(() => S.mode + "|" + document.querySelector("#drillName").textContent)) === "vs|Stage 2 · 0/30");
     await p.click("#drillBack"); await p.waitForTimeout(200);
     ok(T("back_shows_path_card_on_stage_2"), /Stage 2 of/.test(await p.textContent("#pathCard")) && /Today: 30\/30/.test(await p.textContent("#pathCard")));
-    await p.click("#pathCard .pstages summary");
-    ok(T("all_stages_lists_stages_with_check"), (await p.locator("#pathCard .pstages li").count()) >= 7 && /✓/.test(await p.textContent("#pathCard .pstages li:first-child")));
+    ok(T("map_on_card_stage_1_done_stage_2_here"), (await p.locator("#pathCard .amap > li").count()) === 8 && await p.evaluate(() =>
+      document.querySelector("#pathCard .amap > li:nth-child(1)").classList.contains("done") && document.querySelector("#pathCard .amap > li:nth-child(2)").classList.contains("current")
+      && document.querySelector("#pathCard .amap > li:nth-child(3)").classList.contains("locked") && document.querySelector("#pathCard .amap > li:nth-child(2) details").open));
+    ok(T("map_lessons_done_are_checked"), await p.evaluate(() => S.path.done.basics && document.querySelector("#pathCard .amap > li:nth-child(1) .nd").classList.contains("done")));
     await p.click("#pathAllDrills");
     ok(T("all_drills_shows_picker"), await vis(p, "#drillList"));
     ok(T("no_page_errors_new_player"), !p.errs.length, p.errs.join(" | "));
@@ -65,6 +75,30 @@ async function fresh(b, scheme, store) {
     p = await fresh(b, scheme, { welcomed: true, drill: "vs", mode: "vs", path: { recent: {}, passed: { open: "x" }, read: { open: true, "vs-raise": true }, day: "2099-01-01", today: 0, warm: { day: new Date().toISOString().slice(0, 10), left: 0, stage: "" } } });
     await p.evaluate(() => { if (S.path.warm.day !== dayStr()) { S.path.warm.day = dayStr(); save(); } }); await p.reload(); await p.waitForTimeout(600);
     ok(T("returning_player_mid_stage_resumes"), !(await vis(p, "#pathCard")) && (await p.evaluate(() => S.mode)) === "vs");
+    await p.close();
+    // 2c. the Learn tab is the map; a skip test opens a locked stage
+    p = await fresh(b, scheme, { welcomed: true });
+    await p.goto(base + "#learn"); await p.waitForTimeout(300);
+    ok(T("learn_list_is_the_map"), (await p.locator("#learnBody .amap > li").count()) === 8 && (await p.locator("#learnBody ol.lessons").count()) === 0
+      && /▶/.test(await p.textContent("#learnBody .amap > li:first-child .nd.current")));
+    ok(T("every_lesson_has_a_check"), await p.evaluate(() => LESSONS.every(l => { const c = LESSON_CHECKS[l.id]; return c && c[1][c[2]] && c[3]; })));
+    ok(T("new_value_sizing_lesson_in_stage_5"), await p.evaluate(() => PATH[4].lessons.includes("value-sizing") && LESSONS.some(l => l.id === "value-sizing")));
+    ok(T("locked_stage_lessons_not_links"), (await p.locator("#learnBody .amap > li:nth-child(3) .nd a").count()) === 0);
+    await p.evaluate(() => document.querySelector("#learnBody .amap > li:nth-child(2) details").open = true);
+    await p.click("#learnBody .amap > li:nth-child(2) [data-skiptest]"); await p.waitForTimeout(400);
+    ok(T("skip_test_runs_stage_before"), (await p.evaluate(() => S.mode + "|" + document.querySelector("#drillName").textContent)) === "rfi|Skip test · 0/10 · need 8");
+    for (let i = 0; i < 10; i++) {
+      await p.waitForFunction(() => spot && !answered && document.querySelectorAll("#actions .act").length, null, { timeout: 10000 });
+      await p.evaluate(() => { const f = openFreq(spot.pos, spot.key); answer(["R", "L", "F"][f.indexOf(Math.max(...f))]); });
+      if (i < 9) await p.click("#nextBtn");
+    }
+    const sk = await p.evaluate(() => ({ text: document.querySelector("#suggest").textContent, passed: S.path.passed.open, test: S.path.test }));
+    ok(T("skip_test_passed_opens_stage_2"), /Skip test passed: 10 of 10/.test(sk.text) && /^skipped:/.test(sk.passed) && sk.test === null, JSON.stringify(sk));
+    await p.goto(base + "#learn/three-or-fold"); await p.waitForTimeout(300);
+    await steps(p); await p.click(`.lcheck [data-ci="${await p.evaluate(() => LESSON_CHECKS["three-or-fold"][2])}"]`);
+    await p.click(".pathend a.primary"); await p.waitForTimeout(300);
+    ok(T("finishing_lesson_marks_it_done"), await p.evaluate(() => !!S.path.done["three-or-fold"]) && (await p.evaluate(() => location.hash)) === "#learn/mixing");
+    ok(T("no_page_errors_map"), !p.errs.length, p.errs.join(" | "));
     await p.close();
     // 3. warm-up on a new day, and skipping it
     p = await fresh(b, scheme, { welcomed: true, path: { recent: {}, passed: { open: "2026-01-01" }, read: { open: true, "vs-raise": true }, day: "2026-01-01", today: 4, warm: { day: "2026-01-01", left: 0, stage: "" } } });

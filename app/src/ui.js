@@ -10,6 +10,13 @@ function setRake(r) {
   PRE_DATA = PRE_SETS[r]; S.rake = r; applyPreflop(PRE_DATA); save();
 }
 const limpsFrom = pos => !!RFI_FREQ[pos] && ALL_KEYS.some(k => RFI_FREQ[pos][k][1] >= PRE_MIX);
+// the spot in words, no numbers (the bars show the shares; handWhy says why for this hand)
+const vsContext = id => { const sp = VS[id], who = SEAT_NAME[sp.opener].replace(/ (.*)/, "");
+  if (VS_REASON[id]) return VS_REASON[id];
+  if (sp.re4) return `You 3-bet and the ${who} 4-bet. Only very strong hands keep playing now.`;
+  if (sp.re) return `You opened and the ${who} re-raised. Keep your best hands and the ones that play well after the flop; fold the rest.`;
+  return sp.hero === "BB" ? `The ${who} opened. In the Big Blind you already have 1bb in and close the action, so you defend many hands.`
+    : `The ${who} opened. Players behind you can still raise, so calls are rare: most hands re-raise or fold.`; };
 // spot texts for facing-a-raise spots without a hand-written explanation
 const vsReason = id => VS_REASON[id] || (() => { const sp = VS[id], st = vsStats(id);
   const who = SEAT_NAME[sp.opener];
@@ -69,7 +76,7 @@ function freshState() {
     welcomed: false, tips: true, tipCount: 0, vsTips: true, vsTipCount: 0, pfTips: true, pfTipCount: 0, postTips: true, postTipCount: 0,
     postKinds: [], postSpots: [], handSpots: [],   // filled from the data on load
     pfRoles: ["push", "call"], pfStacks: PF_STACKS.slice(), chartPf: "push", chartStack: 10,
-    buildMode: "rfi", buildPos: "BTN", buildVs: "BB_vs_BTN", buildBest: {}, mathMode: "eq",
+    buildMode: "rfi", buildPos: "BTN", buildVs: "BB_vs_BTN", buildBest: {}, mathMode: "eq", mathMem: { recent: [], right: {} },
     daily: { last: "", streak: 0, best: 0 }, stats: freshStats() };
 }
 let S = freshState();
@@ -473,12 +480,8 @@ function answer(choice) {
     const share = x => fq ? fq["3CF".indexOf(x)] / 100 : a.includes(x) ? 1 / a.length : 0;
     rows = [["3", reName(vs), "--raise", share("3")], ["C", "Call", "--call", share("C")], ["F", "Fold", "--fold", share("F")]];
     best = allowed.map(x => ({ "3": reName(vs), C: "Call", F: "Fold" })[x]).join(" or ");
-    reason = vsReason(vs);
-    if (fq && !isRe(vs) && !isRe4(vs)) {
-      const top = fq.indexOf(Math.max(...fq));
-      if (top === 2 && fq[1] >= 15) reason += ` With ${spot.key}, calling is close: it calls ${Math.round(fq[1])}% of the time.`;
-      else if (top === 2 && fq[2] >= 85 && vs.startsWith("BB_")) reason += ` But ${spot.key} wins too little, even at this price, so it folds.`;
-    }
+    // why this hand plays this way first; the spot in words after it, numbers only in the bars
+    reason = (fq ? `<b>${spot.key}:</b> ${handWhy(spot.key, fq)} ` : "") + `<span class="spotwhy">${vsContext(vs)}</span>`;
   } else if (RFI_FREQ[spot.pos]) {
     const fq = RFI_FREQ[spot.pos][spot.key], L = mixLetters(fq, ["R", "L", "F"]);
     allowed = L.split("");
@@ -529,8 +532,8 @@ function answer(choice) {
   $("#vSub").textContent = !(allowed.length > 1) ? "" : spot.pf
     ? `${spot.role === "push" ? "All-in" : "Call"} and fold earn almost the same here (${Math.abs(pfEV(spot.role, spot.stack, spot.key)).toFixed(2)}bb apart). Both count as correct.`
     : "Both plays are fine here.";
-  $("#reason").textContent = reason + (ok ? "" : " You’ll see this hand again soon.");
-  if (spot.pf && allowed.length > 1) $("#reason").textContent += " " + pfEdge(spot.role, spot.stack, spot.key);
+  $("#reason").innerHTML = reason + (ok ? "" : " You’ll see this hand again soon.");
+  if (spot.pf && allowed.length > 1) $("#reason").innerHTML += " " + pfEdge(spot.role, spot.stack, spot.key);
   $("#strat").innerHTML = stratRows(rows, choice === "R" && vs ? "3" : choice);
   $("#fbChart").innerHTML = spot.pf ? pfGridHTML(spot.role, spot.stack, spot.key) + legendHTML("pf", spot.role) : gridHTML(spot.pos, spot.key, vs) + legendHTML(vs ? "vs" : "rfi", vs ? vs : !vs && limpsFrom(spot.pos) ? "limp" : "");
   const showNow = !!spot.daily;
@@ -1002,20 +1005,37 @@ $("#eqCheck").onclick = () => {
 };
 $("#eqNext").onclick = newEquity;
 
+// ===== Math as pictures: the cards, the outs in the deck, the price as a bar =====
+const mathCards = ex => `<div class="mcards"><div><small>Your hand</small><div class="mrow">${ex.hand.map(cardHTML).join("")}</div></div><div><small>Board</small><div class="mrow">${ex.board.map(cardHTML).join("")}</div></div></div>`;
+// all 52 cards, one row per suit: outs lit, cards in sight crossed out
+function deckHTML(ex) {
+  const out = new Set(ex.outs), seen = new Set([...ex.hand, ...ex.board]);
+  return `<div class="mdeck" aria-label="${ex.outs.length} outs">` + [0, 1, 2, 3].map(su => `<div class="mdr ${SUIT_CLS[su]}">` + [...RANKS].reverse().map(r => {
+    const c = RANKS.indexOf(r) * 4 + su;
+    return `<span class="${out.has(c) ? "out" : seen.has(c) ? "seen" : ""}">${r === "T" ? "10" : r}${SUIT_CH[su]}</span>`; }).join("") + "</div>").join("")
+    + `<small><i class="out"></i> ${ex.outs.length} outs <i class="seen"></i> already in sight</small></div>`;
+}
+// the price: your call against everything you can win, as one bar; hit = your chance, as a marker
+function priceBar(bet, pot, hit) {
+  const total = pot + 2 * bet, need = bet / total * 100;
+  return `<div class="mprice"><div class="mpbar"><i class="you" style="width:${need}%"></i><i class="win" style="width:${100 - need}%"></i>${hit !== undefined ? `<b class="hit" style="left:${Math.min(hit, 100)}%"></b>` : ""}</div>`
+    + `<small><span><i class="you"></i> your call ${bet}bb</span><span><i class="win"></i> the pot + their bet ${Math.round((pot + bet) * 10) / 10}bb</span>${hit !== undefined ? `<span><b class="hit"></b> you hit ${Math.round(hit)}%</span>` : ""}</small></div>`;
+}
+
 // ===== Quick math =====
 let oq = null, oDone = false;
-const OUT_NAME = { 4: "an inside straight draw", 8: "an open straight draw", 9: "a flush draw", 12: "a flush draw and an overcard", 15: "a flush draw and an open straight draw" };
 function newOdds() {
-  oq = oddsQuestion(); oDone = false;
+  oq = freshQuestion(oddsQuestion, S.mathMem); oDone = false;
+  if (oq.type === "outs") oq.ex = outsExample(oq.outs, oq.flop ? 2 : 1);
   $("#oQ").innerHTML = oq.type === "pot"
     ? `Pot: <b>${oq.pot}bb</b><br>Opponent bets: <b>${oq.bet}bb</b><br>How often must you win for a call to pay off?`
-    : `You have ${OUT_NAME[oq.outs]}: <b>${oq.outs} ${T("outs")}</b>.<br>${oq.flop ? "Two cards to come." : "One card to come."}<br>What’s your chance to hit?`;
+    : `${mathCards(oq.ex)}You have ${oq.label}: <b>${oq.outs} ${T("outs")}</b>.<br>${oq.flop ? "Two cards to come." : "One card to come."}<br>What’s your chance to hit?`;
   $("#oOpts").innerHTML = oq.options.map(o => `<button class="opt" data-v="${o}">${o}%</button>`).join("");
   $("#oResult").hidden = true;
 }
 $("#oOpts").addEventListener("click", e => {
   const b = e.target.closest("[data-v]"); if (!b || oDone) return; oDone = true;
-  const ok = +b.dataset.v === oq.answer; bump(S.stats.odds, ok); save(); if (window.PATH_READY) pathMathAnswer(ok);
+  const ok = +b.dataset.v === oq.answer; bump(S.stats.odds, ok); rememberQuestion(S.mathMem, oq.key, ok); save(); if (window.PATH_READY) pathMathAnswer(ok);
   [...$("#oOpts").children].forEach(x => { if (+x.dataset.v === oq.answer) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); x.disabled = true; });
   $("#oResult").className = "result " + (ok ? "good" : "bad");
   $("#oIcon").textContent = ok ? "✓" : "✕";
@@ -1023,10 +1043,10 @@ $("#oOpts").addEventListener("click", e => {
   if (oq.type === "pot") {
     const total = Math.round((oq.pot + oq.bet * 2) * 10) / 10;
     $("#oSub").textContent = "How to work it out:";
-    $("#oWhy").innerHTML = `Your call ÷ the pot after you call.<br>${oq.bet} ÷ (${oq.pot} + ${oq.bet} + ${oq.bet}) = ${oq.bet} ÷ ${total} ≈ ${oq.answer}%.<br>If you win more often than that, call.`;
+    $("#oWhy").innerHTML = priceBar(oq.bet, oq.pot) + `Your call ÷ the pot after you call.<br>${oq.bet} ÷ (${oq.pot} + ${oq.bet} + ${oq.bet}) = ${oq.bet} ÷ ${total} ≈ ${oq.answer}%.<br>If you win more often than that, call.`;
   } else {
     $("#oSub").textContent = "Quick way to work it out:";
-    $("#oWhy").innerHTML = `${oq.outs} outs × ${oq.flop ? 4 : 2} = ${oq.rule}%. The exact number is ${oq.answer}%. Close enough at the table.`;
+    $("#oWhy").innerHTML = deckHTML(oq.ex) + `${oq.outs} outs × ${oq.flop ? 4 : 2} = ${oq.rule}%. The exact number is ${oq.answer}%. Close enough at the table.`;
   }
   $("#oResult").hidden = false; $("#oNext").focus({ preventScroll: true });
 });
@@ -1035,23 +1055,24 @@ $("#oNext").onclick = newOdds;
 // ===== Call or fold: chance to hit vs. the price =====
 let dq = null, dDone = false;
 function newDecision() {
-  dq = decisionQuestion(); dDone = false;
+  dq = freshQuestion(decisionQuestion, S.mathMem); dDone = false;
+  dq.ex = outsExample(dq.outs, dq.street === "turn" ? 1 : 2);
   const when = dq.allin ? "Your opponent is <b>all-in</b>, so you see both the turn and the river."
     : dq.street === "flop" ? "On the <b>flop</b>. You see one more card before the next bet." : "On the <b>turn</b>. One card to come.";
-  $("#dQ").innerHTML = `Pot: <b>${dq.pot}bb</b><br>Opponent bets: <b>${dq.bet}bb</b><br>You have ${dq.label}: <b>${dq.outs} ${T("outs")}</b>.<br>${when}`;
+  $("#dQ").innerHTML = `${mathCards(dq.ex)}Pot: <b>${dq.pot}bb</b><br>Opponent bets: <b>${dq.bet}bb</b><br>You have ${dq.label}: <b>${dq.outs} ${T("outs")}</b>.<br>${when}`;
   [...$("#dOpts").children].forEach(x => { x.classList.remove("right", "wrong"); x.disabled = false; });
   $("#dResult").hidden = true;
 }
 $("#dOpts").addEventListener("click", e => {
   const b = e.target.closest("[data-v]"); if (!b || dDone) return; dDone = true;
-  const ok = b.dataset.v === dq.answer; bump(S.stats.dec, ok); save(); if (window.PATH_READY) pathMathAnswer(ok);
+  const ok = b.dataset.v === dq.answer; bump(S.stats.dec, ok); rememberQuestion(S.mathMem, dq.key, ok); save(); if (window.PATH_READY) pathMathAnswer(ok);
   [...$("#dOpts").children].forEach(x => { if (x.dataset.v === dq.answer) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); x.disabled = true; });
   $("#dResult").className = "result " + (ok ? "good" : "bad");
   $("#dIcon").textContent = ok ? "✓" : "✕";
   $("#dTitle").textContent = (ok ? "Correct: " : "Better: ") + (dq.answer === "call" ? "call" : "fold");
   $("#dSub").textContent = "Chance to hit vs. the price:";
   const total = Math.round((dq.pot + dq.bet * 2) * 10) / 10;
-  $("#dWhy").innerHTML = `You need: ${dq.bet} ÷ ${total} ≈ <b>${dq.need}%</b>.<br>`
+  $("#dWhy").innerHTML = priceBar(dq.bet, dq.pot, dq.rule) + deckHTML(dq.ex) + `You need: ${dq.bet} ÷ ${total} ≈ <b>${dq.need}%</b>.<br>`
     + `You hit: ${dq.outs} outs × ${dq.allin ? 4 : 2} ≈ <b>${dq.rule}%</b> (exactly ${dq.hit}%).<br>`
     + (dq.answer === "call" ? `You hit more often than you need, so the call pays off.` : `You hit less often than you need, so the call loses money.`)
     + (!dq.allin && dq.street === "flop" ? `<br>Times 4 only counts when you surely see both cards. Here another bet can come on the turn, so use times 2.` : "");
@@ -1061,7 +1082,7 @@ $("#dNext").onclick = newDecision;
 
 // ===== Charts =====
 function renderCharts() {
-  if (PRE_SOLVED) $("#chartSource").textContent = `The first two chart types come from a preflop solve (GTOpen, ${PRE_DATA.meta.players}-max, ${PRE_DATA.meta.stack}bb, ${PRE_DATA.meta.rake_pct ? PRE_DATA.meta.rake_pct + "% rake" : "no rake"}). A cell with two colors is a hand the solver mixes.`;
+  if (PRE_SOLVED) $("#chartSource").textContent = `The first two chart types come from a preflop solve (GTOpen, ${PRE_DATA.meta.players}-max, ${PRE_DATA.meta.stack}bb, ${PRE_DATA.meta.rake_pct ? PRE_DATA.meta.rake_pct + "% rake" : "no rake"}). A cell with two colors is a hand the solver mixes, or one so close between two plays that either is fine.`;
   document.querySelectorAll("#chartSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.chartMode));
   if (S.chartMode === "pf") {
     const c = (g, v, l, on) => `<button class="chip ${on ? "on" : ""}" data-g="${g}" data-p="${v}" aria-pressed="${on}">${l}</button>`;

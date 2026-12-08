@@ -1,19 +1,21 @@
 // ===== Learning path: the stages and the bookkeeping (no DOM; tested by tests/unit/path.test.js) =====
-// Eight stages, each a lesson, a drill and a pass bar on the most recent answers. Guided, not locked: path.js
-// shows the current stage, but every stage and drill stays open. A passed stage is never un-passed.
+// Eight stages ("chapters" on the map), each a few lessons, a drill and a pass bar on the most recent answers.
+// Every lesson belongs to exactly one stage. Soft lock: the map shows later stages locked, but a skip test
+// (a short run of the stage before) opens them, and every drill stays open under "All drills".
+// A passed stage is never un-passed.
 var PATH = [
-  { id: "open", name: "Opening when everyone folded", lessons: ["basics", "raise-first"], drill: "rfi", window: 30, bar: 0.85 },
-  { id: "vs-raise", name: "Facing a raise", lessons: ["three-or-fold"], drill: "vs", window: 30, bar: 0.8 },
-  { id: "odds", name: "Math: pot odds", lessons: ["pot-odds", "quick-math"], drill: "math", window: 20, bar: 0.8 },
+  { id: "open", name: "Opening when everyone folded", lessons: ["basics", "raise-first", "position"], drill: "rfi", window: 30, bar: 0.85 },
+  { id: "vs-raise", name: "Facing a raise", lessons: ["three-or-fold", "mixing"], drill: "vs", window: 30, bar: 0.8 },
+  { id: "odds", name: "Math: pot odds", lessons: ["pot-odds", "quick-math", "ev"], drill: "math", window: 20, bar: 0.8 },
   { id: "vs-3bet", name: "Facing a 3-bet", lessons: ["facing-3bet"], drill: "vs3", window: 30, bar: 0.8 },
-  { id: "cbet", name: "After the flop: betting first", lessons: ["cbet"], hand: "cbet-k73", drill: "post", kinds: ["first", "vsCheck"], window: 30, bar: 0.75 },
-  { id: "defend", name: "After the flop: facing a bet", lessons: ["defend"], hand: "defend-k73", drill: "post", kinds: ["vsBet"], window: 30, bar: 0.75 },
-  { id: "full", name: "A whole hand", lessons: ["full-hand"], drill: "hand", window: 10, bar: 0.6 },
+  { id: "cbet", name: "After the flop: betting first", lessons: ["cbet", "bet-size", "value-sizing", "which-hands", "textures"], hand: "cbet-k73", drill: "post", kinds: ["first", "vsCheck"], window: 30, bar: 0.75 },
+  { id: "defend", name: "After the flop: facing a bet", lessons: ["defend", "check-raise", "three-bet-pots"], hand: "defend-k73", drill: "post", kinds: ["vsBet"], window: 30, bar: 0.75 },
+  { id: "full", name: "A whole hand", lessons: ["turn-cards", "full-hand", "slowplay", "weak-players"], drill: "hand", window: 10, bar: 0.6 },
   { id: "short", name: "Short stacks (tournaments)", lessons: ["push-fold"], drill: "pf", window: 30, bar: 0.85 },
 ];
 const PATH_DAILY = 30, PATH_WARMUP = 5;
 
-function freshPath() { return { recent: {}, passed: {}, read: {}, day: "", today: 0, warm: { day: "", left: 0, stage: "" } }; }
+function freshPath() { return { recent: {}, passed: {}, read: {}, done: {}, test: null, day: "", today: 0, warm: { day: "", left: 0, stage: "" } }; }
 // which stage an answer belongs to: the drill played and, after the flop, the kind of spot dealt
 function stageForAnswer(mode, kind) {
   if (mode === "post") return kind === "first" || kind === "vsCheck" ? "cbet" : kind === "vsBet" ? "defend" : null;
@@ -64,4 +66,53 @@ function warmupPick(P, stages, today, rng) {
   return st;
 }
 
-if (typeof module !== "undefined") module.exports = { PATH, PATH_DAILY, PATH_WARMUP, freshPath, stageForAnswer, recordAnswer, stageProgress, availableStages, currentStage, migrate, warmupPick };
+// ===== The map: which lessons are done, where "you are here" is, what is locked =====
+// A lesson is done once finished (P.done[id]); every lesson of a passed stage counts as done. A stage with no drill
+// here (its data missing) is done when its lessons are. Map stages run in PATH order.
+const lessonDone = (P, st, id) => !!(P.done && P.done[id]) || !!P.passed[st.id];
+function mapState(P, avail) {
+  let found = false, next = null;
+  const chapters = PATH.map(st => {
+    const boss = avail(st.drill), lessonsDone = st.lessons.every(id => lessonDone(P, st, id));
+    const done = boss ? !!P.passed[st.id] : lessonsDone;
+    let state = done ? "done" : found ? "locked" : "current";
+    if (state === "current") found = true;
+    let here = false;
+    const lessons = st.lessons.map(id => {
+      if (state === "done" || lessonDone(P, st, id)) return { id, state: "done" };
+      if (state === "current" && !here) { here = true; if (!next) next = { kind: "lesson", stage: st.id, id }; return { id, state: "current" }; }
+      return { id, state: "locked" };
+    });
+    const bossState = !boss ? null : state === "done" ? "done" : state === "current" && !here ? "current" : "locked";
+    if (bossState === "current" && !next) next = { kind: "boss", stage: st.id };
+    return { id: st.id, state, boss, bossState, lessons };
+  });
+  return { chapters, next };
+}
+// players from before the map: a stage whose lesson they had opened counts its lessons as done (once)
+function migrateRead(P) {
+  if (P.doneMigrated) return false;
+  P.done = P.done || {};
+  for (const st of PATH) if (P.read && P.read[st.id]) st.lessons.forEach(id => { P.done[id] = P.done[id] || "migrated"; });
+  P.doneMigrated = true; return true;
+}
+// Skip test: to open a locked stage, play SKIP_TEST hands of the nearest stage before it that has a drill;
+// SKIP_PASS right passes every stage before the target. Returns the test, or null if there is nothing to test on.
+const SKIP_TEST = 10, SKIP_PASS = 8;
+function skipTestFor(target, avail) {
+  const i = PATH.findIndex(s => s.id === target);
+  for (let j = i - 1; j >= 0; j--) if (avail(PATH[j].drill)) return { target, stage: PATH[j].id, n: 0, c: 0 };
+  return null;
+}
+// one answer during a skip test; returns null while running, else { passed, c, n }
+function skipTestAnswer(P, stageId, ok, today) {
+  const t = P.test; if (!t || t.stage !== stageId) return null;
+  t.n++; if (ok) t.c++;
+  if (t.n < SKIP_TEST) return null;
+  const passed = t.c >= SKIP_PASS;
+  if (passed) for (const st of PATH) { if (st.id === t.target) break; if (!P.passed[st.id]) P.passed[st.id] = "skipped:" + today; }
+  P.test = null;
+  return { passed, c: t.c, n: t.n, target: t.target };
+}
+
+if (typeof module !== "undefined") module.exports = { mapState, migrateRead, skipTestFor, skipTestAnswer, SKIP_TEST, SKIP_PASS, PATH, PATH_DAILY, PATH_WARMUP, freshPath, stageForAnswer, recordAnswer, stageProgress, availableStages, currentStage, migrate, warmupPick };

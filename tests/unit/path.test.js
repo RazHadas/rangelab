@@ -1,5 +1,5 @@
 // Learning path logic (app/src/path_logic.js). Run: node tests/unit/path.test.js
-const L = require("../../app/src/path_logic.js");
+const L = require("../../app/src/path_logic.js"), fs = require("fs");
 let fail = 0;
 const ok = (n, c, d = "") => { console.log(`${c ? "PASS" : "FAIL"} ${n}${d ? " — " + d : ""}`); if (!c) fail++; };
 const run = (n, f) => { try { f(); } catch (e) { ok(n, false, e.stack.split("\n").slice(0, 2).join(" ")); } };
@@ -49,5 +49,51 @@ run("warmup_once_per_day_quick_stages_only", () => {
   const none = L.warmupPick(P, L.availableStages(all), D2, () => 0.5);
   P.passed.open = D1; const w = L.warmupPick(P, L.availableStages(all), D2, () => 0.5), again = L.warmupPick(P, L.availableStages(all), D2, () => 0.5);
   ok("warmup_once_per_day_quick_stages_only", none === null && w && w.id === "open" && again === null, JSON.stringify([none, w && w.id, again]));
+});
+run("every_lesson_in_one_stage", () => {
+  const ids = L.PATH.flatMap(s => s.lessons), src = ["learn.js", "learn_more.js"].map(f => fs.readFileSync(__dirname + "/../../app/src/" + f, "utf8")).join(" ");
+  const lessons = [...src.matchAll(/{ id: "([a-z0-9-]+)", title:/g)].map(m => m[1]);
+  ok("every_lesson_in_one_stage", new Set(ids).size === ids.length && lessons.every(l => ids.includes(l)) && ids.every(l => lessons.includes(l)),
+    "missing: " + lessons.filter(l => !ids.includes(l)) + " extra: " + ids.filter(l => !lessons.includes(l)));
+});
+run("map_new_player", () => {
+  const m = L.mapState(L.freshPath(), all), c = m.chapters;
+  ok("map_new_player", c[0].state === "current" && c[0].lessons[0].state === "current" && c[0].lessons[1].state === "locked" && c[0].bossState === "locked"
+    && c.slice(1).every(x => x.state === "locked") && m.next.kind === "lesson" && m.next.id === "basics", JSON.stringify(m.next));
+});
+run("map_boss_after_lessons", () => {
+  const P = L.freshPath(); L.PATH[0].lessons.forEach(id => P.done[id] = D1);
+  const m = L.mapState(P, all);
+  ok("map_boss_after_lessons", m.chapters[0].bossState === "current" && m.next.kind === "boss" && m.next.stage === "open", JSON.stringify(m.next));
+});
+run("map_passed_stage_marks_lessons_done", () => {
+  const P = L.freshPath(); P.passed.open = D1;
+  const m = L.mapState(P, all);
+  ok("map_passed_stage_marks_lessons_done", m.chapters[0].state === "done" && m.chapters[0].lessons.every(l => l.state === "done") && m.chapters[1].state === "current" && m.next.id === "three-or-fold");
+});
+run("map_stage_without_drill_done_by_lessons", () => {
+  const P = L.freshPath(); L.PATH.slice(0, 6).forEach(s => P.passed[s.id] = D1);
+  const av = d => d !== "hand", m = L.mapState(P, av), full = m.chapters.find(x => x.id === "full");
+  ok("no_drill_current_until_read", full.state === "current" && full.bossState === null && m.next.id === "turn-cards");
+  L.PATH.find(s => s.id === "full").lessons.forEach(id => P.done[id] = D1);
+  const m2 = L.mapState(P, av);
+  ok("no_drill_done_when_read", m2.chapters.find(x => x.id === "full").state === "done" && m2.next.stage === "short", JSON.stringify(m2.next));
+});
+run("migrate_read_once", () => {
+  const P = Object.assign(L.freshPath(), { read: { open: true } }); delete P.done;
+  const a = L.migrateRead(P), b = L.migrateRead(P);
+  ok("migrate_read_once", a && !b && L.PATH[0].lessons.every(id => P.done[id]) && !P.done["three-or-fold"]);
+});
+run("skip_test_pass_and_fail", () => {
+  const P = L.freshPath();
+  P.test = L.skipTestFor("vs-3bet", all);
+  ok("skip_test_uses_stage_before", P.test.stage === "odds");
+  let r; for (let i = 0; i < 10; i++) r = L.skipTestAnswer(P, "odds", i !== 3, D1) || r;
+  ok("skip_test_pass_opens_all_before", r.passed && P.passed.open && P.passed["vs-raise"] && P.passed.odds && !P.passed["vs-3bet"] && P.test === null);
+  const Q = L.freshPath(); Q.test = L.skipTestFor("vs-raise", all); let r2;
+  for (let i = 0; i < 10; i++) r2 = L.skipTestAnswer(Q, "open", i < 7, D1) || r2;
+  ok("skip_test_fail_keeps_locked", !r2.passed && r2.c === 7 && !Q.passed.open && Q.test === null);
+  ok("skip_test_ignores_other_stage", (() => { const R = L.freshPath(); R.test = L.skipTestFor("vs-raise", all); return L.skipTestAnswer(R, "odds", true, D1) === null && R.test.n === 0; })());
+  ok("skip_test_none_for_first", L.skipTestFor("open", all) === null);
 });
 process.exit(fail ? 1 : 0);

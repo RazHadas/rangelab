@@ -200,12 +200,48 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 20px}
 .pbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}.pbar i{display:block;height:100%;background:var(--accent)}
 .pathcard .pgo{width:100%;margin-top:12px}
 .pathcard .linkbtn{display:block;margin:10px auto 0}
-.pstages{margin-top:10px}.pstages summary{cursor:pointer;font-weight:600;color:var(--muted)}
-.pstages ol{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
-.pstages button{display:flex;gap:10px;align-items:center;width:100%;text-align:start;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--ink)}
-.pstages li.cur button{border-color:var(--accent)}
-.pstages .pn{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:13px}
-.pstages small{display:block;color:var(--muted);font-size:13px}
+.lsteps{display:flex;align-items:center;gap:10px;margin:0 0 14px}.lsteps small{color:var(--muted);font-size:14px}
+.lsdots{display:flex;gap:5px}.lsdots i{width:22px;height:6px;border-radius:3px;background:var(--line)}.lsdots i.on{background:var(--accent)}
+.lesson .lnext{width:100%;margin-top:16px}
+.lcheck{margin:18px 0 0;background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:14px 16px}
+.lcheck>b{display:block;font-size:16.5px;line-height:1.35}
+.lcopts{display:grid;gap:8px;margin-top:10px}.lcopts .opt{font-family:inherit;font-weight:600;font-size:16px;padding:11px 14px;text-align:start;box-shadow:none}
+.lcres{margin:10px 0 0;font-size:15px}
+.mcards{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:0 0 14px}.mcards small{display:block;text-align:center;color:var(--muted);font-size:13px;font-family:inherit;font-weight:600;margin-bottom:4px}
+.mrow{display:flex;gap:5px}.mrow .card{width:44px;height:62px}
+.mdeck{margin:4px 0 12px;display:grid;gap:3px}.mdr{display:grid;grid-template-columns:repeat(13,1fr);gap:3px}
+.mdr span{font:600 11.5px/1 inherit;text-align:center;padding:5px 0;border-radius:4px;background:var(--surface2);border:1px solid var(--line);opacity:.55}
+.mdr.sp span,.mdr.cl span{color:var(--s-sp)}.mdr.he span{color:var(--s-he)}.mdr.di span{color:var(--s-di)}.mdr.cl span{color:var(--s-cl)}
+.mdr span.out{opacity:1;background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.mdr span.seen{opacity:.35;text-decoration:line-through}
+.mdeck small,.mprice small{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--muted);font-size:13px;margin-top:4px;align-items:center}
+.mdeck small i,.mprice small i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-inline-end:4px}
+.mdeck i.out{background:var(--accent)}.mdeck i.seen{background:var(--line)}
+.mprice{margin:4px 0 12px}.mpbar{position:relative;display:flex;height:22px;border-radius:6px;overflow:visible}
+.mpbar i{display:block;height:100%}.mprice i.you{background:var(--raise)}.mprice i.win{background:var(--call)}.mpbar i.you{border-radius:6px 0 0 6px}.mpbar i.win{border-radius:0 6px 6px 0}
+.mpbar b.hit{position:absolute;top:-5px;bottom:-5px;width:3px;margin-inline-start:-1.5px;background:var(--ink);border-radius:2px}
+.mprice small b.hit{display:inline-block;width:3px;height:13px;background:var(--ink);vertical-align:-2px;margin-inline-end:5px}
+.pmap{margin-top:12px}
+#reason .spotwhy{display:block;margin-top:6px;color:var(--muted);font-size:.92em}
+.amap{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.amap .ch>details{background:var(--surface2);border:1px solid var(--line);border-radius:12px}
+.amap .ch.current>details{border:2px solid var(--accent);background:var(--surface)}
+.amap summary{display:flex;gap:12px;align-items:center;padding:10px 12px;cursor:pointer;list-style:none}
+.amap summary::-webkit-details-marker{display:none}
+.amap summary b{display:block;font-size:16px;line-height:1.25}.amap summary small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+.amap .cn,.amap .nm{flex:none;display:grid;place-items:center;border-radius:50%;font-weight:700}
+.amap .cn{width:30px;height:30px;font-size:15px;background:var(--line);color:var(--muted)}
+.amap .done .cn,.amap .nd.done .nm{background:var(--good);color:var(--on-color)}
+.amap .current>details>summary .cn,.amap .nd.current .nm{background:var(--accent);color:var(--accent-ink)}
+.amap .locked summary{opacity:.72}
+.amap .nodes{list-style:none;margin:0;padding:0 12px 12px 26px;display:grid;gap:6px;border-inline-start:2px dashed var(--line);margin-inline-start:26px;padding-inline-start:14px}
+.amap .nd>a,.amap .nd>button,.amap .nd>.ndi{display:flex;gap:10px;align-items:center;width:100%;box-sizing:border-box;text-align:start;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-size:15px}
+.amap .nd .nm{width:24px;height:24px;font-size:12px;background:var(--line);color:var(--muted)}
+.amap .nd.current>a,.amap .nd.current>button{border:2px solid var(--accent);font-weight:600}
+.amap .nd.locked>a,.amap .nd.locked>button,.amap .nd>.ndi{color:var(--muted)}
+.amap .nd.boss>button{background:var(--surface2);font-weight:600}
+.amap .nd>button:disabled{cursor:default}
+.amap .skipbtn{display:block;margin:0 12px 12px;text-align:start}
 .pathend{margin:18px 0;display:grid;gap:4px}.pathend .primary{width:100%;display:block;text-align:center;text-decoration:none;box-sizing:border-box}.pathend .linkbtn{justify-self:center}
 .basics-hands{list-style:none;padding:0;display:grid;gap:8px}.basics-hands li{display:flex;gap:12px;align-items:center}
 .ex-cards.inline{display:inline-flex;gap:4px;flex:none}.pmore{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -868,7 +904,50 @@ function equityMulti(hands, board, iters, rng) {
 
 // ===== Odds questions =====
 const BET_SIZES = [[0.25,"a quarter of the pot"],[0.33,"a third of the pot"],[0.5,"half the pot"],[0.66,"two thirds of the pot"],[0.75,"three quarters of the pot"],[1,"the full pot"],[1.5,"an overbet, 150% of the pot"],[2,"an overbet, 200% of the pot"]];
-const OUTS = [[4,"a gutshot straight draw"],[8,"an open-ended straight draw"],[9,"a flush draw"],[12,"a flush draw plus an overcard"],[15,"a flush draw plus an open-ended straight draw"]];
+const OUTS = [[2,"a pocket pair hoping for a set"],[4,"a gutshot straight draw"],[5,"one pair hoping for two pair or trips"],[6,"two overcards"],
+  [8,"an open-ended straight draw"],[9,"a flush draw"],[12,"a flush draw plus an overcard"],[15,"a flush draw plus an open-ended straight draw"]];
+// Real cards for each draw, so the question can be seen, not only read. Suits a-d are shuffled each time.
+// [hand, flop, turn card, outs ("*a" = every card of suit a not in sight, "7*" = every 7 not in sight)]
+const OUT_CARDS = {
+  2: ["6a6b", "Kc9d2a", "Jb", ["6c", "6d"]],
+  4: ["9a8b", "6c5dKa", "2b", ["7*"]],
+  5: ["Aa7b", "7cJd2a", "4b", ["7a", "7d", "Ab", "Ac", "Ad"]],
+  6: ["AaKb", "7c4d2a", "9b", ["Ab", "Ac", "Ad", "Ka", "Kc", "Kd"]],
+  8: ["9a8b", "7c6dKa", "2b", ["T*", "5*"]],
+  9: ["Ja8a", "Ka5a2c", "Qd", ["*a"]],
+  12: ["Aa8a", "Ja5a3c", "Kd", ["*a", "Ab", "Ac", "Ad"]],
+  15: ["9a8a", "7a6a2c", "Kd", ["*a", "T*", "5*"]],
+};
+function outsExample(o, cardsToCome, rng = Math.random) {
+  const t = OUT_CARDS[o]; if (!t) return null;
+  const perm = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
+  const card = rs => RANKS.indexOf(rs[0]) * 4 + perm["abcd".indexOf(rs[1])];
+  const split = s => s.match(/../g).map(card);
+  const hand = split(t[0]), board = split(t[1]).concat(cardsToCome === 1 ? [card(t[2])] : []);
+  const seen = new Set([...hand, ...board]), outs = new Set();
+  for (const pat of t[3]) for (let c = 0; c < 52; c++) {
+    if (seen.has(c)) continue;
+    if (pat[0] === "*" ? (c & 3) === perm["abcd".indexOf(pat[1])] : pat[1] === "*" ? (c >> 2) === RANKS.indexOf(pat[0]) : c === card(pat)) outs.add(c);
+  }
+  return { hand, board, outs: [...outs] };
+}
+// Don't ask the same math question again soon. mem = { recent: [keys], right: { key: times answered right } }:
+// skip the last MATH_RECENT questions and any answered right MATH_KNOWN times; relax those rules only if nothing else turns up.
+const MATH_RECENT = 30, MATH_KNOWN = 3;
+function freshQuestion(gen, mem) {
+  mem = mem || { recent: [], right: {} };
+  let q = gen();
+  for (const known of [true, false]) for (let i = 0; i < 80; i++) {
+    if (!mem.recent.includes(q.key) && !(known && (mem.right[q.key] || 0) >= MATH_KNOWN)) return q;
+    q = gen();
+  }
+  return q;
+}
+function rememberQuestion(mem, key, ok) {
+  mem.recent = mem.recent.filter(k => k !== key).concat(key).slice(-MATH_RECENT);
+  if (ok) mem.right[key] = (mem.right[key] || 0) + 1;
+  return mem;
+}
 function makeOptions(correct) {
   const opts = new Set([correct]);
   const deltas = [-12, -8, -5, 5, 8, 12, -16, 16];
@@ -882,17 +961,17 @@ function makeOptions(correct) {
 function oddsQuestion() {
   if (Math.random() < 0.5) {
     const [f, label] = BET_SIZES[Math.floor(Math.random() * BET_SIZES.length)];
-    const pots = [6, 8, 10, 12, 20, 24, 30, 40, 60];
+    const pots = [5, 6, 7, 8, 9, 10, 12, 14, 15, 16, 18, 20, 24, 25, 30, 36, 40, 45, 50, 60];
     const pot = pots[Math.floor(Math.random() * pots.length)];
-    const bet = Math.round(pot * f * 10) / 10;
+    const bet = Math.max(0.5, Math.round(pot * f * 2) / 2);
     const ans = Math.round(bet / (pot + 2 * bet) * 100);
-    return { type: "pot", pot, bet, label, answer: ans, options: makeOptions(ans) };
+    return { type: "pot", key: `p:${pot}:${bet}`, pot, bet, label, answer: ans, options: makeOptions(ans) };
   }
   const [o, label] = OUTS[Math.floor(Math.random() * OUTS.length)];
   const flop = Math.random() < 0.5;
   const exact = flop ? 1 - ((47 - o) * (46 - o)) / (47 * 46) : o / 46;
   const ans = Math.round(exact * 100);
-  return { type: "outs", outs: o, label, flop, answer: ans, rule: o * (flop ? 4 : 2), options: makeOptions(ans) };
+  return { type: "outs", key: `o:${o}:${flop ? 2 : 1}`, outs: o, label, flop, answer: ans, rule: o * (flop ? 4 : 2), options: makeOptions(ans) };
 }
 
 // Call or fold with a draw: compare the chance to hit (rule of 4 and 2) with the price (pot odds).
@@ -912,10 +991,68 @@ function decisionQuestion() {
     const hit = (allin ? 1 - ((47 - o) * (46 - o)) / (47 * 46) : o / unseen) * 100;
     const rule = o * (allin ? 4 : 2);
     if (Math.abs(hit - need) < 4 || (rule >= need) !== (hit >= need)) continue;
-    return { type: "dec", outs: o, label, street, allin, pot, bet, need: Math.round(need), hit: Math.round(hit), rule,
+    return { type: "dec", key: `d:${o}:${street}:${allin ? 1 : 0}:${pot}:${bet}`, outs: o, label, street, allin, pot, bet, need: Math.round(need), hit: Math.round(hit), rule,
       answer: hit >= need ? "call" : "fold" };
   }
-  return { type: "dec", outs: 9, label: "a flush draw", street: "flop", allin: true, pot: 10, bet: 5, need: 25, hit: 35, rule: 36, answer: "call" };
+  return { type: "dec", key: "d:fallback", outs: 9, label: "a flush draw", street: "flop", allin: true, pot: 10, bet: 5, need: 25, hit: 35, rule: 36, answer: "call" };
+}
+
+// ===== Why a hand plays the way it does (facing a raise) =====
+// A plain-words reason from the hand's type and the solver's top play, so the feedback says *why* instead of
+// listing percentages (the bars show those). Types: premium, strong, pair, wheel ace (A5s-A2s), suited ace,
+// suited broadway, suited connector, offsuit broadway, weak offsuit ace, other.
+function handClass(key) {
+  const a = RANKS.indexOf(key[0]), b = RANKS.indexOf(key[1]), s = key[2] === "s";
+  if (a === b) return a >= 10 ? "premium" : a >= 8 ? "strong" : "pair";
+  if (key === "AKs" || key === "AKo") return "premium";
+  if (["AQs", "AQo", "AJs", "KQs"].includes(key)) return "strong";
+  if (a === 12 && s) return b <= 3 ? "wheel" : "sace";
+  if (s && a >= 8 && b >= 8) return "sbroad";
+  if (s && a - b <= 2 && b >= 2) return "sconn";
+  if (!s && a >= 8 && b >= 8) return "obroad";
+  if (!s && a === 12) return "oace";
+  return "other";
+}
+const WHY = {
+  premium: { "3": "Value: it is ahead of almost every hand that keeps playing, so it re-raises to build a bigger pot.",
+    C: "Strong enough to keep playing, but a re-raise here gets called mostly by better hands. Calling keeps the opponent's weaker hands in.",
+    F: "Even a strong hand can't continue against a range this narrow." },
+  strong: { "3": "Value: it beats most of the hands that call a re-raise.",
+    C: "Too good to fold, but a re-raise is called mostly by better hands (AA, KK, AK). Calling keeps the pot smaller.",
+    F: "Against this strong range it is often dominated: it loses to the opponent's bigger pairs and better aces." },
+  pair: { "3": "A re-raise often wins the pot right away, and when called the pair still has fair chances.",
+    C: "Set-mining: the pair mostly wins by hitting a set, about one flop in eight, and then it wins a big pot. The price makes that worth it.",
+    F: "A set comes only about one flop in eight, and this price doesn't pay for the misses." },
+  wheel: { "3": "A bluff with a blocker: holding an ace makes AA and AK less likely for the opponent, and if called it can still make a straight (A-2-3-4-5) or the best flush.",
+    C: "Plays well after the flop: it can make the best flush or a small straight, at a fair price.",
+    F: "Too weak to call, and other hands make better bluffs here." },
+  sace: { "3": "A semi-bluff: the ace blocks the opponent's best hands, and the suit gives it the best flush draw if called.",
+    C: "A suited ace makes the best flush and top pairs. Fine to call at this price.",
+    F: "When it pairs the ace it often loses to a better ace, and the flush comes too rarely to pay for that." },
+  sbroad: { "3": "Strong enough to re-raise, and it blocks the opener's best high-card hands.",
+    C: "Makes top pairs, straights and flushes: it plays well after the flop.",
+    F: "Often dominated by the opener's better high cards (AK, AQ, KQ)." },
+  sconn: { "3": "A bluff that can improve: if called, it can still make straights and flushes.",
+    C: "Makes straights and flushes that win big pots, and the call is cheap enough to see a flop.",
+    F: "It needs a cheap price or position to win money; here it has neither, so it folds." },
+  obroad: { "3": "Strong enough to re-raise for value against this opener's many weaker hands.",
+    C: "Its pairs come with a decent kicker; at this price a call is fine.",
+    F: "Often dominated: when the opener has a better ace or king, it wins small pots and loses big ones." },
+  oace: { "3": "Re-raises as a bluff: the ace blocks the opener's best hands.",
+    C: "Against a wide opener an ace is often the best hand, and the price is good.",
+    F: "Weak kicker: when it pairs the ace it often loses to a better ace." },
+  other: { "3": "A rare bluff: the opener folds often enough that it works now and then.",
+    C: "The price is so good that even this hand wins often enough to call.",
+    F: "It rarely makes a strong hand, and the price doesn't make up for that." },
+};
+const PLAY_WORD = { "3": "re-raise", C: "call", F: "fold" };
+// freqs: [re-raise, call, fold] in %
+function handWhy(key, freqs) {
+  const order = ["3", "C", "F"], top = order[freqs.indexOf(Math.max(...freqs))];
+  let why = WHY[handClass(key)][top];
+  const second = order.filter(x => x !== top).sort((x, y) => freqs[order.indexOf(y)] - freqs[order.indexOf(x)])[0];
+  if (freqs[order.indexOf(second)] >= 15) why = `A close one: perfect play mixes ${PLAY_WORD[top]} and ${PLAY_WORD[second]}, which earn about the same. ` + why;
+  return why;
 }
 
 
@@ -1001,8 +1138,38 @@ function mixLetters(freqs, letters) {
   const best = letters[freqs.indexOf(Math.max(...freqs))];
   return letters.filter(x => top.includes(x) || (!top.length && x === best)).join("");
 }
+// Solver noise: with few iterations, a hand whose plays are worth almost the same can land pure on either side, so a
+// row reads "call Q5o, fold Q4o, call Q3o". One cell that plays clearly differently from both kicker neighbours, while
+// those two agree, is blended half-way toward them: it shows as mixed and either play is graded right.
+// Rows only (same top card, suited or offsuit); pairs and the last kicker are left alone. A5 is kept as solved: it is
+// the classic exception (blocks AA/AK, makes the wheel), so it really does play unlike A6 and A4. Mutates; returns the keys changed.
+const SMOOTH_PURE = 80, SMOOTH_KEEP = new Set(["A5s", "A5o"]);
+function smoothHands(hands) {
+  const top = f => f.indexOf(Math.max(...f)), changed = [];
+  const orig = {}; for (const k in hands) orig[k] = hands[k];
+  for (let hi = 12; hi >= 2; hi--) for (const s of ["s", "o"]) {
+    for (let lo = hi - 2; lo >= 1; lo--) {          // a kicker with a neighbour on both sides
+      const k = RANKS[hi] + RANKS[lo] + s, a = orig[RANKS[hi] + RANKS[lo + 1] + s], b = orig[RANKS[hi] + RANKS[lo - 1] + s], f = orig[k];
+      if (!f || !a || !b || SMOOTH_KEEP.has(k)) continue;
+      const t = top(f), ta = top(a), tb = top(b);
+      if (ta !== tb || t === ta || f[t] < SMOOTH_PURE || a[ta] < SMOOTH_PURE || b[tb] < SMOOTH_PURE) continue;
+      hands[k] = f.map((v, i) => Math.round((v + (a[i] + b[i]) / 2) / 2));
+      changed.push(k);
+    }
+  }
+  return changed;
+}
+function smoothPreflop(P) {
+  if (P._smoothed) return P._smoothed;
+  const out = [];
+  const each = (grp, name) => { for (const id in grp || {}) if (grp[id] && grp[id].hands) smoothHands(grp[id].hands).forEach(k => out.push(name + ":" + id + ":" + k)); };
+  each(P.rfi, "rfi"); each(P.vs, "vs"); each(P.vs3, "vs3"); each(P.vs4, "vs4"); each(P.limp, "limp");
+  Object.defineProperty(P, "_smoothed", { value: out, enumerable: false });
+  return out;
+}
 function applyPreflop(P) {
   if (!P || !P.rfi) return false;
+  smoothPreflop(P);
   for (const p of POSITIONS) {
     const t = P.rfi[p]; if (!t) continue;
     const r = new Set(), m = new Set(), l = new Set();
@@ -1090,21 +1257,23 @@ const HANDS = [
 ];
 
 // ===== Learning path: the stages and the bookkeeping (no DOM; tested by tests/unit/path.test.js) =====
-// Eight stages, each a lesson, a drill and a pass bar on the most recent answers. Guided, not locked: path.js
-// shows the current stage, but every stage and drill stays open. A passed stage is never un-passed.
+// Eight stages ("chapters" on the map), each a few lessons, a drill and a pass bar on the most recent answers.
+// Every lesson belongs to exactly one stage. Soft lock: the map shows later stages locked, but a skip test
+// (a short run of the stage before) opens them, and every drill stays open under "All drills".
+// A passed stage is never un-passed.
 var PATH = [
-  { id: "open", name: "Opening when everyone folded", lessons: ["basics", "raise-first"], drill: "rfi", window: 30, bar: 0.85 },
-  { id: "vs-raise", name: "Facing a raise", lessons: ["three-or-fold"], drill: "vs", window: 30, bar: 0.8 },
-  { id: "odds", name: "Math: pot odds", lessons: ["pot-odds", "quick-math"], drill: "math", window: 20, bar: 0.8 },
+  { id: "open", name: "Opening when everyone folded", lessons: ["basics", "raise-first", "position"], drill: "rfi", window: 30, bar: 0.85 },
+  { id: "vs-raise", name: "Facing a raise", lessons: ["three-or-fold", "mixing"], drill: "vs", window: 30, bar: 0.8 },
+  { id: "odds", name: "Math: pot odds", lessons: ["pot-odds", "quick-math", "ev"], drill: "math", window: 20, bar: 0.8 },
   { id: "vs-3bet", name: "Facing a 3-bet", lessons: ["facing-3bet"], drill: "vs3", window: 30, bar: 0.8 },
-  { id: "cbet", name: "After the flop: betting first", lessons: ["cbet"], hand: "cbet-k73", drill: "post", kinds: ["first", "vsCheck"], window: 30, bar: 0.75 },
-  { id: "defend", name: "After the flop: facing a bet", lessons: ["defend"], hand: "defend-k73", drill: "post", kinds: ["vsBet"], window: 30, bar: 0.75 },
-  { id: "full", name: "A whole hand", lessons: ["full-hand"], drill: "hand", window: 10, bar: 0.6 },
+  { id: "cbet", name: "After the flop: betting first", lessons: ["cbet", "bet-size", "value-sizing", "which-hands", "textures"], hand: "cbet-k73", drill: "post", kinds: ["first", "vsCheck"], window: 30, bar: 0.75 },
+  { id: "defend", name: "After the flop: facing a bet", lessons: ["defend", "check-raise", "three-bet-pots"], hand: "defend-k73", drill: "post", kinds: ["vsBet"], window: 30, bar: 0.75 },
+  { id: "full", name: "A whole hand", lessons: ["turn-cards", "full-hand", "slowplay", "weak-players"], drill: "hand", window: 10, bar: 0.6 },
   { id: "short", name: "Short stacks (tournaments)", lessons: ["push-fold"], drill: "pf", window: 30, bar: 0.85 },
 ];
 const PATH_DAILY = 30, PATH_WARMUP = 5;
 
-function freshPath() { return { recent: {}, passed: {}, read: {}, day: "", today: 0, warm: { day: "", left: 0, stage: "" } }; }
+function freshPath() { return { recent: {}, passed: {}, read: {}, done: {}, test: null, day: "", today: 0, warm: { day: "", left: 0, stage: "" } }; }
 // which stage an answer belongs to: the drill played and, after the flop, the kind of spot dealt
 function stageForAnswer(mode, kind) {
   if (mode === "post") return kind === "first" || kind === "vsCheck" ? "cbet" : kind === "vsBet" ? "defend" : null;
@@ -1155,6 +1324,55 @@ function warmupPick(P, stages, today, rng) {
   return st;
 }
 
+// ===== The map: which lessons are done, where "you are here" is, what is locked =====
+// A lesson is done once finished (P.done[id]); every lesson of a passed stage counts as done. A stage with no drill
+// here (its data missing) is done when its lessons are. Map stages run in PATH order.
+const lessonDone = (P, st, id) => !!(P.done && P.done[id]) || !!P.passed[st.id];
+function mapState(P, avail) {
+  let found = false, next = null;
+  const chapters = PATH.map(st => {
+    const boss = avail(st.drill), lessonsDone = st.lessons.every(id => lessonDone(P, st, id));
+    const done = boss ? !!P.passed[st.id] : lessonsDone;
+    let state = done ? "done" : found ? "locked" : "current";
+    if (state === "current") found = true;
+    let here = false;
+    const lessons = st.lessons.map(id => {
+      if (state === "done" || lessonDone(P, st, id)) return { id, state: "done" };
+      if (state === "current" && !here) { here = true; if (!next) next = { kind: "lesson", stage: st.id, id }; return { id, state: "current" }; }
+      return { id, state: "locked" };
+    });
+    const bossState = !boss ? null : state === "done" ? "done" : state === "current" && !here ? "current" : "locked";
+    if (bossState === "current" && !next) next = { kind: "boss", stage: st.id };
+    return { id: st.id, state, boss, bossState, lessons };
+  });
+  return { chapters, next };
+}
+// players from before the map: a stage whose lesson they had opened counts its lessons as done (once)
+function migrateRead(P) {
+  if (P.doneMigrated) return false;
+  P.done = P.done || {};
+  for (const st of PATH) if (P.read && P.read[st.id]) st.lessons.forEach(id => { P.done[id] = P.done[id] || "migrated"; });
+  P.doneMigrated = true; return true;
+}
+// Skip test: to open a locked stage, play SKIP_TEST hands of the nearest stage before it that has a drill;
+// SKIP_PASS right passes every stage before the target. Returns the test, or null if there is nothing to test on.
+const SKIP_TEST = 10, SKIP_PASS = 8;
+function skipTestFor(target, avail) {
+  const i = PATH.findIndex(s => s.id === target);
+  for (let j = i - 1; j >= 0; j--) if (avail(PATH[j].drill)) return { target, stage: PATH[j].id, n: 0, c: 0 };
+  return null;
+}
+// one answer during a skip test; returns null while running, else { passed, c, n }
+function skipTestAnswer(P, stageId, ok, today) {
+  const t = P.test; if (!t || t.stage !== stageId) return null;
+  t.n++; if (ok) t.c++;
+  if (t.n < SKIP_TEST) return null;
+  const passed = t.c >= SKIP_PASS;
+  if (passed) for (const st of PATH) { if (st.id === t.target) break; if (!P.passed[st.id]) P.passed[st.id] = "skipped:" + today; }
+  P.test = null;
+  return { passed, c: t.c, n: t.n, target: t.target };
+}
+
 // ===== Solver preflop (GTOpen) =====
 // With app/src/preflop_data.js embedded, its frequencies replace the hand-written charts (core.js applyPreflop).
 // Two solves can be embedded: with 5% rake (PREFLOP) and without (PREFLOP_NORAKE); the player picks in Options.
@@ -1167,6 +1385,13 @@ function setRake(r) {
   PRE_DATA = PRE_SETS[r]; S.rake = r; applyPreflop(PRE_DATA); save();
 }
 const limpsFrom = pos => !!RFI_FREQ[pos] && ALL_KEYS.some(k => RFI_FREQ[pos][k][1] >= PRE_MIX);
+// the spot in words, no numbers (the bars show the shares; handWhy says why for this hand)
+const vsContext = id => { const sp = VS[id], who = SEAT_NAME[sp.opener].replace(/ (.*)/, "");
+  if (VS_REASON[id]) return VS_REASON[id];
+  if (sp.re4) return `You 3-bet and the ${who} 4-bet. Only very strong hands keep playing now.`;
+  if (sp.re) return `You opened and the ${who} re-raised. Keep your best hands and the ones that play well after the flop; fold the rest.`;
+  return sp.hero === "BB" ? `The ${who} opened. In the Big Blind you already have 1bb in and close the action, so you defend many hands.`
+    : `The ${who} opened. Players behind you can still raise, so calls are rare: most hands re-raise or fold.`; };
 // spot texts for facing-a-raise spots without a hand-written explanation
 const vsReason = id => VS_REASON[id] || (() => { const sp = VS[id], st = vsStats(id);
   const who = SEAT_NAME[sp.opener];
@@ -1226,7 +1451,7 @@ function freshState() {
     welcomed: false, tips: true, tipCount: 0, vsTips: true, vsTipCount: 0, pfTips: true, pfTipCount: 0, postTips: true, postTipCount: 0,
     postKinds: [], postSpots: [], handSpots: [],   // filled from the data on load
     pfRoles: ["push", "call"], pfStacks: PF_STACKS.slice(), chartPf: "push", chartStack: 10,
-    buildMode: "rfi", buildPos: "BTN", buildVs: "BB_vs_BTN", buildBest: {}, mathMode: "eq",
+    buildMode: "rfi", buildPos: "BTN", buildVs: "BB_vs_BTN", buildBest: {}, mathMode: "eq", mathMem: { recent: [], right: {} },
     daily: { last: "", streak: 0, best: 0 }, stats: freshStats() };
 }
 let S = freshState();
@@ -1630,12 +1855,8 @@ function answer(choice) {
     const share = x => fq ? fq["3CF".indexOf(x)] / 100 : a.includes(x) ? 1 / a.length : 0;
     rows = [["3", reName(vs), "--raise", share("3")], ["C", "Call", "--call", share("C")], ["F", "Fold", "--fold", share("F")]];
     best = allowed.map(x => ({ "3": reName(vs), C: "Call", F: "Fold" })[x]).join(" or ");
-    reason = vsReason(vs);
-    if (fq && !isRe(vs) && !isRe4(vs)) {
-      const top = fq.indexOf(Math.max(...fq));
-      if (top === 2 && fq[1] >= 15) reason += ` With ${spot.key}, calling is close: it calls ${Math.round(fq[1])}% of the time.`;
-      else if (top === 2 && fq[2] >= 85 && vs.startsWith("BB_")) reason += ` But ${spot.key} wins too little, even at this price, so it folds.`;
-    }
+    // why this hand plays this way first; the spot in words after it, numbers only in the bars
+    reason = (fq ? `<b>${spot.key}:</b> ${handWhy(spot.key, fq)} ` : "") + `<span class="spotwhy">${vsContext(vs)}</span>`;
   } else if (RFI_FREQ[spot.pos]) {
     const fq = RFI_FREQ[spot.pos][spot.key], L = mixLetters(fq, ["R", "L", "F"]);
     allowed = L.split("");
@@ -1686,8 +1907,8 @@ function answer(choice) {
   $("#vSub").textContent = !(allowed.length > 1) ? "" : spot.pf
     ? `${spot.role === "push" ? "All-in" : "Call"} and fold earn almost the same here (${Math.abs(pfEV(spot.role, spot.stack, spot.key)).toFixed(2)}bb apart). Both count as correct.`
     : "Both plays are fine here.";
-  $("#reason").textContent = reason + (ok ? "" : " You’ll see this hand again soon.");
-  if (spot.pf && allowed.length > 1) $("#reason").textContent += " " + pfEdge(spot.role, spot.stack, spot.key);
+  $("#reason").innerHTML = reason + (ok ? "" : " You’ll see this hand again soon.");
+  if (spot.pf && allowed.length > 1) $("#reason").innerHTML += " " + pfEdge(spot.role, spot.stack, spot.key);
   $("#strat").innerHTML = stratRows(rows, choice === "R" && vs ? "3" : choice);
   $("#fbChart").innerHTML = spot.pf ? pfGridHTML(spot.role, spot.stack, spot.key) + legendHTML("pf", spot.role) : gridHTML(spot.pos, spot.key, vs) + legendHTML(vs ? "vs" : "rfi", vs ? vs : !vs && limpsFrom(spot.pos) ? "limp" : "");
   const showNow = !!spot.daily;
@@ -2159,20 +2380,37 @@ $("#eqCheck").onclick = () => {
 };
 $("#eqNext").onclick = newEquity;
 
+// ===== Math as pictures: the cards, the outs in the deck, the price as a bar =====
+const mathCards = ex => `<div class="mcards"><div><small>Your hand</small><div class="mrow">${ex.hand.map(cardHTML).join("")}</div></div><div><small>Board</small><div class="mrow">${ex.board.map(cardHTML).join("")}</div></div></div>`;
+// all 52 cards, one row per suit: outs lit, cards in sight crossed out
+function deckHTML(ex) {
+  const out = new Set(ex.outs), seen = new Set([...ex.hand, ...ex.board]);
+  return `<div class="mdeck" aria-label="${ex.outs.length} outs">` + [0, 1, 2, 3].map(su => `<div class="mdr ${SUIT_CLS[su]}">` + [...RANKS].reverse().map(r => {
+    const c = RANKS.indexOf(r) * 4 + su;
+    return `<span class="${out.has(c) ? "out" : seen.has(c) ? "seen" : ""}">${r === "T" ? "10" : r}${SUIT_CH[su]}</span>`; }).join("") + "</div>").join("")
+    + `<small><i class="out"></i> ${ex.outs.length} outs <i class="seen"></i> already in sight</small></div>`;
+}
+// the price: your call against everything you can win, as one bar; hit = your chance, as a marker
+function priceBar(bet, pot, hit) {
+  const total = pot + 2 * bet, need = bet / total * 100;
+  return `<div class="mprice"><div class="mpbar"><i class="you" style="width:${need}%"></i><i class="win" style="width:${100 - need}%"></i>${hit !== undefined ? `<b class="hit" style="left:${Math.min(hit, 100)}%"></b>` : ""}</div>`
+    + `<small><span><i class="you"></i> your call ${bet}bb</span><span><i class="win"></i> the pot + their bet ${Math.round((pot + bet) * 10) / 10}bb</span>${hit !== undefined ? `<span><b class="hit"></b> you hit ${Math.round(hit)}%</span>` : ""}</small></div>`;
+}
+
 // ===== Quick math =====
 let oq = null, oDone = false;
-const OUT_NAME = { 4: "an inside straight draw", 8: "an open straight draw", 9: "a flush draw", 12: "a flush draw and an overcard", 15: "a flush draw and an open straight draw" };
 function newOdds() {
-  oq = oddsQuestion(); oDone = false;
+  oq = freshQuestion(oddsQuestion, S.mathMem); oDone = false;
+  if (oq.type === "outs") oq.ex = outsExample(oq.outs, oq.flop ? 2 : 1);
   $("#oQ").innerHTML = oq.type === "pot"
     ? `Pot: <b>${oq.pot}bb</b><br>Opponent bets: <b>${oq.bet}bb</b><br>How often must you win for a call to pay off?`
-    : `You have ${OUT_NAME[oq.outs]}: <b>${oq.outs} ${T("outs")}</b>.<br>${oq.flop ? "Two cards to come." : "One card to come."}<br>What’s your chance to hit?`;
+    : `${mathCards(oq.ex)}You have ${oq.label}: <b>${oq.outs} ${T("outs")}</b>.<br>${oq.flop ? "Two cards to come." : "One card to come."}<br>What’s your chance to hit?`;
   $("#oOpts").innerHTML = oq.options.map(o => `<button class="opt" data-v="${o}">${o}%</button>`).join("");
   $("#oResult").hidden = true;
 }
 $("#oOpts").addEventListener("click", e => {
   const b = e.target.closest("[data-v]"); if (!b || oDone) return; oDone = true;
-  const ok = +b.dataset.v === oq.answer; bump(S.stats.odds, ok); save(); if (window.PATH_READY) pathMathAnswer(ok);
+  const ok = +b.dataset.v === oq.answer; bump(S.stats.odds, ok); rememberQuestion(S.mathMem, oq.key, ok); save(); if (window.PATH_READY) pathMathAnswer(ok);
   [...$("#oOpts").children].forEach(x => { if (+x.dataset.v === oq.answer) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); x.disabled = true; });
   $("#oResult").className = "result " + (ok ? "good" : "bad");
   $("#oIcon").textContent = ok ? "✓" : "✕";
@@ -2180,10 +2418,10 @@ $("#oOpts").addEventListener("click", e => {
   if (oq.type === "pot") {
     const total = Math.round((oq.pot + oq.bet * 2) * 10) / 10;
     $("#oSub").textContent = "How to work it out:";
-    $("#oWhy").innerHTML = `Your call ÷ the pot after you call.<br>${oq.bet} ÷ (${oq.pot} + ${oq.bet} + ${oq.bet}) = ${oq.bet} ÷ ${total} ≈ ${oq.answer}%.<br>If you win more often than that, call.`;
+    $("#oWhy").innerHTML = priceBar(oq.bet, oq.pot) + `Your call ÷ the pot after you call.<br>${oq.bet} ÷ (${oq.pot} + ${oq.bet} + ${oq.bet}) = ${oq.bet} ÷ ${total} ≈ ${oq.answer}%.<br>If you win more often than that, call.`;
   } else {
     $("#oSub").textContent = "Quick way to work it out:";
-    $("#oWhy").innerHTML = `${oq.outs} outs × ${oq.flop ? 4 : 2} = ${oq.rule}%. The exact number is ${oq.answer}%. Close enough at the table.`;
+    $("#oWhy").innerHTML = deckHTML(oq.ex) + `${oq.outs} outs × ${oq.flop ? 4 : 2} = ${oq.rule}%. The exact number is ${oq.answer}%. Close enough at the table.`;
   }
   $("#oResult").hidden = false; $("#oNext").focus({ preventScroll: true });
 });
@@ -2192,23 +2430,24 @@ $("#oNext").onclick = newOdds;
 // ===== Call or fold: chance to hit vs. the price =====
 let dq = null, dDone = false;
 function newDecision() {
-  dq = decisionQuestion(); dDone = false;
+  dq = freshQuestion(decisionQuestion, S.mathMem); dDone = false;
+  dq.ex = outsExample(dq.outs, dq.street === "turn" ? 1 : 2);
   const when = dq.allin ? "Your opponent is <b>all-in</b>, so you see both the turn and the river."
     : dq.street === "flop" ? "On the <b>flop</b>. You see one more card before the next bet." : "On the <b>turn</b>. One card to come.";
-  $("#dQ").innerHTML = `Pot: <b>${dq.pot}bb</b><br>Opponent bets: <b>${dq.bet}bb</b><br>You have ${dq.label}: <b>${dq.outs} ${T("outs")}</b>.<br>${when}`;
+  $("#dQ").innerHTML = `${mathCards(dq.ex)}Pot: <b>${dq.pot}bb</b><br>Opponent bets: <b>${dq.bet}bb</b><br>You have ${dq.label}: <b>${dq.outs} ${T("outs")}</b>.<br>${when}`;
   [...$("#dOpts").children].forEach(x => { x.classList.remove("right", "wrong"); x.disabled = false; });
   $("#dResult").hidden = true;
 }
 $("#dOpts").addEventListener("click", e => {
   const b = e.target.closest("[data-v]"); if (!b || dDone) return; dDone = true;
-  const ok = b.dataset.v === dq.answer; bump(S.stats.dec, ok); save(); if (window.PATH_READY) pathMathAnswer(ok);
+  const ok = b.dataset.v === dq.answer; bump(S.stats.dec, ok); rememberQuestion(S.mathMem, dq.key, ok); save(); if (window.PATH_READY) pathMathAnswer(ok);
   [...$("#dOpts").children].forEach(x => { if (x.dataset.v === dq.answer) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); x.disabled = true; });
   $("#dResult").className = "result " + (ok ? "good" : "bad");
   $("#dIcon").textContent = ok ? "✓" : "✕";
   $("#dTitle").textContent = (ok ? "Correct: " : "Better: ") + (dq.answer === "call" ? "call" : "fold");
   $("#dSub").textContent = "Chance to hit vs. the price:";
   const total = Math.round((dq.pot + dq.bet * 2) * 10) / 10;
-  $("#dWhy").innerHTML = `You need: ${dq.bet} ÷ ${total} ≈ <b>${dq.need}%</b>.<br>`
+  $("#dWhy").innerHTML = priceBar(dq.bet, dq.pot, dq.rule) + deckHTML(dq.ex) + `You need: ${dq.bet} ÷ ${total} ≈ <b>${dq.need}%</b>.<br>`
     + `You hit: ${dq.outs} outs × ${dq.allin ? 4 : 2} ≈ <b>${dq.rule}%</b> (exactly ${dq.hit}%).<br>`
     + (dq.answer === "call" ? `You hit more often than you need, so the call pays off.` : `You hit less often than you need, so the call loses money.`)
     + (!dq.allin && dq.street === "flop" ? `<br>Times 4 only counts when you surely see both cards. Here another bet can come on the turn, so use times 2.` : "");
@@ -2218,7 +2457,7 @@ $("#dNext").onclick = newDecision;
 
 // ===== Charts =====
 function renderCharts() {
-  if (PRE_SOLVED) $("#chartSource").textContent = `The first two chart types come from a preflop solve (GTOpen, ${PRE_DATA.meta.players}-max, ${PRE_DATA.meta.stack}bb, ${PRE_DATA.meta.rake_pct ? PRE_DATA.meta.rake_pct + "% rake" : "no rake"}). A cell with two colors is a hand the solver mixes.`;
+  if (PRE_SOLVED) $("#chartSource").textContent = `The first two chart types come from a preflop solve (GTOpen, ${PRE_DATA.meta.players}-max, ${PRE_DATA.meta.stack}bb, ${PRE_DATA.meta.rake_pct ? PRE_DATA.meta.rake_pct + "% rake" : "no rake"}). A cell with two colors is a hand the solver mixes, or one so close between two plays that either is fine.`;
   document.querySelectorAll("#chartSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.chartMode));
   if (S.chartMode === "pf") {
     const c = (g, v, l, on) => `<button class="chip ${on ? "on" : ""}" data-g="${g}" data-p="${v}" aria-pressed="${on}">${l}</button>`;
@@ -3536,6 +3775,60 @@ $("#learnBody").addEventListener("click", e => {
 $("#learnSeg").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (b && b.dataset.m === "charts") location.hash = "#charts"; else if (b) location.hash = "#learn"; });
 $("#chartsSeg").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (b && b.dataset.m === "lessons") location.hash = "#learn"; });
 if ((location.hash.slice(1).split("/")[0]) === "learn") renderLearn();
+// ===== Learn, part 2: lessons added after the map, and each lesson's closing check question =====
+// Kept apart from learn.js so lesson text and lesson audio (which reads learn.js lessons) stay untouched.
+
+// value sizing: how much to bet with a strong hand (numbers come from the solved flops when the lesson opens)
+LESSONS.splice(LESSONS.findIndex(l => l.id === "bet-size") + 1, 0,
+  { id: "value-sizing", title: "You have a strong hand: how much to bet?", blurb: "Small on dry boards to keep worse hands in, big on connected boards to charge draws.",
+    body: () => `<p>You have a strong hand. You want the opponent to put in as many chips as possible. The question is not "how much can I win
+      if they call?" but "<b>which worse hands can still call, and how much will they pay?</b>"</p>
+      <h3>Before the flop: the size never changes</h3>
+      <p>Perfect play opens to the same 2.5bb with aces and with 7-6 suited. If you raised bigger with your best hands, good players would read
+      your cards from the size. Your strong hands make money later, when the opponent pairs up and keeps paying.</p>
+      <h3>Dry board: bet small</h3>
+      <p>On K♠7♥2♦ there are almost no draws. The hands that can call are a weaker king, a seven or a small pair. Bet big and they fold;
+      bet small and they call, and often call again on the turn. The solver bets its sets and its best kings mostly <b>small</b>.</p>
+      ${flopHandEx("BTN_BB", "Ks7h2d", "CHECK", "7s7d", "A set of sevens on a dry board: the small bet, most of the time. A big bet would fold out the weaker kings and sevens that pay.")}
+      <h3>Connected board: bet big</h3>
+      <p>On 8♠7♥4♦ the opponent has many straight draws and pairs with draws. Those hands call any size, and they can beat you on the turn.
+      So the strong hands bet <b>big</b>: the draws pay a high price, and the pairs and two pairs that call lose more.</p>
+      ${flopHandEx("BTN_BB", "8s7h4d", "CHECK", "4c4h", "The same kind of hand, a set, on a connected board: now it bets big most of the time. Draws must pay to see the next card.")}
+      ${flopHandEx("BTN_BB", "9s8h7d", "CHECK", "JsTs", "A straight on 9-8-7: big bets almost every time. Two pairs, sets and draws will call.")}
+      <h3>The rule</h3>
+      <ul>
+        <li><b>Few draws, few calling hands:</b> bet small, keep the worse hands in, and get more money on later streets.</li>
+        <li><b>Many draws and strong calling hands:</b> bet big, charge the draws, and get paid by the hands that can't fold.</li>
+      </ul>
+      <p>Against a player who calls too much, bet bigger anyway: see "Against weaker players".</p>
+      ${practice("Practice: betting first after the flop", { mode: "post", postKinds: ["first", "vsCheck"] })}` });
+
+// one question at the end of each lesson; a right answer marks the lesson ✓ on the map
+// [question, [choices], index of the right one, why]
+var LESSON_CHECKS = {
+  basics: ["Your cards are the King of hearts and the Ten of clubs. What is the hand called?", ["KTs", "KTo", "TKo"], 1, "Highest rank first, and o because the suits differ."],
+  "raise-first": ["Everyone folds to you on the Button. What does perfect play almost never do?", ["Raise", "Fold", "Limp (just call the big blind)"], 2, "From every seat but the Small Blind it raises or folds."],
+  position: ["Of the first four seats (UTG to the Button), which opens the most hands?", ["UTG, the first seat", "The Button", "They all open the same"], 1, "The Button acts last after the flop, and only the blinds are left."],
+  "three-or-fold": ["You are on the Button and the Cutoff opens. Why does perfect play almost never just call?", ["Calling is against the rules", "The blinds can still raise behind you", "The Button always folds"], 1, "A call can be squeezed by the blinds; a 3-bet often wins the pot right away."],
+  mixing: ["The solver raises a hand 60% of the time and folds it 40%. You fold. Is that a mistake?", ["Yes, always raise", "No, both plays are fine", "Only if you are in the blinds"], 1, "Any play used at least 15% of the time is graded correct."],
+  "pot-odds": ["The pot is 10bb and the opponent bets 5bb. How often must you win to call?", ["25%", "33%", "50%"], 0, "Your call ÷ the pot after you call: 5 ÷ 20 = 25%."],
+  "quick-math": ["Flush draw (9 outs) on the flop, and the opponent is all-in. About how often do you hit by the river?", ["18%", "36%", "50%"], 1, "Two cards to come: 9 × 4 = 36%."],
+  ev: ["A call wins on average +2bb, but this time you lost. Was it a bad call?", ["Yes, it lost", "No, it wins on average", "Can't tell"], 1, "Judge the decision, not one result."],
+  "facing-3bet": ["You open AJo from the first seat and the Button 3-bets. What does perfect play do?", ["4-bet", "Call", "Fold"], 2, "The hands that 3-bet often have AQ or AK: AJo is dominated."],
+  "push-fold": ["Small Blind with 8bb, everyone folds to you. What is usually the best play?", ["Raise small", "All-in or fold", "Limp"], 1, "With a short stack, all-in puts the most pressure on and you can't be bluffed later."],
+  cbet: ["The flop is K♠7♥2♦ and you raised before the flop. How does perfect play bet?", ["Often, and small", "Rarely, and big", "Never"], 0, "The raiser has many more kings and big pairs here, so a small bet works."],
+  "bet-size": ["On which board does the raiser use bigger bets?", ["K-K-5", "K-7-2", "8-7-4"], 2, "On connected middle boards the range is polarized: very strong hands and draws."],
+  "value-sizing": ["You flop a set on 8♠7♥4♦. Why bet big?", ["To make everyone fold", "Draws and pairs call, so they pay more", "Big bets are always better"], 1, "Draws and two pairs call any size here, and they can beat you on the turn."],
+  "which-hands": ["Which hand makes the best bluff on K♠7♥2♦?", ["5♣4♣", "J♠10♠", "A♣Q♣"], 1, "It has backdoor straight and flush draws, so it can improve if called."],
+  textures: ["Three cards of one suit on the flop. What does the raiser do?", ["Bets more", "Checks more", "Always bets big"], 1, "Flush draws and made flushes bring the ranges closer."],
+  defend: ["The opponent bets half the pot. About what share of your range should keep playing, at least?", ["About one third", "About two thirds", "All of it"], 1, "A bluff of B into P needs folds B ÷ (P + B) = 33%; defend about 67%."],
+  "check-raise": ["On which flop does the Big Blind check-raise the most?", ["A-K-6", "6-5-2", "K-K-5"], 1, "Low connected boards hit the Big Blind's wide range."],
+  "three-bet-pots": ["The Big Blind 3-bet and the Button called. Who usually bets the flop?", ["The Big Blind", "The Button", "Nobody, both check"], 0, "The last raiser before the flop has the stronger range."],
+  slowplay: ["You have AA under the gun. What does perfect play do?", ["Limp to trap", "Raise", "Fold"], 1, "Raise every time: you want the pot big with the best hand."],
+  "weak-players": ["The opponent calls too much. What do you change?", ["Bluff more", "Bluff less, bet good hands bigger", "Nothing"], 1, "Calling stations pay off value bets and call bluffs."],
+  "turn-cards": ["The turn is an Ace after the Button raised and the Big Blind called. Who does it help more?", ["The Button", "The Big Blind", "Neither"], 0, "The preflop raiser holds more aces and kings."],
+  "full-hand": ["The river is checked to you and you have a medium hand. What does perfect play often do?", ["Bet big", "Check and go to showdown", "Fold"], 1, "On the river, bets are polarized: very strong hands and bluffs. Medium hands check."],
+};
 // ===== Example hands: replays of frozen hands (HANDS, written by hands/freeze.js from hands/*.json) =====
 // Learn → Example hands. Teaching hands (heads-up) show the solver's mix and the actor's chance against the
 // opponent's range; famous tournament hands show every player's cards and win % only. Nothing is computed here.
@@ -3742,20 +4035,24 @@ $("#optsBtn").onclick = () => {
 };
 if (!S.drill) showPicker();   // new players land on the learning path card (path.js); returning ones resume their drill
 if (S.drill) renderTop();   // the drill name in the header needs DRILLS, defined just above
-// ===== Learning path: the card on Train, Continue, recording (logic in path_logic.js) =====
+// ===== Learning path: the card on Train, the map, Continue, recording (logic in path_logic.js) =====
+// The map (Learn tab and the Train card): stages as chapters, each lesson ✓ / ▶ / 🔒, then the stage's practice.
 // Train opens on the path card: the current stage, progress to its bar, today's count and one Continue button.
 // Continue runs the day's warm-up, then the stage's lesson (once), then its drill with the stage's options, so the
 // player never picks a drill or touches a setting. "All stages" and "All drills" stay open to anyone who wants them.
 const pathToday = () => dayStr();
 const pathAvail = d => d === "math" ? true : drillAvailable(d);
 const pathStages = () => availableStages(pathAvail);
-const pathNum = st => pathStages().indexOf(st) + 1;
+const pathNum = st => PATH.indexOf(st) + 1;
+const lessonTitle = id => ((window.LESSONS || []).find(l => l.id === id) || {}).title || id;
+const pathMap = () => mapState(S.path, pathAvail);
 if (!S.path || typeof S.path !== "object") {
   S.path = freshPath();
   migrate(S.path, Object.assign({}, S.stats, { _ids: { vs: openIds(), vs3: reIds() } }), PATH);
   save();
 }
 S.path = Object.assign(freshPath(), S.path);
+if (migrateRead(S.path)) save();
 
 // the stage a Train answer belongs to right now (post: by the kind of spot dealt)
 function pathStageNow(mode) {
@@ -3767,11 +4064,17 @@ function pathRecord(mode, ok) {
   const id = mode === "math" ? "odds" : pathStageNow(mode), P = S.path;
   const r = recordAnswer(P, id, ok, pathToday());
   let msg = "";
+  const t = skipTestAnswer(P, id, ok, pathToday());
+  if (t) {
+    const tg = pathStage(t.target);
+    msg = t.passed ? `<b>Skip test passed: ${t.c} of ${t.n}.</b>Stage ${pathNum(tg)}, ${tg.name}, is open.<span class="sbtns"><button class="primary" data-path="${tg.id}">Go to Stage ${pathNum(tg)} ›</button><button class="ghost" data-keep>Keep practising</button></span>`
+      : `<b>Skip test: ${t.c} of ${t.n}.</b>You need ${SKIP_PASS} of ${SKIP_TEST}. Practise this stage a bit more, then try again from the map.`;
+  }
   if (P.warm.left > 0 && P.warm.day === pathToday() && id === P.warm.stage) {
     P.warm.left--;
     if (!P.warm.left) { const st = currentStage(P, pathStages()); msg = `<b>Warm-up done.</b>${st ? `Now: Stage ${pathNum(st)}, ${st.name}.<span class="sbtns"><button class="primary" data-path="${st.id}">Continue ›</button></span>` : ""}`; }
   }
-  if (r.passedNow) {
+  if (r.passedNow && !t) {
     const st = pathStage(id), next = currentStage(P, pathStages());
     msg = `<b>Stage ${pathNum(st)} passed!</b>${next ? `Next: Stage ${pathNum(next)}, ${next.name}.<span class="sbtns"><button class="primary" data-path="${next.id}">Start ›</button><button class="ghost" data-keep>Keep practising</button></span>` : "That was the last stage. The path card now picks your weakest stage for practice."}`;
   }
@@ -3786,6 +4089,7 @@ function pathRecord(mode, ok) {
 function pathDrillLabel() {
   const id = pathStageNow(S.mode) || (S.mode === "post" ? (S.postKinds.every(k => ["first", "vsCheck"].includes(k)) ? "cbet" : S.postKinds.every(k => k === "vsBet") ? "defend" : null) : null);
   const st = id && pathStage(id); if (!st || !pathStages().includes(st)) return "";
+  if (S.path.test && S.path.test.stage === id) return `Skip test · ${S.path.test.n}/${SKIP_TEST} · need ${SKIP_PASS}`;
   const pr = stageProgress(S.path, st);
   return `Stage ${pathNum(st)} · ${pr.passed ? "✓ passed" : pr.n < st.window ? `${pr.n}/${st.window}` : `${pr.pct}% · need ${Math.round(st.bar * 100)}%`}`;
 }
@@ -3810,42 +4114,65 @@ function pathStart(id) {
 // any stage button: the stage's lesson the first time, its practice after that
 function pathOpen(id) {
   const st = pathStage(id); if (!st) return;
-  if (!S.path.read[st.id]) { S.path.read[st.id] = true; save(); location.hash = "#learn/" + st.lessons[0]; return; }
+  const ch = pathMap().chapters.find(c => c.id === id), l = ch && ch.lessons.find(x => x.state !== "done");
+  if (l) { S.path.read[st.id] = true; save(); location.hash = "#learn/" + l.id; return; }
   pathStart(st.id);
 }
 function pathContinue() {
   const P = S.path, stages = pathStages();
   const warm = warmupPick(P, stages, pathToday(), Math.random);
   if (warm) { save(); pathStart(warm.id); return; }
-  const st = currentStage(P, stages) || pathWeakest();
-  if (!st) return;
-  pathOpen(st.id);
+  const nx = pathMap().next;
+  if (nx && nx.kind === "lesson") { location.hash = "#learn/" + nx.id; return; }
+  if (nx) { pathStart(nx.stage); return; }
+  const st = pathWeakest(); if (st) pathStart(st.id);
+}
+// the map: one entry per stage; the current one open, done ones ✓, later ones 🔒 with a skip test
+const MARK = { done: "✓", current: "▶", locked: "🔒" };
+function mapHTML() {
+  const P = S.path;
+  return `<ol class="amap">` + pathMap().chapters.map((c, i) => {
+    const st = PATH[i], pr = stageProgress(P, st), nDone = c.lessons.filter(l => l.state === "done").length;
+    const sub = c.state === "done" ? "Done" : c.state === "locked" ? `Locked · ${c.lessons.length} lesson${c.lessons.length > 1 ? "s" : ""}`
+      : c.bossState === "current" ? (pr.n ? `Practice: ${pr.pct}% right on ${pr.n}` : "Lessons done. Practice next.") : `${nDone} of ${c.lessons.length} lessons done`;
+    const nodes = c.lessons.map(l => {
+      const t = `<span class="nm">${MARK[l.state]}</span><span>${lessonTitle(l.id)}</span>`;
+      return `<li class="nd ${l.state}">${c.state === "locked" ? `<span class="ndi">${t}</span>` : `<a href="#learn/${l.id}">${t}</a>`}</li>`;
+    }).join("") + (c.boss ? `<li class="nd boss ${c.bossState}"><button data-boss="${c.id}"${c.state === "locked" ? " disabled" : ""}><span class="nm">${MARK[c.bossState]}</span><span>Practice: ${st.window} ${st.drill === "math" ? "questions" : "hands"}, ${Math.round(st.bar * 100)}% to pass</span></button></li>` : "");
+    const skip = c.state === "locked" && skipTestFor(c.id, pathAvail)
+      ? `<button class="linkbtn skipbtn" data-skiptest="${c.id}">Know this already? Skip test: ${SKIP_PASS} of ${SKIP_TEST} right opens it ›</button>` : "";
+    return `<li class="ch ${c.state}"><details${c.state === "current" ? " open" : ""}><summary><span class="cn">${MARK[c.state]}</span><span><b>Stage ${i + 1} · ${st.name}</b><small>${sub}</small></span></summary><ol class="nodes">${nodes}</ol>${skip}</details></li>`;
+  }).join("") + `</ol>`;
 }
 function renderPathCard() {
   const box = $("#pathCard"); if (!box) return;
-  const P = S.path, stages = pathStages(), cur = currentStage(P, stages), today = P.day === pathToday() ? P.today : 0;
+  const P = S.path, stages = pathStages(), nx = pathMap().next, cur = nx ? pathStage(nx.stage) : null, today = P.day === pathToday() ? P.today : 0;
   const warmDue = P.warm.day !== pathToday() && stages.some(s => P.passed[s.id] && s.drill !== "math" && s.drill !== "hand");
   let head, bar = "", sub;
   if (cur) {
     const pr = stageProgress(P, cur), need = Math.round(cur.bar * 100);
-    head = `Stage ${pathNum(cur)} of ${stages.length} · ${cur.name}`;
+    head = `Stage ${pathNum(cur)} of ${PATH.length} · ${cur.name}`;
     const fill = pr.n < cur.window ? pr.n / cur.window * 100 : Math.min(100, pr.pct / need * 100);
     bar = `<div class="pbar"><i style="width:${fill}%"></i></div>`;
-    sub = !P.read[cur.id] ? "Starts with a short lesson." : pr.n < cur.window ? `${pr.n} of ${cur.window} hands played${pr.n ? ` · ${pr.pct}% right` : ""}` : `${pr.pct}% right · need ${need}% on the last ${cur.window}`;
+    sub = nx.kind === "lesson" ? `Next: the lesson “${lessonTitle(nx.id)}”` : pr.n < cur.window ? `${pr.n} of ${cur.window} hands played${pr.n ? ` · ${pr.pct}% right` : ""}` : `${pr.pct}% right · need ${need}% on the last ${cur.window}`;
   } else { head = "All stages passed"; sub = "Continue practises your weakest stage."; }
-  const label = warmDue ? `Warm-up: ${PATH_WARMUP} hands ›` : cur && !P.read[cur.id] ? "Start the lesson ›" : "Continue ›";
-  const rows = stages.map(s => { const pr = stageProgress(P, s), mark = pr.passed ? "✓" : s === cur ? "›" : "";
-    return `<li class="${s === cur ? "cur" : ""}"><button data-path="${s.id}"><span class="pn">${mark || pathNum(s)}</span><span>${s.name}<small>${pr.passed ? "Passed" : pr.n ? `${pr.pct}% on ${pr.n}` : "Not started"}</small></span></button></li>`; }).join("");
+  const label = warmDue ? `Warm-up: ${PATH_WARMUP} hands ›` : nx && nx.kind === "lesson" ? "Start the lesson ›" : "Continue ›";
   box.innerHTML = `<div class="ph"><b>${head}</b>${bar}<small>${sub}</small><small class="ptoday">Today: ${Math.min(today, PATH_DAILY)}/${PATH_DAILY} hands${today >= PATH_DAILY ? " ✓" : ""}</small></div>`
     + `<button class="primary pgo" id="pathGo">${label}</button>`
     + (warmDue ? `<button class="linkbtn" id="pathSkipWarm">Skip the warm-up</button>` : "")
-    + `<details class="pstages"><summary>All stages</summary><ol>${rows}</ol></details>`
+    + `<div class="pmap">${mapHTML()}</div>`
     + `<button class="linkbtn" id="pathAllDrills" aria-expanded="false">All drills</button>`;
 }
 document.addEventListener("click", e => {
   if (e.target.closest("#pathGo")) { pathContinue(); return; }
   if (e.target.closest("#pathSkipWarm")) { S.path.warm = { day: pathToday(), left: 0, stage: "" }; save(); renderPathCard(); return; }
   if (e.target.closest("#pathAllDrills")) { const open = trainView().classList.toggle("alldrills"); e.target.setAttribute("aria-expanded", open); return; }
+  const dn = e.target.closest("[data-done]");               // finishing a lesson marks it ✓ on the map
+  if (dn) { S.path.done[dn.dataset.done] = S.path.done[dn.dataset.done] || pathToday(); save(); }
+  const sk = e.target.closest("[data-skiptest]");
+  if (sk) { const t = skipTestFor(sk.dataset.skiptest, pathAvail); if (t) { S.path.test = t; save(); pathStart(t.stage); } return; }
+  const bs = e.target.closest("[data-boss]");
+  if (bs) { pathStart(bs.dataset.boss); return; }
   const go = e.target.closest("[data-pathstart]");        // the end of a stage lesson: straight to practice
   if (go) { S.path.read[go.dataset.pathstart] = true; save(); pathStart(go.dataset.pathstart); return; }
   const p = e.target.closest("[data-path]");
@@ -3858,17 +4185,73 @@ $("#drillList").addEventListener("click", e => { if (e.target.closest("[data-d]"
 const pathRenderLearn = renderLearn;
 renderLearn = function () {
   pathRenderLearn();
-  const id = location.hash.split("/")[1], st = PATH.find(s => s.lessons.includes(id) && pathStages().includes(s));
+  const id = location.hash.split("/")[1];
+  if (!id) { const ol = $("#learnBody ol.lessons"); if (ol) ol.outerHTML = mapHTML(); return; }   // the lesson list is the map
+  const st = PATH.find(s => s.lessons.includes(id));
   if (!st || !$("#learnBody .lesson")) return;
+  const boss = pathStages().includes(st);
+  document.querySelectorAll("#learnBody .nextlesson").forEach(b => b.remove());   // the stage decides what comes next
+  const back = $("#learnBody .back"); if (back) back.textContent = "‹ The map";
   // one way to practise: the stage button replaces the lesson's own practice buttons
   document.querySelectorAll("#learnBody .lesson .practice").forEach(b => b.remove());
   const more = st.hand && HANDS.some(h => h.id === st.hand) ? [`<a class="chip" href="#learn/hands/${st.hand}">Example hand: ${HANDS.find(h => h.id === st.hand).title}</a>`] : [];
   // a stage with two lessons: the first one leads on to the second, the last one to practice
   const nextId = st.lessons[st.lessons.indexOf(id) + 1], next = nextId && LESSONS.find(l => l.id === nextId);
-  const main = next ? `<a class="primary" href="#learn/${next.id}">Next: ${next.title} ›</a><button class="linkbtn" data-pathstart="${st.id}">Skip to practice</button>`
-    : `<button class="primary" data-pathstart="${st.id}">Start practising: Stage ${pathNum(st)} ›</button>`;
-  $("#learnBody .lesson").insertAdjacentHTML("afterend", `<div class="pathend">${main}${more.length ? `<div class="pmore">${more.join("")}</div>` : ""}</div>`);
+  const main = next ? `<a class="primary" href="#learn/${next.id}">Next: ${next.title} ›</a>` + (boss ? `<button class="linkbtn" data-pathstart="${st.id}">Skip to practice</button>` : "")
+    : boss ? `<button class="primary" data-pathstart="${st.id}">Start practising: Stage ${pathNum(st)} ›</button>`
+    : `<a class="primary" href="#learn">Back to the map</a>`;
+  const done = !!S.path.done[id] || !!S.path.passed[st.id];
+  $("#learnBody .lesson").insertAdjacentHTML("afterend", checkHTML(id, done) + `<div class="pathend">${main}${more.length ? `<div class="pmore">${more.join("")}</div>` : ""}</div>`);
+  lessonSteps(done);
 };
+// ===== Lessons in steps =====
+// The lesson opens one step at a time (a step = a heading and what follows it, or one worked example), so a new
+// player meets one idea at a time. "Next step" opens the next; the check question and the way on come after the last.
+// A lesson already done opens whole. Steps only hide parts of the rendered page; the lesson text is unchanged.
+function lessonSteps(done) {
+  const art = $("#learnBody .lesson"); if (!art) return;
+  const kids = [...art.children], steps = [];
+  const heads = kids.filter(k => k.tagName === "H3").length;
+  for (const k of kids) {
+    const brk = heads >= 2 ? k.tagName === "H3" : k.classList.contains("ex");
+    if (!steps.length || (brk && steps[steps.length - 1].some(x => x.tagName !== "H3"))) steps.push([]);
+    steps[steps.length - 1].push(k);
+  }
+  const after = ["#learnBody .lcheck", "#learnBody .pathend"].map(q => $(q)).filter(Boolean);
+  if (done || steps.length < 2) return;
+  // each step goes into its own box, so an example that loads later (and replaces its placeholder) stays in its step
+  steps.forEach((g, i) => { const sec = document.createElement("section"); sec.className = "lstep"; sec.dataset.step = i; sec.hidden = i > 0; g[0].before(sec); g.forEach(k => sec.append(k)); });
+  after.forEach(el => el.hidden = true);
+  art.insertAdjacentHTML("afterbegin", `<div class="lsteps" aria-live="polite"><span class="lsdots">${steps.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</span><small>Step <b>1</b> of ${steps.length}</small></div>`);
+  art.insertAdjacentHTML("beforeend", `<button class="primary lnext" data-steps="${steps.length}">Next step ›</button>`);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".lnext"); if (!b) return;
+  const art = $("#learnBody .lesson"), n = +b.dataset.steps;
+  const shown = art.querySelectorAll(".lstep:not([hidden])").length;
+  art.querySelectorAll(`.lstep[data-step="${shown}"]`).forEach(k => k.hidden = false);
+  art.querySelectorAll(".lsdots i").forEach((d, i) => d.classList.toggle("on", i <= shown));
+  art.querySelector(".lsteps b").textContent = shown + 1;
+  const first = art.querySelector(`.lstep[data-step="${shown}"]`);
+  if (shown + 1 >= n) { b.remove(); ["#learnBody .lcheck", "#learnBody .pathend"].forEach(q => { const el = $(q); if (el) el.hidden = false; }); }
+  if (first) first.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+// the check question at the end of a lesson: a right answer marks the lesson ✓ on the map
+function checkHTML(id, done) {
+  const c = window.LESSON_CHECKS && LESSON_CHECKS[id]; if (!c) return "";
+  const [q, opts] = c;
+  return `<div class="lcheck" data-lesson="${id}"><b>Check: ${q}</b><div class="lcopts">${opts.map((o, i) => `<button class="opt" data-ci="${i}">${o}</button>`).join("")}</div>`
+    + `<p class="lcres" ${done ? "" : "hidden"}>${done ? "✓ Lesson done." : ""}</p></div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".lcheck [data-ci]"); if (!b) return;
+  const box = b.closest(".lcheck"), id = box.dataset.lesson, [, , right, why] = LESSON_CHECKS[id], ok = +b.dataset.ci === right;
+  box.querySelectorAll("[data-ci]").forEach(x => x.classList.remove("right", "wrong"));
+  b.classList.add(ok ? "right" : "wrong");
+  const res = box.querySelector(".lcres"); res.hidden = false;
+  res.innerHTML = ok ? `✓ Right. ${why} <b>Lesson done.</b>` : `Not quite. Try another answer.`;
+  if (ok) { box.querySelectorAll("[data-ci]").forEach(x => x.disabled = true); S.path.done[id] = S.path.done[id] || pathToday(); save(); }
+});
 // the Math tab: progress for stage 3 above the question, messages under the answer
 const pathRenderMath = renderMath;
 renderMath = function () { pathRenderMath(); pathMathLine(); };
@@ -3878,6 +4261,7 @@ function pathMathLine() {
   const on = (S.mathMode === "odds" || S.mathMode === "dec") && pathStages().includes(st);
   el.hidden = !on; if (!on) return;
   const pr = stageProgress(S.path, st);
+  if (S.path.test && S.path.test.stage === "odds") { el.innerHTML = `Skip test · ${S.path.test.n}/${SKIP_TEST} · need ${SKIP_PASS}`; return; }
   el.innerHTML = `Stage ${pathNum(st)} · ${st.name} · ${pr.passed ? "✓ passed" : pr.n < st.window ? `${pr.n}/${st.window}` : `${pr.pct}% · need ${Math.round(st.bar * 100)}%`}`;
 }
 function pathMathAnswer(ok) {
@@ -3898,7 +4282,7 @@ function pathShouldResume() {
 }
 if (S.drill && !trainView().classList.contains("picking") && !pathShouldResume()) showPicker();
 pathMathLine();
-if (location.hash.startsWith("#learn/")) renderLearn();   // a lesson opened directly was drawn before the wrapper above
+if (location.hash.startsWith("#learn")) renderLearn();   // the map or a lesson opened directly was drawn before the wrapper above
 if (trainView().classList.contains("picking")) renderPathCard();
 renderTop();
 // ===== Play offline: save the flop data on the phone =====
