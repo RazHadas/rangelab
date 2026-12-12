@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Poker Outs Chart: Outs to Percentage (Flop, Turn, River)</title>
+<meta name="description" content="Poker outs chart from 1 to 20 outs: exact chance to hit on the turn, the river or both, with odds against, common draws and how to count your outs.">
+<link rel="canonical" href="https://razhadas.github.io/rangelab/poker-outs/">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta name="author" content="Raz Hadas">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="RangeLab">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Poker Outs Chart: Outs to Percentage (Flop, Turn, River)">
+<meta property="og:description" content="Poker outs chart from 1 to 20 outs: exact chance to hit on the turn, the river or both, with odds against, common draws and how to count your outs.">
+<meta property="og:url" content="https://razhadas.github.io/rangelab/poker-outs/">
+<meta property="og:image" content="https://razhadas.github.io/rangelab/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Poker Outs Chart: Outs to Percentage (Flop, Turn, River)">
+<meta name="twitter:description" content="Poker outs chart from 1 to 20 outs: exact chance to hit on the turn, the river or both, with odds against, common draws and how to count your outs.">
+<meta name="twitter:image" content="https://razhadas.github.io/rangelab/og-image.jpg">
+<meta name="theme-color" content="#0f4a42">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="preload" href="../fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://razhadas.github.io/rangelab/#org",
+   "name": "RangeLab",
+   "alternateName": "RangeLab Poker",
+   "url": "https://razhadas.github.io/rangelab/",
+   "logo": "https://razhadas.github.io/rangelab/icon-512.png",
+   "sameAs": [
+    "https://www.youtube.com/@RangeLabPoker",
+    "https://github.com/RazHadas/rangelab"
+   ]
+  },
+  {
+   "@type": "Person",
+   "@id": "https://razhadas.github.io/rangelab/about/#raz",
+   "name": "Raz Hadas",
+   "url": "https://razhadas.github.io/rangelab/about/",
+   "sameAs": [
+    "https://github.com/RazHadas"
+   ]
+  },
+  {
+   "@type": "WebPage",
+   "@id": "https://razhadas.github.io/rangelab/poker-outs/#page",
+   "url": "https://razhadas.github.io/rangelab/poker-outs/",
+   "name": "Poker Outs Chart: Outs to Percentage (Flop, Turn, River)",
+   "description": "Poker outs chart from 1 to 20 outs: exact chance to hit on the turn, the river or both, with odds against, common draws and how to count your outs.",
+   "inLanguage": "en",
+   "isPartOf": {
+    "@type": "WebSite",
+    "@id": "https://razhadas.github.io/rangelab/#site",
+    "name": "RangeLab",
+    "url": "https://razhadas.github.io/rangelab/"
+   },
+   "publisher": {
+    "@id": "https://razhadas.github.io/rangelab/#org"
+   },
+   "author": {
+    "@id": "https://razhadas.github.io/rangelab/about/#raz"
+   },
+   "dateModified": "2026-12-12",
+   "primaryImageOfPage": "https://razhadas.github.io/rangelab/og-image.jpg"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "RangeLab",
+     "item": "https://razhadas.github.io/rangelab/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Poker outs chart",
+     "item": "https://razhadas.github.io/rangelab/poker-outs/"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://razhadas.github.io/rangelab/poker-outs/#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "How many outs does a flush draw have?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Nine: 13 cards of the suit minus the four you can see. It hits 19.1% on the next card from the flop and 35.0% by the river if you see both cards."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How many outs is an open-ended straight draw?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Eight, for example a ten or a five with 9-8-7-6. It hits 17.0% on the turn and 31.5% by the river."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How many outs is a gutshot?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Four: one rank in the middle, like a 7 for 9-8-6-5. That is 8.5% on one card and 16.5% with two cards to come."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How do you convert outs to a percentage?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Exactly: divide your outs by the unseen cards (47 on the flop, 46 on the turn) for one card. Quickly: multiply outs by 2 for one card, or by 4 for two cards (the rule of 2 and 4)."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<script>try{var t=JSON.parse(localStorage.getItem("rangelab.v1")||"{}").theme;if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<!-- Google Search Console ownership + Google Analytics 4 (Consent Mode v2: no analytics cookies until the visitor accepts) -->
+<meta name="google-site-verification" content="dSUvFJRvcWisV1T8_1z223H-0BZWYoyN9zK79D6w_OM">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8QQ09DBDTC"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+(function () {
+  var c = null;
+  try { c = localStorage.getItem("rl.consent"); } catch (e) {}
+  gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied",
+    analytics_storage: c === "granted" ? "granted" : "denied" });
+  gtag("js", new Date());
+  gtag("config", "G-8QQ09DBDTC");
+  window.rlConsent = function (v) {
+    try { localStorage.setItem("rl.consent", v); } catch (e) {}
+    gtag("consent", "update", { analytics_storage: v });
+    var b = document.getElementById("rl-consent"); if (b) b.remove();
+  };
+  function show() {
+    if (c) return;
+    var b = document.createElement("div");
+    b.id = "rl-consent"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Cookie consent");
+    b.innerHTML = '<span>RangeLab uses Google Analytics cookies to learn which lessons help.</span>'
+      + '<button type="button" data-v="granted">Accept</button><button type="button" data-v="denied">No thanks</button>';
+    b.addEventListener("click", function (e) { var v = e.target && e.target.getAttribute("data-v"); if (v) window.rlConsent(v); });
+    document.body.appendChild(b);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show); else show();
+})();
+</script>
+<style>
+#rl-consent{position:fixed;left:12px;right:12px;bottom:88px;z-index:9999;max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px 14px;border-radius:12px;background:#1b2330;color:#e9eef5;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#rl-consent button{border:0;border-radius:8px;padding:7px 14px;font:600 13px system-ui,sans-serif;cursor:pointer}
+#rl-consent [data-v=granted]{background:#2e9d6a;color:#fff}
+#rl-consent [data-v=denied]{background:transparent;color:#c9d2de;text-decoration:underline}
+</style>
+<style>
+/* Barlow and Barlow Condensed, hosted with the app (SIL OFL 1.1, see fonts/OFL.txt) */
+@font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/barlow-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/barlow-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/barlow-condensed-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/barlow-condensed-700.woff2) format("woff2")}
+:root{
+  --bg:#eef1f5; --surface:#ffffff; --surface2:#f5f7fa; --ink:#18202e; --muted:#5e6878; --line:#d6dce5;
+  --felt1:#1c6b5f; --felt2:#0f4a42; --rail:#3b2a22; --felt-ink:#e9f4f0; --felt-muted:#9cc3ba;
+  --seat:#ffffff; --seat-ink:#18202e;
+  --raise:#d23a43; --call:#1d7f4c; --fold:#5b7798; --on-color:#ffffff;
+  --fold-cell:#dfe5ec; --fold-cell-ink:#6d7a8b;
+  --good:#1f8a50; --bad:#d23a43; --close:#b97a12; --accent:#e0a526; --accent-ink:#18202e;
+  --card-bg:#ffffff; --card-line:#c9cfd8; --s-sp:#18202e; --s-he:#d23a43; --s-di:#2f6fb5; --s-cl:#1f8a50;
+  --focus:#2f6fb5; --shadow:0 2px 10px rgba(20,30,50,.10);
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161d; --surface:#1c222c; --surface2:#232a36; --ink:#eaeef4; --muted:#9aa4b3; --line:#2f3745;
+    --felt1:#17594f; --felt2:#0b3530; --rail:#2a1f1a; --felt-ink:#e4f1ec; --felt-muted:#86ada4;
+    --seat:#283040; --seat-ink:#eaeef4;
+    --raise:#d23a43; --call:#22804f; --fold:#58759a; --on-color:#ffffff;
+    --fold-cell:#2a3342; --fold-cell-ink:#8592a5;
+    --good:#45b778; --bad:#e5525b; --close:#e3a83a; --accent:#e9b23c; --accent-ink:#12161d;
+    --card-bg:#f6f7f9; --card-line:#3a4352; --focus:#80b2ec; --shadow:0 2px 12px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161d; --surface:#1c222c; --surface2:#232a36; --ink:#eaeef4; --muted:#9aa4b3; --line:#2f3745;
+  --felt1:#17594f; --felt2:#0b3530; --rail:#2a1f1a; --felt-ink:#e4f1ec; --felt-muted:#86ada4;
+  --seat:#283040; --seat-ink:#eaeef4;
+  --raise:#d23a43; --call:#22804f; --fold:#58759a; --on-color:#ffffff;
+  --fold-cell:#2a3342; --fold-cell-ink:#8592a5;
+  --good:#45b778; --bad:#e5525b; --close:#e3a83a; --accent:#e9b23c; --accent-ink:#12161d;
+  --card-bg:#f6f7f9; --card-line:#3a4352; --focus:#80b2ec; --shadow:0 2px 12px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+
+:root{padding:0}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+a{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.bar{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.bar .brand{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:24px;text-decoration:none}
+.bar .brand i{font-style:normal;color:var(--accent)}
+.bar nav{margin-inline-start:auto;display:flex;gap:14px;font-weight:600;font-size:15px;flex-wrap:wrap}
+.bar nav a{text-decoration:none}.bar nav a:hover{text-decoration:underline}
+main{max-width:800px;margin:0 auto;padding:18px 16px 48px}
+h1{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:clamp(30px,6vw,42px);line-height:1.1;margin:6px 0 14px}
+h2{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:26px;line-height:1.15;margin:32px 0 10px}
+h3{font-size:18px;margin:20px 0 6px}
+.crumb{font-size:14.5px;color:var(--muted);margin:0}.crumb a{color:var(--muted)}
+.answer{font-size:19px;line-height:1.45;background:color-mix(in srgb,var(--accent) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));border-radius:14px;padding:14px 16px;margin:0 0 18px;box-shadow:var(--shadow)}
+.meta{font-size:14.5px;color:var(--muted)}
+.tw{overflow-x:auto;margin:10px 0 6px}
+table.t{border-collapse:collapse;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;font-variant-numeric:tabular-nums;font-size:16px}
+table.t th,table.t td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+table.t thead th{background:var(--surface2);font-weight:700;font-size:14.5px}
+table.t caption{caption-side:top;text-align:start;font-weight:600;padding:0 0 6px;color:var(--muted);font-size:14.5px}
+table.t td.n,table.t th.n{text-align:end;white-space:nowrap}
+table.rg{border-collapse:separate;border-spacing:2px;width:100%;max-width:560px;table-layout:fixed;font:600 clamp(8.5px,2.3vw,12.5px)/1 "Barlow Condensed","Barlow",sans-serif;margin:8px 0}
+table.rg caption{caption-side:top;text-align:start;font:600 14.5px "Barlow",sans-serif;color:var(--muted);padding:0 0 6px}
+table.rg td{background:var(--fold-cell);color:var(--fold-cell-ink);text-align:center;padding:0;height:clamp(22px,6.3vw,38px);border-radius:3px;overflow:hidden}
+table.rg td.r{background:var(--raise);color:var(--on-color)}
+table.rg td.c{background:var(--call);color:var(--on-color)}
+table.rg td.m{background:linear-gradient(135deg,var(--raise) 50%,var(--fold-cell) 50%);color:var(--ink)}
+table.rg td.rc{background:linear-gradient(135deg,var(--raise) 50%,var(--call) 50%);color:var(--on-color)}
+table.rg td.cf{background:linear-gradient(135deg,var(--call) 50%,var(--fold-cell) 50%);color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14.5px;color:var(--muted);margin:4px 0 10px;padding:0;list-style:none}
+.legend li::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;background:var(--k)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.btn{display:inline-block;text-decoration:none;font-weight:700;font-size:17px;border-radius:14px;padding:12px 18px;background:var(--ink);color:var(--bg);border:1px solid var(--ink)}
+.btn.alt{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn:hover{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.faq h3{margin:16px 0 2px}.faq p{margin:0}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin:8px 0}
+details summary{cursor:pointer;font-weight:600}
+.cards{display:grid;gap:10px;margin:10px 0;padding:0;list-style:none;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.cards a{display:block;height:100%;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.cards a:hover{border-color:var(--ink)}
+.cards b{display:block;font-size:17.5px}.cards span{display:block;color:var(--muted);font-size:15px;margin-top:3px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 16px 10px;margin:12px 0}
+.q ol{margin:6px 0;padding-inline-start:22px}
+dl.gl dt{font-weight:700;margin-top:14px;scroll-margin-top:70px}dl.gl dd{margin:2px 0 0}
+dl.gl dt a{color:var(--muted);text-decoration:none;font-weight:400;margin-inline-start:6px}
+.foot{max-width:800px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:14.5px}
+.foot a{color:var(--muted)}
+.foot ul{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0;margin:8px 0;list-style:none}
+</style>
+</head>
+<body>
+<header class="bar"><a class="brand" href="../">Range<i>Lab</i></a><nav aria-label="Site"><a href="../preflop-charts/">Charts</a><a href="../pot-odds-chart/">Poker math</a><a href="../learn-poker/">Learn</a><a href="../#train">Trainer</a></nav></header>
+<main>
+<p class="crumb"><a href="../">RangeLab</a> &rsaquo; Poker outs chart</p>
+<h1>Poker outs chart: outs to percentage</h1>
+<p class="answer">Outs are the cards left that complete your hand. With one card to come, your chance is outs ÷ 47 on the flop or outs ÷ 46 on the turn. A 9-out flush draw hits 19.1% on the turn, 19.6% on the river, and 35.0% if you see both cards. An 8-out straight draw hits 31.5% by the river.</p>
+<div class="cta"><a class="btn" href="../#math">Practice outs free</a><a class="btn alt" href="../#learn/quick-math">Read the quick math lesson</a></div>
+<h2>Poker outs chart: outs to percentage</h2>
+<div class="tw"><table class="t"><caption>Exact chance to hit. One card: outs ÷ 47 on the flop, outs ÷ 46 on the turn. Both cards: 1 − (47−outs)(46−outs) ÷ (47×46).</caption><thead><tr><th scope="col">Outs</th><th scope="col">Example draw</th><th scope="col" class=n>Flop → turn</th><th scope="col" class=n>Turn → river</th><th scope="col" class=n>Flop → river (both cards)</th><th scope="col" class=n>Odds against (one card)</th></tr></thead><tbody>
+<tr><th scope="row">1</th><td></td><td class=n>2.1%</td><td class=n>2.2%</td><td class=n>4.3%</td><td class=n>46.0 : 1</td></tr>
+<tr><th scope="row">2</th><td>A pocket pair hoping for a set</td><td class=n>4.3%</td><td class=n>4.3%</td><td class=n>8.4%</td><td class=n>22.5 : 1</td></tr>
+<tr><th scope="row">3</th><td></td><td class=n>6.4%</td><td class=n>6.5%</td><td class=n>12.5%</td><td class=n>14.7 : 1</td></tr>
+<tr><th scope="row">4</th><td>A gutshot straight draw</td><td class=n>8.5%</td><td class=n>8.7%</td><td class=n>16.5%</td><td class=n>10.8 : 1</td></tr>
+<tr><th scope="row">5</th><td>One pair hoping for two pair or trips</td><td class=n>10.6%</td><td class=n>10.9%</td><td class=n>20.4%</td><td class=n>8.4 : 1</td></tr>
+<tr><th scope="row">6</th><td>Two overcards</td><td class=n>12.8%</td><td class=n>13.0%</td><td class=n>24.1%</td><td class=n>6.8 : 1</td></tr>
+<tr><th scope="row">7</th><td></td><td class=n>14.9%</td><td class=n>15.2%</td><td class=n>27.8%</td><td class=n>5.7 : 1</td></tr>
+<tr><th scope="row">8</th><td>An open-ended straight draw</td><td class=n>17.0%</td><td class=n>17.4%</td><td class=n>31.5%</td><td class=n>4.9 : 1</td></tr>
+<tr><th scope="row">9</th><td>A flush draw</td><td class=n>19.1%</td><td class=n>19.6%</td><td class=n>35.0%</td><td class=n>4.2 : 1</td></tr>
+<tr><th scope="row">10</th><td></td><td class=n>21.3%</td><td class=n>21.7%</td><td class=n>38.4%</td><td class=n>3.7 : 1</td></tr>
+<tr><th scope="row">11</th><td></td><td class=n>23.4%</td><td class=n>23.9%</td><td class=n>41.7%</td><td class=n>3.3 : 1</td></tr>
+<tr><th scope="row">12</th><td>A flush draw plus an overcard</td><td class=n>25.5%</td><td class=n>26.1%</td><td class=n>45.0%</td><td class=n>2.9 : 1</td></tr>
+<tr><th scope="row">13</th><td></td><td class=n>27.7%</td><td class=n>28.3%</td><td class=n>48.1%</td><td class=n>2.6 : 1</td></tr>
+<tr><th scope="row">14</th><td></td><td class=n>29.8%</td><td class=n>30.4%</td><td class=n>51.2%</td><td class=n>2.4 : 1</td></tr>
+<tr><th scope="row">15</th><td>A flush draw plus an open-ended straight draw</td><td class=n>31.9%</td><td class=n>32.6%</td><td class=n>54.1%</td><td class=n>2.1 : 1</td></tr>
+<tr><th scope="row">16</th><td></td><td class=n>34.0%</td><td class=n>34.8%</td><td class=n>57.0%</td><td class=n>1.9 : 1</td></tr>
+<tr><th scope="row">17</th><td></td><td class=n>36.2%</td><td class=n>37.0%</td><td class=n>59.8%</td><td class=n>1.8 : 1</td></tr>
+<tr><th scope="row">18</th><td></td><td class=n>38.3%</td><td class=n>39.1%</td><td class=n>62.4%</td><td class=n>1.6 : 1</td></tr>
+<tr><th scope="row">19</th><td></td><td class=n>40.4%</td><td class=n>41.3%</td><td class=n>65.0%</td><td class=n>1.5 : 1</td></tr>
+<tr><th scope="row">20</th><td></td><td class=n>42.6%</td><td class=n>43.5%</td><td class=n>67.5%</td><td class=n>1.4 : 1</td></tr>
+</tbody></table></div>
+<h2>How to count outs</h2>
+<p>Outs are the unseen cards that turn your hand into the best one. Count every card that completes your draw, and don't count the same card twice:</p>
+<ul><li>A pocket pair hoping for a set: <b>2</b> outs</li><li>A gutshot straight draw: <b>4</b> outs</li><li>One pair hoping for two pair or trips: <b>5</b> outs</li><li>Two overcards: <b>6</b> outs</li><li>An open-ended straight draw: <b>8</b> outs</li><li>A flush draw: <b>9</b> outs</li><li>A flush draw plus an overcard: <b>12</b> outs</li><li>A flush draw plus an open-ended straight draw: <b>15</b> outs</li></ul>
+<p>A flush draw has 9 outs because 13 cards of a suit minus the 4 you can see leaves 9. An open-ended straight draw like 9-8-7-6 has 8: four tens and four fives. Discount outs that also give your opponent a better hand, such as a flush card that pairs the board.</p>
+<p>To decide whether to call, compare the chance to hit with the <a href="../pot-odds-chart/">pot odds</a>, or estimate quickly with the <a href="../rule-of-2-and-4/">rule of 2 and 4</a>.</p>
+
+<section class="faq" id="faq"><h2>Frequently asked questions</h2>
+<h3>How many outs does a flush draw have?</h3>
+<p>Nine: 13 cards of the suit minus the four you can see. It hits 19.1% on the next card from the flop and 35.0% by the river if you see both cards.</p>
+<h3>How many outs is an open-ended straight draw?</h3>
+<p>Eight, for example a ten or a five with 9-8-7-6. It hits 17.0% on the turn and 31.5% by the river.</p>
+<h3>How many outs is a gutshot?</h3>
+<p>Four: one rank in the middle, like a 7 for 9-8-6-5. That is 8.5% on one card and 16.5% with two cards to come.</p>
+<h3>How do you convert outs to a percentage?</h3>
+<p>Exactly: divide your outs by the unseen cards (47 on the flop, 46 on the turn) for one card. Quickly: multiply outs by 2 for one card, or by 4 for two cards (the rule of 2 and 4).</p>
+</section>
+<h2>Practice it in the free trainer</h2>
+<p>RangeLab is a free poker trainer: no sign-up, no ads, works on your phone and offline. Every number on this page comes from the same data the trainer grades you with.</p>
+<div class="cta"><a class="btn" href="../#math">Practice outs free</a><a class="btn alt" href="../#learn/quick-math">Read the quick math lesson</a></div>
+<p class="meta">By <a href="../about/">Raz Hadas</a> &middot; Updated 2026-12-12 &middot; <a href="../about/#method">How these numbers were made</a></p>
+</main>
+<footer class="foot"><nav aria-label="Topics"><ul><li><a href="../preflop-charts/">Preflop charts</a></li><li><a href="../3-bet-chart/">3-bet charts</a></li><li><a href="../pot-odds-chart/">Pot odds chart</a></li><li><a href="../poker-outs/">Outs chart</a></li><li><a href="../rule-of-2-and-4/">Rule of 2 and 4</a></li><li><a href="../hand-rankings/">Hand rankings</a></li><li><a href="../poker-positions/">Positions</a></li><li><a href="../push-fold-chart/">Push/fold charts</a></li><li><a href="../glossary/">Glossary</a></li><li><a href="../poker-quiz/">Poker quiz</a></li><li><a href="../learn-poker/">Learn poker</a></li><li><a href="../about/">About</a></li><li><a href="../videos/">Video lessons</a></li></ul></nav>
+<p>RangeLab is a free, open-source poker trainer for 6-max No-Limit Hold&rsquo;em. <a href="../">Open the trainer</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker">YouTube</a> &middot; <a href="https://github.com/RazHadas/rangelab">GitHub</a></p></footer>
+</body>
+</html>

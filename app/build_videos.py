@@ -21,7 +21,7 @@ import os
 import re
 import shutil
 
-SITE = "https://razhadas.github.io/rangelab/"
+from build_seo import SITE  # the one site address (SITE_URL in build_seo.py)
 CHANNEL = "https://www.youtube.com/@RangeLabPoker"
 ORG_ID = SITE + "#org"
 here = os.path.dirname(os.path.abspath(__file__))

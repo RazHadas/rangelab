@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CO Preflop Chart 6-Max: Cutoff Opening Range</title>
+<meta name="description" content="Cutoff (CO) opening range for 6-max 100bb from a solver: about 26% of hands, with every mixed hand and exact raise/fold percentages.">
+<link rel="canonical" href="https://razhadas.github.io/rangelab/preflop-charts/co/">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta name="author" content="Raz Hadas">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="RangeLab">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="CO Preflop Chart 6-Max: Cutoff Opening Range">
+<meta property="og:description" content="Cutoff (CO) opening range for 6-max 100bb from a solver: about 26% of hands, with every mixed hand and exact raise/fold percentages.">
+<meta property="og:url" content="https://razhadas.github.io/rangelab/preflop-charts/co/">
+<meta property="og:image" content="https://razhadas.github.io/rangelab/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CO Preflop Chart 6-Max: Cutoff Opening Range">
+<meta name="twitter:description" content="Cutoff (CO) opening range for 6-max 100bb from a solver: about 26% of hands, with every mixed hand and exact raise/fold percentages.">
+<meta name="twitter:image" content="https://razhadas.github.io/rangelab/og-image.jpg">
+<meta name="theme-color" content="#0f4a42">
+<link rel="icon" href="../../icon-192.png">
+<link rel="apple-touch-icon" href="../../icon-192.png">
+<link rel="preload" href="../../fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://razhadas.github.io/rangelab/#org",
+   "name": "RangeLab",
+   "alternateName": "RangeLab Poker",
+   "url": "https://razhadas.github.io/rangelab/",
+   "logo": "https://razhadas.github.io/rangelab/icon-512.png",
+   "sameAs": [
+    "https://www.youtube.com/@RangeLabPoker",
+    "https://github.com/RazHadas/rangelab"
+   ]
+  },
+  {
+   "@type": "Person",
+   "@id": "https://razhadas.github.io/rangelab/about/#raz",
+   "name": "Raz Hadas",
+   "url": "https://razhadas.github.io/rangelab/about/",
+   "sameAs": [
+    "https://github.com/RazHadas"
+   ]
+  },
+  {
+   "@type": "WebPage",
+   "@id": "https://razhadas.github.io/rangelab/preflop-charts/co/#page",
+   "url": "https://razhadas.github.io/rangelab/preflop-charts/co/",
+   "name": "CO Preflop Chart 6-Max: Cutoff Opening Range",
+   "description": "Cutoff (CO) opening range for 6-max 100bb from a solver: about 26% of hands, with every mixed hand and exact raise/fold percentages.",
+   "inLanguage": "en",
+   "isPartOf": {
+    "@type": "WebSite",
+    "@id": "https://razhadas.github.io/rangelab/#site",
+    "name": "RangeLab",
+    "url": "https://razhadas.github.io/rangelab/"
+   },
+   "publisher": {
+    "@id": "https://razhadas.github.io/rangelab/#org"
+   },
+   "author": {
+    "@id": "https://razhadas.github.io/rangelab/about/#raz"
+   },
+   "dateModified": "2026-12-12",
+   "primaryImageOfPage": "https://razhadas.github.io/rangelab/og-image.jpg"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "RangeLab",
+     "item": "https://razhadas.github.io/rangelab/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Preflop charts",
+     "item": "https://razhadas.github.io/rangelab/preflop-charts/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "CO",
+     "item": "https://razhadas.github.io/rangelab/preflop-charts/co/"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://razhadas.github.io/rangelab/preflop-charts/co/#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "What percentage of hands should you open from the Cutoff?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "About 26% of all starting hands in 6-max at 100bb, per RangeLab's GTOpen solve."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Should you limp from the Cutoff?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. The solver raises or folds from this seat; limping lets the blinds in cheaply and gives up the initiative."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is A5s a raise from the Cutoff?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The solve plays A5s as: raise 100%, fold 0%. A5s is a popular open: it blocks aces and can make the wheel straight (A-2-3-4-5)."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<script>try{var t=JSON.parse(localStorage.getItem("rangelab.v1")||"{}").theme;if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<!-- Google Search Console ownership + Google Analytics 4 (Consent Mode v2: no analytics cookies until the visitor accepts) -->
+<meta name="google-site-verification" content="dSUvFJRvcWisV1T8_1z223H-0BZWYoyN9zK79D6w_OM">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8QQ09DBDTC"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+(function () {
+  var c = null;
+  try { c = localStorage.getItem("rl.consent"); } catch (e) {}
+  gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied",
+    analytics_storage: c === "granted" ? "granted" : "denied" });
+  gtag("js", new Date());
+  gtag("config", "G-8QQ09DBDTC");
+  window.rlConsent = function (v) {
+    try { localStorage.setItem("rl.consent", v); } catch (e) {}
+    gtag("consent", "update", { analytics_storage: v });
+    var b = document.getElementById("rl-consent"); if (b) b.remove();
+  };
+  function show() {
+    if (c) return;
+    var b = document.createElement("div");
+    b.id = "rl-consent"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Cookie consent");
+    b.innerHTML = '<span>RangeLab uses Google Analytics cookies to learn which lessons help.</span>'
+      + '<button type="button" data-v="granted">Accept</button><button type="button" data-v="denied">No thanks</button>';
+    b.addEventListener("click", function (e) { var v = e.target && e.target.getAttribute("data-v"); if (v) window.rlConsent(v); });
+    document.body.appendChild(b);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show); else show();
+})();
+</script>
+<style>
+#rl-consent{position:fixed;left:12px;right:12px;bottom:88px;z-index:9999;max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px 14px;border-radius:12px;background:#1b2330;color:#e9eef5;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#rl-consent button{border:0;border-radius:8px;padding:7px 14px;font:600 13px system-ui,sans-serif;cursor:pointer}
+#rl-consent [data-v=granted]{background:#2e9d6a;color:#fff}
+#rl-consent [data-v=denied]{background:transparent;color:#c9d2de;text-decoration:underline}
+</style>
+<style>
+/* Barlow and Barlow Condensed, hosted with the app (SIL OFL 1.1, see fonts/OFL.txt) */
+@font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url(../../fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:500;font-display:swap;src:url(../../fonts/barlow-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(../../fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:700;font-display:swap;src:url(../../fonts/barlow-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(../../fonts/barlow-condensed-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(../../fonts/barlow-condensed-700.woff2) format("woff2")}
+:root{
+  --bg:#eef1f5; --surface:#ffffff; --surface2:#f5f7fa; --ink:#18202e; --muted:#5e6878; --line:#d6dce5;
+  --felt1:#1c6b5f; --felt2:#0f4a42; --rail:#3b2a22; --felt-ink:#e9f4f0; --felt-muted:#9cc3ba;
+  --seat:#ffffff; --seat-ink:#18202e;
+  --raise:#d23a43; --call:#1d7f4c; --fold:#5b7798; --on-color:#ffffff;
+  --fold-cell:#dfe5ec; --fold-cell-ink:#6d7a8b;
+  --good:#1f8a50; --bad:#d23a43; --close:#b97a12; --accent:#e0a526; --accent-ink:#18202e;
+  --card-bg:#ffffff; --card-line:#c9cfd8; --s-sp:#18202e; --s-he:#d23a43; --s-di:#2f6fb5; --s-cl:#1f8a50;
+  --focus:#2f6fb5; --shadow:0 2px 10px rgba(20,30,50,.10);
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161d; --surface:#1c222c; --surface2:#232a36; --ink:#eaeef4; --muted:#9aa4b3; --line:#2f3745;
+    --felt1:#17594f; --felt2:#0b3530; --rail:#2a1f1a; --felt-ink:#e4f1ec; --felt-muted:#86ada4;
+    --seat:#283040; --seat-ink:#eaeef4;
+    --raise:#d23a43; --call:#22804f; --fold:#58759a; --on-color:#ffffff;
+    --fold-cell:#2a3342; --fold-cell-ink:#8592a5;
+    --good:#45b778; --bad:#e5525b; --close:#e3a83a; --accent:#e9b23c; --accent-ink:#12161d;
+    --card-bg:#f6f7f9; --card-line:#3a4352; --focus:#80b2ec; --shadow:0 2px 12px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161d; --surface:#1c222c; --surface2:#232a36; --ink:#eaeef4; --muted:#9aa4b3; --line:#2f3745;
+  --felt1:#17594f; --felt2:#0b3530; --rail:#2a1f1a; --felt-ink:#e4f1ec; --felt-muted:#86ada4;
+  --seat:#283040; --seat-ink:#eaeef4;
+  --raise:#d23a43; --call:#22804f; --fold:#58759a; --on-color:#ffffff;
+  --fold-cell:#2a3342; --fold-cell-ink:#8592a5;
+  --good:#45b778; --bad:#e5525b; --close:#e3a83a; --accent:#e9b23c; --accent-ink:#12161d;
+  --card-bg:#f6f7f9; --card-line:#3a4352; --focus:#80b2ec; --shadow:0 2px 12px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+
+:root{padding:0}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+a{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.bar{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.bar .brand{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:24px;text-decoration:none}
+.bar .brand i{font-style:normal;color:var(--accent)}
+.bar nav{margin-inline-start:auto;display:flex;gap:14px;font-weight:600;font-size:15px;flex-wrap:wrap}
+.bar nav a{text-decoration:none}.bar nav a:hover{text-decoration:underline}
+main{max-width:800px;margin:0 auto;padding:18px 16px 48px}
+h1{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:clamp(30px,6vw,42px);line-height:1.1;margin:6px 0 14px}
+h2{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:26px;line-height:1.15;margin:32px 0 10px}
+h3{font-size:18px;margin:20px 0 6px}
+.crumb{font-size:14.5px;color:var(--muted);margin:0}.crumb a{color:var(--muted)}
+.answer{font-size:19px;line-height:1.45;background:color-mix(in srgb,var(--accent) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));border-radius:14px;padding:14px 16px;margin:0 0 18px;box-shadow:var(--shadow)}
+.meta{font-size:14.5px;color:var(--muted)}
+.tw{overflow-x:auto;margin:10px 0 6px}
+table.t{border-collapse:collapse;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;font-variant-numeric:tabular-nums;font-size:16px}
+table.t th,table.t td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+table.t thead th{background:var(--surface2);font-weight:700;font-size:14.5px}
+table.t caption{caption-side:top;text-align:start;font-weight:600;padding:0 0 6px;color:var(--muted);font-size:14.5px}
+table.t td.n,table.t th.n{text-align:end;white-space:nowrap}
+table.rg{border-collapse:separate;border-spacing:2px;width:100%;max-width:560px;table-layout:fixed;font:600 clamp(8.5px,2.3vw,12.5px)/1 "Barlow Condensed","Barlow",sans-serif;margin:8px 0}
+table.rg caption{caption-side:top;text-align:start;font:600 14.5px "Barlow",sans-serif;color:var(--muted);padding:0 0 6px}
+table.rg td{background:var(--fold-cell);color:var(--fold-cell-ink);text-align:center;padding:0;height:clamp(22px,6.3vw,38px);border-radius:3px;overflow:hidden}
+table.rg td.r{background:var(--raise);color:var(--on-color)}
+table.rg td.c{background:var(--call);color:var(--on-color)}
+table.rg td.m{background:linear-gradient(135deg,var(--raise) 50%,var(--fold-cell) 50%);color:var(--ink)}
+table.rg td.rc{background:linear-gradient(135deg,var(--raise) 50%,var(--call) 50%);color:var(--on-color)}
+table.rg td.cf{background:linear-gradient(135deg,var(--call) 50%,var(--fold-cell) 50%);color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14.5px;color:var(--muted);margin:4px 0 10px;padding:0;list-style:none}
+.legend li::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;background:var(--k)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.btn{display:inline-block;text-decoration:none;font-weight:700;font-size:17px;border-radius:14px;padding:12px 18px;background:var(--ink);color:var(--bg);border:1px solid var(--ink)}
+.btn.alt{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn:hover{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.faq h3{margin:16px 0 2px}.faq p{margin:0}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin:8px 0}
+details summary{cursor:pointer;font-weight:600}
+.cards{display:grid;gap:10px;margin:10px 0;padding:0;list-style:none;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.cards a{display:block;height:100%;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.cards a:hover{border-color:var(--ink)}
+.cards b{display:block;font-size:17.5px}.cards span{display:block;color:var(--muted);font-size:15px;margin-top:3px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 16px 10px;margin:12px 0}
+.q ol{margin:6px 0;padding-inline-start:22px}
+dl.gl dt{font-weight:700;margin-top:14px;scroll-margin-top:70px}dl.gl dd{margin:2px 0 0}
+dl.gl dt a{color:var(--muted);text-decoration:none;font-weight:400;margin-inline-start:6px}
+.foot{max-width:800px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:14.5px}
+.foot a{color:var(--muted)}
+.foot ul{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0;margin:8px 0;list-style:none}
+</style>
+</head>
+<body>
+<header class="bar"><a class="brand" href="../../">Range<i>Lab</i></a><nav aria-label="Site"><a href="../../preflop-charts/">Charts</a><a href="../../pot-odds-chart/">Poker math</a><a href="../../learn-poker/">Learn</a><a href="../../#train">Trainer</a></nav></header>
+<main>
+<p class="crumb"><a href="../../">RangeLab</a> &rsaquo; <a href="../../preflop-charts/">Preflop charts</a> &rsaquo; CO</p>
+<h1>Cutoff (CO) preflop chart: 6-max opening range</h1>
+<p class="answer">From the Cutoff (CO) in 6-max at 100bb, open-raise about 26% of hands when everyone before you folds. 53 hand types are pure raises, 4 are mixed, and everything else folds. 3 players after you. You can open more hands.</p>
+<div class="cta"><a class="btn" href="../../#train">Drill CO opens free</a><a class="btn alt" href="../../#charts">Open the interactive chart</a></div>
+<table class="rg"><caption>Cutoff (CO) opening range, 6-max 100bb, everyone folded to you</caption><tbody><tr><td class="r" title="AA: raise 100%, fold 0%">AA</td><td class="r" title="AKs: raise 100%, fold 0%">AKs</td><td class="r" title="AQs: raise 100%, fold 0%">AQs</td><td class="r" title="AJs: raise 100%, fold 0%">AJs</td><td class="r" title="ATs: raise 100%, fold 0%">ATs</td><td class="r" title="A9s: raise 100%, fold 0%">A9s</td><td class="r" title="A8s: raise 100%, fold 0%">A8s</td><td class="r" title="A7s: raise 100%, fold 0%">A7s</td><td class="r" title="A6s: raise 100%, fold 0%">A6s</td><td class="r" title="A5s: raise 100%, fold 0%">A5s</td><td class="r" title="A4s: raise 100%, fold 0%">A4s</td><td class="r" title="A3s: raise 100%, fold 0%">A3s</td><td class="r" title="A2s: raise 100%, fold 0%">A2s</td></tr>
+<tr><td class="r" title="AKo: raise 100%, fold 0%">AKo</td><td class="r" title="KK: raise 100%, fold 0%">KK</td><td class="r" title="KQs: raise 100%, fold 0%">KQs</td><td class="r" title="KJs: raise 100%, fold 0%">KJs</td><td class="r" title="KTs: raise 100%, fold 0%">KTs</td><td class="r" title="K9s: raise 100%, fold 0%">K9s</td><td class="r" title="K8s: raise 99%, fold 0%">K8s</td><td class="r" title="K7s: raise 99%, fold 1%">K7s</td><td class="m" title="K6s: raise 55%, fold 45%">K6s</td><td class="m" title="K5s: raise 58%, fold 42%">K5s</td><td title="K4s: raise 0%, fold 100%">K4s</td><td title="K3s: raise 0%, fold 100%">K3s</td><td title="K2s: raise 0%, fold 100%">K2s</td></tr>
+<tr><td class="r" title="AQo: raise 100%, fold 0%">AQo</td><td class="r" title="KQo: raise 100%, fold 0%">KQo</td><td class="r" title="QQ: raise 100%, fold 0%">QQ</td><td class="r" title="QJs: raise 100%, fold 0%">QJs</td><td class="r" title="QTs: raise 100%, fold 0%">QTs</td><td class="r" title="Q9s: raise 100%, fold 0%">Q9s</td><td class="m" title="Q8s: raise 85%, fold 16%">Q8s</td><td title="Q7s: raise 0%, fold 100%">Q7s</td><td title="Q6s: raise 0%, fold 100%">Q6s</td><td title="Q5s: raise 0%, fold 100%">Q5s</td><td title="Q4s: raise 0%, fold 100%">Q4s</td><td title="Q3s: raise 0%, fold 100%">Q3s</td><td title="Q2s: raise 0%, fold 100%">Q2s</td></tr>
+<tr><td class="r" title="AJo: raise 100%, fold 0%">AJo</td><td class="r" title="KJo: raise 100%, fold 0%">KJo</td><td class="r" title="QJo: raise 98%, fold 2%">QJo</td><td class="r" title="JJ: raise 100%, fold 0%">JJ</td><td class="r" title="JTs: raise 100%, fold 0%">JTs</td><td class="r" title="J9s: raise 100%, fold 0%">J9s</td><td class="r" title="J8s: raise 100%, fold 0%">J8s</td><td title="J7s: raise 0%, fold 100%">J7s</td><td title="J6s: raise 0%, fold 100%">J6s</td><td title="J5s: raise 0%, fold 100%">J5s</td><td title="J4s: raise 0%, fold 100%">J4s</td><td title="J3s: raise 0%, fold 100%">J3s</td><td title="J2s: raise 0%, fold 100%">J2s</td></tr>
+<tr><td class="r" title="ATo: raise 100%, fold 0%">ATo</td><td class="r" title="KTo: raise 100%, fold 0%">KTo</td><td title="QTo: raise 0%, fold 99%">QTo</td><td title="JTo: raise 3%, fold 97%">JTo</td><td class="r" title="TT: raise 100%, fold 0%">TT</td><td class="r" title="T9s: raise 100%, fold 0%">T9s</td><td class="r" title="T8s: raise 99%, fold 1%">T8s</td><td title="T7s: raise 0%, fold 100%">T7s</td><td title="T6s: raise 0%, fold 100%">T6s</td><td title="T5s: raise 0%, fold 100%">T5s</td><td title="T4s: raise 0%, fold 100%">T4s</td><td title="T3s: raise 0%, fold 100%">T3s</td><td title="T2s: raise 0%, fold 100%">T2s</td></tr>
+<tr><td class="r" title="A9o: raise 100%, fold 0%">A9o</td><td title="K9o: raise 0%, fold 100%">K9o</td><td title="Q9o: raise 0%, fold 100%">Q9o</td><td title="J9o: raise 0%, fold 100%">J9o</td><td title="T9o: raise 0%, fold 100%">T9o</td><td class="r" title="99: raise 100%, fold 0%">99</td><td class="r" title="98s: raise 93%, fold 7%">98s</td><td title="97s: raise 0%, fold 100%">97s</td><td title="96s: raise 0%, fold 100%">96s</td><td title="95s: raise 0%, fold 100%">95s</td><td title="94s: raise 0%, fold 100%">94s</td><td title="93s: raise 0%, fold 100%">93s</td><td title="92s: raise 0%, fold 100%">92s</td></tr>
+<tr><td class="r" title="A8o: raise 100%, fold 0%">A8o</td><td title="K8o: raise 0%, fold 100%">K8o</td><td title="Q8o: raise 0%, fold 100%">Q8o</td><td title="J8o: raise 0%, fold 100%">J8o</td><td title="T8o: raise 0%, fold 100%">T8o</td><td title="98o: raise 0%, fold 100%">98o</td><td class="r" title="88: raise 100%, fold 0%">88</td><td class="r" title="87s: raise 100%, fold 0%">87s</td><td title="86s: raise 0%, fold 100%">86s</td><td title="85s: raise 0%, fold 100%">85s</td><td title="84s: raise 0%, fold 100%">84s</td><td title="83s: raise 0%, fold 100%">83s</td><td title="82s: raise 0%, fold 100%">82s</td></tr>
+<tr><td class="m" title="A7o: raise 61%, fold 39%">A7o</td><td title="K7o: raise 0%, fold 100%">K7o</td><td title="Q7o: raise 0%, fold 100%">Q7o</td><td title="J7o: raise 0%, fold 100%">J7o</td><td title="T7o: raise 0%, fold 100%">T7o</td><td title="97o: raise 0%, fold 100%">97o</td><td title="87o: raise 0%, fold 100%">87o</td><td class="r" title="77: raise 100%, fold 0%">77</td><td class="r" title="76s: raise 100%, fold 0%">76s</td><td title="75s: raise 0%, fold 100%">75s</td><td title="74s: raise 0%, fold 100%">74s</td><td title="73s: raise 0%, fold 100%">73s</td><td title="72s: raise 0%, fold 100%">72s</td></tr>
+<tr><td title="A6o: raise 1%, fold 99%">A6o</td><td title="K6o: raise 0%, fold 100%">K6o</td><td title="Q6o: raise 0%, fold 100%">Q6o</td><td title="J6o: raise 0%, fold 100%">J6o</td><td title="T6o: raise 0%, fold 100%">T6o</td><td title="96o: raise 0%, fold 100%">96o</td><td title="86o: raise 0%, fold 100%">86o</td><td title="76o: raise 0%, fold 100%">76o</td><td class="r" title="66: raise 100%, fold 0%">66</td><td title="65s: raise 0%, fold 100%">65s</td><td title="64s: raise 0%, fold 100%">64s</td><td title="63s: raise 0%, fold 100%">63s</td><td title="62s: raise 0%, fold 100%">62s</td></tr>
+<tr><td class="r" title="A5o: raise 100%, fold 0%">A5o</td><td title="K5o: raise 0%, fold 100%">K5o</td><td title="Q5o: raise 0%, fold 100%">Q5o</td><td title="J5o: raise 0%, fold 100%">J5o</td><td title="T5o: raise 0%, fold 100%">T5o</td><td title="95o: raise 0%, fold 100%">95o</td><td title="85o: raise 0%, fold 100%">85o</td><td title="75o: raise 0%, fold 100%">75o</td><td title="65o: raise 0%, fold 100%">65o</td><td class="r" title="55: raise 100%, fold 0%">55</td><td title="54s: raise 0%, fold 100%">54s</td><td title="53s: raise 0%, fold 100%">53s</td><td title="52s: raise 0%, fold 100%">52s</td></tr>
+<tr><td title="A4o: raise 0%, fold 100%">A4o</td><td title="K4o: raise 0%, fold 100%">K4o</td><td title="Q4o: raise 0%, fold 100%">Q4o</td><td title="J4o: raise 0%, fold 100%">J4o</td><td title="T4o: raise 0%, fold 100%">T4o</td><td title="94o: raise 0%, fold 100%">94o</td><td title="84o: raise 0%, fold 100%">84o</td><td title="74o: raise 0%, fold 100%">74o</td><td title="64o: raise 0%, fold 100%">64o</td><td title="54o: raise 0%, fold 100%">54o</td><td class="r" title="44: raise 100%, fold 0%">44</td><td title="43s: raise 0%, fold 100%">43s</td><td title="42s: raise 0%, fold 100%">42s</td></tr>
+<tr><td title="A3o: raise 0%, fold 100%">A3o</td><td title="K3o: raise 0%, fold 100%">K3o</td><td title="Q3o: raise 0%, fold 100%">Q3o</td><td title="J3o: raise 0%, fold 100%">J3o</td><td title="T3o: raise 0%, fold 100%">T3o</td><td title="93o: raise 0%, fold 100%">93o</td><td title="83o: raise 0%, fold 100%">83o</td><td title="73o: raise 0%, fold 100%">73o</td><td title="63o: raise 0%, fold 100%">63o</td><td title="53o: raise 0%, fold 100%">53o</td><td title="43o: raise 0%, fold 100%">43o</td><td class="r" title="33: raise 100%, fold 0%">33</td><td title="32s: raise 0%, fold 100%">32s</td></tr>
+<tr><td title="A2o: raise 0%, fold 100%">A2o</td><td title="K2o: raise 0%, fold 100%">K2o</td><td title="Q2o: raise 0%, fold 100%">Q2o</td><td title="J2o: raise 0%, fold 100%">J2o</td><td title="T2o: raise 0%, fold 100%">T2o</td><td title="92o: raise 0%, fold 100%">92o</td><td title="82o: raise 0%, fold 100%">82o</td><td title="72o: raise 0%, fold 100%">72o</td><td title="62o: raise 0%, fold 100%">62o</td><td title="52o: raise 0%, fold 100%">52o</td><td title="42o: raise 0%, fold 100%">42o</td><td title="32o: raise 0%, fold 100%">32o</td><td class="r" title="22: raise 100%, fold 0%">22</td></tr></tbody></table>
+<ul class="legend"><li style="--k:var(--raise)">Raise</li><li style="--k:linear-gradient(135deg,var(--raise) 50%,var(--fold-cell) 50%)">Mixed (raise or fold)</li><li style="--k:var(--fold-cell)">Fold</li></ul>
+<p>Source: a 6-max, 100bb GTOpen preflop solve run by RangeLab (opens to 2.5bb, limps allowed, 5% rake capped at 3bb). A play the solver uses at least 15% of the time counts as part of the mix.</p>
+<h2>Pure raises from the Cutoff</h2>
+<p>Hands the solver raises every time (any other play under 15%): AA, AKs, AQs, AJs, ATs, A9s, A8s, A7s, A6s, A5s, A4s, A3s, A2s, AKo, KK, KQs, KJs, KTs, K9s, K8s, K7s, AQo, KQo, QQ, QJs, QTs, Q9s, AJo, KJo, QJo, JJ, JTs, J9s, J8s, ATo, KTo, TT, T9s, T8s, A9o, 99, 98s, A8o, 88, 87s, 77, 76s, 66, A5o, 55, 44, 33, 22</p>
+<h2>Mixed hands: played more than one way</h2>
+<p>The solver splits these hands between plays. RangeLab counts any play used 15% of the time or more as correct.</p>
+<div class="tw"><table class="t"><caption>CO: mixed hands and how often each play is used</caption><thead><tr><th scope="col">Hand</th><th scope="col" class=n>Raise</th><th scope="col" class=n>Fold</th></tr></thead><tbody>
+<tr><th scope="row">K6s</th><td class=n>55%</td><td class=n>45%</td></tr>
+<tr><th scope="row">K5s</th><td class=n>58%</td><td class=n>42%</td></tr>
+<tr><th scope="row">Q8s</th><td class=n>85%</td><td class=n>16%</td></tr>
+<tr><th scope="row">A7o</th><td class=n>61%</td><td class=n>39%</td></tr>
+</tbody></table></div>
+<h2>When the Cutoff opens: how the seats behind respond</h2>
+<div class="tw"><table class="t"><caption>Share of all hands each seat plays against a CO open</caption><thead><tr><th scope="col">Seat behind</th><th scope="col" class=n>3-bet</th><th scope="col" class=n>Call</th><th scope="col" class=n>Total defend</th></tr></thead><tbody>
+<tr><th scope="row">Button (BTN)</th><td class=n>11%</td><td class=n>0%</td><td class=n>11%</td></tr>
+<tr><th scope="row">Small Blind (SB)</th><td class=n>8%</td><td class=n>14%</td><td class=n>22%</td></tr>
+<tr><th scope="row">Big Blind (BB)</th><td class=n>9%</td><td class=n>35%</td><td class=n>44%</td></tr>
+</tbody></table></div>
+<p>Full grids for every spot: <a href="../../3-bet-chart/">3-bet range charts</a>.</p>
+<h2>Other seats</h2>
+<p><a href="../utg/">UTG</a> &middot; <a href="../hj/">HJ</a> &middot; <a href="../btn/">BTN</a> &middot; <a href="../sb/">SB</a> &middot; <a href="../">All positions on one page</a></p>
+
+<section class="faq" id="faq"><h2>Frequently asked questions</h2>
+<h3>What percentage of hands should you open from the Cutoff?</h3>
+<p>About 26% of all starting hands in 6-max at 100bb, per RangeLab&#x27;s GTOpen solve.</p>
+<h3>Should you limp from the Cutoff?</h3>
+<p>No. The solver raises or folds from this seat; limping lets the blinds in cheaply and gives up the initiative.</p>
+<h3>Is A5s a raise from the Cutoff?</h3>
+<p>The solve plays A5s as: raise 100%, fold 0%. A5s is a popular open: it blocks aces and can make the wheel straight (A-2-3-4-5).</p>
+</section>
+<h2>Practice it in the free trainer</h2>
+<p>RangeLab is a free poker trainer: no sign-up, no ads, works on your phone and offline. Every number on this page comes from the same data the trainer grades you with.</p>
+<div class="cta"><a class="btn" href="../../#train">Drill CO opens free</a><a class="btn alt" href="../../#charts">Open the interactive chart</a></div>
+<p class="meta">By <a href="../../about/">Raz Hadas</a> &middot; Updated 2026-12-12 &middot; <a href="../../about/#method">How these numbers were made</a></p>
+</main>
+<footer class="foot"><nav aria-label="Topics"><ul><li><a href="../../preflop-charts/">Preflop charts</a></li><li><a href="../../3-bet-chart/">3-bet charts</a></li><li><a href="../../pot-odds-chart/">Pot odds chart</a></li><li><a href="../../poker-outs/">Outs chart</a></li><li><a href="../../rule-of-2-and-4/">Rule of 2 and 4</a></li><li><a href="../../hand-rankings/">Hand rankings</a></li><li><a href="../../poker-positions/">Positions</a></li><li><a href="../../push-fold-chart/">Push/fold charts</a></li><li><a href="../../glossary/">Glossary</a></li><li><a href="../../poker-quiz/">Poker quiz</a></li><li><a href="../../learn-poker/">Learn poker</a></li><li><a href="../../about/">About</a></li><li><a href="../../videos/">Video lessons</a></li></ul></nav>
+<p>RangeLab is a free, open-source poker trainer for 6-max No-Limit Hold&rsquo;em. <a href="../../">Open the trainer</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker">YouTube</a> &middot; <a href="https://github.com/RazHadas/rangelab">GitHub</a></p></footer>
+</body>
+</html>

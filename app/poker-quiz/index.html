@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Free Poker Quiz for Beginners: 15 Questions with Answers</title>
+<meta name="description" content="Free poker quiz with answers: pot odds, outs, the rule of 2 and 4, preflop ranges and push/fold. Every answer checked against exact math or solver data.">
+<link rel="canonical" href="https://razhadas.github.io/rangelab/poker-quiz/">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta name="author" content="Raz Hadas">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="RangeLab">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Free Poker Quiz for Beginners: 15 Questions with Answers">
+<meta property="og:description" content="Free poker quiz with answers: pot odds, outs, the rule of 2 and 4, preflop ranges and push/fold. Every answer checked against exact math or solver data.">
+<meta property="og:url" content="https://razhadas.github.io/rangelab/poker-quiz/">
+<meta property="og:image" content="https://razhadas.github.io/rangelab/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Poker Quiz for Beginners: 15 Questions with Answers">
+<meta name="twitter:description" content="Free poker quiz with answers: pot odds, outs, the rule of 2 and 4, preflop ranges and push/fold. Every answer checked against exact math or solver data.">
+<meta name="twitter:image" content="https://razhadas.github.io/rangelab/og-image.jpg">
+<meta name="theme-color" content="#0f4a42">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="preload" href="../fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://razhadas.github.io/rangelab/#org",
+   "name": "RangeLab",
+   "alternateName": "RangeLab Poker",
+   "url": "https://razhadas.github.io/rangelab/",
+   "logo": "https://razhadas.github.io/rangelab/icon-512.png",
+   "sameAs": [
+    "https://www.youtube.com/@RangeLabPoker",
+    "https://github.com/RazHadas/rangelab"
+   ]
+  },
+  {
+   "@type": "Person",
+   "@id": "https://razhadas.github.io/rangelab/about/#raz",
+   "name": "Raz Hadas",
+   "url": "https://razhadas.github.io/rangelab/about/",
+   "sameAs": [
+    "https://github.com/RazHadas"
+   ]
+  },
+  {
+   "@type": "WebPage",
+   "@id": "https://razhadas.github.io/rangelab/poker-quiz/#page",
+   "url": "https://razhadas.github.io/rangelab/poker-quiz/",
+   "name": "Free Poker Quiz for Beginners: 15 Questions with Answers",
+   "description": "Free poker quiz with answers: pot odds, outs, the rule of 2 and 4, preflop ranges and push/fold. Every answer checked against exact math or solver data.",
+   "inLanguage": "en",
+   "isPartOf": {
+    "@type": "WebSite",
+    "@id": "https://razhadas.github.io/rangelab/#site",
+    "name": "RangeLab",
+    "url": "https://razhadas.github.io/rangelab/"
+   },
+   "publisher": {
+    "@id": "https://razhadas.github.io/rangelab/#org"
+   },
+   "author": {
+    "@id": "https://razhadas.github.io/rangelab/about/#raz"
+   },
+   "dateModified": "2026-12-12",
+   "primaryImageOfPage": "https://razhadas.github.io/rangelab/og-image.jpg"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "RangeLab",
+     "item": "https://razhadas.github.io/rangelab/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Poker quiz",
+     "item": "https://razhadas.github.io/rangelab/poker-quiz/"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://razhadas.github.io/rangelab/poker-quiz/#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Is this poker quiz free?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. The quiz and the RangeLab trainer are free, with no sign-up and no ads."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Where do the answers come from?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Math questions use exact formulas. Preflop answers come from RangeLab's 6-max 100bb GTOpen solve, and push/fold answers from an exact heads-up Nash calculation."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "Quiz",
+   "name": "Free poker quiz for beginners",
+   "about": "Poker strategy: pot odds, outs, preflop ranges",
+   "educationalLevel": "Beginner",
+   "hasPart": [
+    {
+     "@type": "Question",
+     "name": "Your opponent bets half the pot. What equity do you need to call?",
+     "eduQuestionType": "Multiple choice",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "25%. Bet ÷ (pot + bet + call) = 0.50 ÷ 2.00 = 25%."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Your opponent bets the full pot. What equity do you need to call?",
+     "eduQuestionType": "Multiple choice",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "33%. Bet ÷ (pot + bet + call) = 1.00 ÷ 3.00 = 33%."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Your opponent bets two thirds of the pot. What equity do you need to call?",
+     "eduQuestionType": "Multiple choice",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "29%. Bet ÷ (pot + bet + call) = 0.67 ÷ 2.33 = 29%."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "You have a flush draw on the flop and your opponent is all-in. About how often do you hit by the river?",
+     "eduQuestionType": "Multiple choice",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "35%. Exact: 35.0%. Rule of 4: 9 × 4 = 36%."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "On the turn you have an open-ended straight draw. About how often do you hit on the river?",
+     "eduQuestionType": "Multiple choice",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "17%. Exact: 8 ÷ 46 = 17.4%. Rule of 2: 8 × 2 = 16%."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Flop: you have a gutshot and face a two-thirds pot bet (not all-in). Call or fold on the numbers?",
+     "eduQuestionType": "Multiple choice",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Fold. You need 29%; a gutshot hits about 4 × 2 = 8% on the next card (exactly 8.5%)."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "You are Under the Gun (UTG), everyone folded to you, 100bb deep. You hold A5s. Raise or fold?",
+     "eduQuestionType": "Multiple choice",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Raise. The solver plays A5s from UTG: raise 99%, fold 0%."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "You are on the Button (BTN), everyone folded to you, 100bb deep. You hold K8o. Raise or fold?",
+     "eduQuestionType": "Multiple choice",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Raise. The solver plays K8o from BTN: raise 91%, fold 9%."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "You are in the Cutoff (CO), everyone folded to you, 100bb deep. You hold 22. Raise or fold?",
+     "eduQuestionType": "Multiple choice",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Raise. The solver plays 22 from CO: raise 100%, fold 0%."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "You are in the Hijack (HJ), everyone folded to you, 100bb deep. You hold QJo. Raise or fold?",
+     "eduQuestionType": "Multiple choice",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Fold. The solver plays QJo from HJ: raise 0%, fold 100%."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "The Button opens to 2.5bb and you are in the Big Blind with A2o. 3-bet, call or fold?",
+     "eduQuestionType": "Multiple choice",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Call. The solver: 3-bet 0%, call 100%, fold 0%."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "The Button opens to 2.5bb and you are in the Big Blind with J4s. 3-bet, call or fold?",
+     "eduQuestionType": "Multiple choice",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Fold. The solver: 3-bet 0%, call 1%, fold 99%."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "The Cutoff opens to 2.5bb and you are in the Button with AQo. 3-bet, call or fold?",
+     "eduQuestionType": "Multiple choice",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "3-bet. The solver: 3-bet 100%, call 0%, fold 0%."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "10bb deep, folded to you in the Small Blind with K7o. All-in or fold?",
+     "eduQuestionType": "Multiple choice",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "All-in. Nash EV of all-in vs fold: +0.45bb."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "10bb deep, the Small Blind goes all-in and you hold A7o in the Big Blind. Call or fold?",
+     "eduQuestionType": "Multiple choice",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Call. Nash EV of call vs fold: +1.86bb."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<script>try{var t=JSON.parse(localStorage.getItem("rangelab.v1")||"{}").theme;if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<!-- Google Search Console ownership + Google Analytics 4 (Consent Mode v2: no analytics cookies until the visitor accepts) -->
+<meta name="google-site-verification" content="dSUvFJRvcWisV1T8_1z223H-0BZWYoyN9zK79D6w_OM">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8QQ09DBDTC"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+(function () {
+  var c = null;
+  try { c = localStorage.getItem("rl.consent"); } catch (e) {}
+  gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied",
+    analytics_storage: c === "granted" ? "granted" : "denied" });
+  gtag("js", new Date());
+  gtag("config", "G-8QQ09DBDTC");
+  window.rlConsent = function (v) {
+    try { localStorage.setItem("rl.consent", v); } catch (e) {}
+    gtag("consent", "update", { analytics_storage: v });
+    var b = document.getElementById("rl-consent"); if (b) b.remove();
+  };
+  function show() {
+    if (c) return;
+    var b = document.createElement("div");
+    b.id = "rl-consent"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Cookie consent");
+    b.innerHTML = '<span>RangeLab uses Google Analytics cookies to learn which lessons help.</span>'
+      + '<button type="button" data-v="granted">Accept</button><button type="button" data-v="denied">No thanks</button>';
+    b.addEventListener("click", function (e) { var v = e.target && e.target.getAttribute("data-v"); if (v) window.rlConsent(v); });
+    document.body.appendChild(b);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show); else show();
+})();
+</script>
+<style>
+#rl-consent{position:fixed;left:12px;right:12px;bottom:88px;z-index:9999;max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px 14px;border-radius:12px;background:#1b2330;color:#e9eef5;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#rl-consent button{border:0;border-radius:8px;padding:7px 14px;font:600 13px system-ui,sans-serif;cursor:pointer}
+#rl-consent [data-v=granted]{background:#2e9d6a;color:#fff}
+#rl-consent [data-v=denied]{background:transparent;color:#c9d2de;text-decoration:underline}
+</style>
+<style>
+/* Barlow and Barlow Condensed, hosted with the app (SIL OFL 1.1, see fonts/OFL.txt) */
+@font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/barlow-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/barlow-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/barlow-condensed-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/barlow-condensed-700.woff2) format("woff2")}
+:root{
+  --bg:#eef1f5; --surface:#ffffff; --surface2:#f5f7fa; --ink:#18202e; --muted:#5e6878; --line:#d6dce5;
+  --felt1:#1c6b5f; --felt2:#0f4a42; --rail:#3b2a22; --felt-ink:#e9f4f0; --felt-muted:#9cc3ba;
+  --seat:#ffffff; --seat-ink:#18202e;
+  --raise:#d23a43; --call:#1d7f4c; --fold:#5b7798; --on-color:#ffffff;
+  --fold-cell:#dfe5ec; --fold-cell-ink:#6d7a8b;
+  --good:#1f8a50; --bad:#d23a43; --close:#b97a12; --accent:#e0a526; --accent-ink:#18202e;
+  --card-bg:#ffffff; --card-line:#c9cfd8; --s-sp:#18202e; --s-he:#d23a43; --s-di:#2f6fb5; --s-cl:#1f8a50;
+  --focus:#2f6fb5; --shadow:0 2px 10px rgba(20,30,50,.10);
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161d; --surface:#1c222c; --surface2:#232a36; --ink:#eaeef4; --muted:#9aa4b3; --line:#2f3745;
+    --felt1:#17594f; --felt2:#0b3530; --rail:#2a1f1a; --felt-ink:#e4f1ec; --felt-muted:#86ada4;
+    --seat:#283040; --seat-ink:#eaeef4;
+    --raise:#d23a43; --call:#22804f; --fold:#58759a; --on-color:#ffffff;
+    --fold-cell:#2a3342; --fold-cell-ink:#8592a5;
+    --good:#45b778; --bad:#e5525b; --close:#e3a83a; --accent:#e9b23c; --accent-ink:#12161d;
+    --card-bg:#f6f7f9; --card-line:#3a4352; --focus:#80b2ec; --shadow:0 2px 12px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161d; --surface:#1c222c; --surface2:#232a36; --ink:#eaeef4; --muted:#9aa4b3; --line:#2f3745;
+  --felt1:#17594f; --felt2:#0b3530; --rail:#2a1f1a; --felt-ink:#e4f1ec; --felt-muted:#86ada4;
+  --seat:#283040; --seat-ink:#eaeef4;
+  --raise:#d23a43; --call:#22804f; --fold:#58759a; --on-color:#ffffff;
+  --fold-cell:#2a3342; --fold-cell-ink:#8592a5;
+  --good:#45b778; --bad:#e5525b; --close:#e3a83a; --accent:#e9b23c; --accent-ink:#12161d;
+  --card-bg:#f6f7f9; --card-line:#3a4352; --focus:#80b2ec; --shadow:0 2px 12px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+
+:root{padding:0}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+a{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.bar{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.bar .brand{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:24px;text-decoration:none}
+.bar .brand i{font-style:normal;color:var(--accent)}
+.bar nav{margin-inline-start:auto;display:flex;gap:14px;font-weight:600;font-size:15px;flex-wrap:wrap}
+.bar nav a{text-decoration:none}.bar nav a:hover{text-decoration:underline}
+main{max-width:800px;margin:0 auto;padding:18px 16px 48px}
+h1{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:clamp(30px,6vw,42px);line-height:1.1;margin:6px 0 14px}
+h2{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:26px;line-height:1.15;margin:32px 0 10px}
+h3{font-size:18px;margin:20px 0 6px}
+.crumb{font-size:14.5px;color:var(--muted);margin:0}.crumb a{color:var(--muted)}
+.answer{font-size:19px;line-height:1.45;background:color-mix(in srgb,var(--accent) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));border-radius:14px;padding:14px 16px;margin:0 0 18px;box-shadow:var(--shadow)}
+.meta{font-size:14.5px;color:var(--muted)}
+.tw{overflow-x:auto;margin:10px 0 6px}
+table.t{border-collapse:collapse;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;font-variant-numeric:tabular-nums;font-size:16px}
+table.t th,table.t td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+table.t thead th{background:var(--surface2);font-weight:700;font-size:14.5px}
+table.t caption{caption-side:top;text-align:start;font-weight:600;padding:0 0 6px;color:var(--muted);font-size:14.5px}
+table.t td.n,table.t th.n{text-align:end;white-space:nowrap}
+table.rg{border-collapse:separate;border-spacing:2px;width:100%;max-width:560px;table-layout:fixed;font:600 clamp(8.5px,2.3vw,12.5px)/1 "Barlow Condensed","Barlow",sans-serif;margin:8px 0}
+table.rg caption{caption-side:top;text-align:start;font:600 14.5px "Barlow",sans-serif;color:var(--muted);padding:0 0 6px}
+table.rg td{background:var(--fold-cell);color:var(--fold-cell-ink);text-align:center;padding:0;height:clamp(22px,6.3vw,38px);border-radius:3px;overflow:hidden}
+table.rg td.r{background:var(--raise);color:var(--on-color)}
+table.rg td.c{background:var(--call);color:var(--on-color)}
+table.rg td.m{background:linear-gradient(135deg,var(--raise) 50%,var(--fold-cell) 50%);color:var(--ink)}
+table.rg td.rc{background:linear-gradient(135deg,var(--raise) 50%,var(--call) 50%);color:var(--on-color)}
+table.rg td.cf{background:linear-gradient(135deg,var(--call) 50%,var(--fold-cell) 50%);color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14.5px;color:var(--muted);margin:4px 0 10px;padding:0;list-style:none}
+.legend li::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;background:var(--k)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.btn{display:inline-block;text-decoration:none;font-weight:700;font-size:17px;border-radius:14px;padding:12px 18px;background:var(--ink);color:var(--bg);border:1px solid var(--ink)}
+.btn.alt{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn:hover{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.faq h3{margin:16px 0 2px}.faq p{margin:0}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin:8px 0}
+details summary{cursor:pointer;font-weight:600}
+.cards{display:grid;gap:10px;margin:10px 0;padding:0;list-style:none;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.cards a{display:block;height:100%;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.cards a:hover{border-color:var(--ink)}
+.cards b{display:block;font-size:17.5px}.cards span{display:block;color:var(--muted);font-size:15px;margin-top:3px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 16px 10px;margin:12px 0}
+.q ol{margin:6px 0;padding-inline-start:22px}
+dl.gl dt{font-weight:700;margin-top:14px;scroll-margin-top:70px}dl.gl dd{margin:2px 0 0}
+dl.gl dt a{color:var(--muted);text-decoration:none;font-weight:400;margin-inline-start:6px}
+.foot{max-width:800px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:14.5px}
+.foot a{color:var(--muted)}
+.foot ul{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0;margin:8px 0;list-style:none}
+</style>
+</head>
+<body>
+<header class="bar"><a class="brand" href="../">Range<i>Lab</i></a><nav aria-label="Site"><a href="../preflop-charts/">Charts</a><a href="../pot-odds-chart/">Poker math</a><a href="../learn-poker/">Learn</a><a href="../#train">Trainer</a></nav></header>
+<main>
+<p class="crumb"><a href="../">RangeLab</a> &rsaquo; Poker quiz</p>
+<h1>Poker quiz: 15 questions with answers</h1>
+<p class="answer">Test your poker basics with 15 free questions: what equity a bet size needs, how often draws hit, which hands to open from each seat, when to 3-bet and when to shove a short stack. Each answer is checked against exact math or the solver data in the RangeLab trainer, which has endless questions like these.</p>
+<div class="cta"><a class="btn" href="../#math">Take the endless quiz</a><a class="btn alt" href="../#train">Drill preflop spots</a></div>
+<p>Fifteen beginner questions on pot odds, outs and preflop ranges. Pick an answer, then open the answer to check it. Every answer comes from exact math or the solver data the trainer uses.</p>
+<div class="q"><h3>1. Your opponent bets half the pot. What equity do you need to call?</h3><ol type="A"><li>17%</li><li>25%</li><li>33%</li><li>50%</li></ol><details><summary>Show the answer</summary><p><b>25%.</b> Bet ÷ (pot + bet + call) = 0.50 ÷ 2.00 = 25%.</p></details></div>
+<div class="q"><h3>2. Your opponent bets the full pot. What equity do you need to call?</h3><ol type="A"><li>25%</li><li>33%</li><li>40%</li><li>50%</li></ol><details><summary>Show the answer</summary><p><b>33%.</b> Bet ÷ (pot + bet + call) = 1.00 ÷ 3.00 = 33%.</p></details></div>
+<div class="q"><h3>3. Your opponent bets two thirds of the pot. What equity do you need to call?</h3><ol type="A"><li>20%</li><li>25%</li><li>29%</li><li>40%</li></ol><details><summary>Show the answer</summary><p><b>29%.</b> Bet ÷ (pot + bet + call) = 0.67 ÷ 2.33 = 29%.</p></details></div>
+<div class="q"><h3>4. You have a flush draw on the flop and your opponent is all-in. About how often do you hit by the river?</h3><ol type="A"><li>19%</li><li>26%</li><li>35%</li><li>45%</li></ol><details><summary>Show the answer</summary><p><b>35%.</b> Exact: 35.0%. Rule of 4: 9 × 4 = 36%.</p></details></div>
+<div class="q"><h3>5. On the turn you have an open-ended straight draw. About how often do you hit on the river?</h3><ol type="A"><li>9%</li><li>17%</li><li>24%</li><li>32%</li></ol><details><summary>Show the answer</summary><p><b>17%.</b> Exact: 8 ÷ 46 = 17.4%. Rule of 2: 8 × 2 = 16%.</p></details></div>
+<div class="q"><h3>6. Flop: you have a gutshot and face a two-thirds pot bet (not all-in). Call or fold on the numbers?</h3><ol type="A"><li>Call</li><li>Fold</li></ol><details><summary>Show the answer</summary><p><b>Fold.</b> You need 29%; a gutshot hits about 4 × 2 = 8% on the next card (exactly 8.5%).</p></details></div>
+<div class="q"><h3>7. You are Under the Gun (UTG), everyone folded to you, 100bb deep. You hold A5s. Raise or fold?</h3><ol type="A"><li>Raise</li><li>Fold</li></ol><details><summary>Show the answer</summary><p><b>Raise.</b> The solver plays A5s from UTG: raise 99%, fold 0%.</p></details></div>
+<div class="q"><h3>8. You are on the Button (BTN), everyone folded to you, 100bb deep. You hold K8o. Raise or fold?</h3><ol type="A"><li>Raise</li><li>Fold</li></ol><details><summary>Show the answer</summary><p><b>Raise.</b> The solver plays K8o from BTN: raise 91%, fold 9%.</p></details></div>
+<div class="q"><h3>9. You are in the Cutoff (CO), everyone folded to you, 100bb deep. You hold 22. Raise or fold?</h3><ol type="A"><li>Raise</li><li>Fold</li></ol><details><summary>Show the answer</summary><p><b>Raise.</b> The solver plays 22 from CO: raise 100%, fold 0%.</p></details></div>
+<div class="q"><h3>10. You are in the Hijack (HJ), everyone folded to you, 100bb deep. You hold QJo. Raise or fold?</h3><ol type="A"><li>Raise</li><li>Fold</li></ol><details><summary>Show the answer</summary><p><b>Fold.</b> The solver plays QJo from HJ: raise 0%, fold 100%.</p></details></div>
+<div class="q"><h3>11. The Button opens to 2.5bb and you are in the Big Blind with A2o. 3-bet, call or fold?</h3><ol type="A"><li>3-bet</li><li>Call</li><li>Fold</li></ol><details><summary>Show the answer</summary><p><b>Call.</b> The solver: 3-bet 0%, call 100%, fold 0%.</p></details></div>
+<div class="q"><h3>12. The Button opens to 2.5bb and you are in the Big Blind with J4s. 3-bet, call or fold?</h3><ol type="A"><li>3-bet</li><li>Call</li><li>Fold</li></ol><details><summary>Show the answer</summary><p><b>Fold.</b> The solver: 3-bet 0%, call 1%, fold 99%.</p></details></div>
+<div class="q"><h3>13. The Cutoff opens to 2.5bb and you are in the Button with AQo. 3-bet, call or fold?</h3><ol type="A"><li>3-bet</li><li>Call</li><li>Fold</li></ol><details><summary>Show the answer</summary><p><b>3-bet.</b> The solver: 3-bet 100%, call 0%, fold 0%.</p></details></div>
+<div class="q"><h3>14. 10bb deep, folded to you in the Small Blind with K7o. All-in or fold?</h3><ol type="A"><li>All-in</li><li>Fold</li></ol><details><summary>Show the answer</summary><p><b>All-in.</b> Nash EV of all-in vs fold: +0.45bb.</p></details></div>
+<div class="q"><h3>15. 10bb deep, the Small Blind goes all-in and you hold A7o in the Big Blind. Call or fold?</h3><ol type="A"><li>Call</li><li>Fold</li></ol><details><summary>Show the answer</summary><p><b>Call.</b> Nash EV of call vs fold: +1.86bb.</p></details></div>
+<p>Want more? The trainer asks endless questions like these and grades each one: <a href="../#math">pot odds and outs</a>, <a href="../#train">preflop and push/fold drills</a>.</p>
+
+<section class="faq" id="faq"><h2>Frequently asked questions</h2>
+<h3>Is this poker quiz free?</h3>
+<p>Yes. The quiz and the RangeLab trainer are free, with no sign-up and no ads.</p>
+<h3>Where do the answers come from?</h3>
+<p>Math questions use exact formulas. Preflop answers come from RangeLab&#x27;s 6-max 100bb GTOpen solve, and push/fold answers from an exact heads-up Nash calculation.</p>
+</section>
+<h2>Practice it in the free trainer</h2>
+<p>RangeLab is a free poker trainer: no sign-up, no ads, works on your phone and offline. Every number on this page comes from the same data the trainer grades you with.</p>
+<div class="cta"><a class="btn" href="../#math">Take the endless quiz</a><a class="btn alt" href="../#train">Drill preflop spots</a></div>
+<p class="meta">By <a href="../about/">Raz Hadas</a> &middot; Updated 2026-12-12 &middot; <a href="../about/#method">How these numbers were made</a></p>
+</main>
+<footer class="foot"><nav aria-label="Topics"><ul><li><a href="../preflop-charts/">Preflop charts</a></li><li><a href="../3-bet-chart/">3-bet charts</a></li><li><a href="../pot-odds-chart/">Pot odds chart</a></li><li><a href="../poker-outs/">Outs chart</a></li><li><a href="../rule-of-2-and-4/">Rule of 2 and 4</a></li><li><a href="../hand-rankings/">Hand rankings</a></li><li><a href="../poker-positions/">Positions</a></li><li><a href="../push-fold-chart/">Push/fold charts</a></li><li><a href="../glossary/">Glossary</a></li><li><a href="../poker-quiz/">Poker quiz</a></li><li><a href="../learn-poker/">Learn poker</a></li><li><a href="../about/">About</a></li><li><a href="../videos/">Video lessons</a></li></ul></nav>
+<p>RangeLab is a free, open-source poker trainer for 6-max No-Limit Hold&rsquo;em. <a href="../">Open the trainer</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker">YouTube</a> &middot; <a href="https://github.com/RazHadas/rangelab">GitHub</a></p></footer>
+</body>
+</html>
