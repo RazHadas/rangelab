@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RangeLab – Free Poker Trainer: Preflop Ranges, Push/Fold, Flop Drills</title>
-<meta name="description" content="Free poker trainer for 6-max No-Limit Hold’em. Drill preflop ranges, exact push/fold Nash charts and solver-based flop spots. Works on your phone, even offline.">
+<title>Free Poker Trainer for Beginners, No Sign-Up | RangeLab</title>
+<meta name="description" content="Free poker trainer for beginners: drill 6-max preflop charts, push/fold, pot odds and outs with short lessons and solver answers. No sign-up, works on your phone.">
 <link rel="canonical" href="https://razhadas.github.io/rangelab/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
@@ -687,6 +687,7 @@ function gtag(){ dataLayer.push(arguments); }
     <button class="ghost" id="resetBtn">Reset progress</button>
   </section>
 </main>
+<nav class="sitefoot" aria-label="Poker guides"><a href="preflop-charts/">Preflop charts</a> &middot; <a href="3-bet-chart/">3-bet charts</a> &middot; <a href="push-fold-chart/">Push/fold charts</a> &middot; <a href="pot-odds-chart/">Pot odds chart</a> &middot; <a href="poker-outs/">Outs chart</a> &middot; <a href="rule-of-2-and-4/">Rule of 2 and 4</a> &middot; <a href="hand-rankings/">Hand rankings</a> &middot; <a href="poker-positions/">Positions</a> &middot; <a href="poker-quiz/">Poker quiz</a> &middot; <a href="glossary/">Glossary</a> &middot; <a href="learn-poker/">Learn poker</a> &middot; <a href="about/">About</a></nav>
 <p class="sitefoot"><a href="videos/">Video lessons</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker" target="_blank" rel="noopener">YouTube channel</a> &middot; <a href="https://github.com/RazHadas/rangelab" target="_blank" rel="noopener">Source code on GitHub</a><br>
   <small>Free and open source (MIT). No ads, no accounts, no real money: a hobby project to help people learn.</small></p>
 <div id="listenBar" role="region" aria-label="Lesson audio" hidden>
@@ -705,7 +706,7 @@ function gtag(){ dataLayer.push(arguments); }
   <a href="#stats"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l5-6 4 3 7-8"/><path d="M15 7h5v5"/></svg></i>Progress</a>
 </nav>
 
-<noscript><p style="padding:16px">RangeLab is a free poker trainer for 6-max No-Limit Hold’em: preflop range drills, exact push/fold Nash charts, solver-based flop spots, and equity and pot-odds quizzes. Turn on JavaScript to use it.</p></noscript>
+<noscript><p style="padding:16px">RangeLab is a free poker trainer for 6-max No-Limit Hold’em: preflop range drills, exact push/fold Nash charts, solver-based flop spots, and equity and pot-odds quizzes. Turn on JavaScript to use it. Without it, read the guides: <a href="preflop-charts/">Preflop charts</a> &middot; <a href="3-bet-chart/">3-bet charts</a> &middot; <a href="push-fold-chart/">Push/fold charts</a> &middot; <a href="pot-odds-chart/">Pot odds chart</a> &middot; <a href="poker-outs/">Outs chart</a> &middot; <a href="rule-of-2-and-4/">Rule of 2 and 4</a> &middot; <a href="hand-rankings/">Hand rankings</a> &middot; <a href="poker-positions/">Positions</a> &middot; <a href="poker-quiz/">Poker quiz</a> &middot; <a href="glossary/">Glossary</a> &middot; <a href="learn-poker/">Learn poker</a> &middot; <a href="about/">About</a>.</p></noscript>
 
 <dialog id="gloss" aria-labelledby="glossTitle">
   <div class="dlg">
@@ -1653,7 +1654,7 @@ const GLOSSARY = [
   ["check-raise", "Checking, then raising after the opponent bets. It shows strength: a strong hand or a big draw."]
 ];
 function renderGlossary() {
-  $("#glossList").innerHTML = GLOSSARY.map(([t, d]) => d === null ? `<h3>${t}</h3>`
+  $("#glossList").innerHTML = GLOSSARY.map(([t, d]) => d === null ? `<h\x33>${t}</h\x33>`
     : `<div class="gterm" id="g-${t.replace(/\W/g, "_")}"><b>${t}</b><p>${d}</p></div>`).join("");
 }
 function openGlossary(term) {

@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Poker Glossary: Poker Terms for Beginners, Explained</title>
+<meta name="description" content="53 poker terms in plain words: positions (UTG, Button), bb, 3-bet, c-bet, pot odds, outs, equity, GTO, solver, ranges and more. Each term has its own link.">
+<link rel="canonical" href="https://razhadas.github.io/rangelab/glossary/">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta name="author" content="Raz Hadas">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="RangeLab">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Poker Glossary: Poker Terms for Beginners, Explained">
+<meta property="og:description" content="53 poker terms in plain words: positions (UTG, Button), bb, 3-bet, c-bet, pot odds, outs, equity, GTO, solver, ranges and more. Each term has its own link.">
+<meta property="og:url" content="https://razhadas.github.io/rangelab/glossary/">
+<meta property="og:image" content="https://razhadas.github.io/rangelab/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Poker Glossary: Poker Terms for Beginners, Explained">
+<meta name="twitter:description" content="53 poker terms in plain words: positions (UTG, Button), bb, 3-bet, c-bet, pot odds, outs, equity, GTO, solver, ranges and more. Each term has its own link.">
+<meta name="twitter:image" content="https://razhadas.github.io/rangelab/og-image.jpg">
+<meta name="theme-color" content="#0f4a42">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="preload" href="../fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://razhadas.github.io/rangelab/#org",
+   "name": "RangeLab",
+   "alternateName": "RangeLab Poker",
+   "url": "https://razhadas.github.io/rangelab/",
+   "logo": "https://razhadas.github.io/rangelab/icon-512.png",
+   "sameAs": [
+    "https://www.youtube.com/@RangeLabPoker",
+    "https://github.com/RazHadas/rangelab"
+   ]
+  },
+  {
+   "@type": "Person",
+   "@id": "https://razhadas.github.io/rangelab/about/#raz",
+   "name": "Raz Hadas",
+   "url": "https://razhadas.github.io/rangelab/about/",
+   "sameAs": [
+    "https://github.com/RazHadas"
+   ]
+  },
+  {
+   "@type": "WebPage",
+   "@id": "https://razhadas.github.io/rangelab/glossary/#page",
+   "url": "https://razhadas.github.io/rangelab/glossary/",
+   "name": "Poker Glossary: Poker Terms for Beginners, Explained",
+   "description": "53 poker terms in plain words: positions (UTG, Button), bb, 3-bet, c-bet, pot odds, outs, equity, GTO, solver, ranges and more. Each term has its own link.",
+   "inLanguage": "en",
+   "isPartOf": {
+    "@type": "WebSite",
+    "@id": "https://razhadas.github.io/rangelab/#site",
+    "name": "RangeLab",
+    "url": "https://razhadas.github.io/rangelab/"
+   },
+   "publisher": {
+    "@id": "https://razhadas.github.io/rangelab/#org"
+   },
+   "author": {
+    "@id": "https://razhadas.github.io/rangelab/about/#raz"
+   },
+   "dateModified": "2026-12-12",
+   "primaryImageOfPage": "https://razhadas.github.io/rangelab/og-image.jpg"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "RangeLab",
+     "item": "https://razhadas.github.io/rangelab/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Glossary",
+     "item": "https://razhadas.github.io/rangelab/glossary/"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://razhadas.github.io/rangelab/glossary/#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "What does bb mean in poker?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Big blind: the unit for bets and stacks. In a $1/$2 game, 1bb is $2, so a 100bb stack is $200."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What does GTO mean in poker?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Game Theory Optimal: a strategy opponents can't take advantage of, worked out by programs called solvers."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What is a c-bet?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "A continuation bet: the player who raised before the flop bets again on the flop."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "DefinedTermSet",
+   "@id": "https://razhadas.github.io/rangelab/glossary/#terms",
+   "name": "RangeLab poker glossary",
+   "hasDefinedTerm": [
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-utg",
+     "name": "UTG",
+     "description": "“Under the Gun.” First to act before the flop. Play your tightest here.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-hj",
+     "name": "HJ",
+     "description": "Hijack. The second seat to act.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-co",
+     "name": "CO",
+     "description": "Cutoff. The seat just before the Button.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-btn",
+     "name": "BTN",
+     "description": "Button, the dealer seat. Acts last after the flop. The best seat.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-sb",
+     "name": "SB",
+     "description": "Small Blind. Must put in 0.5bb before the cards come. Acts first after the flop.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-bb",
+     "name": "BB",
+     "description": "Big Blind. Must put in 1bb before the cards come. Acts last before the flop.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-bb",
+     "name": "bb",
+     "description": "Big blind. The unit for bets and stacks. In a $1/$2 game, 1bb is $2.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-100bb",
+     "name": "100bb",
+     "description": "Each player has 100 big blinds in chips. The normal online starting stack.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-stack",
+     "name": "stack",
+     "description": "The chips a player has left in front of them. “89bb behind” means 89bb still in the stack, not yet in the pot.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-street",
+     "name": "street",
+     "description": "One round of betting. The four streets are preflop, flop, turn and river.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-6-max",
+     "name": "6-max",
+     "description": "A table with up to six players.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-preflop",
+     "name": "preflop",
+     "description": "The first round of betting, before any cards are on the table. Then come the flop (3 cards), turn (1 card) and river (1 card).",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-open",
+     "name": "open",
+     "description": "Making the first raise when everyone before you folded.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-call",
+     "name": "call",
+     "description": "Putting in the same amount as the bet, without raising.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-fold",
+     "name": "fold",
+     "description": "Giving up the hand. You lose only what you already put in.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-3-bet",
+     "name": "3-bet",
+     "description": "A re-raise before the flop, after someone already raised.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-4-bet",
+     "name": "4-bet",
+     "description": "A raise after a 3-bet: the third raise before the flop.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-closes-the-action",
+     "name": "closes the action",
+     "description": "Acting last in a betting round, so nobody can raise after you. The Big Blind closes the action before the flop.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-showdown",
+     "name": "showdown",
+     "description": "The end of the hand, when the players still in show their cards and the best hand wins the pot.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-rake",
+     "name": "rake",
+     "description": "The small cut the cardroom or site takes from each pot. Here 5% of the pot, at most 3bb.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-limp",
+     "name": "limp",
+     "description": "Just calling the big blind when nobody raised. Good players almost never do this.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-position",
+     "name": "position",
+     "description": "Acting after your opponent. You see what they do before you decide, which is a big edge.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-all-in",
+     "name": "all-in",
+     "description": "Betting all your chips. Also called a push or a shove.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-push-fold",
+     "name": "push/fold",
+     "description": "With a short stack (about 20bb or less), the best play is often to go all-in or fold, with nothing in between.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-nash",
+     "name": "Nash",
+     "description": "A strategy pair where neither player can win more by changing their play. The short-stack charts here are exact Nash charts.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-ev",
+     "name": "EV",
+     "description": "Expected value: how much a play wins or loses on average, in bb. +0.4bb means the play earns 0.4bb more than the other option, on average.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-suited",
+     "name": "suited",
+     "description": "Same suit, marked with s. AKs is Ace and King of the same suit.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-offsuit",
+     "name": "offsuit",
+     "description": "Different suits, marked with o. AKo is Ace and King of different suits.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-t",
+     "name": "T",
+     "description": "Ten. Written as T so every hand name stays short.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-suited-connectors",
+     "name": "suited connectors",
+     "description": "Two cards of the same suit next to each other in rank, like 76s or 98s. They can make straights and flushes.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-dominated",
+     "name": "dominated",
+     "description": "When a better hand shares one of your cards, like AJ against AK. You hit the same Ace, but the other hand still wins.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-kicker",
+     "name": "kicker",
+     "description": "Your second card, used to break a tie when two players have the same pair. With K♦Q♦ on K♠7♥2♦ you have top pair with a Queen kicker.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-combos",
+     "name": "combos",
+     "description": "How many exact card pairs make a hand. A pair has 6, a same-suit hand 4, a different-suit hand 12.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-gto",
+     "name": "GTO",
+     "description": "“Game Theory Optimal.” A way of playing that opponents can’t take advantage of, worked out by computer programs.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-solver",
+     "name": "solver",
+     "description": "A program that works out the GTO play, such as TexasSolver.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-range",
+     "name": "range",
+     "description": "All the hands a player could have in a spot, given what they did so far. You play against a range, not one hand.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-mixed",
+     "name": "mixed",
+     "description": "A hand that’s close: strong players sometimes play it one way and sometimes the other. Both count as correct.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-equity",
+     "name": "equity",
+     "description": "Your chance to win if all the cards were dealt now.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-implied-odds",
+     "name": "implied odds",
+     "description": "Extra chips you expect to win on later streets when you hit. They can make a call worth it even when the pot odds alone are short.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-pot-odds",
+     "name": "pot odds",
+     "description": "How much chance to win you need for a call to pay off. Call ÷ total pot after your call.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-outs",
+     "name": "outs",
+     "description": "Cards still in the deck that would make your hand.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-rule-of-4-and-2",
+     "name": "rule of 4 and 2",
+     "description": "Quick math for your chance to hit: outs × 2 for one card to come, outs × 4 for two cards (only when you surely see both, e.g. against an all-in).",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-c-bet",
+     "name": "c-bet",
+     "description": "“Continuation bet.” The player who raised before the flop bets again on the flop.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-flop-texture",
+     "name": "flop texture",
+     "description": "What the three flop cards look like together. Dry: unconnected, different suits (K♠7♦2♣). Wet: connected or same suit, with many draws (9♥8♥6♣).",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-top-pair",
+     "name": "top pair",
+     "description": "One of your cards pairs the highest card on the board.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-overcard",
+     "name": "overcard",
+     "description": "A card in your hand higher than every card on the board, like A or Q on a board of J-7-2.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-set",
+     "name": "set",
+     "description": "Three of a kind made with a pocket pair, like 7♠7♦ on a board with a 7.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-overpair",
+     "name": "overpair",
+     "description": "A pocket pair higher than every card on the board, like QQ on J♠7♦2♣.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-draw",
+     "name": "draw",
+     "description": "A hand that isn’t strong yet but can become strong on the next card, like four cards to a flush.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-gutshot",
+     "name": "gutshot",
+     "description": "A straight draw that needs one card in the middle, like 9-8-6-5 needing a 7. 4 outs.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-open-ended",
+     "name": "open-ended",
+     "description": "A straight draw open at both ends, like 9-8-7-6 needing a T or a 5. 8 outs.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-backdoor-draw",
+     "name": "backdoor draw",
+     "description": "A draw that needs both the turn and the river, like three cards to a flush on the flop. Weak alone, but it adds to a hand.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-check-raise",
+     "name": "check-raise",
+     "description": "Checking, then raising after the opponent bets. It shows strength: a strong hand or a big draw.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<script>try{var t=JSON.parse(localStorage.getItem("rangelab.v1")||"{}").theme;if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<!-- Google Search Console ownership + Google Analytics 4 (Consent Mode v2: no analytics cookies until the visitor accepts) -->
+<meta name="google-site-verification" content="dSUvFJRvcWisV1T8_1z223H-0BZWYoyN9zK79D6w_OM">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8QQ09DBDTC"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+(function () {
+  var c = null;
+  try { c = localStorage.getItem("rl.consent"); } catch (e) {}
+  gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied",
+    analytics_storage: c === "granted" ? "granted" : "denied" });
+  gtag("js", new Date());
+  gtag("config", "G-8QQ09DBDTC");
+  window.rlConsent = function (v) {
+    try { localStorage.setItem("rl.consent", v); } catch (e) {}
+    gtag("consent", "update", { analytics_storage: v });
+    var b = document.getElementById("rl-consent"); if (b) b.remove();
+  };
+  function show() {
+    if (c) return;
+    var b = document.createElement("div");
+    b.id = "rl-consent"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Cookie consent");
+    b.innerHTML = '<span>RangeLab uses Google Analytics cookies to learn which lessons help.</span>'
+      + '<button type="button" data-v="granted">Accept</button><button type="button" data-v="denied">No thanks</button>';
+    b.addEventListener("click", function (e) { var v = e.target && e.target.getAttribute("data-v"); if (v) window.rlConsent(v); });
+    document.body.appendChild(b);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show); else show();
+})();
+</script>
+<style>
+#rl-consent{position:fixed;left:12px;right:12px;bottom:88px;z-index:9999;max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px 14px;border-radius:12px;background:#1b2330;color:#e9eef5;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#rl-consent button{border:0;border-radius:8px;padding:7px 14px;font:600 13px system-ui,sans-serif;cursor:pointer}
+#rl-consent [data-v=granted]{background:#2e9d6a;color:#fff}
+#rl-consent [data-v=denied]{background:transparent;color:#c9d2de;text-decoration:underline}
+</style>
+<style>
+/* Barlow and Barlow Condensed, hosted with the app (SIL OFL 1.1, see fonts/OFL.txt) */
+@font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/barlow-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/barlow-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/barlow-condensed-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/barlow-condensed-700.woff2) format("woff2")}
+:root{
+  --bg:#eef1f5; --surface:#ffffff; --surface2:#f5f7fa; --ink:#18202e; --muted:#5e6878; --line:#d6dce5;
+  --felt1:#1c6b5f; --felt2:#0f4a42; --rail:#3b2a22; --felt-ink:#e9f4f0; --felt-muted:#9cc3ba;
+  --seat:#ffffff; --seat-ink:#18202e;
+  --raise:#d23a43; --call:#1d7f4c; --fold:#5b7798; --on-color:#ffffff;
+  --fold-cell:#dfe5ec; --fold-cell-ink:#6d7a8b;
+  --good:#1f8a50; --bad:#d23a43; --close:#b97a12; --accent:#e0a526; --accent-ink:#18202e;
+  --card-bg:#ffffff; --card-line:#c9cfd8; --s-sp:#18202e; --s-he:#d23a43; --s-di:#2f6fb5; --s-cl:#1f8a50;
+  --focus:#2f6fb5; --shadow:0 2px 10px rgba(20,30,50,.10);
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161d; --surface:#1c222c; --surface2:#232a36; --ink:#eaeef4; --muted:#9aa4b3; --line:#2f3745;
+    --felt1:#17594f; --felt2:#0b3530; --rail:#2a1f1a; --felt-ink:#e4f1ec; --felt-muted:#86ada4;
+    --seat:#283040; --seat-ink:#eaeef4;
+    --raise:#d23a43; --call:#22804f; --fold:#58759a; --on-color:#ffffff;
+    --fold-cell:#2a3342; --fold-cell-ink:#8592a5;
+    --good:#45b778; --bad:#e5525b; --close:#e3a83a; --accent:#e9b23c; --accent-ink:#12161d;
+    --card-bg:#f6f7f9; --card-line:#3a4352; --focus:#80b2ec; --shadow:0 2px 12px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161d; --surface:#1c222c; --surface2:#232a36; --ink:#eaeef4; --muted:#9aa4b3; --line:#2f3745;
+  --felt1:#17594f; --felt2:#0b3530; --rail:#2a1f1a; --felt-ink:#e4f1ec; --felt-muted:#86ada4;
+  --seat:#283040; --seat-ink:#eaeef4;
+  --raise:#d23a43; --call:#22804f; --fold:#58759a; --on-color:#ffffff;
+  --fold-cell:#2a3342; --fold-cell-ink:#8592a5;
+  --good:#45b778; --bad:#e5525b; --close:#e3a83a; --accent:#e9b23c; --accent-ink:#12161d;
+  --card-bg:#f6f7f9; --card-line:#3a4352; --focus:#80b2ec; --shadow:0 2px 12px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+
+:root{padding:0}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+a{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.bar{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.bar .brand{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:24px;text-decoration:none}
+.bar .brand i{font-style:normal;color:var(--accent)}
+.bar nav{margin-inline-start:auto;display:flex;gap:14px;font-weight:600;font-size:15px;flex-wrap:wrap}
+.bar nav a{text-decoration:none}.bar nav a:hover{text-decoration:underline}
+main{max-width:800px;margin:0 auto;padding:18px 16px 48px}
+h1{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:clamp(30px,6vw,42px);line-height:1.1;margin:6px 0 14px}
+h2{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:26px;line-height:1.15;margin:32px 0 10px}
+h3{font-size:18px;margin:20px 0 6px}
+.crumb{font-size:14.5px;color:var(--muted);margin:0}.crumb a{color:var(--muted)}
+.answer{font-size:19px;line-height:1.45;background:color-mix(in srgb,var(--accent) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));border-radius:14px;padding:14px 16px;margin:0 0 18px;box-shadow:var(--shadow)}
+.meta{font-size:14.5px;color:var(--muted)}
+.tw{overflow-x:auto;margin:10px 0 6px}
+table.t{border-collapse:collapse;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;font-variant-numeric:tabular-nums;font-size:16px}
+table.t th,table.t td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+table.t thead th{background:var(--surface2);font-weight:700;font-size:14.5px}
+table.t caption{caption-side:top;text-align:start;font-weight:600;padding:0 0 6px;color:var(--muted);font-size:14.5px}
+table.t td.n,table.t th.n{text-align:end;white-space:nowrap}
+table.rg{border-collapse:separate;border-spacing:2px;width:100%;max-width:560px;table-layout:fixed;font:600 clamp(8.5px,2.3vw,12.5px)/1 "Barlow Condensed","Barlow",sans-serif;margin:8px 0}
+table.rg caption{caption-side:top;text-align:start;font:600 14.5px "Barlow",sans-serif;color:var(--muted);padding:0 0 6px}
+table.rg td{background:var(--fold-cell);color:var(--fold-cell-ink);text-align:center;padding:0;height:clamp(22px,6.3vw,38px);border-radius:3px;overflow:hidden}
+table.rg td.r{background:var(--raise);color:var(--on-color)}
+table.rg td.c{background:var(--call);color:var(--on-color)}
+table.rg td.m{background:linear-gradient(135deg,var(--raise) 50%,var(--fold-cell) 50%);color:var(--ink)}
+table.rg td.rc{background:linear-gradient(135deg,var(--raise) 50%,var(--call) 50%);color:var(--on-color)}
+table.rg td.cf{background:linear-gradient(135deg,var(--call) 50%,var(--fold-cell) 50%);color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14.5px;color:var(--muted);margin:4px 0 10px;padding:0;list-style:none}
+.legend li::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;background:var(--k)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.btn{display:inline-block;text-decoration:none;font-weight:700;font-size:17px;border-radius:14px;padding:12px 18px;background:var(--ink);color:var(--bg);border:1px solid var(--ink)}
+.btn.alt{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn:hover{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.faq h3{margin:16px 0 2px}.faq p{margin:0}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin:8px 0}
+details summary{cursor:pointer;font-weight:600}
+.cards{display:grid;gap:10px;margin:10px 0;padding:0;list-style:none;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.cards a{display:block;height:100%;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.cards a:hover{border-color:var(--ink)}
+.cards b{display:block;font-size:17.5px}.cards span{display:block;color:var(--muted);font-size:15px;margin-top:3px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 16px 10px;margin:12px 0}
+.q ol{margin:6px 0;padding-inline-start:22px}
+dl.gl dt{font-weight:700;margin-top:14px;scroll-margin-top:70px}dl.gl dd{margin:2px 0 0}
+dl.gl dt a{color:var(--muted);text-decoration:none;font-weight:400;margin-inline-start:6px}
+.foot{max-width:800px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:14.5px}
+.foot a{color:var(--muted)}
+.foot ul{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0;margin:8px 0;list-style:none}
+</style>
+</head>
+<body>
+<header class="bar"><a class="brand" href="../">Range<i>Lab</i></a><nav aria-label="Site"><a href="../preflop-charts/">Charts</a><a href="../pot-odds-chart/">Poker math</a><a href="../learn-poker/">Learn</a><a href="../#train">Trainer</a></nav></header>
+<main>
+<p class="crumb"><a href="../">RangeLab</a> &rsaquo; Glossary</p>
+<h1>Poker glossary: the words you need</h1>
+<p class="answer">This poker glossary explains 53 terms beginners meet first, in plain words: the seats (UTG, Hijack, Cutoff, Button, blinds), betting words like open, 3-bet and c-bet, hand names like suited and offsuit, and the math: pot odds, outs, equity and the rule of 4 and 2. Each term has its own link.</p>
+<div class="cta"><a class="btn" href="../#train">Open the trainer</a><a class="btn alt" href="../#learn/basics">Start the first lesson</a></div>
+<h2>Seats</h2>
+<dl class="gl">
+<dt id="g-utg">UTG<a href="#g-utg" aria-label="Link to UTG">#</a></dt><dd>“Under the Gun.” First to act before the flop. Play your tightest here.</dd>
+<dt id="g-hj">HJ<a href="#g-hj" aria-label="Link to HJ">#</a></dt><dd>Hijack. The second seat to act.</dd>
+<dt id="g-co">CO<a href="#g-co" aria-label="Link to CO">#</a></dt><dd>Cutoff. The seat just before the Button.</dd>
+<dt id="g-btn">BTN<a href="#g-btn" aria-label="Link to BTN">#</a></dt><dd>Button, the dealer seat. Acts last after the flop. The best seat.</dd>
+<dt id="g-sb">SB<a href="#g-sb" aria-label="Link to SB">#</a></dt><dd>Small Blind. Must put in 0.5bb before the cards come. Acts first after the flop.</dd>
+<dt id="g-bb">BB<a href="#g-bb" aria-label="Link to BB">#</a></dt><dd>Big Blind. Must put in 1bb before the cards come. Acts last before the flop.</dd>
+</dl>
+<h2>Basics</h2>
+<dl class="gl">
+<dt id="g-bb">bb<a href="#g-bb" aria-label="Link to bb">#</a></dt><dd>Big blind. The unit for bets and stacks. In a $1/$2 game, 1bb is $2.</dd>
+<dt id="g-100bb">100bb<a href="#g-100bb" aria-label="Link to 100bb">#</a></dt><dd>Each player has 100 big blinds in chips. The normal online starting stack.</dd>
+<dt id="g-stack">stack<a href="#g-stack" aria-label="Link to stack">#</a></dt><dd>The chips a player has left in front of them. “89bb behind” means 89bb still in the stack, not yet in the pot.</dd>
+<dt id="g-street">street<a href="#g-street" aria-label="Link to street">#</a></dt><dd>One round of betting. The four streets are preflop, flop, turn and river.</dd>
+<dt id="g-6-max">6-max<a href="#g-6-max" aria-label="Link to 6-max">#</a></dt><dd>A table with up to six players.</dd>
+<dt id="g-preflop">preflop<a href="#g-preflop" aria-label="Link to preflop">#</a></dt><dd>The first round of betting, before any cards are on the table. Then come the flop (3 cards), turn (1 card) and river (1 card).</dd>
+<dt id="g-open">open<a href="#g-open" aria-label="Link to open">#</a></dt><dd>Making the first raise when everyone before you folded.</dd>
+<dt id="g-call">call<a href="#g-call" aria-label="Link to call">#</a></dt><dd>Putting in the same amount as the bet, without raising.</dd>
+<dt id="g-fold">fold<a href="#g-fold" aria-label="Link to fold">#</a></dt><dd>Giving up the hand. You lose only what you already put in.</dd>
+<dt id="g-3-bet">3-bet<a href="#g-3-bet" aria-label="Link to 3-bet">#</a></dt><dd>A re-raise before the flop, after someone already raised.</dd>
+<dt id="g-4-bet">4-bet<a href="#g-4-bet" aria-label="Link to 4-bet">#</a></dt><dd>A raise after a 3-bet: the third raise before the flop.</dd>
+<dt id="g-closes-the-action">closes the action<a href="#g-closes-the-action" aria-label="Link to closes the action">#</a></dt><dd>Acting last in a betting round, so nobody can raise after you. The Big Blind closes the action before the flop.</dd>
+<dt id="g-showdown">showdown<a href="#g-showdown" aria-label="Link to showdown">#</a></dt><dd>The end of the hand, when the players still in show their cards and the best hand wins the pot.</dd>
+<dt id="g-rake">rake<a href="#g-rake" aria-label="Link to rake">#</a></dt><dd>The small cut the cardroom or site takes from each pot. Here 5% of the pot, at most 3bb.</dd>
+<dt id="g-limp">limp<a href="#g-limp" aria-label="Link to limp">#</a></dt><dd>Just calling the big blind when nobody raised. Good players almost never do this.</dd>
+<dt id="g-position">position<a href="#g-position" aria-label="Link to position">#</a></dt><dd>Acting after your opponent. You see what they do before you decide, which is a big edge.</dd>
+<dt id="g-all-in">all-in<a href="#g-all-in" aria-label="Link to all-in">#</a></dt><dd>Betting all your chips. Also called a push or a shove.</dd>
+<dt id="g-push-fold">push/fold<a href="#g-push-fold" aria-label="Link to push/fold">#</a></dt><dd>With a short stack (about 20bb or less), the best play is often to go all-in or fold, with nothing in between.</dd>
+<dt id="g-nash">Nash<a href="#g-nash" aria-label="Link to Nash">#</a></dt><dd>A strategy pair where neither player can win more by changing their play. The short-stack charts here are exact Nash charts.</dd>
+<dt id="g-ev">EV<a href="#g-ev" aria-label="Link to EV">#</a></dt><dd>Expected value: how much a play wins or loses on average, in bb. +0.4bb means the play earns 0.4bb more than the other option, on average.</dd>
+</dl>
+<h2>Hand names</h2>
+<dl class="gl">
+<dt id="g-suited">suited<a href="#g-suited" aria-label="Link to suited">#</a></dt><dd>Same suit, marked with s. AKs is Ace and King of the same suit.</dd>
+<dt id="g-offsuit">offsuit<a href="#g-offsuit" aria-label="Link to offsuit">#</a></dt><dd>Different suits, marked with o. AKo is Ace and King of different suits.</dd>
+<dt id="g-t">T<a href="#g-t" aria-label="Link to T">#</a></dt><dd>Ten. Written as T so every hand name stays short.</dd>
+<dt id="g-suited-connectors">suited connectors<a href="#g-suited-connectors" aria-label="Link to suited connectors">#</a></dt><dd>Two cards of the same suit next to each other in rank, like 76s or 98s. They can make straights and flushes.</dd>
+<dt id="g-dominated">dominated<a href="#g-dominated" aria-label="Link to dominated">#</a></dt><dd>When a better hand shares one of your cards, like AJ against AK. You hit the same Ace, but the other hand still wins.</dd>
+<dt id="g-kicker">kicker<a href="#g-kicker" aria-label="Link to kicker">#</a></dt><dd>Your second card, used to break a tie when two players have the same pair. With K♦Q♦ on K♠7♥2♦ you have top pair with a Queen kicker.</dd>
+<dt id="g-combos">combos<a href="#g-combos" aria-label="Link to combos">#</a></dt><dd>How many exact card pairs make a hand. A pair has 6, a same-suit hand 4, a different-suit hand 12.</dd>
+</dl>
+<h2>Strategy</h2>
+<dl class="gl">
+<dt id="g-gto">GTO<a href="#g-gto" aria-label="Link to GTO">#</a></dt><dd>“Game Theory Optimal.” A way of playing that opponents can’t take advantage of, worked out by computer programs.</dd>
+<dt id="g-solver">solver<a href="#g-solver" aria-label="Link to solver">#</a></dt><dd>A program that works out the GTO play, such as TexasSolver.</dd>
+<dt id="g-range">range<a href="#g-range" aria-label="Link to range">#</a></dt><dd>All the hands a player could have in a spot, given what they did so far. You play against a range, not one hand.</dd>
+<dt id="g-mixed">mixed<a href="#g-mixed" aria-label="Link to mixed">#</a></dt><dd>A hand that’s close: strong players sometimes play it one way and sometimes the other. Both count as correct.</dd>
+</dl>
+<h2>Math</h2>
+<dl class="gl">
+<dt id="g-equity">equity<a href="#g-equity" aria-label="Link to equity">#</a></dt><dd>Your chance to win if all the cards were dealt now.</dd>
+<dt id="g-implied-odds">implied odds<a href="#g-implied-odds" aria-label="Link to implied odds">#</a></dt><dd>Extra chips you expect to win on later streets when you hit. They can make a call worth it even when the pot odds alone are short.</dd>
+<dt id="g-pot-odds">pot odds<a href="#g-pot-odds" aria-label="Link to pot odds">#</a></dt><dd>How much chance to win you need for a call to pay off. Call ÷ total pot after your call.</dd>
+<dt id="g-outs">outs<a href="#g-outs" aria-label="Link to outs">#</a></dt><dd>Cards still in the deck that would make your hand.</dd>
+<dt id="g-rule-of-4-and-2">rule of 4 and 2<a href="#g-rule-of-4-and-2" aria-label="Link to rule of 4 and 2">#</a></dt><dd>Quick math for your chance to hit: outs × 2 for one card to come, outs × 4 for two cards (only when you surely see both, e.g. against an all-in).</dd>
+</dl>
+<h2>After the flop</h2>
+<dl class="gl">
+<dt id="g-c-bet">c-bet<a href="#g-c-bet" aria-label="Link to c-bet">#</a></dt><dd>“Continuation bet.” The player who raised before the flop bets again on the flop.</dd>
+<dt id="g-flop-texture">flop texture<a href="#g-flop-texture" aria-label="Link to flop texture">#</a></dt><dd>What the three flop cards look like together. Dry: unconnected, different suits (K♠7♦2♣). Wet: connected or same suit, with many draws (9♥8♥6♣).</dd>
+<dt id="g-top-pair">top pair<a href="#g-top-pair" aria-label="Link to top pair">#</a></dt><dd>One of your cards pairs the highest card on the board.</dd>
+<dt id="g-overcard">overcard<a href="#g-overcard" aria-label="Link to overcard">#</a></dt><dd>A card in your hand higher than every card on the board, like A or Q on a board of J-7-2.</dd>
+<dt id="g-set">set<a href="#g-set" aria-label="Link to set">#</a></dt><dd>Three of a kind made with a pocket pair, like 7♠7♦ on a board with a 7.</dd>
+<dt id="g-overpair">overpair<a href="#g-overpair" aria-label="Link to overpair">#</a></dt><dd>A pocket pair higher than every card on the board, like QQ on J♠7♦2♣.</dd>
+<dt id="g-draw">draw<a href="#g-draw" aria-label="Link to draw">#</a></dt><dd>A hand that isn’t strong yet but can become strong on the next card, like four cards to a flush.</dd>
+<dt id="g-gutshot">gutshot<a href="#g-gutshot" aria-label="Link to gutshot">#</a></dt><dd>A straight draw that needs one card in the middle, like 9-8-6-5 needing a 7. 4 outs.</dd>
+<dt id="g-open-ended">open-ended<a href="#g-open-ended" aria-label="Link to open-ended">#</a></dt><dd>A straight draw open at both ends, like 9-8-7-6 needing a T or a 5. 8 outs.</dd>
+<dt id="g-backdoor-draw">backdoor draw<a href="#g-backdoor-draw" aria-label="Link to backdoor draw">#</a></dt><dd>A draw that needs both the turn and the river, like three cards to a flush on the flop. Weak alone, but it adds to a hand.</dd>
+<dt id="g-check-raise">check-raise<a href="#g-check-raise" aria-label="Link to check-raise">#</a></dt><dd>Checking, then raising after the opponent bets. It shows strength: a strong hand or a big draw.</dd>
+</dl>
+
+<section class="faq" id="faq"><h2>Frequently asked questions</h2>
+<h3>What does bb mean in poker?</h3>
+<p>Big blind: the unit for bets and stacks. In a $1/$2 game, 1bb is $2, so a 100bb stack is $200.</p>
+<h3>What does GTO mean in poker?</h3>
+<p>Game Theory Optimal: a strategy opponents can&#x27;t take advantage of, worked out by programs called solvers.</p>
+<h3>What is a c-bet?</h3>
+<p>A continuation bet: the player who raised before the flop bets again on the flop.</p>
+</section>
+<h2>Practice it in the free trainer</h2>
+<p>RangeLab is a free poker trainer: no sign-up, no ads, works on your phone and offline. Every number on this page comes from the same data the trainer grades you with.</p>
+<div class="cta"><a class="btn" href="../#train">Open the trainer</a><a class="btn alt" href="../#learn/basics">Start the first lesson</a></div>
+<p class="meta">By <a href="../about/">Raz Hadas</a> &middot; Updated 2026-12-12 &middot; <a href="../about/#method">How these numbers were made</a></p>
+</main>
+<footer class="foot"><nav aria-label="Topics"><ul><li><a href="../preflop-charts/">Preflop charts</a></li><li><a href="../3-bet-chart/">3-bet charts</a></li><li><a href="../pot-odds-chart/">Pot odds chart</a></li><li><a href="../poker-outs/">Outs chart</a></li><li><a href="../rule-of-2-and-4/">Rule of 2 and 4</a></li><li><a href="../hand-rankings/">Hand rankings</a></li><li><a href="../poker-positions/">Positions</a></li><li><a href="../push-fold-chart/">Push/fold charts</a></li><li><a href="../glossary/">Glossary</a></li><li><a href="../poker-quiz/">Poker quiz</a></li><li><a href="../learn-poker/">Learn poker</a></li><li><a href="../about/">About</a></li><li><a href="../videos/">Video lessons</a></li></ul></nav>
+<p>RangeLab is a free, open-source poker trainer for 6-max No-Limit Hold&rsquo;em. <a href="../">Open the trainer</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker">YouTube</a> &middot; <a href="https://github.com/RazHadas/rangelab">GitHub</a></p></footer>
+</body>
+</html>

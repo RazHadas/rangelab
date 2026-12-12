@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>5bb Push Fold Chart: Nash Shove and Call Ranges</title>
+<meta name="description" content="5bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 71.0% of hands, Big Blind calls 61.1%. EV per hand.">
+<link rel="canonical" href="https://razhadas.github.io/rangelab/push-fold-chart/5bb/">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta name="author" content="Raz Hadas">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="RangeLab">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="5bb Push Fold Chart: Nash Shove and Call Ranges">
+<meta property="og:description" content="5bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 71.0% of hands, Big Blind calls 61.1%. EV per hand.">
+<meta property="og:url" content="https://razhadas.github.io/rangelab/push-fold-chart/5bb/">
+<meta property="og:image" content="https://razhadas.github.io/rangelab/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="5bb Push Fold Chart: Nash Shove and Call Ranges">
+<meta name="twitter:description" content="5bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 71.0% of hands, Big Blind calls 61.1%. EV per hand.">
+<meta name="twitter:image" content="https://razhadas.github.io/rangelab/og-image.jpg">
+<meta name="theme-color" content="#0f4a42">
+<link rel="icon" href="../../icon-192.png">
+<link rel="apple-touch-icon" href="../../icon-192.png">
+<link rel="preload" href="../../fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://razhadas.github.io/rangelab/#org",
+   "name": "RangeLab",
+   "alternateName": "RangeLab Poker",
+   "url": "https://razhadas.github.io/rangelab/",
+   "logo": "https://razhadas.github.io/rangelab/icon-512.png",
+   "sameAs": [
+    "https://www.youtube.com/@RangeLabPoker",
+    "https://github.com/RazHadas/rangelab"
+   ]
+  },
+  {
+   "@type": "Person",
+   "@id": "https://razhadas.github.io/rangelab/about/#raz",
+   "name": "Raz Hadas",
+   "url": "https://razhadas.github.io/rangelab/about/",
+   "sameAs": [
+    "https://github.com/RazHadas"
+   ]
+  },
+  {
+   "@type": "WebPage",
+   "@id": "https://razhadas.github.io/rangelab/push-fold-chart/5bb/#page",
+   "url": "https://razhadas.github.io/rangelab/push-fold-chart/5bb/",
+   "name": "5bb Push Fold Chart: Nash Shove and Call Ranges",
+   "description": "5bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 71.0% of hands, Big Blind calls 61.1%. EV per hand.",
+   "inLanguage": "en",
+   "isPartOf": {
+    "@type": "WebSite",
+    "@id": "https://razhadas.github.io/rangelab/#site",
+    "name": "RangeLab",
+    "url": "https://razhadas.github.io/rangelab/"
+   },
+   "publisher": {
+    "@id": "https://razhadas.github.io/rangelab/#org"
+   },
+   "author": {
+    "@id": "https://razhadas.github.io/rangelab/about/#raz"
+   },
+   "dateModified": "2026-12-12",
+   "primaryImageOfPage": "https://razhadas.github.io/rangelab/og-image.jpg"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "RangeLab",
+     "item": "https://razhadas.github.io/rangelab/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Push/fold charts",
+     "item": "https://razhadas.github.io/rangelab/push-fold-chart/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "5bb",
+     "item": "https://razhadas.github.io/rangelab/push-fold-chart/5bb/"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://razhadas.github.io/rangelab/push-fold-chart/5bb/#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "What hands should you shove with 5bb?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "From the Small Blind, the 71.0% of hands with positive EV in the grid above; hands listed as borderline are within 0.08bb of folding."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What hands should the Big Blind call with 5bb?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "About 61.1% of hands: the green cells. The caller needs a stronger hand than the shover because it can't win the blinds without a showdown."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<script>try{var t=JSON.parse(localStorage.getItem("rangelab.v1")||"{}").theme;if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<!-- Google Search Console ownership + Google Analytics 4 (Consent Mode v2: no analytics cookies until the visitor accepts) -->
+<meta name="google-site-verification" content="dSUvFJRvcWisV1T8_1z223H-0BZWYoyN9zK79D6w_OM">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8QQ09DBDTC"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+(function () {
+  var c = null;
+  try { c = localStorage.getItem("rl.consent"); } catch (e) {}
+  gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied",
+    analytics_storage: c === "granted" ? "granted" : "denied" });
+  gtag("js", new Date());
+  gtag("config", "G-8QQ09DBDTC");
+  window.rlConsent = function (v) {
+    try { localStorage.setItem("rl.consent", v); } catch (e) {}
+    gtag("consent", "update", { analytics_storage: v });
+    var b = document.getElementById("rl-consent"); if (b) b.remove();
+  };
+  function show() {
+    if (c) return;
+    var b = document.createElement("div");
+    b.id = "rl-consent"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Cookie consent");
+    b.innerHTML = '<span>RangeLab uses Google Analytics cookies to learn which lessons help.</span>'
+      + '<button type="button" data-v="granted">Accept</button><button type="button" data-v="denied">No thanks</button>';
+    b.addEventListener("click", function (e) { var v = e.target && e.target.getAttribute("data-v"); if (v) window.rlConsent(v); });
+    document.body.appendChild(b);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show); else show();
+})();
+</script>
+<style>
+#rl-consent{position:fixed;left:12px;right:12px;bottom:88px;z-index:9999;max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px 14px;border-radius:12px;background:#1b2330;color:#e9eef5;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#rl-consent button{border:0;border-radius:8px;padding:7px 14px;font:600 13px system-ui,sans-serif;cursor:pointer}
+#rl-consent [data-v=granted]{background:#2e9d6a;color:#fff}
+#rl-consent [data-v=denied]{background:transparent;color:#c9d2de;text-decoration:underline}
+</style>
+<style>
+/* Barlow and Barlow Condensed, hosted with the app (SIL OFL 1.1, see fonts/OFL.txt) */
+@font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url(../../fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:500;font-display:swap;src:url(../../fonts/barlow-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(../../fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:700;font-display:swap;src:url(../../fonts/barlow-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(../../fonts/barlow-condensed-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(../../fonts/barlow-condensed-700.woff2) format("woff2")}
+:root{
+  --bg:#eef1f5; --surface:#ffffff; --surface2:#f5f7fa; --ink:#18202e; --muted:#5e6878; --line:#d6dce5;
+  --felt1:#1c6b5f; --felt2:#0f4a42; --rail:#3b2a22; --felt-ink:#e9f4f0; --felt-muted:#9cc3ba;
+  --seat:#ffffff; --seat-ink:#18202e;
+  --raise:#d23a43; --call:#1d7f4c; --fold:#5b7798; --on-color:#ffffff;
+  --fold-cell:#dfe5ec; --fold-cell-ink:#6d7a8b;
+  --good:#1f8a50; --bad:#d23a43; --close:#b97a12; --accent:#e0a526; --accent-ink:#18202e;
+  --card-bg:#ffffff; --card-line:#c9cfd8; --s-sp:#18202e; --s-he:#d23a43; --s-di:#2f6fb5; --s-cl:#1f8a50;
+  --focus:#2f6fb5; --shadow:0 2px 10px rgba(20,30,50,.10);
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161d; --surface:#1c222c; --surface2:#232a36; --ink:#eaeef4; --muted:#9aa4b3; --line:#2f3745;
+    --felt1:#17594f; --felt2:#0b3530; --rail:#2a1f1a; --felt-ink:#e4f1ec; --felt-muted:#86ada4;
+    --seat:#283040; --seat-ink:#eaeef4;
+    --raise:#d23a43; --call:#22804f; --fold:#58759a; --on-color:#ffffff;
+    --fold-cell:#2a3342; --fold-cell-ink:#8592a5;
+    --good:#45b778; --bad:#e5525b; --close:#e3a83a; --accent:#e9b23c; --accent-ink:#12161d;
+    --card-bg:#f6f7f9; --card-line:#3a4352; --focus:#80b2ec; --shadow:0 2px 12px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161d; --surface:#1c222c; --surface2:#232a36; --ink:#eaeef4; --muted:#9aa4b3; --line:#2f3745;
+  --felt1:#17594f; --felt2:#0b3530; --rail:#2a1f1a; --felt-ink:#e4f1ec; --felt-muted:#86ada4;
+  --seat:#283040; --seat-ink:#eaeef4;
+  --raise:#d23a43; --call:#22804f; --fold:#58759a; --on-color:#ffffff;
+  --fold-cell:#2a3342; --fold-cell-ink:#8592a5;
+  --good:#45b778; --bad:#e5525b; --close:#e3a83a; --accent:#e9b23c; --accent-ink:#12161d;
+  --card-bg:#f6f7f9; --card-line:#3a4352; --focus:#80b2ec; --shadow:0 2px 12px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+
+:root{padding:0}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+a{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.bar{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.bar .brand{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:24px;text-decoration:none}
+.bar .brand i{font-style:normal;color:var(--accent)}
+.bar nav{margin-inline-start:auto;display:flex;gap:14px;font-weight:600;font-size:15px;flex-wrap:wrap}
+.bar nav a{text-decoration:none}.bar nav a:hover{text-decoration:underline}
+main{max-width:800px;margin:0 auto;padding:18px 16px 48px}
+h1{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:clamp(30px,6vw,42px);line-height:1.1;margin:6px 0 14px}
+h2{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:26px;line-height:1.15;margin:32px 0 10px}
+h3{font-size:18px;margin:20px 0 6px}
+.crumb{font-size:14.5px;color:var(--muted);margin:0}.crumb a{color:var(--muted)}
+.answer{font-size:19px;line-height:1.45;background:color-mix(in srgb,var(--accent) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));border-radius:14px;padding:14px 16px;margin:0 0 18px;box-shadow:var(--shadow)}
+.meta{font-size:14.5px;color:var(--muted)}
+.tw{overflow-x:auto;margin:10px 0 6px}
+table.t{border-collapse:collapse;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;font-variant-numeric:tabular-nums;font-size:16px}
+table.t th,table.t td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+table.t thead th{background:var(--surface2);font-weight:700;font-size:14.5px}
+table.t caption{caption-side:top;text-align:start;font-weight:600;padding:0 0 6px;color:var(--muted);font-size:14.5px}
+table.t td.n,table.t th.n{text-align:end;white-space:nowrap}
+table.rg{border-collapse:separate;border-spacing:2px;width:100%;max-width:560px;table-layout:fixed;font:600 clamp(8.5px,2.3vw,12.5px)/1 "Barlow Condensed","Barlow",sans-serif;margin:8px 0}
+table.rg caption{caption-side:top;text-align:start;font:600 14.5px "Barlow",sans-serif;color:var(--muted);padding:0 0 6px}
+table.rg td{background:var(--fold-cell);color:var(--fold-cell-ink);text-align:center;padding:0;height:clamp(22px,6.3vw,38px);border-radius:3px;overflow:hidden}
+table.rg td.r{background:var(--raise);color:var(--on-color)}
+table.rg td.c{background:var(--call);color:var(--on-color)}
+table.rg td.m{background:linear-gradient(135deg,var(--raise) 50%,var(--fold-cell) 50%);color:var(--ink)}
+table.rg td.rc{background:linear-gradient(135deg,var(--raise) 50%,var(--call) 50%);color:var(--on-color)}
+table.rg td.cf{background:linear-gradient(135deg,var(--call) 50%,var(--fold-cell) 50%);color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14.5px;color:var(--muted);margin:4px 0 10px;padding:0;list-style:none}
+.legend li::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;background:var(--k)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.btn{display:inline-block;text-decoration:none;font-weight:700;font-size:17px;border-radius:14px;padding:12px 18px;background:var(--ink);color:var(--bg);border:1px solid var(--ink)}
+.btn.alt{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn:hover{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.faq h3{margin:16px 0 2px}.faq p{margin:0}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin:8px 0}
+details summary{cursor:pointer;font-weight:600}
+.cards{display:grid;gap:10px;margin:10px 0;padding:0;list-style:none;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.cards a{display:block;height:100%;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.cards a:hover{border-color:var(--ink)}
+.cards b{display:block;font-size:17.5px}.cards span{display:block;color:var(--muted);font-size:15px;margin-top:3px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 16px 10px;margin:12px 0}
+.q ol{margin:6px 0;padding-inline-start:22px}
+dl.gl dt{font-weight:700;margin-top:14px;scroll-margin-top:70px}dl.gl dd{margin:2px 0 0}
+dl.gl dt a{color:var(--muted);text-decoration:none;font-weight:400;margin-inline-start:6px}
+.foot{max-width:800px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:14.5px}
+.foot a{color:var(--muted)}
+.foot ul{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0;margin:8px 0;list-style:none}
+</style>
+</head>
+<body>
+<header class="bar"><a class="brand" href="../../">Range<i>Lab</i></a><nav aria-label="Site"><a href="../../preflop-charts/">Charts</a><a href="../../pot-odds-chart/">Poker math</a><a href="../../learn-poker/">Learn</a><a href="../../#train">Trainer</a></nav></header>
+<main>
+<p class="crumb"><a href="../../">RangeLab</a> &rsaquo; <a href="../../push-fold-chart/">Push/fold charts</a> &rsaquo; 5bb</p>
+<h1>5bb push/fold chart (Small Blind vs Big Blind)</h1>
+<p class="answer">With 5 big blinds, when everyone folds to the Small Blind, the Nash equilibrium shoves about 71.0% of hands and the Big Blind calls the all-in with about 61.1%. This is exact heads-up chip-EV with no antes; the grids below show every hand, with its EV against folding.</p>
+<div class="cta"><a class="btn" href="../../#train">Drill push/fold free</a><a class="btn alt" href="../../#charts">Open the interactive chart</a></div>
+<h2>Small Blind: all-in or fold at 5bb</h2>
+<table class="rg"><caption>Small Blind 5bb push range (all-in when folded to)</caption><tbody><tr><td class="r" title="AA: EV of all-in +2.99bb vs fold">AA</td><td class="r" title="AKs: EV of all-in +1.93bb vs fold">AKs</td><td class="r" title="AQs: EV of all-in +1.85bb vs fold">AQs</td><td class="r" title="AJs: EV of all-in +1.75bb vs fold">AJs</td><td class="r" title="ATs: EV of all-in +1.66bb vs fold">ATs</td><td class="r" title="A9s: EV of all-in +1.52bb vs fold">A9s</td><td class="r" title="A8s: EV of all-in +1.44bb vs fold">A8s</td><td class="r" title="A7s: EV of all-in +1.35bb vs fold">A7s</td><td class="r" title="A6s: EV of all-in +1.26bb vs fold">A6s</td><td class="r" title="A5s: EV of all-in +1.24bb vs fold">A5s</td><td class="r" title="A4s: EV of all-in +1.20bb vs fold">A4s</td><td class="r" title="A3s: EV of all-in +1.15bb vs fold">A3s</td><td class="r" title="A2s: EV of all-in +1.11bb vs fold">A2s</td></tr>
+<tr><td class="r" title="AKo: EV of all-in +1.82bb vs fold">AKo</td><td class="r" title="KK: EV of all-in +2.72bb vs fold">KK</td><td class="r" title="KQs: EV of all-in +1.54bb vs fold">KQs</td><td class="r" title="KJs: EV of all-in +1.44bb vs fold">KJs</td><td class="r" title="KTs: EV of all-in +1.36bb vs fold">KTs</td><td class="r" title="K9s: EV of all-in +1.22bb vs fold">K9s</td><td class="r" title="K8s: EV of all-in +1.08bb vs fold">K8s</td><td class="r" title="K7s: EV of all-in +1.02bb vs fold">K7s</td><td class="r" title="K6s: EV of all-in +0.94bb vs fold">K6s</td><td class="r" title="K5s: EV of all-in +0.88bb vs fold">K5s</td><td class="r" title="K4s: EV of all-in +0.81bb vs fold">K4s</td><td class="r" title="K3s: EV of all-in +0.76bb vs fold">K3s</td><td class="r" title="K2s: EV of all-in +0.72bb vs fold">K2s</td></tr>
+<tr><td class="r" title="AQo: EV of all-in +1.72bb vs fold">AQo</td><td class="r" title="KQo: EV of all-in +1.42bb vs fold">KQo</td><td class="r" title="QQ: EV of all-in +2.47bb vs fold">QQ</td><td class="r" title="QJs: EV of all-in +1.19bb vs fold">QJs</td><td class="r" title="QTs: EV of all-in +1.11bb vs fold">QTs</td><td class="r" title="Q9s: EV of all-in +0.95bb vs fold">Q9s</td><td class="r" title="Q8s: EV of all-in +0.82bb vs fold">Q8s</td><td class="r" title="Q7s: EV of all-in +0.70bb vs fold">Q7s</td><td class="r" title="Q6s: EV of all-in +0.63bb vs fold">Q6s</td><td class="r" title="Q5s: EV of all-in +0.58bb vs fold">Q5s</td><td class="r" title="Q4s: EV of all-in +0.50bb vs fold">Q4s</td><td class="r" title="Q3s: EV of all-in +0.48bb vs fold">Q3s</td><td class="r" title="Q2s: EV of all-in +0.42bb vs fold">Q2s</td></tr>
+<tr><td class="r" title="AJo: EV of all-in +1.62bb vs fold">AJo</td><td class="r" title="KJo: EV of all-in +1.32bb vs fold">KJo</td><td class="r" title="QJo: EV of all-in +1.04bb vs fold">QJo</td><td class="r" title="JJ: EV of all-in +2.25bb vs fold">JJ</td><td class="r" title="JTs: EV of all-in +0.87bb vs fold">JTs</td><td class="r" title="J9s: EV of all-in +0.75bb vs fold">J9s</td><td class="r" title="J8s: EV of all-in +0.61bb vs fold">J8s</td><td class="r" title="J7s: EV of all-in +0.47bb vs fold">J7s</td><td class="r" title="J6s: EV of all-in +0.36bb vs fold">J6s</td><td class="r" title="J5s: EV of all-in +0.32bb vs fold">J5s</td><td class="r" title="J4s: EV of all-in +0.26bb vs fold">J4s</td><td class="r" title="J3s: EV of all-in +0.21bb vs fold">J3s</td><td class="r" title="J2s: EV of all-in +0.17bb vs fold">J2s</td></tr>
+<tr><td class="r" title="ATo: EV of all-in +1.53bb vs fold">ATo</td><td class="r" title="KTo: EV of all-in +1.23bb vs fold">KTo</td><td class="r" title="QTo: EV of all-in +0.96bb vs fold">QTo</td><td class="r" title="JTo: EV of all-in +0.72bb vs fold">JTo</td><td class="r" title="TT: EV of all-in +2.07bb vs fold">TT</td><td class="r" title="T9s: EV of all-in +0.61bb vs fold">T9s</td><td class="r" title="T8s: EV of all-in +0.49bb vs fold">T8s</td><td class="r" title="T7s: EV of all-in +0.35bb vs fold">T7s</td><td class="r" title="T6s: EV of all-in +0.25bb vs fold">T6s</td><td class="r" title="T5s: EV of all-in +0.14bb vs fold">T5s</td><td class="r" title="T4s: EV of all-in +0.12bb vs fold">T4s</td><td class="r" title="T3s: EV of all-in +0.08bb vs fold">T3s</td><td class="m" title="T2s: EV of all-in +0.04bb vs fold">T2s</td></tr>
+<tr><td class="r" title="A9o: EV of all-in +1.37bb vs fold">A9o</td><td class="r" title="K9o: EV of all-in +1.06bb vs fold">K9o</td><td class="r" title="Q9o: EV of all-in +0.80bb vs fold">Q9o</td><td class="r" title="J9o: EV of all-in +0.56bb vs fold">J9o</td><td class="r" title="T9o: EV of all-in +0.43bb vs fold">T9o</td><td class="r" title="99: EV of all-in +1.87bb vs fold">99</td><td class="r" title="98s: EV of all-in +0.42bb vs fold">98s</td><td class="r" title="97s: EV of all-in +0.33bb vs fold">97s</td><td class="r" title="96s: EV of all-in +0.22bb vs fold">96s</td><td class="r" title="95s: EV of all-in +0.11bb vs fold">95s</td><td class="m" title="94s: EV of all-in +0.02bb vs fold">94s</td><td class="m" title="93s: EV of all-in -0.02bb vs fold">93s</td><td class="m" title="92s: EV of all-in -0.04bb vs fold">92s</td></tr>
+<tr><td class="r" title="A8o: EV of all-in +1.29bb vs fold">A8o</td><td class="r" title="K8o: EV of all-in +0.92bb vs fold">K8o</td><td class="r" title="Q8o: EV of all-in +0.66bb vs fold">Q8o</td><td class="r" title="J8o: EV of all-in +0.42bb vs fold">J8o</td><td class="r" title="T8o: EV of all-in +0.30bb vs fold">T8o</td><td class="r" title="98o: EV of all-in +0.23bb vs fold">98o</td><td class="r" title="88: EV of all-in +1.68bb vs fold">88</td><td class="r" title="87s: EV of all-in +0.30bb vs fold">87s</td><td class="r" title="86s: EV of all-in +0.23bb vs fold">86s</td><td class="r" title="85s: EV of all-in +0.13bb vs fold">85s</td><td class="m" title="84s: EV of all-in +0.04bb vs fold">84s</td><td title="83s: EV of all-in -0.08bb vs fold">83s</td><td title="82s: EV of all-in -0.11bb vs fold">82s</td></tr>
+<tr><td class="r" title="A7o: EV of all-in +1.20bb vs fold">A7o</td><td class="r" title="K7o: EV of all-in +0.85bb vs fold">K7o</td><td class="r" title="Q7o: EV of all-in +0.51bb vs fold">Q7o</td><td class="r" title="J7o: EV of all-in +0.28bb vs fold">J7o</td><td class="r" title="T7o: EV of all-in +0.16bb vs fold">T7o</td><td class="r" title="97o: EV of all-in +0.11bb vs fold">97o</td><td class="r" title="87o: EV of all-in +0.11bb vs fold">87o</td><td class="r" title="77: EV of all-in +1.50bb vs fold">77</td><td class="r" title="76s: EV of all-in +0.25bb vs fold">76s</td><td class="r" title="75s: EV of all-in +0.15bb vs fold">75s</td><td class="m" title="74s: EV of all-in +0.06bb vs fold">74s</td><td class="m" title="73s: EV of all-in -0.06bb vs fold">73s</td><td title="72s: EV of all-in -0.14bb vs fold">72s</td></tr>
+<tr><td class="r" title="A6o: EV of all-in +1.11bb vs fold">A6o</td><td class="r" title="K6o: EV of all-in +0.76bb vs fold">K6o</td><td class="r" title="Q6o: EV of all-in +0.45bb vs fold">Q6o</td><td class="r" title="J6o: EV of all-in +0.15bb vs fold">J6o</td><td class="m" title="T6o: EV of all-in +0.04bb vs fold">T6o</td><td class="m" title="96o: EV of all-in +0.00bb vs fold">96o</td><td class="m" title="86o: EV of all-in +0.01bb vs fold">86o</td><td class="m" title="76o: EV of all-in +0.04bb vs fold">76o</td><td class="r" title="66: EV of all-in +1.33bb vs fold">66</td><td class="r" title="65s: EV of all-in +0.19bb vs fold">65s</td><td class="r" title="64s: EV of all-in +0.10bb vs fold">64s</td><td class="m" title="63s: EV of all-in -0.01bb vs fold">63s</td><td title="62s: EV of all-in -0.12bb vs fold">62s</td></tr>
+<tr><td class="r" title="A5o: EV of all-in +1.09bb vs fold">A5o</td><td class="r" title="K5o: EV of all-in +0.69bb vs fold">K5o</td><td class="r" title="Q5o: EV of all-in +0.37bb vs fold">Q5o</td><td class="r" title="J5o: EV of all-in +0.09bb vs fold">J5o</td><td title="T5o: EV of all-in -0.08bb vs fold">T5o</td><td title="95o: EV of all-in -0.10bb vs fold">95o</td><td title="85o: EV of all-in -0.10bb vs fold">85o</td><td class="m" title="75o: EV of all-in -0.07bb vs fold">75o</td><td class="m" title="65o: EV of all-in -0.02bb vs fold">65o</td><td class="r" title="55: EV of all-in +1.18bb vs fold">55</td><td class="r" title="54s: EV of all-in +0.15bb vs fold">54s</td><td class="m" title="53s: EV of all-in +0.04bb vs fold">53s</td><td class="m" title="52s: EV of all-in -0.07bb vs fold">52s</td></tr>
+<tr><td class="r" title="A4o: EV of all-in +1.02bb vs fold">A4o</td><td class="r" title="K4o: EV of all-in +0.62bb vs fold">K4o</td><td class="r" title="Q4o: EV of all-in +0.31bb vs fold">Q4o</td><td class="m" title="J4o: EV of all-in +0.05bb vs fold">J4o</td><td title="T4o: EV of all-in -0.10bb vs fold">T4o</td><td title="94o: EV of all-in -0.22bb vs fold">94o</td><td title="84o: EV of all-in -0.20bb vs fold">84o</td><td title="74o: EV of all-in -0.17bb vs fold">74o</td><td title="64o: EV of all-in -0.14bb vs fold">64o</td><td title="54o: EV of all-in -0.08bb vs fold">54o</td><td class="r" title="44: EV of all-in +1.03bb vs fold">44</td><td class="m" title="43s: EV of all-in +0.00bb vs fold">43s</td><td title="42s: EV of all-in -0.09bb vs fold">42s</td></tr>
+<tr><td class="r" title="A3o: EV of all-in +0.98bb vs fold">A3o</td><td class="r" title="K3o: EV of all-in +0.58bb vs fold">K3o</td><td class="r" title="Q3o: EV of all-in +0.25bb vs fold">Q3o</td><td class="m" title="J3o: EV of all-in +0.01bb vs fold">J3o</td><td title="T3o: EV of all-in -0.16bb vs fold">T3o</td><td title="93o: EV of all-in -0.25bb vs fold">93o</td><td title="83o: EV of all-in -0.31bb vs fold">83o</td><td title="73o: EV of all-in -0.28bb vs fold">73o</td><td title="63o: EV of all-in -0.24bb vs fold">63o</td><td title="53o: EV of all-in -0.18bb vs fold">53o</td><td title="43o: EV of all-in -0.23bb vs fold">43o</td><td class="r" title="33: EV of all-in +0.89bb vs fold">33</td><td title="32s: EV of all-in -0.14bb vs fold">32s</td></tr>
+<tr><td class="r" title="A2o: EV of all-in +0.95bb vs fold">A2o</td><td class="r" title="K2o: EV of all-in +0.54bb vs fold">K2o</td><td class="r" title="Q2o: EV of all-in +0.22bb vs fold">Q2o</td><td class="m" title="J2o: EV of all-in -0.04bb vs fold">J2o</td><td title="T2o: EV of all-in -0.17bb vs fold">T2o</td><td title="92o: EV of all-in -0.27bb vs fold">92o</td><td title="82o: EV of all-in -0.33bb vs fold">82o</td><td title="72o: EV of all-in -0.39bb vs fold">72o</td><td title="62o: EV of all-in -0.36bb vs fold">62o</td><td title="52o: EV of all-in -0.29bb vs fold">52o</td><td title="42o: EV of all-in -0.33bb vs fold">42o</td><td title="32o: EV of all-in -0.37bb vs fold">32o</td><td class="r" title="22: EV of all-in +0.75bb vs fold">22</td></tr></tbody></table>
+<ul class="legend"><li style="--k:var(--raise)">All-in</li><li style="--k:linear-gradient(135deg,var(--raise) 50%,var(--fold-cell) 50%)">Either (within 0.08bb)</li><li style="--k:var(--fold-cell)">Fold</li></ul>
+<p>Shove about <b>71.0%</b> of hands. Borderline hands at 5bb: T2s, 94s, 93s, 92s, 84s, 74s, 73s, T6o, 96o, 86o, 76o, 63s, 75o, 65o, 53s, 52s, J4o, 43s, J3o, J2o.</p>
+<h2>Big Blind: call or fold against an all-in at 5bb</h2>
+<table class="rg"><caption>Big Blind 5bb calling range against a Small Blind all-in</caption><tbody><tr><td class="c" title="AA: EV of call +4.51bb vs fold">AA</td><td class="c" title="AKs: EV of call +2.69bb vs fold">AKs</td><td class="c" title="AQs: EV of call +2.58bb vs fold">AQs</td><td class="c" title="AJs: EV of call +2.44bb vs fold">AJs</td><td class="c" title="ATs: EV of call +2.31bb vs fold">ATs</td><td class="c" title="A9s: EV of call +2.08bb vs fold">A9s</td><td class="c" title="A8s: EV of call +1.98bb vs fold">A8s</td><td class="c" title="A7s: EV of call +1.85bb vs fold">A7s</td><td class="c" title="A6s: EV of call +1.72bb vs fold">A6s</td><td class="c" title="A5s: EV of call +1.68bb vs fold">A5s</td><td class="c" title="A4s: EV of call +1.62bb vs fold">A4s</td><td class="c" title="A3s: EV of call +1.51bb vs fold">A3s</td><td class="c" title="A2s: EV of call +1.43bb vs fold">A2s</td></tr>
+<tr><td class="c" title="AKo: EV of call +2.52bb vs fold">AKo</td><td class="c" title="KK: EV of call +4.10bb vs fold">KK</td><td class="c" title="KQs: EV of call +2.14bb vs fold">KQs</td><td class="c" title="KJs: EV of call +2.01bb vs fold">KJs</td><td class="c" title="KTs: EV of call +1.89bb vs fold">KTs</td><td class="c" title="K9s: EV of call +1.67bb vs fold">K9s</td><td class="c" title="K8s: EV of call +1.48bb vs fold">K8s</td><td class="c" title="K7s: EV of call +1.38bb vs fold">K7s</td><td class="c" title="K6s: EV of call +1.26bb vs fold">K6s</td><td class="c" title="K5s: EV of call +1.15bb vs fold">K5s</td><td class="c" title="K4s: EV of call +1.06bb vs fold">K4s</td><td class="c" title="K3s: EV of call +0.97bb vs fold">K3s</td><td class="c" title="K2s: EV of call +0.88bb vs fold">K2s</td></tr>
+<tr><td class="c" title="AQo: EV of call +2.38bb vs fold">AQo</td><td class="c" title="KQo: EV of call +1.94bb vs fold">KQo</td><td class="c" title="QQ: EV of call +3.75bb vs fold">QQ</td><td class="c" title="QJs: EV of call +1.66bb vs fold">QJs</td><td class="c" title="QTs: EV of call +1.54bb vs fold">QTs</td><td class="c" title="Q9s: EV of call +1.30bb vs fold">Q9s</td><td class="c" title="Q8s: EV of call +1.11bb vs fold">Q8s</td><td class="c" title="Q7s: EV of call +0.92bb vs fold">Q7s</td><td class="c" title="Q6s: EV of call +0.83bb vs fold">Q6s</td><td class="c" title="Q5s: EV of call +0.73bb vs fold">Q5s</td><td class="c" title="Q4s: EV of call +0.63bb vs fold">Q4s</td><td class="c" title="Q3s: EV of call +0.57bb vs fold">Q3s</td><td class="c" title="Q2s: EV of call +0.47bb vs fold">Q2s</td></tr>
+<tr><td class="c" title="AJo: EV of call +2.24bb vs fold">AJo</td><td class="c" title="KJo: EV of call +1.80bb vs fold">KJo</td><td class="c" title="QJo: EV of call +1.42bb vs fold">QJo</td><td class="c" title="JJ: EV of call +3.39bb vs fold">JJ</td><td class="c" title="JTs: EV of call +1.22bb vs fold">JTs</td><td class="c" title="J9s: EV of call +1.03bb vs fold">J9s</td><td class="c" title="J8s: EV of call +0.83bb vs fold">J8s</td><td class="c" title="J7s: EV of call +0.60bb vs fold">J7s</td><td class="c" title="J6s: EV of call +0.43bb vs fold">J6s</td><td class="c" title="J5s: EV of call +0.35bb vs fold">J5s</td><td class="c" title="J4s: EV of call +0.26bb vs fold">J4s</td><td class="c" title="J3s: EV of call +0.17bb vs fold">J3s</td><td class="c" title="J2s: EV of call +0.11bb vs fold">J2s</td></tr>
+<tr><td class="c" title="ATo: EV of call +2.10bb vs fold">ATo</td><td class="c" title="KTo: EV of call +1.68bb vs fold">KTo</td><td class="c" title="QTo: EV of call +1.29bb vs fold">QTo</td><td class="c" title="JTo: EV of call +0.98bb vs fold">JTo</td><td class="c" title="TT: EV of call +3.07bb vs fold">TT</td><td class="c" title="T9s: EV of call +0.79bb vs fold">T9s</td><td class="c" title="T8s: EV of call +0.61bb vs fold">T8s</td><td class="c" title="T7s: EV of call +0.40bb vs fold">T7s</td><td class="c" title="T6s: EV of call +0.24bb vs fold">T6s</td><td class="cf" title="T5s: EV of call +0.05bb vs fold">T5s</td><td class="cf" title="T4s: EV of call +0.01bb vs fold">T4s</td><td class="cf" title="T3s: EV of call -0.06bb vs fold">T3s</td><td title="T2s: EV of call -0.11bb vs fold">T2s</td></tr>
+<tr><td class="c" title="A9o: EV of call +1.85bb vs fold">A9o</td><td class="c" title="K9o: EV of call +1.41bb vs fold">K9o</td><td class="c" title="Q9o: EV of call +1.05bb vs fold">Q9o</td><td class="c" title="J9o: EV of call +0.74bb vs fold">J9o</td><td class="c" title="T9o: EV of call +0.51bb vs fold">T9o</td><td class="c" title="99: EV of call +2.76bb vs fold">99</td><td class="c" title="98s: EV of call +0.49bb vs fold">98s</td><td class="c" title="97s: EV of call +0.33bb vs fold">97s</td><td class="c" title="96s: EV of call +0.16bb vs fold">96s</td><td class="cf" title="95s: EV of call +0.00bb vs fold">95s</td><td title="94s: EV of call -0.16bb vs fold">94s</td><td title="93s: EV of call -0.23bb vs fold">93s</td><td title="92s: EV of call -0.25bb vs fold">92s</td></tr>
+<tr><td class="c" title="A8o: EV of call +1.75bb vs fold">A8o</td><td class="c" title="K8o: EV of call +1.22bb vs fold">K8o</td><td class="c" title="Q8o: EV of call +0.85bb vs fold">Q8o</td><td class="c" title="J8o: EV of call +0.53bb vs fold">J8o</td><td class="c" title="T8o: EV of call +0.31bb vs fold">T8o</td><td class="c" title="98o: EV of call +0.20bb vs fold">98o</td><td class="c" title="88: EV of call +2.46bb vs fold">88</td><td class="c" title="87s: EV of call +0.27bb vs fold">87s</td><td class="c" title="86s: EV of call +0.12bb vs fold">86s</td><td class="cf" title="85s: EV of call -0.03bb vs fold">85s</td><td title="84s: EV of call -0.19bb vs fold">84s</td><td title="83s: EV of call -0.37bb vs fold">83s</td><td title="82s: EV of call -0.41bb vs fold">82s</td></tr>
+<tr><td class="c" title="A7o: EV of call +1.61bb vs fold">A7o</td><td class="c" title="K7o: EV of call +1.12bb vs fold">K7o</td><td class="c" title="Q7o: EV of call +0.63bb vs fold">Q7o</td><td class="c" title="J7o: EV of call +0.31bb vs fold">J7o</td><td class="c" title="T7o: EV of call +0.10bb vs fold">T7o</td><td class="cf" title="97o: EV of call +0.00bb vs fold">97o</td><td class="cf" title="87o: EV of call -0.04bb vs fold">87o</td><td class="c" title="77: EV of call +2.15bb vs fold">77</td><td class="c" title="76s: EV of call +0.09bb vs fold">76s</td><td class="cf" title="75s: EV of call -0.05bb vs fold">75s</td><td title="74s: EV of call -0.20bb vs fold">74s</td><td title="73s: EV of call -0.38bb vs fold">73s</td><td title="72s: EV of call -0.50bb vs fold">72s</td></tr>
+<tr><td class="c" title="A6o: EV of call +1.49bb vs fold">A6o</td><td class="c" title="K6o: EV of call +0.98bb vs fold">K6o</td><td class="c" title="Q6o: EV of call +0.55bb vs fold">Q6o</td><td class="c" title="J6o: EV of call +0.11bb vs fold">J6o</td><td title="T6o: EV of call -0.09bb vs fold">T6o</td><td title="96o: EV of call -0.19bb vs fold">96o</td><td title="86o: EV of call -0.22bb vs fold">86o</td><td title="76o: EV of call -0.24bb vs fold">76o</td><td class="c" title="66: EV of call +1.84bb vs fold">66</td><td class="cf" title="65s: EV of call +0.00bb vs fold">65s</td><td title="64s: EV of call -0.17bb vs fold">64s</td><td title="63s: EV of call -0.33bb vs fold">63s</td><td title="62s: EV of call -0.48bb vs fold">62s</td></tr>
+<tr><td class="c" title="A5o: EV of call +1.43bb vs fold">A5o</td><td class="c" title="K5o: EV of call +0.86bb vs fold">K5o</td><td class="c" title="Q5o: EV of call +0.41bb vs fold">Q5o</td><td class="cf" title="J5o: EV of call +0.01bb vs fold">J5o</td><td title="T5o: EV of call -0.30bb vs fold">T5o</td><td title="95o: EV of call -0.33bb vs fold">95o</td><td title="85o: EV of call -0.39bb vs fold">85o</td><td title="75o: EV of call -0.39bb vs fold">75o</td><td title="65o: EV of call -0.35bb vs fold">65o</td><td class="c" title="55: EV of call +1.59bb vs fold">55</td><td title="54s: EV of call -0.08bb vs fold">54s</td><td title="53s: EV of call -0.23bb vs fold">53s</td><td title="52s: EV of call -0.40bb vs fold">52s</td></tr>
+<tr><td class="c" title="A4o: EV of call +1.34bb vs fold">A4o</td><td class="c" title="K4o: EV of call +0.76bb vs fold">K4o</td><td class="c" title="Q4o: EV of call +0.32bb vs fold">Q4o</td><td class="cf" title="J4o: EV of call -0.06bb vs fold">J4o</td><td title="T4o: EV of call -0.33bb vs fold">T4o</td><td title="94o: EV of call -0.53bb vs fold">94o</td><td title="84o: EV of call -0.56bb vs fold">84o</td><td title="74o: EV of call -0.57bb vs fold">74o</td><td title="64o: EV of call -0.53bb vs fold">64o</td><td title="54o: EV of call -0.44bb vs fold">54o</td><td class="c" title="44: EV of call +1.33bb vs fold">44</td><td title="43s: EV of call -0.31bb vs fold">43s</td><td title="42s: EV of call -0.44bb vs fold">42s</td></tr>
+<tr><td class="c" title="A3o: EV of call +1.25bb vs fold">A3o</td><td class="c" title="K3o: EV of call +0.68bb vs fold">K3o</td><td class="c" title="Q3o: EV of call +0.23bb vs fold">Q3o</td><td title="J3o: EV of call -0.15bb vs fold">J3o</td><td title="T3o: EV of call -0.43bb vs fold">T3o</td><td title="93o: EV of call -0.59bb vs fold">93o</td><td title="83o: EV of call -0.73bb vs fold">83o</td><td title="73o: EV of call -0.74bb vs fold">73o</td><td title="63o: EV of call -0.69bb vs fold">63o</td><td title="53o: EV of call -0.58bb vs fold">53o</td><td title="43o: EV of call -0.67bb vs fold">43o</td><td class="c" title="33: EV of call +1.08bb vs fold">33</td><td title="32s: EV of call -0.50bb vs fold">32s</td></tr>
+<tr><td class="c" title="A2o: EV of call +1.18bb vs fold">A2o</td><td class="c" title="K2o: EV of call +0.61bb vs fold">K2o</td><td class="c" title="Q2o: EV of call +0.16bb vs fold">Q2o</td><td title="J2o: EV of call -0.22bb vs fold">J2o</td><td title="T2o: EV of call -0.45bb vs fold">T2o</td><td title="92o: EV of call -0.61bb vs fold">92o</td><td title="82o: EV of call -0.75bb vs fold">82o</td><td title="72o: EV of call -0.89bb vs fold">72o</td><td title="62o: EV of call -0.86bb vs fold">62o</td><td title="52o: EV of call -0.73bb vs fold">52o</td><td title="42o: EV of call -0.81bb vs fold">42o</td><td title="32o: EV of call -0.86bb vs fold">32o</td><td class="c" title="22: EV of call +0.88bb vs fold">22</td></tr></tbody></table>
+<ul class="legend"><li style="--k:var(--call)">Call</li><li style="--k:linear-gradient(135deg,var(--call) 50%,var(--fold-cell) 50%)">Either (within 0.08bb)</li><li style="--k:var(--fold-cell)">Fold</li></ul>
+<p>Call about <b>61.1%</b> of hands. Borderline hands at 5bb: T5s, T4s, T3s, 95s, 85s, 97o, 87o, 75s, 65s, J5o, J4o.</p>
+<h2>Other stack sizes</h2>
+<p><a href="../8bb/">8bb</a> &middot; <a href="../10bb/">10bb</a> &middot; <a href="../12bb/">12bb</a> &middot; <a href="../15bb/">15bb</a> &middot; <a href="../20bb/">20bb</a> &middot; <a href="../">All stacks</a></p>
+
+<section class="faq" id="faq"><h2>Frequently asked questions</h2>
+<h3>What hands should you shove with 5bb?</h3>
+<p>From the Small Blind, the 71.0% of hands with positive EV in the grid above; hands listed as borderline are within 0.08bb of folding.</p>
+<h3>What hands should the Big Blind call with 5bb?</h3>
+<p>About 61.1% of hands: the green cells. The caller needs a stronger hand than the shover because it can&#x27;t win the blinds without a showdown.</p>
+</section>
+<h2>Practice it in the free trainer</h2>
+<p>RangeLab is a free poker trainer: no sign-up, no ads, works on your phone and offline. Every number on this page comes from the same data the trainer grades you with.</p>
+<div class="cta"><a class="btn" href="../../#train">Drill push/fold free</a><a class="btn alt" href="../../#charts">Open the interactive chart</a></div>
+<p class="meta">By <a href="../../about/">Raz Hadas</a> &middot; Updated 2026-12-12 &middot; <a href="../../about/#method">How these numbers were made</a></p>
+</main>
+<footer class="foot"><nav aria-label="Topics"><ul><li><a href="../../preflop-charts/">Preflop charts</a></li><li><a href="../../3-bet-chart/">3-bet charts</a></li><li><a href="../../pot-odds-chart/">Pot odds chart</a></li><li><a href="../../poker-outs/">Outs chart</a></li><li><a href="../../rule-of-2-and-4/">Rule of 2 and 4</a></li><li><a href="../../hand-rankings/">Hand rankings</a></li><li><a href="../../poker-positions/">Positions</a></li><li><a href="../../push-fold-chart/">Push/fold charts</a></li><li><a href="../../glossary/">Glossary</a></li><li><a href="../../poker-quiz/">Poker quiz</a></li><li><a href="../../learn-poker/">Learn poker</a></li><li><a href="../../about/">About</a></li><li><a href="../../videos/">Video lessons</a></li></ul></nav>
+<p>RangeLab is a free, open-source poker trainer for 6-max No-Limit Hold&rsquo;em. <a href="../../">Open the trainer</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker">YouTube</a> &middot; <a href="https://github.com/RazHadas/rangelab">GitHub</a></p></footer>
+</body>
+</html>

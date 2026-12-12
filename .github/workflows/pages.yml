@@ -25,13 +25,17 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - name: Build index.html from app/src
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: Build index.html from app/src (and the topic pages, which run app/seo_data.js with Node)
         run: python app/build.py
       - name: Collect site files
         run: |
           mkdir site
           cp app/index.html app/sw.js app/manifest.webmanifest app/icon-*.png app/og-image.jpg app/sitemap.xml site/
           cp -r app/videos site/
+          # static topic pages (preflop-charts/, pot-odds-chart/, ...), robots.txt, llms.txt, llms-full.txt: see app/build_seo.py
+          for f in $(python app/build_seo.py --list); do cp -r "app/$f" site/; done
           cp -r app/fonts site/
           [ -d app/post ] && cp -r app/post site/ || true
           cp -r app/river site/

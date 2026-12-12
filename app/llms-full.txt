@@ -1,0 +1,362 @@
+# RangeLab
+
+> RangeLab is a free, no-signup, open-source poker trainer for beginners (6-max No-Limit Hold'em). It drills preflop ranges from a 100bb GTOpen solve, exact heads-up push/fold Nash charts, TexasSolver flop spots, and pot-odds/outs math, and works on phones and offline.
+
+- Trainer (web app): https://razhadas.github.io/rangelab/
+- Source code and data: https://github.com/RazHadas/rangelab
+- Video lessons: https://razhadas.github.io/rangelab/videos/
+- YouTube: https://www.youtube.com/@RangeLabPoker
+
+## Reference pages
+
+- [6-max preflop charts: opening ranges by position](https://razhadas.github.io/rangelab/preflop-charts/): Free 6-max preflop charts from a 100bb solver: what to open from UTG (17%), HJ, CO, Button (36%) and Small Blind, as 13x13 grids with exact percentages.
+- [Under the Gun (UTG) preflop chart: 6-max opening range](https://razhadas.github.io/rangelab/preflop-charts/utg/): Under the Gun (UTG) opening range for 6-max 100bb from a solver: about 17% of hands, with every mixed hand and exact raise/fold percentages.
+- [Hijack (HJ) preflop chart: 6-max opening range](https://razhadas.github.io/rangelab/preflop-charts/hj/): Hijack (HJ) opening range for 6-max 100bb from a solver: about 20% of hands, with every mixed hand and exact raise/fold percentages.
+- [Cutoff (CO) preflop chart: 6-max opening range](https://razhadas.github.io/rangelab/preflop-charts/co/): Cutoff (CO) opening range for 6-max 100bb from a solver: about 26% of hands, with every mixed hand and exact raise/fold percentages.
+- [Button (BTN) preflop chart: 6-max opening range](https://razhadas.github.io/rangelab/preflop-charts/btn/): Button (BTN) opening range for 6-max 100bb from a solver: about 36% of hands, with every mixed hand and exact raise/fold percentages.
+- [Small Blind (SB) preflop chart: 6-max opening range](https://razhadas.github.io/rangelab/preflop-charts/sb/): Small Blind (SB) opening range for 6-max 100bb from a solver: about 32% of hands, with every mixed hand and exact raise/fold percentages.
+- [3-bet range charts: facing an open in 6-max](https://razhadas.github.io/rangelab/3-bet-chart/): Free 6-max 3-bet charts for all 15 spots: when to 3-bet, call or fold against an open. Big Blind vs Button defends 50%. Solver data.
+- [Pot odds chart: how much equity you need to call](https://razhadas.github.io/rangelab/pot-odds-chart/): Pot odds cheat sheet: the equity you need to call every bet size, from ¼ pot (17%) to pot (33%) and overbets, with the formula, MDF and worked examples.
+- [Poker outs chart: outs to percentage](https://razhadas.github.io/rangelab/poker-outs/): Poker outs chart from 1 to 20 outs: exact chance to hit on the turn, the river or both, with odds against, common draws and how to count your outs.
+- [The rule of 2 and 4 in poker](https://razhadas.github.io/rangelab/rule-of-2-and-4/): The rule of 2 and 4 turns outs into odds: outs × 2 for one card, × 4 for two. See it checked against the exact math for 1-18 outs, and when ×4 misleads.
+- [Poker hand rankings, from best to worst](https://razhadas.github.io/rangelab/hand-rankings/): Poker hand rankings from royal flush to high card, with examples and exact odds, plus preflop starting-hand rankings in tiers from a 6-max solver.
+- [Poker positions explained (6-max)](https://razhadas.github.io/rangelab/poker-positions/): Poker positions at a 6-max table: UTG, Hijack, Cutoff, Button and the blinds, the order of action, and how many hands a solver opens from each (17% to 36%).
+- [Push/fold charts: Nash all-in and call ranges](https://razhadas.github.io/rangelab/push-fold-chart/): Free push/fold charts from an exact heads-up Nash calculation: Small Blind shoves 58% at 10bb, Big Blind calls 37%. Grids for 5, 8, 10, 12, 15 and 20bb.
+- [5bb push/fold chart (Small Blind vs Big Blind)](https://razhadas.github.io/rangelab/push-fold-chart/5bb/): 5bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 71.0% of hands, Big Blind calls 61.1%. EV per hand.
+- [8bb push/fold chart (Small Blind vs Big Blind)](https://razhadas.github.io/rangelab/push-fold-chart/8bb/): 8bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 61.7% of hands, Big Blind calls 44.5%. EV per hand.
+- [10bb push/fold chart (Small Blind vs Big Blind)](https://razhadas.github.io/rangelab/push-fold-chart/10bb/): 10bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 57.8% of hands, Big Blind calls 37.3%. EV per hand.
+- [12bb push/fold chart (Small Blind vs Big Blind)](https://razhadas.github.io/rangelab/push-fold-chart/12bb/): 12bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 53.2% of hands, Big Blind calls 33.0%. EV per hand.
+- [15bb push/fold chart (Small Blind vs Big Blind)](https://razhadas.github.io/rangelab/push-fold-chart/15bb/): 15bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 43.9% of hands, Big Blind calls 28.4%. EV per hand.
+- [20bb push/fold chart (Small Blind vs Big Blind)](https://razhadas.github.io/rangelab/push-fold-chart/20bb/): 20bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 39.1% of hands, Big Blind calls 21.7%. EV per hand.
+- [Poker glossary: the words you need](https://razhadas.github.io/rangelab/glossary/): 53 poker terms in plain words: positions (UTG, Button), bb, 3-bet, c-bet, pot odds, outs, equity, GTO, solver, ranges and more. Each term has its own link.
+- [Poker quiz: 15 questions with answers](https://razhadas.github.io/rangelab/poker-quiz/): Free poker quiz with answers: pot odds, outs, the rule of 2 and 4, preflop ranges and push/fold. Every answer checked against exact math or solver data.
+- [Learn poker online, free](https://razhadas.github.io/rangelab/learn-poker/): Learn poker online free, step by step: 21 short interactive lessons, video lessons, charts and quizzes, from the basics to solver strategy. No sign-up.
+- [About RangeLab](https://razhadas.github.io/rangelab/about/): Who makes RangeLab, a free open-source poker trainer, and how its numbers are made: GTOpen preflop solve, exact push/fold Nash, TexasSolver flops, exact math.
+
+## Key facts (from the app's data)
+
+### 6-max preflop charts: opening ranges by position
+URL: https://razhadas.github.io/rangelab/preflop-charts/
+
+In 6-max cash games at 100bb, open tighter the earlier you act. A solver opens about 17% of hands from UTG, 20% from the Hijack, 26% from the Cutoff and 36% from the Button. The Small Blind raises 32% and limps 36%. Never limp from the other seats.
+
+Q: What is a preflop chart?
+A: A preflop chart shows, for one seat and one situation, which of the 169 starting hands to raise, call or fold before the flop. It is drawn as a 13 by 13 grid: pairs on the diagonal, suited hands above it, offsuit hands below it.
+
+Q: Which hands should I open from each position in 6-max?
+A: Open about 17% of hands from UTG, 20% from the Hijack, 26% from the Cutoff and 36% from the Button, per a 100bb 6-max solve. The Small Blind raises 32% and limps 36%.
+
+Q: Are these preflop charts GTO?
+A: They come from a GTOpen solver run (6-max, 100bb, 2.5bb opens, 5% rake capped at 3bb). The solver prices the flop with an equity-realization estimate rather than solving every flop, so close mixes are approximate, but the ranges are solver output, not hand-picked.
+
+Q: Should I ever limp preflop?
+A: Only from the Small Blind. In this solve no other seat limps; the Small Blind limps about 36% of hands because it acts last-but-one and already has half a big blind in.
+
+Q: How do I memorize preflop charts?
+A: Learn one seat at a time, starting with the Button and UTG, then drill hands at the edge of each range until you answer without thinking. RangeLab's free drills deal mostly border hands and grade every answer against the chart.
+
+### Under the Gun (UTG) preflop chart: 6-max opening range
+URL: https://razhadas.github.io/rangelab/preflop-charts/utg/
+
+From Under the Gun (UTG) in 6-max at 100bb, open-raise about 17% of hands when everyone before you folds. 34 hand types are pure raises, 8 are mixed, and everything else folds. First to act. 5 players after you, so play only strong hands.
+
+Q: What percentage of hands should you open from Under the Gun?
+A: About 17% of all starting hands in 6-max at 100bb, per RangeLab's GTOpen solve.
+
+Q: Should you limp from Under the Gun?
+A: No. The solver raises or folds from this seat; limping lets the blinds in cheaply and gives up the initiative.
+
+Q: Is A5s a raise from Under the Gun?
+A: The solve plays A5s as: raise 99%, fold 0%. A5s is a popular open: it blocks aces and can make the wheel straight (A-2-3-4-5).
+
+### Hijack (HJ) preflop chart: 6-max opening range
+URL: https://razhadas.github.io/rangelab/preflop-charts/hj/
+
+From the Hijack (HJ) in 6-max at 100bb, open-raise about 20% of hands when everyone before you folds. 43 hand types are pure raises, 3 are mixed, and everything else folds. 4 players after you. Still play fairly tight.
+
+Q: What percentage of hands should you open from the Hijack?
+A: About 20% of all starting hands in 6-max at 100bb, per RangeLab's GTOpen solve.
+
+Q: Should you limp from the Hijack?
+A: No. The solver raises or folds from this seat; limping lets the blinds in cheaply and gives up the initiative.
+
+Q: Is A5s a raise from the Hijack?
+A: The solve plays A5s as: raise 100%, fold 0%. A5s is a popular open: it blocks aces and can make the wheel straight (A-2-3-4-5).
+
+### Cutoff (CO) preflop chart: 6-max opening range
+URL: https://razhadas.github.io/rangelab/preflop-charts/co/
+
+From the Cutoff (CO) in 6-max at 100bb, open-raise about 26% of hands when everyone before you folds. 53 hand types are pure raises, 4 are mixed, and everything else folds. 3 players after you. You can open more hands.
+
+Q: What percentage of hands should you open from the Cutoff?
+A: About 26% of all starting hands in 6-max at 100bb, per RangeLab's GTOpen solve.
+
+Q: Should you limp from the Cutoff?
+A: No. The solver raises or folds from this seat; limping lets the blinds in cheaply and gives up the initiative.
+
+Q: Is A5s a raise from the Cutoff?
+A: The solve plays A5s as: raise 100%, fold 0%. A5s is a popular open: it blocks aces and can make the wheel straight (A-2-3-4-5).
+
+### Button (BTN) preflop chart: 6-max opening range
+URL: https://razhadas.github.io/rangelab/preflop-charts/btn/
+
+From the Button (BTN) in 6-max at 100bb, open-raise about 36% of hands when everyone before you folds. 73 hand types are pure raises, 2 are mixed, and everything else folds. The dealer seat. You act last after the flop. Open the most hands here.
+
+Q: What percentage of hands should you open from the Button?
+A: About 36% of all starting hands in 6-max at 100bb, per RangeLab's GTOpen solve.
+
+Q: Should you limp from the Button?
+A: No. The solver raises or folds from this seat; limping lets the blinds in cheaply and gives up the initiative.
+
+Q: Is A5s a raise from the Button?
+A: The solve plays A5s as: raise 100%, fold 0%. A5s is a popular open: it blocks aces and can make the wheel straight (A-2-3-4-5).
+
+### Small Blind (SB) preflop chart: 6-max opening range
+URL: https://razhadas.github.io/rangelab/preflop-charts/sb/
+
+From the Small Blind in 6-max at 100bb, when everyone folds to you, a solver raises about 32% of hands and limps about 36%, playing roughly 68% in total. It is the only seat that limps, because only the Big Blind is left and you already have half a big blind in.
+
+Q: What percentage of hands should you open from the Small Blind?
+A: About 32% of all starting hands in 6-max at 100bb, per RangeLab's GTOpen solve, plus about 36% as limps.
+
+Q: Should you limp from the Small Blind?
+A: Yes: the Small Blind is the one seat where the solver limps a large share of hands.
+
+Q: Is A5s a raise from the Small Blind?
+A: The solve plays A5s as: raise 100%, fold 0%. A5s is a popular open: it blocks aces and can make the wheel straight (A-2-3-4-5).
+
+### 3-bet range charts: facing an open in 6-max
+URL: https://razhadas.github.io/rangelab/3-bet-chart/
+
+Against an open raise in 6-max, most seats either 3-bet or fold: the Button 3-bets about 11% against a Cutoff open and almost never calls. The Big Blind is different: it closes the action with 1bb already in, so against a Button open it calls about 38% and 3-bets about 12%.
+
+Q: What is a 3-bet in poker?
+A: A 3-bet is the first re-raise before the flop: the blinds count as the first bet, the open raise is the second, and the re-raise is the third.
+
+Q: What percentage of hands should you 3-bet?
+A: It depends on the seats. In this 100bb 6-max solve it ranges from about 5% to about 19% of all hands, highest when the Big Blind faces a Small Blind open and lowest against early-position opens.
+
+Q: Why does the Big Blind call so much?
+A: It has already paid 1bb and is last to act, so the price is good and nobody can re-raise behind it. Against a Button open it needs to win only about 27% of the time to call a raise to 2.5bb.
+
+Q: Should you flat call an open on the Button?
+A: Rarely. Against a Cutoff open the solver calls only about 0.0% of hands from the Button and 3-bets about 11%; calls invite the blinds to squeeze.
+
+### Pot odds chart: how much equity you need to call
+URL: https://razhadas.github.io/rangelab/pot-odds-chart/
+
+Pot odds tell you how often you must win for a call to break even: divide your call by the pot after you call. Against a quarter-pot bet you need 17%, a third 20%, half 25%, two thirds 29%, three quarters 30% and a pot-sized bet 33%. The pot's size doesn't matter, only the bet compared with it.
+
+Q: What are pot odds in poker?
+A: Pot odds compare the cost of a call with the pot you can win. As a percentage they are your call divided by the pot after you call: the share of the time you must win for the call to break even.
+
+Q: What is the pot odds formula?
+A: Equity needed = call ÷ (pot + bet + call). For a bet that is a fraction f of the pot this is f ÷ (1 + 2f): a half-pot bet needs 0.5 ÷ 2 = 25%.
+
+Q: What pot odds do you need to call a flush draw?
+A: A flush draw has 9 outs: about 19% to hit on the next card and about 35% by the river if you see both cards. One card justifies calling only bets up to about a quarter of the pot; seeing both cards (for example against an all-in) justifies a pot-sized bet.
+
+Q: What is the difference between pot odds and implied odds?
+A: Pot odds use only the chips in the pot now. Implied odds add the chips you expect to win on later streets when you hit, which is why some draws are a call even when the pot odds are slightly short.
+
+Q: What is MDF?
+A: Minimum defense frequency: pot ÷ (pot + bet), the share of your range you must continue with so that a bluff can't profit automatically. Against a half-pot bet it is 67%.
+
+### Poker outs chart: outs to percentage
+URL: https://razhadas.github.io/rangelab/poker-outs/
+
+Outs are the cards left that complete your hand. With one card to come, your chance is outs ÷ 47 on the flop or outs ÷ 46 on the turn. A 9-out flush draw hits 19.1% on the turn, 19.6% on the river, and 35.0% if you see both cards. An 8-out straight draw hits 31.5% by the river.
+
+Q: How many outs does a flush draw have?
+A: Nine: 13 cards of the suit minus the four you can see. It hits 19.1% on the next card from the flop and 35.0% by the river if you see both cards.
+
+Q: How many outs is an open-ended straight draw?
+A: Eight, for example a ten or a five with 9-8-7-6. It hits 17.0% on the turn and 31.5% by the river.
+
+Q: How many outs is a gutshot?
+A: Four: one rank in the middle, like a 7 for 9-8-6-5. That is 8.5% on one card and 16.5% with two cards to come.
+
+Q: How do you convert outs to a percentage?
+A: Exactly: divide your outs by the unseen cards (47 on the flop, 46 on the turn) for one card. Quickly: multiply outs by 2 for one card, or by 4 for two cards (the rule of 2 and 4).
+
+### The rule of 2 and 4 in poker
+URL: https://razhadas.github.io/rangelab/rule-of-2-and-4/
+
+The rule of 2 and 4 estimates your chance to hit a draw: multiply your outs by 2 with one card to come, or by 4 with two cards to come. A flush draw (9 outs) is about 18% for one card and 36% for two; the exact figures are 19.1% and 35.0%. Use ×4 only when you'll surely see both cards.
+
+Q: What is the rule of 2 and 4 in poker?
+A: A shortcut to turn outs into a percentage: outs × 2 is your chance to hit on the next card, outs × 4 your chance over the next two cards.
+
+Q: Is the rule of 4 and 2 accurate?
+A: Within about one percentage point for up to 8 outs. It overestimates big draws: 15 outs × 4 = 60%, but the exact chance is 54.1%.
+
+Q: When should I use the rule of 4?
+A: Only when you are sure to see both the turn and the river, usually because your opponent is all-in. Otherwise use × 2 and pay for one card at a time.
+
+Q: Is it the rule of 2 and 4 or the rule of 4 and 2?
+A: Both names mean the same shortcut: ×4 on the flop with two cards to come, ×2 with one card to come.
+
+### Poker hand rankings, from best to worst
+URL: https://razhadas.github.io/rangelab/hand-rankings/
+
+From best to worst, poker hands rank: royal flush, straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, one pair and high card. A flush beats a straight, and a full house beats a flush. Suits never break ties; the higher cards or the kicker do.
+
+Q: Does a flush beat a straight?
+A: Yes. A flush is rarer: 5,108 five-card flushes against 10,200 straights, so it ranks higher.
+
+Q: Does a full house beat a flush?
+A: Yes. A full house (three of a kind plus a pair) ranks above a flush.
+
+Q: What is the best starting hand in Texas Hold'em?
+A: Pocket aces (AA). Every seat opens it, and it is a raise from any position in the solve RangeLab uses.
+
+Q: What beats four of a kind?
+A: Only a straight flush, and the royal flush, which is the highest straight flush.
+
+Q: Do suits matter in poker hand rankings?
+A: No. In Texas Hold'em all suits are equal; two identical hands of different suits split the pot.
+
+### Poker positions explained (6-max)
+URL: https://razhadas.github.io/rangelab/poker-positions/
+
+At a 6-max table the positions are, in preflop order: Under the Gun (UTG), Hijack (HJ), Cutoff (CO), Button (BTN), Small Blind (SB) and Big Blind (BB). After the flop the blinds act first and the Button acts last, which makes it the best seat: a solver opens 36% of hands there versus 17% from UTG.
+
+Q: What is the best position in poker?
+A: The Button. It acts last on every street after the flop, so it opens the most hands: about 36% in the 6-max solve.
+
+Q: What does UTG mean in poker?
+A: Under the Gun: the first player to act before the flop, just left of the Big Blind. With five players still to act behind, it plays the tightest range.
+
+Q: What is the Hijack and the Cutoff?
+A: The Cutoff is the seat right before the Button; the Hijack is the seat before the Cutoff. In 6-max they are the second and third seats to act.
+
+Q: Who acts first after the flop?
+A: The Small Blind, or the first player still in the hand to its left. The Button acts last.
+
+### Push/fold charts: Nash all-in and call ranges
+URL: https://razhadas.github.io/rangelab/push-fold-chart/
+
+With a short stack, the Small Blind's best play when folded to is often all-in or fold. In an exact heads-up Nash solution with no antes, the Small Blind shoves 58% of hands at 10bb and 39% at 20bb, while the Big Blind calls 37% and 22%. Shorter stacks shove wider.
+
+Q: What is a push/fold chart?
+A: A chart of which hands to go all-in with (push) or fold when your stack is short, and which hands to call an all-in with. RangeLab's charts are the heads-up Nash equilibrium for Small Blind against Big Blind.
+
+Q: When should you play push or fold?
+A: Usually at about 15bb or less, and it can be close up to 20bb. A normal raise would commit a large part of your stack anyway, and going all-in means you can never be bluffed later in the hand.
+
+Q: Why does the Big Blind call less than the Small Blind shoves?
+A: The shover can win the blinds right away when the Big Blind folds; the caller risks the whole stack without that chance, so it needs a stronger hand.
+
+Q: Do these charts work for tournaments?
+A: They are exact chip-EV for the heads-up blind battle without antes. With antes, more players behind or prize jumps (ICM) the right ranges change, so treat them as a baseline.
+
+### 5bb push/fold chart (Small Blind vs Big Blind)
+URL: https://razhadas.github.io/rangelab/push-fold-chart/5bb/
+
+With 5 big blinds, when everyone folds to the Small Blind, the Nash equilibrium shoves about 71.0% of hands and the Big Blind calls the all-in with about 61.1%. This is exact heads-up chip-EV with no antes; the grids below show every hand, with its EV against folding.
+
+Q: What hands should you shove with 5bb?
+A: From the Small Blind, the 71.0% of hands with positive EV in the grid above; hands listed as borderline are within 0.08bb of folding.
+
+Q: What hands should the Big Blind call with 5bb?
+A: About 61.1% of hands: the green cells. The caller needs a stronger hand than the shover because it can't win the blinds without a showdown.
+
+### 8bb push/fold chart (Small Blind vs Big Blind)
+URL: https://razhadas.github.io/rangelab/push-fold-chart/8bb/
+
+With 8 big blinds, when everyone folds to the Small Blind, the Nash equilibrium shoves about 61.7% of hands and the Big Blind calls the all-in with about 44.5%. This is exact heads-up chip-EV with no antes; the grids below show every hand, with its EV against folding.
+
+Q: What hands should you shove with 8bb?
+A: From the Small Blind, the 61.7% of hands with positive EV in the grid above; hands listed as borderline are within 0.08bb of folding.
+
+Q: What hands should the Big Blind call with 8bb?
+A: About 44.5% of hands: the green cells. The caller needs a stronger hand than the shover because it can't win the blinds without a showdown.
+
+### 10bb push/fold chart (Small Blind vs Big Blind)
+URL: https://razhadas.github.io/rangelab/push-fold-chart/10bb/
+
+With 10 big blinds, when everyone folds to the Small Blind, the Nash equilibrium shoves about 57.8% of hands and the Big Blind calls the all-in with about 37.3%. This is exact heads-up chip-EV with no antes; the grids below show every hand, with its EV against folding.
+
+Q: What hands should you shove with 10bb?
+A: From the Small Blind, the 57.8% of hands with positive EV in the grid above; hands listed as borderline are within 0.08bb of folding.
+
+Q: What hands should the Big Blind call with 10bb?
+A: About 37.3% of hands: the green cells. The caller needs a stronger hand than the shover because it can't win the blinds without a showdown.
+
+### 12bb push/fold chart (Small Blind vs Big Blind)
+URL: https://razhadas.github.io/rangelab/push-fold-chart/12bb/
+
+With 12 big blinds, when everyone folds to the Small Blind, the Nash equilibrium shoves about 53.2% of hands and the Big Blind calls the all-in with about 33.0%. This is exact heads-up chip-EV with no antes; the grids below show every hand, with its EV against folding.
+
+Q: What hands should you shove with 12bb?
+A: From the Small Blind, the 53.2% of hands with positive EV in the grid above; hands listed as borderline are within 0.08bb of folding.
+
+Q: What hands should the Big Blind call with 12bb?
+A: About 33.0% of hands: the green cells. The caller needs a stronger hand than the shover because it can't win the blinds without a showdown.
+
+### 15bb push/fold chart (Small Blind vs Big Blind)
+URL: https://razhadas.github.io/rangelab/push-fold-chart/15bb/
+
+With 15 big blinds, when everyone folds to the Small Blind, the Nash equilibrium shoves about 43.9% of hands and the Big Blind calls the all-in with about 28.4%. This is exact heads-up chip-EV with no antes; the grids below show every hand, with its EV against folding.
+
+Q: What hands should you shove with 15bb?
+A: From the Small Blind, the 43.9% of hands with positive EV in the grid above; hands listed as borderline are within 0.08bb of folding.
+
+Q: What hands should the Big Blind call with 15bb?
+A: About 28.4% of hands: the green cells. The caller needs a stronger hand than the shover because it can't win the blinds without a showdown.
+
+### 20bb push/fold chart (Small Blind vs Big Blind)
+URL: https://razhadas.github.io/rangelab/push-fold-chart/20bb/
+
+With 20 big blinds, when everyone folds to the Small Blind, the Nash equilibrium shoves about 39.1% of hands and the Big Blind calls the all-in with about 21.7%. This is exact heads-up chip-EV with no antes; the grids below show every hand, with its EV against folding.
+
+Q: What hands should you shove with 20bb?
+A: From the Small Blind, the 39.1% of hands with positive EV in the grid above; hands listed as borderline are within 0.08bb of folding.
+
+Q: What hands should the Big Blind call with 20bb?
+A: About 21.7% of hands: the green cells. The caller needs a stronger hand than the shover because it can't win the blinds without a showdown.
+
+### Poker glossary: the words you need
+URL: https://razhadas.github.io/rangelab/glossary/
+
+This poker glossary explains 53 terms beginners meet first, in plain words: the seats (UTG, Hijack, Cutoff, Button, blinds), betting words like open, 3-bet and c-bet, hand names like suited and offsuit, and the math: pot odds, outs, equity and the rule of 4 and 2. Each term has its own link.
+
+Q: What does bb mean in poker?
+A: Big blind: the unit for bets and stacks. In a $1/$2 game, 1bb is $2, so a 100bb stack is $200.
+
+Q: What does GTO mean in poker?
+A: Game Theory Optimal: a strategy opponents can't take advantage of, worked out by programs called solvers.
+
+Q: What is a c-bet?
+A: A continuation bet: the player who raised before the flop bets again on the flop.
+
+### Poker quiz: 15 questions with answers
+URL: https://razhadas.github.io/rangelab/poker-quiz/
+
+Test your poker basics with 15 free questions: what equity a bet size needs, how often draws hit, which hands to open from each seat, when to 3-bet and when to shove a short stack. Each answer is checked against exact math or the solver data in the RangeLab trainer, which has endless questions like these.
+
+Q: Is this poker quiz free?
+A: Yes. The quiz and the RangeLab trainer are free, with no sign-up and no ads.
+
+Q: Where do the answers come from?
+A: Math questions use exact formulas. Preflop answers come from RangeLab's 6-max 100bb GTOpen solve, and push/fold answers from an exact heads-up Nash calculation.
+
+### Learn poker online, free
+URL: https://razhadas.github.io/rangelab/learn-poker/
+
+To learn poker as a beginner, start with hand rankings and positions, then learn which hands to play from each seat, then the basic math: pot odds and outs. RangeLab teaches this free, with 21 short interactive lessons, video lessons and drills that grade every answer against solver data.
+
+Q: What is the best way to learn poker for free?
+A: Learn a few core ideas at a time and practise each one right away: hand rankings and positions, then opening ranges, then pot odds and outs. A trainer that grades your answers shows mistakes far faster than playing alone.
+
+Q: Is poker hard to learn?
+A: The rules take minutes. Playing well takes practice: knowing which hands to play from each seat and doing quick math with pot odds and outs. Both can be drilled.
+
+Q: Can I learn poker without playing for money?
+A: Yes. RangeLab is free, has no real money, and you practise decisions against solver answers instead of risking chips.
+
+### About RangeLab
+URL: https://razhadas.github.io/rangelab/about/
+
+RangeLab is a free, open-source poker trainer for 6-max No-Limit Hold'em made by Raz Hadas. Its preflop charts come from a GTOpen solve at 100bb, its push/fold charts from an exact heads-up Nash calculation, its flop drills from TexasSolver, and its math quizzes from exact formulas. No ads, no sign-up.
+

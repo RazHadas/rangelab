@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RangeLab – Free Poker Trainer: Preflop Ranges, Push/Fold, Flop Drills</title>
-<meta name="description" content="Free poker trainer for 6-max No-Limit Hold’em. Drill preflop ranges, exact push/fold Nash charts and solver-based flop spots. Works on your phone, even offline.">
-<link rel="canonical" href="https://razhadas.github.io/rangelab/">
+<title>Free Poker Trainer for Beginners, No Sign-Up | RangeLab</title>
+<meta name="description" content="Free poker trainer for beginners: drill 6-max preflop charts, push/fold, pot odds and outs with short lessons and solver answers. No sign-up, works on your phone.">
+<link rel="canonical" href="{{SITE_URL}}/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RangeLab">
 <meta property="og:locale" content="en_US">
-<meta property="og:url" content="https://razhadas.github.io/rangelab/">
+<meta property="og:url" content="{{SITE_URL}}/">
 <meta property="og:title" content="RangeLab – Free Poker Trainer">
 <meta property="og:description" content="Drill preflop ranges, exact push/fold Nash charts and solver-based flop spots. Free, no sign-up, works on your phone.">
-<meta property="og:image" content="https://razhadas.github.io/rangelab/og-image.jpg">
+<meta property="og:image" content="{{SITE_URL}}/og-image.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -21,13 +21,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="RangeLab – Free Poker Trainer">
 <meta name="twitter:description" content="Drill preflop ranges, exact push/fold Nash charts and solver-based flop spots. Free, no sign-up, works on your phone.">
-<meta name="twitter:image" content="https://razhadas.github.io/rangelab/og-image.jpg">
+<meta name="twitter:image" content="{{SITE_URL}}/og-image.jpg">
 <meta name="twitter:image:alt" content="RangeLab poker trainer: a 13 by 13 starting-hand chart on green poker felt">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://razhadas.github.io/rangelab/#org","name":"RangeLab","alternateName":"RangeLab Poker","url":"https://razhadas.github.io/rangelab/","logo":"https://razhadas.github.io/rangelab/icon-512.png","sameAs":["https://www.youtube.com/@RangeLabPoker","https://github.com/razhadas/rangelab"]},
-{"@type":"WebSite","@id":"https://razhadas.github.io/rangelab/#site","name":"RangeLab","url":"https://razhadas.github.io/rangelab/"},
-{"@type":"WebApplication","publisher":{"@id":"https://razhadas.github.io/rangelab/#org"},"name":"RangeLab","alternateName":"RangeLab Poker Trainer",
-"url":"https://razhadas.github.io/rangelab/","image":"https://razhadas.github.io/rangelab/og-image.jpg",
+{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"{{SITE_URL}}/#org","name":"RangeLab","alternateName":"RangeLab Poker","url":"{{SITE_URL}}/","logo":"{{SITE_URL}}/icon-512.png","sameAs":["https://www.youtube.com/@RangeLabPoker","https://github.com/razhadas/rangelab"]},
+{"@type":"WebSite","@id":"{{SITE_URL}}/#site","name":"RangeLab","url":"{{SITE_URL}}/"},
+{"@type":"WebApplication","publisher":{"@id":"{{SITE_URL}}/#org"},"name":"RangeLab","alternateName":"RangeLab Poker Trainer",
+"url":"{{SITE_URL}}/","image":"{{SITE_URL}}/og-image.jpg",
 "description":"Free poker trainer for 6-max No-Limit Hold’em cash games: preflop open and 3-bet ranges, exact heads-up push/fold Nash charts, TexasSolver flop drills, equity and pot-odds quizzes.",
 "applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","inLanguage":"en","isAccessibleForFree":true,
 "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
@@ -651,6 +651,7 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
     <button class="ghost" id="resetBtn">Reset progress</button>
   </section>
 </main>
+<nav class="sitefoot" aria-label="Poker guides"><a href="preflop-charts/">Preflop charts</a> &middot; <a href="3-bet-chart/">3-bet charts</a> &middot; <a href="push-fold-chart/">Push/fold charts</a> &middot; <a href="pot-odds-chart/">Pot odds chart</a> &middot; <a href="poker-outs/">Outs chart</a> &middot; <a href="rule-of-2-and-4/">Rule of 2 and 4</a> &middot; <a href="hand-rankings/">Hand rankings</a> &middot; <a href="poker-positions/">Positions</a> &middot; <a href="poker-quiz/">Poker quiz</a> &middot; <a href="glossary/">Glossary</a> &middot; <a href="learn-poker/">Learn poker</a> &middot; <a href="about/">About</a></nav>
 <p class="sitefoot"><a href="videos/">Video lessons</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker" target="_blank" rel="noopener">YouTube channel</a> &middot; <a href="https://github.com/RazHadas/rangelab" target="_blank" rel="noopener">Source code on GitHub</a><br>
   <small>Free and open source (MIT). No ads, no accounts, no real money: a hobby project to help people learn.</small></p>
 <div id="listenBar" role="region" aria-label="Lesson audio" hidden>
@@ -669,7 +670,7 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
   <a href="#stats"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l5-6 4 3 7-8"/><path d="M15 7h5v5"/></svg></i>Progress</a>
 </nav>
 
-<noscript><p style="padding:16px">RangeLab is a free poker trainer for 6-max No-Limit Hold’em: preflop range drills, exact push/fold Nash charts, solver-based flop spots, and equity and pot-odds quizzes. Turn on JavaScript to use it.</p></noscript>
+<noscript><p style="padding:16px">RangeLab is a free poker trainer for 6-max No-Limit Hold’em: preflop range drills, exact push/fold Nash charts, solver-based flop spots, and equity and pot-odds quizzes. Turn on JavaScript to use it. Without it, read the guides: <a href="preflop-charts/">Preflop charts</a> &middot; <a href="3-bet-chart/">3-bet charts</a> &middot; <a href="push-fold-chart/">Push/fold charts</a> &middot; <a href="pot-odds-chart/">Pot odds chart</a> &middot; <a href="poker-outs/">Outs chart</a> &middot; <a href="rule-of-2-and-4/">Rule of 2 and 4</a> &middot; <a href="hand-rankings/">Hand rankings</a> &middot; <a href="poker-positions/">Positions</a> &middot; <a href="poker-quiz/">Poker quiz</a> &middot; <a href="glossary/">Glossary</a> &middot; <a href="learn-poker/">Learn poker</a> &middot; <a href="about/">About</a>.</p></noscript>
 
 <dialog id="gloss" aria-labelledby="glossTitle">
   <div class="dlg">

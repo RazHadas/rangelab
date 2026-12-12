@@ -1,0 +1,34 @@
+# RangeLab
+
+> RangeLab is a free, no-signup, open-source poker trainer for beginners (6-max No-Limit Hold'em). It drills preflop ranges from a 100bb GTOpen solve, exact heads-up push/fold Nash charts, TexasSolver flop spots, and pot-odds/outs math, and works on phones and offline.
+
+- Trainer (web app): https://razhadas.github.io/rangelab/
+- Source code and data: https://github.com/RazHadas/rangelab
+- Video lessons: https://razhadas.github.io/rangelab/videos/
+- YouTube: https://www.youtube.com/@RangeLabPoker
+
+## Reference pages
+
+- [6-max preflop charts: opening ranges by position](https://razhadas.github.io/rangelab/preflop-charts/): Free 6-max preflop charts from a 100bb solver: what to open from UTG (17%), HJ, CO, Button (36%) and Small Blind, as 13x13 grids with exact percentages.
+- [Under the Gun (UTG) preflop chart: 6-max opening range](https://razhadas.github.io/rangelab/preflop-charts/utg/): Under the Gun (UTG) opening range for 6-max 100bb from a solver: about 17% of hands, with every mixed hand and exact raise/fold percentages.
+- [Hijack (HJ) preflop chart: 6-max opening range](https://razhadas.github.io/rangelab/preflop-charts/hj/): Hijack (HJ) opening range for 6-max 100bb from a solver: about 20% of hands, with every mixed hand and exact raise/fold percentages.
+- [Cutoff (CO) preflop chart: 6-max opening range](https://razhadas.github.io/rangelab/preflop-charts/co/): Cutoff (CO) opening range for 6-max 100bb from a solver: about 26% of hands, with every mixed hand and exact raise/fold percentages.
+- [Button (BTN) preflop chart: 6-max opening range](https://razhadas.github.io/rangelab/preflop-charts/btn/): Button (BTN) opening range for 6-max 100bb from a solver: about 36% of hands, with every mixed hand and exact raise/fold percentages.
+- [Small Blind (SB) preflop chart: 6-max opening range](https://razhadas.github.io/rangelab/preflop-charts/sb/): Small Blind (SB) opening range for 6-max 100bb from a solver: about 32% of hands, with every mixed hand and exact raise/fold percentages.
+- [3-bet range charts: facing an open in 6-max](https://razhadas.github.io/rangelab/3-bet-chart/): Free 6-max 3-bet charts for all 15 spots: when to 3-bet, call or fold against an open. Big Blind vs Button defends 50%. Solver data.
+- [Pot odds chart: how much equity you need to call](https://razhadas.github.io/rangelab/pot-odds-chart/): Pot odds cheat sheet: the equity you need to call every bet size, from ¼ pot (17%) to pot (33%) and overbets, with the formula, MDF and worked examples.
+- [Poker outs chart: outs to percentage](https://razhadas.github.io/rangelab/poker-outs/): Poker outs chart from 1 to 20 outs: exact chance to hit on the turn, the river or both, with odds against, common draws and how to count your outs.
+- [The rule of 2 and 4 in poker](https://razhadas.github.io/rangelab/rule-of-2-and-4/): The rule of 2 and 4 turns outs into odds: outs × 2 for one card, × 4 for two. See it checked against the exact math for 1-18 outs, and when ×4 misleads.
+- [Poker hand rankings, from best to worst](https://razhadas.github.io/rangelab/hand-rankings/): Poker hand rankings from royal flush to high card, with examples and exact odds, plus preflop starting-hand rankings in tiers from a 6-max solver.
+- [Poker positions explained (6-max)](https://razhadas.github.io/rangelab/poker-positions/): Poker positions at a 6-max table: UTG, Hijack, Cutoff, Button and the blinds, the order of action, and how many hands a solver opens from each (17% to 36%).
+- [Push/fold charts: Nash all-in and call ranges](https://razhadas.github.io/rangelab/push-fold-chart/): Free push/fold charts from an exact heads-up Nash calculation: Small Blind shoves 58% at 10bb, Big Blind calls 37%. Grids for 5, 8, 10, 12, 15 and 20bb.
+- [5bb push/fold chart (Small Blind vs Big Blind)](https://razhadas.github.io/rangelab/push-fold-chart/5bb/): 5bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 71.0% of hands, Big Blind calls 61.1%. EV per hand.
+- [8bb push/fold chart (Small Blind vs Big Blind)](https://razhadas.github.io/rangelab/push-fold-chart/8bb/): 8bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 61.7% of hands, Big Blind calls 44.5%. EV per hand.
+- [10bb push/fold chart (Small Blind vs Big Blind)](https://razhadas.github.io/rangelab/push-fold-chart/10bb/): 10bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 57.8% of hands, Big Blind calls 37.3%. EV per hand.
+- [12bb push/fold chart (Small Blind vs Big Blind)](https://razhadas.github.io/rangelab/push-fold-chart/12bb/): 12bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 53.2% of hands, Big Blind calls 33.0%. EV per hand.
+- [15bb push/fold chart (Small Blind vs Big Blind)](https://razhadas.github.io/rangelab/push-fold-chart/15bb/): 15bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 43.9% of hands, Big Blind calls 28.4%. EV per hand.
+- [20bb push/fold chart (Small Blind vs Big Blind)](https://razhadas.github.io/rangelab/push-fold-chart/20bb/): 20bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 39.1% of hands, Big Blind calls 21.7%. EV per hand.
+- [Poker glossary: the words you need](https://razhadas.github.io/rangelab/glossary/): 53 poker terms in plain words: positions (UTG, Button), bb, 3-bet, c-bet, pot odds, outs, equity, GTO, solver, ranges and more. Each term has its own link.
+- [Poker quiz: 15 questions with answers](https://razhadas.github.io/rangelab/poker-quiz/): Free poker quiz with answers: pot odds, outs, the rule of 2 and 4, preflop ranges and push/fold. Every answer checked against exact math or solver data.
+- [Learn poker online, free](https://razhadas.github.io/rangelab/learn-poker/): Learn poker online free, step by step: 21 short interactive lessons, video lessons, charts and quizzes, from the basics to solver strategy. No sign-up.
+- [About RangeLab](https://razhadas.github.io/rangelab/about/): Who makes RangeLab, a free open-source poker trainer, and how its numbers are made: GTOpen preflop solve, exact push/fold Nash, TexasSolver flops, exact math.
