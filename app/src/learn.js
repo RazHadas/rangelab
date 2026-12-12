@@ -189,8 +189,18 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
       A hand wins a bit less often than that number says: you act first after the flop, and you don't always get to see a ${T("showdown")} (the end of the hand, when cards are shown).
       So the solver still folds the very weakest hands.</p>
       <h3>Example: facing a bet after the flop</h3>
-      <p>The pot is 10bb and your opponent bets 5bb. You call 5 to win 20, so you need 5 ÷ 20 = 25%. A flush draw has about 36% to hit by the river
-      with two cards to come, so calling is fine if you'll see both cards cheaply.</p>
+      <p>The pot is 24bb and your opponent bets 16bb, two thirds of the pot. After you call the pot is 24 + 16 + 16 = 56bb, so you need 16 ÷ 56 = 29%.
+      A flush draw has about 36% to hit by the river with two cards to come, so calling is fine if you'll see both cards cheaply.</p>
+      <h3>The price by bet size</h3>
+      <p>The size of the pot doesn't change the answer. Only the size of the bet compared with the pot does, so players remember a short list instead of dividing:</p>
+      <ul>
+        <li>A quarter of the pot: <b>17%</b></li>
+        <li>A third of the pot: <b>20%</b></li>
+        <li>Half the pot: <b>25%</b></li>
+        <li>Two thirds of the pot: <b>29%</b></li>
+        <li>Three quarters of the pot: <b>30%</b></li>
+        <li>The full pot: <b>33%</b></li>
+      </ul>
       ${vsEx("BB_vs_BTN", "A2o", "A weak ace, but against a wide Button range it has more than the 27% equity it needs. Call.")}
       ${vsEx("BB_vs_BTN", "J4s", "Even with a good price, J4s is one of the hands that wins too little. The solver mostly folds it.")}
       ${practice("Practice: pot odds quiz", { tab: "math", mathMode: "odds" })}` },
@@ -212,13 +222,13 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
       <p>The catch: times 4 only counts if you surely see <i>both</i> cards. That's true when your opponent is all-in. When they bet on the flop
       and can bet again on the turn, you are only paying for the next card, so use times 2.</p>
       <h3>3. Work out the price</h3>
-      <p>Same as in the pot odds lesson: <b>your call ÷ the pot after you call</b>. A half-pot bet needs 25%, a full-pot bet needs 33%.</p>
+      <p>Use the bet size, as in the pot odds lesson: half the pot needs 25%, two thirds needs 29%, the full pot needs 33%.</p>
       <h3>Examples</h3>
       <ul>
-        <li><b>Flop, flush draw, half-pot bet.</b> Pot 10, bet 5: you need 5 ÷ 20 = 25%. One card is 9 × 2 = 18%. On the numbers alone, fold.</li>
+        <li><b>Flop, flush draw, half-pot bet.</b> Pot 12, bet 6: you need 25%. One card is 9 × 2 = 18%. On the numbers alone, fold.</li>
         <li><b>Same, but the bet is all-in.</b> Now you see both cards: 9 × 4 = 36% beats 25%. Call.</li>
-        <li><b>Turn, flush draw, small bet.</b> Pot 20, bet 5: you need 5 ÷ 30 = 17%. You hit 9 × 2 = 18% (the exact figure is about 20%). Call.</li>
-        <li><b>Gutshot against a half-pot bet.</b> 4 × 2 = 8% against 25%. Fold.</li>
+        <li><b>Turn, flush draw, small bet.</b> Pot 24, bet 6, a quarter of the pot: you need 17%. You hit 9 × 2 = 18% (the exact figure is about 20%). Call.</li>
+        <li><b>Gutshot against a two-thirds bet.</b> 4 × 2 = 8% against 29%. Fold.</li>
       </ul>
       <p>Real play adds one more thing: when you hit, you often win more bets later (${T("implied odds")}). That's why the solver keeps calling some
       draws that are a little short on the numbers. Start with the quick math; it tells you how far off you are.</p>
@@ -227,20 +237,20 @@ var LESSONS = [   // var: ui.js may route to #learn before this part of the scri
     body: () => `<p>${T("EV", "Expected value")} is what a play wins <i>on average</i>. For each outcome, multiply its chance by what you win or lose, then add them up.
       Above zero, the play makes money on average. Below zero, it loses.</p>
       <h3>Example: flush draw, one card to come</h3>
-      <p>The pot is 10bb and your opponent bets 5. You call 5. You hit about 18% of the time (9 outs × 2). When you hit you win 15bb
-      (the 10 in the pot plus their 5). When you miss you lose your 5.</p>
-      <p><b>EV = 0.18 × 15 − 0.82 × 5 = 2.7 − 4.1 = −1.4bb.</b> On the numbers alone, fold. (${T("implied odds", "Implied odds")} can change that.)</p>
+      <p>The pot is 16bb and your opponent bets 8. You call 8. You hit about 18% of the time (9 outs × 2). When you hit you win 24bb
+      (the 16 in the pot plus their 8). When you miss you lose your 8.</p>
+      <p><b>EV = 0.18 × 24 − 0.82 × 8 = 4.32 − 6.56 = −2.24bb.</b> On the numbers alone, fold. (${T("implied odds", "Implied odds")} can change that.)</p>
       <h3>Same draw, all-in</h3>
-      <p>Now you see both cards, so you hit about 36%. <b>EV = 0.36 × 15 − 0.64 × 5 = 5.4 − 3.2 = +2.2bb.</b> Call.</p>
+      <p>Now you see both cards, so you hit about 36%. <b>EV = 0.36 × 24 − 0.64 × 8 = 8.64 − 5.12 = +3.52bb.</b> Call.</p>
       <h3>EV and pot odds are the same thing</h3>
-      <p>Break-even means EV = 0: chance × 15 = (1 − chance) × 5. That gives 5 ÷ 20 = <b>25%</b>, exactly the ${T("pot odds", "pot odds")} you already know.
+      <p>Break-even means EV = 0: chance × 24 = (1 − chance) × 8. That gives 8 ÷ 32 = <b>25%</b>, exactly the ${T("pot odds", "pot odds")} you already know.
       Win more often than that and the call has positive EV.</p>
       <h3>EV of a bluff</h3>
-      <p>You bet 5 into 10. If they fold you win 10; if they call you lose 5. <b>EV = fold% × 10 − (1 − fold%) × 5.</b> It breaks even when they fold
-      5 ÷ 15 = <b>33%</b> of the time. In general, a bet of B into a pot of P breaks even when they fold B ÷ (P + B) of the time. The c-bet defense lesson uses the same formula from the other side.</p>
+      <p>You bet 8 into 12. If they fold you win 12; if they call you lose 8. <b>EV = fold% × 12 − (1 − fold%) × 8.</b> It breaks even when they fold
+      8 ÷ 20 = <b>40%</b> of the time. In general, a bet of B into a pot of P breaks even when they fold B ÷ (P + B) of the time. The c-bet defense lesson uses the same formula from the other side.</p>
       <h3>Plus EV, and you still lost?</h3>
-      <p>Take the all-in call above and play it 100 times. You win 36 times: 36 × 15 = 540bb. You lose 64 times: 64 × 5 = 320bb.
-      Net <b>+220bb, which is +2.2bb per hand.</b> Any single hand can lose; the average is what counts. Judge your decisions, not your results.</p>
+      <p>Take the all-in call above and play it 100 times. You win 36 times: 36 × 24 = 864bb. You lose 64 times: 64 × 8 = 512bb.
+      Net <b>+352bb, which is +3.52bb per hand.</b> Any single hand can lose; the average is what counts. Judge your decisions, not your results.</p>
       ${practice("Practice: call or fold", { tab: "math", mathMode: "dec" })}` },
   { id: "facing-3bet", title: "When your open gets 3-bet", blurb: "4-bet, call or fold after you open and someone re-raises.",
     body: () => {
