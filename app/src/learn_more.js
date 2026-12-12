@@ -34,7 +34,7 @@ var LESSON_CHECKS = {
   position: ["Of the first four seats (UTG to the Button), which opens the most hands?", ["UTG, the first seat", "The Button", "They all open the same"], 1, "The Button acts last after the flop, and only the blinds are left."],
   "three-or-fold": ["You are on the Button and the Cutoff opens. Why does perfect play almost never just call?", ["Calling is against the rules", "The blinds can still raise behind you", "The Button always folds"], 1, "A call can be squeezed by the blinds; a 3-bet often wins the pot right away."],
   mixing: ["The solver raises a hand 60% of the time and folds it 40%. You fold. Is that a mistake?", ["Yes, always raise", "No, both plays are fine", "Only if you are in the blinds"], 1, "Any play used at least 15% of the time is graded correct."],
-  "pot-odds": ["The pot is 10bb and the opponent bets 5bb. How often must you win to call?", ["25%", "33%", "50%"], 0, "Your call ÷ the pot after you call: 5 ÷ 20 = 25%."],
+  "pot-odds": ["The opponent bets two thirds of the pot. How often must you win to call?", ["20%", "29%", "40%"], 1, "Two thirds of the pot needs 29%, whatever size the pot is."],
   "quick-math": ["Flush draw (9 outs) on the flop, and the opponent is all-in. About how often do you hit by the river?", ["18%", "36%", "50%"], 1, "Two cards to come: 9 × 4 = 36%."],
   ev: ["A call wins on average +2bb, but this time you lost. Was it a bad call?", ["Yes, it lost", "No, it wins on average", "Can't tell"], 1, "Judge the decision, not one result."],
   "facing-3bet": ["You open AJo from the first seat and the Button 3-bets. What does perfect play do?", ["4-bet", "Call", "Fold"], 2, "The hands that 3-bet often have AQ or AK: AJo is dominated."],

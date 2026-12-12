@@ -15,7 +15,7 @@ var PATH = [
 ];
 const PATH_DAILY = 30, PATH_WARMUP = 5;
 
-function freshPath() { return { recent: {}, passed: {}, read: {}, done: {}, test: null, day: "", today: 0, warm: { day: "", left: 0, stage: "" } }; }
+function freshPath() { return { recent: {}, passed: {}, stars: {}, read: {}, done: {}, test: null, day: "", today: 0, warm: { day: "", left: 0, stage: "" } }; }
 // which stage an answer belongs to: the drill played and, after the flop, the kind of spot dealt
 function stageForAnswer(mode, kind) {
   if (mode === "post") return kind === "first" || kind === "vsCheck" ? "cbet" : kind === "vsBet" ? "defend" : null;
@@ -23,17 +23,34 @@ function stageForAnswer(mode, kind) {
 }
 const pathStage = id => PATH.find(s => s.id === id);
 function rollDay(P, today) { if (P.day !== today) { P.day = today; P.today = 0; } }
-// one graded answer: counts toward today and the stage's recent window; passes the stage when the bar is met
+// Stars, judged on a full window: 3 = the stage's bar, 2 = 5 points under it, 1 = 10 points under it. One star passes
+// the stage. The best stars reached are kept (P.stars); a stage passed before stars existed counts 3, by skip test 1.
+const STAR_STEP = 5;
+const starNeed = (st, k) => Math.round(st.bar * 100) - (3 - k) * STAR_STEP;
+const starsFor = (st, pct) => [3, 2, 1].find(k => pct >= starNeed(st, k) - 1e-9) || 0;
+function stageStars(P, st) {
+  const s = P.stars && P.stars[st.id];
+  if (s !== undefined) return s;
+  const p = P.passed[st.id]; return !p ? 0 : String(p).startsWith("skipped") ? 1 : 3;
+}
+// the next star to earn and the % it needs, or null at three stars
+function nextStar(st, pr) { const k = (pr.stars || 0) + 1; return k > 3 ? null : { stars: k, need: starNeed(st, k) }; }
+// one graded answer: counts toward today and the stage's recent window; returns whether it passed the stage now and the
+// new best stars (0 when they didn't go up)
 function recordAnswer(P, stageId, ok, today) {
   rollDay(P, today); P.today++;
-  const st = pathStage(stageId); if (!st) return { passedNow: false };
+  const st = pathStage(stageId); if (!st) return { passedNow: false, starsNow: 0 };
   const r = P.recent[stageId] = (P.recent[stageId] || []).concat(ok ? 1 : 0).slice(-st.window);
-  if (!P.passed[stageId] && r.length >= st.window && r.reduce((a, b) => a + b, 0) / st.window >= st.bar - 1e-9) { P.passed[stageId] = today; return { passedNow: true }; }
-  return { passedNow: false };
+  if (r.length < st.window) return { passedNow: false, starsNow: 0 };
+  const had = stageStars(P, st), now = starsFor(st, r.reduce((a, b) => a + b, 0) / st.window * 100);
+  if (now <= had) return { passedNow: false, starsNow: 0 };
+  P.stars = P.stars || {}; P.stars[stageId] = now;
+  const passedNow = !P.passed[stageId]; if (passedNow) P.passed[stageId] = today;
+  return { passedNow, starsNow: now };
 }
 function stageProgress(P, st) {
   const r = P.recent[st.id] || [], n = r.length;
-  return { n, window: st.window, pct: n ? Math.round(r.reduce((a, b) => a + b, 0) / n * 100) : null, passed: !!P.passed[st.id] };
+  return { n, window: st.window, pct: n ? Math.round(r.reduce((a, b) => a + b, 0) / n * 100) : null, passed: !!P.passed[st.id], stars: stageStars(P, st) };
 }
 const availableStages = avail => PATH.filter(s => avail(s.drill));
 const currentStage = (P, stages) => stages.find(s => !P.passed[s.id]) || null;
@@ -115,4 +132,4 @@ function skipTestAnswer(P, stageId, ok, today) {
   return { passed, c: t.c, n: t.n, target: t.target };
 }
 
-if (typeof module !== "undefined") module.exports = { mapState, migrateRead, skipTestFor, skipTestAnswer, SKIP_TEST, SKIP_PASS, PATH, PATH_DAILY, PATH_WARMUP, freshPath, stageForAnswer, recordAnswer, stageProgress, availableStages, currentStage, migrate, warmupPick };
+if (typeof module !== "undefined") module.exports = { starsFor, stageStars, nextStar, starNeed, mapState, migrateRead, skipTestFor, skipTestAnswer, SKIP_TEST, SKIP_PASS, PATH, PATH_DAILY, PATH_WARMUP, freshPath, stageForAnswer, recordAnswer, stageProgress, availableStages, currentStage, migrate, warmupPick };

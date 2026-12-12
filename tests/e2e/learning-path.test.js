@@ -118,13 +118,23 @@ async function fresh(b, scheme, store) {
     p = await fresh(b, scheme, { welcomed: true, path: { recent: {}, passed: { open: "x", "vs-raise": "x" }, read: { odds: true }, day: "", today: 0, warm: { day: new Date().toISOString().slice(0, 10), left: 0, stage: "" } } });
     await p.evaluate(() => { S.path.warm.day = dayStr(); showPicker(); }); await p.waitForTimeout(100);
     await p.click("#pathGo"); await p.waitForTimeout(300);
-    ok(T("math_stage_opens_math_tab"), (await p.evaluate(() => location.hash + "|" + S.mathMode)) === "#math|odds" && await vis(p, "#pathMath") && /Stage 3/.test(await p.textContent("#pathMath")));
-    await p.click("#oOpts .opt"); await p.waitForTimeout(100);
+    ok(T("math_stage_opens_math_tab"), (await p.evaluate(() => location.hash + "|" + S.mathMode)) === "#math|dec" && await vis(p, "#pathMath") && /Stage 3/.test(await p.textContent("#pathMath")));
+    await p.click("#dOpts [data-v]"); await p.waitForTimeout(100);
     ok(T("math_answer_counts"), /1\/20/.test(await p.textContent("#pathMath")));
     await p.goto(base + "#train"); await p.waitForTimeout(200);
     ok(T("card_refreshes_after_math_progress"), /1 of 20 hands played/.test(await p.textContent("#pathCard")), await p.textContent("#pathCard"));
     await p.reload(); await p.evaluate(() => { location.hash = "#math"; }); await p.goto(base + "#math"); await p.reload(); await p.waitForTimeout(500);
     ok(T("math_stage_line_on_direct_load"), await vis(p, "#pathMath"));
+    // only call-or-fold answers count for the math stage; Quick math is free practice
+    await p.evaluate(() => { S.path.recent.odds = [1]; newDecision(); }); await p.click('#dOpts [data-v="call"]'); await p.waitForTimeout(100);
+    const afterDec = await p.evaluate(() => (S.path.recent.odds || []).length - 1);
+    await p.evaluate(() => { S.mathMode = "odds"; save(); renderMath(); newOdds(); }); await p.click("#oOpts [data-v]"); await p.waitForTimeout(100);
+    ok(T("math_stage_counts_call_or_fold_only"), afterDec === 1 && (await p.evaluate(() => (S.path.recent.odds || []).length)) === 2 && !(await vis(p, "#pathMath")));
+    // stars: a full window at 70% gives one star and passes the stage
+    await p.evaluate(() => { S.mathMode = "dec"; save(); renderMath(); S.path.recent.odds = Array.from({ length: 19 }, (_, i) => (i < 13 ? 1 : 0)); });
+    await p.evaluate(() => { newDecision(); dq.answer = "call"; }); await p.click('#dOpts [data-v="call"]'); await p.waitForTimeout(150);
+    const ms = await p.evaluate(() => ({ stars: S.path.stars.odds, passed: !!S.path.passed.odds, line: document.querySelector("#pathMath").textContent }));
+    ok(T("one_star_passes_math_stage"), ms.stars === 1 && ms.passed && ms.line.includes("★☆☆ · 70% · 5% more for ★★☆"), JSON.stringify(ms));
     ok(T("no_page_errors"), !p.errs.length, p.errs.join(" | "));
     await p.close();
   }

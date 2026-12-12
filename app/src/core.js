@@ -239,30 +239,35 @@ function rememberQuestion(mem, key, ok) {
   if (ok) mem.right[key] = (mem.right[key] || 0) + 1;
   return mem;
 }
-function makeOptions(correct) {
-  const opts = new Set([correct]);
-  const deltas = [-12, -8, -5, 5, 8, 12, -16, 16];
-  while (opts.size < 4) {
+function makeOptions(correct, far = []) {
+  // four answers; with "far" (the rule-of-4-and-2 estimate), the wrong ones stay 10+ points from it and from the answer,
+  // so quick math is enough to pick the right one
+  const opts = new Set([correct]), gap = far.length ? 10 : 3;
+  const deltas = far.length ? [-20, -16, -12, -10, 10, 12, 16, 20, 24] : [-12, -8, -5, 5, 8, 12, -16, 16];
+  for (let t = 0; opts.size < 4 && t < 500; t++) {
     const d = deltas[Math.floor(Math.random() * deltas.length)];
     const v = correct + d;
-    if (v > 1 && v < 99 && [...opts].every(o => Math.abs(o - v) >= 3)) opts.add(v);
+    if (v > 1 && v < 99 && [...opts].every(o => Math.abs(o - v) >= gap) && far.every(x => Math.abs(x - v) >= 10)) opts.add(v);
   }
   return [...opts].sort((a, b) => a - b);
 }
+// The price of a call by bet size, the table players remember: a bet of f × pot needs f ÷ (1 + 2f) to break even.
+// 1/4 → 17, 1/3 → 20, 1/2 → 25, 2/3 → 29, 3/4 → 30, pot → 33 (overbets 1.5 → 38, 2 → 40).
+const EXACT_FRAC = f => ({ 0.33: 1 / 3, 0.66: 2 / 3 }[f] || f);
+const PRICE = f => Math.round(EXACT_FRAC(f) / (1 + 2 * EXACT_FRAC(f)) * 100);
+const PRICE_POTS = [12, 24, 36, 48];   // every bet size of these is a whole number of big blinds
 function oddsQuestion() {
   if (Math.random() < 0.5) {
     const [f, label] = BET_SIZES[Math.floor(Math.random() * BET_SIZES.length)];
-    const pots = [5, 6, 7, 8, 9, 10, 12, 14, 15, 16, 18, 20, 24, 25, 30, 36, 40, 45, 50, 60];
-    const pot = pots[Math.floor(Math.random() * pots.length)];
-    const bet = Math.max(0.5, Math.round(pot * f * 2) / 2);
-    const ans = Math.round(bet / (pot + 2 * bet) * 100);
-    return { type: "pot", key: `p:${pot}:${bet}`, pot, bet, label, answer: ans, options: makeOptions(ans) };
+    const pot = PRICE_POTS[Math.floor(Math.random() * PRICE_POTS.length)], bet = pot * EXACT_FRAC(f), ans = PRICE(f);
+    const others = [...new Set(BET_SIZES.map(b => PRICE(b[0])))].filter(v => v !== ans).sort(() => Math.random() - 0.5).slice(0, 3);
+    return { type: "pot", key: `p:${f}:${pot}`, pot, bet, frac: f, label, answer: ans, options: [ans, ...others].sort((a, b) => a - b) };
   }
   const [o, label] = OUTS[Math.floor(Math.random() * OUTS.length)];
   const flop = Math.random() < 0.5;
   const exact = flop ? 1 - ((47 - o) * (46 - o)) / (47 * 46) : o / 46;
-  const ans = Math.round(exact * 100);
-  return { type: "outs", key: `o:${o}:${flop ? 2 : 1}`, outs: o, label, flop, answer: ans, rule: o * (flop ? 4 : 2), options: makeOptions(ans) };
+  const ans = Math.round(exact * 100), rule = o * (flop ? 4 : 2);
+  return { type: "outs", key: `o:${o}:${flop ? 2 : 1}`, outs: o, label, flop, answer: ans, rule, options: makeOptions(ans, [rule]) };
 }
 
 // Call or fold with a draw: compare the chance to hit (rule of 4 and 2) with the price (pot odds).
@@ -273,19 +278,19 @@ function decisionQuestion() {
     const [o, label] = OUTS[Math.floor(Math.random() * OUTS.length)];
     const street = Math.random() < 0.6 ? "flop" : "turn";
     const allin = street === "flop" && Math.random() < 0.4;
-    const [f] = BET_SIZES.filter(b => b[0] <= 1)[Math.floor(Math.random() * 6)];
-    const pot = [8, 10, 12, 16, 20, 24, 30][Math.floor(Math.random() * 7)];
-    const bet = Math.round(pot * f * 2) / 2;
-    if (bet <= 0) continue;
-    const need = bet / (pot + 2 * bet) * 100;
+    const [f, size] = BET_SIZES.filter(b => b[0] <= 1)[Math.floor(Math.random() * 6)];
+    const pot = PRICE_POTS[Math.floor(Math.random() * PRICE_POTS.length)], bet = pot * EXACT_FRAC(f);
+    const need = PRICE(f);
     const unseen = street === "flop" ? 47 : 46;
     const hit = (allin ? 1 - ((47 - o) * (46 - o)) / (47 * 46) : o / unseen) * 100;
     const rule = o * (allin ? 4 : 2);
-    if (Math.abs(hit - need) < 4 || (rule >= need) !== (hit >= need)) continue;
-    return { type: "dec", key: `d:${o}:${street}:${allin ? 1 : 0}:${pot}:${bet}`, outs: o, label, street, allin, pot, bet, need: Math.round(need), hit: Math.round(hit), rule,
+    // never a near coin flip (6+ points apart), and the quick rule must agree with the exact math
+    if (Math.abs(Math.round(hit) - need) < 6 || (rule >= need) !== (hit >= need)) continue;
+    // the key is the situation, not the numbers: the same draw against the same bet size doesn't come back soon
+    return { type: "dec", key: `d:${o}:${street}:${allin ? 1 : 0}:${f}`, outs: o, label, street, allin, pot, bet, frac: f, size, need, hit: Math.round(hit), rule,
       answer: hit >= need ? "call" : "fold" };
   }
-  return { type: "dec", key: "d:fallback", outs: 9, label: "a flush draw", street: "flop", allin: true, pot: 10, bet: 5, need: 25, hit: 35, rule: 36, answer: "call" };
+  return { type: "dec", key: "d:fallback", outs: 9, label: "a flush draw", street: "flop", allin: true, pot: 12, bet: 6, frac: 0.5, size: "half the pot", need: 25, hit: 35, rule: 36, answer: "call" };
 }
 
 // ===== Why a hand plays the way it does (facing a raise) =====
@@ -530,4 +535,4 @@ function applyPreflop(P) {
   return true;
 }
 
-if (typeof module !== "undefined") module.exports = { RANKS, RANGES, POSITIONS, ALL_KEYS, cellKey, actionOf, rangeStats, EDGES, sampleSpot, cardsForKey, eval7, outsExample, handClass, handWhy, smoothHands, smoothPreflop, equity, equityMulti, oddsQuestion, decisionQuestion, freshQuestion, rememberQuestion, OUTS, parseRange, VS_SPOTS, VS, vsAction, vsStats, sampleVs };
+if (typeof module !== "undefined") module.exports = { RANKS, RANGES, POSITIONS, ALL_KEYS, cellKey, actionOf, rangeStats, EDGES, sampleSpot, cardsForKey, eval7, outsExample, handClass, handWhy, smoothHands, smoothPreflop, equity, equityMulti, oddsQuestion, decisionQuestion, PRICE, freshQuestion, rememberQuestion, OUTS, parseRange, VS_SPOTS, VS, vsAction, vsStats, sampleVs };

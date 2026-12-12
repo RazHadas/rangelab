@@ -1038,28 +1038,35 @@ function priceBar(bet, pot, hit) {
     + `<small><span><i class="you"></i> your call ${bet}bb</span><span><i class="win"></i> the pot + their bet ${Math.round((pot + bet) * 10) / 10}bb</span>${hit !== undefined ? `<span><b class="hit"></b> you hit ${Math.round(hit)}%</span>` : ""}</small></div>`;
 }
 
+// the price table: bet size → how often a call must win. "on" marks the row of this question.
+function priceTableHTML(on) {
+  return `<div class="ptable" aria-label="Price of a call by bet size">` + [[0.25, "¼ pot"], [0.33, "⅓"], [0.5, "½"], [0.66, "⅔"], [0.75, "¾"], [1, "pot"]]
+    .map(([f, l]) => `<span${f === on ? ' class="on"' : ""}><b>${l}</b>${PRICE(f)}%</span>`).join("") + `</div>`;
+}
+
 // ===== Quick math =====
 let oq = null, oDone = false;
 function newOdds() {
   oq = freshQuestion(oddsQuestion, S.mathMem); oDone = false;
   if (oq.type === "outs") oq.ex = outsExample(oq.outs, oq.flop ? 2 : 1);
   $("#oQ").innerHTML = oq.type === "pot"
-    ? `Pot: <b>${oq.pot}bb</b><br>Opponent bets: <b>${oq.bet}bb</b><br>How often must you win for a call to pay off?`
+    ? `Pot: <b>${oq.pot}bb</b><br>Opponent bets <b>${oq.label}</b>: ${oq.bet}bb.<br>How often must you win for a call to pay off?`
     : `${mathCards(oq.ex)}You have ${oq.label}: <b>${oq.outs} ${T("outs")}</b>.<br>${oq.flop ? "Two cards to come." : "One card to come."}<br>What’s your chance to hit?`;
   $("#oOpts").innerHTML = oq.options.map(o => `<button class="opt" data-v="${o}">${o}%</button>`).join("");
   $("#oResult").hidden = true;
 }
 $("#oOpts").addEventListener("click", e => {
   const b = e.target.closest("[data-v]"); if (!b || oDone) return; oDone = true;
-  const ok = +b.dataset.v === oq.answer; bump(S.stats.odds, ok); rememberQuestion(S.mathMem, oq.key, ok); save(); if (window.PATH_READY) pathMathAnswer(ok);
+  const ok = +b.dataset.v === oq.answer; bump(S.stats.odds, ok); rememberQuestion(S.mathMem, oq.key, ok); save();   // free practice: the math stage counts call or fold only
   [...$("#oOpts").children].forEach(x => { if (+x.dataset.v === oq.answer) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); x.disabled = true; });
   $("#oResult").className = "result " + (ok ? "good" : "bad");
   $("#oIcon").textContent = ok ? "✓" : "✕";
   $("#oTitle").textContent = ok ? "Correct" : `It’s ${oq.answer}%`;
   if (oq.type === "pot") {
     const total = Math.round((oq.pot + oq.bet * 2) * 10) / 10;
-    $("#oSub").textContent = "How to work it out:";
-    $("#oWhy").innerHTML = priceBar(oq.bet, oq.pot) + `Your call ÷ the pot after you call.<br>${oq.bet} ÷ (${oq.pot} + ${oq.bet} + ${oq.bet}) = ${oq.bet} ÷ ${total} ≈ ${oq.answer}%.<br>If you win more often than that, call.`;
+    $("#oSub").textContent = "Remember it by bet size:";
+    $("#oWhy").innerHTML = priceBar(oq.bet, oq.pot) + priceTableHTML(oq.frac <= 1 ? oq.frac : null)
+      + `A bet of ${oq.label} needs <b>${oq.answer}%</b> (${oq.bet} ÷ ${total}, whatever the pot). If you win more often than that, call.`;
   } else {
     $("#oSub").textContent = "Quick way to work it out:";
     $("#oWhy").innerHTML = deckHTML(oq.ex) + `${oq.outs} outs × ${oq.flop ? 4 : 2} = ${oq.rule}%. The exact number is ${oq.answer}%. Close enough at the table.`;
@@ -1075,7 +1082,7 @@ function newDecision() {
   dq.ex = outsExample(dq.outs, dq.street === "turn" ? 1 : 2);
   const when = dq.allin ? "Your opponent is <b>all-in</b>, so you see both the turn and the river."
     : dq.street === "flop" ? "On the <b>flop</b>. You see one more card before the next bet." : "On the <b>turn</b>. One card to come.";
-  $("#dQ").innerHTML = `${mathCards(dq.ex)}Pot: <b>${dq.pot}bb</b><br>Opponent bets: <b>${dq.bet}bb</b><br>You have ${dq.label}: <b>${dq.outs} ${T("outs")}</b>.<br>${when}`;
+  $("#dQ").innerHTML = `${mathCards(dq.ex)}Pot: <b>${dq.pot}bb</b><br>Opponent bets <b>${dq.size}</b>: ${dq.bet}bb.<br>You have ${dq.label}: <b>${dq.outs} ${T("outs")}</b>.<br>${when}`;
   [...$("#dOpts").children].forEach(x => { x.classList.remove("right", "wrong"); x.disabled = false; });
   $("#dResult").hidden = true;
 }
@@ -1088,7 +1095,7 @@ $("#dOpts").addEventListener("click", e => {
   $("#dTitle").textContent = (ok ? "Correct: " : "Better: ") + (dq.answer === "call" ? "call" : "fold");
   $("#dSub").textContent = "Chance to hit vs. the price:";
   const total = Math.round((dq.pot + dq.bet * 2) * 10) / 10;
-  $("#dWhy").innerHTML = priceBar(dq.bet, dq.pot, dq.rule) + deckHTML(dq.ex) + `You need: ${dq.bet} ÷ ${total} ≈ <b>${dq.need}%</b>.<br>`
+  $("#dWhy").innerHTML = priceBar(dq.bet, dq.pot, dq.rule) + priceTableHTML(dq.frac) + deckHTML(dq.ex) + `You need: a bet of ${dq.size} → <b>${dq.need}%</b> (${dq.bet} ÷ ${total}).<br>`
     + `You hit: ${dq.outs} outs × ${dq.allin ? 4 : 2} ≈ <b>${dq.rule}%</b> (exactly ${dq.hit}%).<br>`
     + (dq.answer === "call" ? `You hit more often than you need, so the call pays off.` : `You hit less often than you need, so the call loses money.`)
     + (!dq.allin && dq.street === "flop" ? `<br>Times 4 only counts when you surely see both cards. Here another bet can come on the turn, so use times 2.` : "");
