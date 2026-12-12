@@ -464,7 +464,6 @@ function showSpot(sp, tag) {
 function kstats(tiles) {
   $("#kstats").innerHTML = tiles.filter(Boolean).map(t => `<div class="kstat ${t.tone || ""}"><b>${t.big}</b><small>${t.label}</small></div>`).join("");
 }
-const moreHTML = html => `<details class="how"><summary>More details</summary><p class="note">${html}</p></details>`;
 function stratRows(rows, chosen) {
   return rows.map(([id, name, color, share]) => {
     const word = PRE_SOLVED && spot && !spot.pf ? Math.round(share * 100) + "%" : share === 1 ? "Always" : share === 0 ? "Never" : "Sometimes";
@@ -942,6 +941,23 @@ function postGridHTML(f, node, path, markKey) {
   }
   return h + "</div>" + `<div class="legend">${node.a.map((a, i) => `<span><i style="background:var(${colors[i]})"></i>${actLabel(a, f, path, node.p)[0]}</span>`).join("")}</div>`;
 }
+// the opponent's range at this point of the After the flop drill: their starting range, thinned by what they did
+function oppRangeAt(f, path, opp) {
+  const acts = pathActs(path), nd0 = Object.values(f.n).find(n => n.p === opp); if (!nd0) return {};
+  const w = {}; for (const c in nd0.s) w[c] = weightOf(f, opp, c);
+  acts.forEach((a, i) => {
+    const nd = f.n[acts.slice(0, i).join("/")]; if (!nd || nd.p !== opp) return;
+    const j = nd.a.indexOf(a); if (j < 0) return;
+    for (const c in w) w[c] *= nd.s[c] ? nd.s[c][j] / 100 : 0;
+  });
+  return w;
+}
+// "You have top pair. You win about 72% against the hands they can have here: bet so worse hands pay you."
+function postWhyDrill(f, node, path, top) {
+  const hc = comboCards(spot.combo), board = boardCards(f.b), words = describeHand(hc, board);
+  let eq = null; try { eq = equityVsRange(hc, board, oppRangeAt(f, path, 1 - node.p), 400); } catch (e) {}
+  return whyFromEq({ words, eq, w: node.a[top].split(" ")[0], call: toCallAt(path, node.p), pot: potAt(f, path), river: false }).text;
+}
 function postAnswer(i) {
   const f = POST[spot.flop], path = spot.path, node = f.n[path], fr = node.s[spot.combo];
   const ev = node.e && node.e[spot.combo], hasEv = !!evOf(ev);
@@ -956,25 +972,17 @@ function postAnswer(i) {
   }
   save();
   const top = fr.indexOf(Math.max(...fr)), topName = label(node.a[top]);
-  const hand = describeHand(comboCards(spot.combo), boardCards(f.b));
-  const sh = rangeShares(f, node);
-  const rangeLine = `With all the hands it could have here, perfect play goes: ${node.a.map((a, j) => `${Math.round(sh[j])}% ${label(a).toLowerCase()}`).join(", ")}.`;
   $("#result").className = "result " + grade;
   $("#vIcon").textContent = grade === "good" ? "✓" : grade === "close" ? "≈" : "✕";
   $("#vTitle").textContent = grade === "good" ? "Correct" : grade === "close" ? "Okay" : "Mistake";
   const loss = hasEv ? Math.max(...ev) - ev[i] : null;
   kstats([{ big: `${fr[i]}%`, label: "how often perfect play does this", tone: grade },
-    hasEv ? { big: `${loss < 0.005 ? "0.00" : loss.toFixed(2)}bb`, label: "what your play cost", tone: loss <= EV_OK ? "good" : loss <= EV_CLOSE ? "close" : "bad" }
+    hasEv ? { big: loss < 0.005 ? "0bb" : `−${loss.toFixed(2)}bb`, label: loss < 0.005 ? "lost vs the best play: none" : "lost vs the best play (0 is perfect)", tone: loss <= EV_OK ? "good" : loss <= EV_CLOSE ? "close" : "bad" }
       : { big: topName, label: `perfect play's choice · ${fr[top]}%` }]);
   $("#vSub").textContent = grade === "good" && fr[i] < 90 ? "Perfect play mixes here." : "";
-  $("#reason").innerHTML = `You have ${hand}.` + (ok ? "" : " You’ll see this hand again soon.");
+  $("#reason").innerHTML = postWhyDrill(f, node, path, top) + (ok ? "" : " You’ll see this hand again soon.");
   $("#strat").innerHTML = postRows(f, node, path, fr, i, hasEv ? ev : null);
-  const exploit = f.exploit ? `, ${(+f.exploit).toFixed(2)}% from perfect` : "";
-  const note = hasEv
-    ? `Grading (TexasSolver${exploit}): a play perfect play uses ${IN_MIX}% of the time or more is correct; a rarer play is okay if it costs ${EV_CLOSE}bb or less, otherwise a mistake.`
-    : `Grading (TexasSolver${exploit}): 40% or more, or the top play, is correct; ${IN_MIX}–40% is okay.`;
-  $("#evline").hidden = false;
-  $("#evline").innerHTML = moreHTML(`${rangeLine}<br>${note}`);
+  $("#evline").hidden = true; $("#evline").innerHTML = "";
   $("#fbChart").innerHTML = postGridHTML(f, node, path, spot.key);
   $("#fbChart").hidden = true; $("#chartToggle").textContent = "Show the chart for this spot";
   $("#actionsWrap").hidden = true; $("#tip").hidden = true; $("#result").hidden = false;
