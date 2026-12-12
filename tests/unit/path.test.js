@@ -19,7 +19,7 @@ run("pass_at_exact_bar_when_window_full", () => {
 });
 run("not_passed_before_window_full", () => { const P = L.freshPath(); for (let i = 0; i < 29; i++) L.recordAnswer(P, "open", true, D1); ok("not_passed_before_window_full", !L.stageProgress(P, S("open")).passed); });
 run("below_bar_not_passed_and_window_capped", () => {
-  const P = L.freshPath(); for (let i = 0; i < 50; i++) L.recordAnswer(P, "open", i % 5 !== 0, D1);   // 80% < 85%
+  const P = L.freshPath(); for (let i = 0; i < 50; i++) L.recordAnswer(P, "open", i % 10 >= 3, D1);   // 70% < 75% (1 star on an 85% bar)
   const pr = L.stageProgress(P, S("open")); ok("below_bar_not_passed_and_window_capped", !pr.passed && P.recent.open.length === 30, JSON.stringify(pr));
 });
 run("never_unpassed", () => {
@@ -95,5 +95,35 @@ run("skip_test_pass_and_fail", () => {
   ok("skip_test_fail_keeps_locked", !r2.passed && r2.c === 7 && !Q.passed.open && Q.test === null);
   ok("skip_test_ignores_other_stage", (() => { const R = L.freshPath(); R.test = L.skipTestFor("vs-raise", all); return L.skipTestAnswer(R, "odds", true, D1) === null && R.test.n === 0; })());
   ok("skip_test_none_for_first", L.skipTestFor("open", all) === null);
+});
+// ===== stars: 3 = the stage's bar, 2 = 5 points less, 1 = 10 points less; 1 star passes; the best is kept =====
+const feed = (P, id, right, n) => { let last; for (let i = 0; i < n; i++) last = L.recordAnswer(P, id, i < right, D1); return last; };
+run("stars_thresholds", () => {
+  const o = S("odds"), f = S("full");
+  ok("stars_thresholds", [69, 70, 74, 75, 79, 80, 100].map(p => L.starsFor(o, p)).join() === "0,1,1,2,2,3,3" && L.starsFor(f, 49) === 0 && L.starsFor(f, 50) === 1 && L.starsFor(f, 60) === 3,
+    [69, 70, 74, 75, 79, 80, 100].map(p => L.starsFor(o, p)).join());
+});
+run("one_star_passes", () => {
+  const P = L.freshPath(), r = feed(P, "odds", 14, 20);   // 70%
+  ok("one_star_passes", r.passedNow && r.starsNow === 1 && P.passed.odds && L.stageStars(P, S("odds")) === 1, JSON.stringify(r));
+});
+run("stars_rise_and_never_drop", () => {
+  const P = L.freshPath(); feed(P, "odds", 14, 20);
+  const seen = []; for (let i = 0; i < 20; i++) seen.push(L.recordAnswer(P, "odds", true, D1));   // the window climbs to 100%
+  const same = feed(P, "odds", 20, 20);
+  feed(P, "odds", 0, 20);              // 0%
+  ok("stars_rise_and_never_drop", seen.map(r => r.starsNow).filter(Boolean).join() === "2,3" && !seen.some(r => r.passedNow) && same.starsNow === 0
+    && L.stageStars(P, S("odds")) === 3 && L.stageProgress(P, S("odds")).stars === 3, seen.map(r => r.starsNow).join(""));
+});
+run("no_stars_before_window_full", () => { const P = L.freshPath(); const r = feed(P, "odds", 19, 19); ok("no_stars_before_window_full", !r.starsNow && L.stageStars(P, S("odds")) === 0); });
+run("legacy_passed_stars", () => {
+  const P = L.freshPath(); delete P.stars; P.passed = { open: "2026-01-01", "vs-raise": "migrated", odds: "skipped:2026-01-02" };
+  ok("legacy_passed_stars", L.stageStars(P, S("open")) === 3 && L.stageStars(P, S("vs-raise")) === 3 && L.stageStars(P, S("odds")) === 1 && L.stageStars(P, S("vs-3bet")) === 0);
+  feed(P, "odds", 20, 20); ok("legacy_skipped_can_rise", L.stageStars(P, S("odds")) === 3);
+});
+run("next_star", () => {
+  const o = S("odds");
+  ok("next_star", JSON.stringify(L.nextStar(o, { n: 20, pct: 73, stars: 1 })) === JSON.stringify({ stars: 2, need: 75 })
+    && L.nextStar(o, { n: 20, pct: 85, stars: 3 }) === null && L.nextStar(o, { n: 5, pct: 60, stars: 0 }).need === 70);
 });
 process.exit(fail ? 1 : 0);
