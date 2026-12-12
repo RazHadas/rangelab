@@ -28,7 +28,7 @@
 - [12bb push/fold chart (Small Blind vs Big Blind)](https://razhadas.github.io/rangelab/push-fold-chart/12bb/): 12bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 53.2% of hands, Big Blind calls 33.0%. EV per hand.
 - [15bb push/fold chart (Small Blind vs Big Blind)](https://razhadas.github.io/rangelab/push-fold-chart/15bb/): 15bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 43.9% of hands, Big Blind calls 28.4%. EV per hand.
 - [20bb push/fold chart (Small Blind vs Big Blind)](https://razhadas.github.io/rangelab/push-fold-chart/20bb/): 20bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 39.1% of hands, Big Blind calls 21.7%. EV per hand.
-- [Poker glossary: the words you need](https://razhadas.github.io/rangelab/glossary/): 53 poker terms in plain words: positions (UTG, Button), bb, 3-bet, c-bet, pot odds, outs, equity, GTO, solver, ranges and more. Each term has its own link.
+- [Poker glossary: the words you need](https://razhadas.github.io/rangelab/glossary/): 61 poker terms in plain words: positions (UTG, Button), bb, 3-bet, c-bet, pot odds, outs, equity, GTO, solver, ranges and more. Each term has its own link.
 - [Poker quiz: 15 questions with answers](https://razhadas.github.io/rangelab/poker-quiz/): Free poker quiz with answers: pot odds, outs, the rule of 2 and 4, preflop ranges and push/fold. Every answer checked against exact math or solver data.
 - [Learn poker online, free](https://razhadas.github.io/rangelab/learn-poker/): Learn poker online free, step by step: 21 short interactive lessons, video lessons, charts and quizzes, from the basics to solver strategy. No sign-up.
 - [About RangeLab](https://razhadas.github.io/rangelab/about/): Who makes RangeLab, a free open-source poker trainer, and how its numbers are made: GTOpen preflop solve, exact push/fold Nash, TexasSolver flops, exact math.
@@ -319,7 +319,7 @@ A: About 21.7% of hands: the green cells. The caller needs a stronger hand than 
 ### Poker glossary: the words you need
 URL: https://razhadas.github.io/rangelab/glossary/
 
-This poker glossary explains 53 terms beginners meet first, in plain words: the seats (UTG, Hijack, Cutoff, Button, blinds), betting words like open, 3-bet and c-bet, hand names like suited and offsuit, and the math: pot odds, outs, equity and the rule of 4 and 2. Each term has its own link.
+This poker glossary explains 61 terms beginners meet first, in plain words: the seats (UTG, Hijack, Cutoff, Button, blinds), betting words like open, 3-bet and c-bet, hand names like suited and offsuit, and the math: pot odds, outs, equity and the rule of 4 and 2. Each term has its own link.
 
 Q: What does bb mean in poker?
 A: Big blind: the unit for bets and stacks. In a $1/$2 game, 1bb is $2, so a 100bb stack is $200.
