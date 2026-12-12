@@ -22,6 +22,13 @@ function pathStageNow(mode) {
   const kind = mode === "post" && spot && spot.path !== undefined ? nodeKind(spot.path) : null;
   return stageForAnswer(mode, kind);
 }
+// stars: "★★☆", and the line a running stage shows: "★★☆ · 73% · 2% more for ★★★" (or "12/20" while the window fills)
+const starStr = k => "★".repeat(k) + "☆".repeat(3 - k);
+function stageLine(st) {
+  const pr = stageProgress(S.path, st), nx = nextStar(st, pr);
+  if (pr.n < st.window) return (pr.stars ? starStr(pr.stars) + " · " : "") + `${pr.n}/${st.window}`;
+  return `${starStr(pr.stars)} · ${pr.pct}%` + (nx ? ` · ${Math.max(1, nx.need - pr.pct)}% more for ${starStr(nx.stars)}` : "");
+}
 // record one graded answer; returns the message to show (stage passed, warm-up over, done for today) or ""
 function pathRecord(mode, ok) {
   const id = mode === "math" ? "odds" : pathStageNow(mode), P = S.path;
@@ -37,9 +44,13 @@ function pathRecord(mode, ok) {
     P.warm.left--;
     if (!P.warm.left) { const st = currentStage(P, pathStages()); msg = `<b>Warm-up done.</b>${st ? `Now: Stage ${pathNum(st)}, ${st.name}.<span class="sbtns"><button class="primary" data-path="${st.id}">Continue ›</button></span>` : ""}`; }
   }
+  if (r.starsNow && !r.passedNow && !t) {
+    const st = pathStage(id);
+    msg = `<b>${starStr(r.starsNow)} on Stage ${pathNum(st)}!</b>${r.starsNow < 3 ? `Keep going for ${starStr(r.starsNow + 1)}: ${starNeed(st, r.starsNow + 1)}% on the last ${st.window}.` : "All three stars."}`;
+  }
   if (r.passedNow && !t) {
     const st = pathStage(id), next = currentStage(P, pathStages());
-    msg = `<b>Stage ${pathNum(st)} passed!</b>${next ? `Next: Stage ${pathNum(next)}, ${next.name}.<span class="sbtns"><button class="primary" data-path="${next.id}">Start ›</button><button class="ghost" data-keep>Keep practising</button></span>` : "That was the last stage. The path card now picks your weakest stage for practice."}`;
+    msg = `<b>Stage ${pathNum(st)} passed: ${starStr(r.starsNow)}</b>${r.starsNow < 3 ? `<span class="pmore">Come back any time from the map for more stars.</span>` : ""}${next ? `Next: Stage ${pathNum(next)}, ${next.name}.<span class="sbtns"><button class="primary" data-path="${next.id}">Start ›</button><button class="ghost" data-keep>Keep practising</button></span>` : "That was the last stage. The path card now picks your weakest stage for practice."}`;
   }
   if (P.today >= PATH_DAILY && P.dailyShown !== pathToday()) {   // once a day, alongside any other message
     P.dailyShown = pathToday();
@@ -54,16 +65,17 @@ function pathDrillLabel() {
   const st = id && pathStage(id); if (!st || !pathStages().includes(st)) return "";
   if (S.path.test && S.path.test.stage === id) return `Skip test · ${S.path.test.n}/${SKIP_TEST} · need ${SKIP_PASS}`;
   const pr = stageProgress(S.path, st);
-  return `Stage ${pathNum(st)} · ${pr.passed ? "✓ passed" : pr.n < st.window ? `${pr.n}/${st.window}` : `${pr.pct}% · need ${Math.round(st.bar * 100)}%`}`;
+  return `Stage ${pathNum(st)} · ${stageLine(st)}`;
 }
 function pathWeakest() {
   const list = pathStages().filter(s => s.drill !== "hand");
-  return list.slice().sort((a, b) => (stageProgress(S.path, a).pct ?? 0) - (stageProgress(S.path, b).pct ?? 0))[0];
+  const key = st => { const pr = stageProgress(S.path, st); return pr.stars * 1000 + (pr.pct ?? 0); };   // fewest stars, then lowest %
+  return list.slice().sort((a, b) => key(a) - key(b))[0];
 }
 // start a stage's drill with the stage's options (all positions, spots and stacks; the stage's postflop kinds)
 function pathStart(id) {
   const st = pathStage(id); if (!st) return;
-  if (st.drill === "math") { S.mathMode = "odds"; save(); location.hash = "#math"; renderMath(); return; }
+  if (st.drill === "math") { S.mathMode = "dec"; save(); location.hash = "#math"; renderMath(); return; }
   S.positions = POSITIONS.slice(); S.vsSpots = openIds(); S.vs3Spots = reIds();
   S.pfRoles = ["push", "call"]; S.pfStacks = PF_STACKS.slice();
   if (st.kinds) S.postKinds = st.kinds.filter(k => POST_KINDS_PRESENT.includes(k));
@@ -96,12 +108,12 @@ function mapHTML() {
   const P = S.path;
   return `<ol class="amap">` + pathMap().chapters.map((c, i) => {
     const st = PATH[i], pr = stageProgress(P, st), nDone = c.lessons.filter(l => l.state === "done").length;
-    const sub = c.state === "done" ? "Done" : c.state === "locked" ? `Locked · ${c.lessons.length} lesson${c.lessons.length > 1 ? "s" : ""}`
+    const sub = c.state === "done" ? (c.boss ? `Done · ${starStr(pr.stars)}` : "Done") : c.state === "locked" ? `Locked · ${c.lessons.length} lesson${c.lessons.length > 1 ? "s" : ""}`
       : c.bossState === "current" ? (pr.n ? `Practice: ${pr.pct}% right on ${pr.n}` : "Lessons done. Practice next.") : `${nDone} of ${c.lessons.length} lessons done`;
     const nodes = c.lessons.map(l => {
       const t = `<span class="nm">${MARK[l.state]}</span><span>${lessonTitle(l.id)}</span>`;
       return `<li class="nd ${l.state}">${c.state === "locked" ? `<span class="ndi">${t}</span>` : `<a href="#learn/${l.id}">${t}</a>`}</li>`;
-    }).join("") + (c.boss ? `<li class="nd boss ${c.bossState}"><button data-boss="${c.id}"${c.state === "locked" ? " disabled" : ""}><span class="nm">${MARK[c.bossState]}</span><span>Practice: ${st.window} ${st.drill === "math" ? "questions" : "hands"}, ${Math.round(st.bar * 100)}% to pass</span></button></li>` : "");
+    }).join("") + (c.boss ? `<li class="nd boss ${c.bossState}"><button data-boss="${c.id}"${c.state === "locked" ? " disabled" : ""}><span class="nm">${MARK[c.bossState]}</span><span>Practice: ${st.window} ${st.drill === "math" ? "questions" : "hands"} · ★ ${starNeed(st, 1)}% · ★★ ${starNeed(st, 2)}% · ★★★ ${starNeed(st, 3)}%</span></button></li>` : "");
     const skip = c.state === "locked" && skipTestFor(c.id, pathAvail)
       ? `<button class="linkbtn skipbtn" data-skiptest="${c.id}">Know this already? Skip test: ${SKIP_PASS} of ${SKIP_TEST} right opens it ›</button>` : "";
     return `<li class="ch ${c.state}"><details${c.state === "current" ? " open" : ""}><summary><span class="cn">${MARK[c.state]}</span><span><b>Stage ${i + 1} · ${st.name}</b><small>${sub}</small></span></summary><ol class="nodes">${nodes}</ol>${skip}</details></li>`;
@@ -113,11 +125,11 @@ function renderPathCard() {
   const warmDue = P.warm.day !== pathToday() && stages.some(s => P.passed[s.id] && s.drill !== "math" && s.drill !== "hand");
   let head, bar = "", sub;
   if (cur) {
-    const pr = stageProgress(P, cur), need = Math.round(cur.bar * 100);
+    const pr = stageProgress(P, cur), need = starNeed(cur, 1);
     head = `Stage ${pathNum(cur)} of ${PATH.length} · ${cur.name}`;
     const fill = pr.n < cur.window ? pr.n / cur.window * 100 : Math.min(100, pr.pct / need * 100);
     bar = `<div class="pbar"><i style="width:${fill}%"></i></div>`;
-    sub = nx.kind === "lesson" ? `Next: the lesson “${lessonTitle(nx.id)}”` : pr.n < cur.window ? `${pr.n} of ${cur.window} hands played${pr.n ? ` · ${pr.pct}% right` : ""}` : `${pr.pct}% right · need ${need}% on the last ${cur.window}`;
+    sub = nx.kind === "lesson" ? `Next: the lesson “${lessonTitle(nx.id)}”` : pr.n < cur.window ? `${pr.n} of ${cur.window} hands played${pr.n ? ` · ${pr.pct}% right` : ""}` : `${pr.pct}% right · ${need}% on the last ${cur.window} for ★`;
   } else { head = "All stages passed"; sub = "Continue practises your weakest stage."; }
   const label = warmDue ? `Warm-up: ${PATH_WARMUP} hands ›` : nx && nx.kind === "lesson" ? "Start the lesson ›" : "Continue ›";
   box.innerHTML = `<div class="ph"><b>${head}</b>${bar}<small>${sub}</small><small class="ptoday">Today: ${Math.min(today, PATH_DAILY)}/${PATH_DAILY} hands${today >= PATH_DAILY ? " ✓" : ""}</small></div>`
@@ -221,11 +233,11 @@ renderMath = function () { pathRenderMath(); pathMathLine(); };
 function pathMathLine() {
   const el = $("#pathMath"), st = pathStage("odds");
   if (!el) return;
-  const on = (S.mathMode === "odds" || S.mathMode === "dec") && pathStages().includes(st);
+  const on = S.mathMode === "dec" && pathStages().includes(st);   // the stage counts call-or-fold answers only
   el.hidden = !on; if (!on) return;
   const pr = stageProgress(S.path, st);
   if (S.path.test && S.path.test.stage === "odds") { el.innerHTML = `Skip test · ${S.path.test.n}/${SKIP_TEST} · need ${SKIP_PASS}`; return; }
-  el.innerHTML = `Stage ${pathNum(st)} · ${st.name} · ${pr.passed ? "✓ passed" : pr.n < st.window ? `${pr.n}/${st.window}` : `${pr.pct}% · need ${Math.round(st.bar * 100)}%`}`;
+  el.innerHTML = `Stage ${pathNum(st)} · ${st.name} · ${stageLine(st)}`;
 }
 function pathMathAnswer(ok) {
   const r = pathRecord("math", ok), box = $("#pathMathMsg");

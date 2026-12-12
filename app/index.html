@@ -224,6 +224,7 @@ body.listening main{padding-bottom:84px}
 .mdr span.seen{opacity:.35;text-decoration:line-through}
 .mdeck small,.mprice small{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--muted);font-size:13px;margin-top:4px;align-items:center}
 .mdeck small i,.mprice small i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-inline-end:4px}
+.ptable{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.ptable span{display:flex;flex-direction:column;align-items:center;min-width:44px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--muted)}.ptable span b{color:var(--ink);font-size:12px}.ptable span.on{border-color:var(--accent);color:var(--ink);background:color-mix(in srgb, var(--accent) 16%, transparent)}
 .mdeck i.out{background:var(--accent)}.mdeck i.seen{background:var(--line)}
 .mprice{margin:4px 0 12px}.mpbar{position:relative;display:flex;height:22px;border-radius:6px;overflow:visible}
 .mpbar i{display:block;height:100%}.mprice i.you{background:var(--raise)}.mprice i.win{background:var(--call)}.mpbar i.you{border-radius:6px 0 0 6px}.mpbar i.win{border-radius:0 6px 6px 0}
@@ -964,30 +965,35 @@ function rememberQuestion(mem, key, ok) {
   if (ok) mem.right[key] = (mem.right[key] || 0) + 1;
   return mem;
 }
-function makeOptions(correct) {
-  const opts = new Set([correct]);
-  const deltas = [-12, -8, -5, 5, 8, 12, -16, 16];
-  while (opts.size < 4) {
+function makeOptions(correct, far = []) {
+  // four answers; with "far" (the rule-of-4-and-2 estimate), the wrong ones stay 10+ points from it and from the answer,
+  // so quick math is enough to pick the right one
+  const opts = new Set([correct]), gap = far.length ? 10 : 3;
+  const deltas = far.length ? [-20, -16, -12, -10, 10, 12, 16, 20, 24] : [-12, -8, -5, 5, 8, 12, -16, 16];
+  for (let t = 0; opts.size < 4 && t < 500; t++) {
     const d = deltas[Math.floor(Math.random() * deltas.length)];
     const v = correct + d;
-    if (v > 1 && v < 99 && [...opts].every(o => Math.abs(o - v) >= 3)) opts.add(v);
+    if (v > 1 && v < 99 && [...opts].every(o => Math.abs(o - v) >= gap) && far.every(x => Math.abs(x - v) >= 10)) opts.add(v);
   }
   return [...opts].sort((a, b) => a - b);
 }
+// The price of a call by bet size, the table players remember: a bet of f × pot needs f ÷ (1 + 2f) to break even.
+// 1/4 → 17, 1/3 → 20, 1/2 → 25, 2/3 → 29, 3/4 → 30, pot → 33 (overbets 1.5 → 38, 2 → 40).
+const EXACT_FRAC = f => ({ 0.33: 1 / 3, 0.66: 2 / 3 }[f] || f);
+const PRICE = f => Math.round(EXACT_FRAC(f) / (1 + 2 * EXACT_FRAC(f)) * 100);
+const PRICE_POTS = [12, 24, 36, 48];   // every bet size of these is a whole number of big blinds
 function oddsQuestion() {
   if (Math.random() < 0.5) {
     const [f, label] = BET_SIZES[Math.floor(Math.random() * BET_SIZES.length)];
-    const pots = [5, 6, 7, 8, 9, 10, 12, 14, 15, 16, 18, 20, 24, 25, 30, 36, 40, 45, 50, 60];
-    const pot = pots[Math.floor(Math.random() * pots.length)];
-    const bet = Math.max(0.5, Math.round(pot * f * 2) / 2);
-    const ans = Math.round(bet / (pot + 2 * bet) * 100);
-    return { type: "pot", key: `p:${pot}:${bet}`, pot, bet, label, answer: ans, options: makeOptions(ans) };
+    const pot = PRICE_POTS[Math.floor(Math.random() * PRICE_POTS.length)], bet = pot * EXACT_FRAC(f), ans = PRICE(f);
+    const others = [...new Set(BET_SIZES.map(b => PRICE(b[0])))].filter(v => v !== ans).sort(() => Math.random() - 0.5).slice(0, 3);
+    return { type: "pot", key: `p:${f}:${pot}`, pot, bet, frac: f, label, answer: ans, options: [ans, ...others].sort((a, b) => a - b) };
   }
   const [o, label] = OUTS[Math.floor(Math.random() * OUTS.length)];
   const flop = Math.random() < 0.5;
   const exact = flop ? 1 - ((47 - o) * (46 - o)) / (47 * 46) : o / 46;
-  const ans = Math.round(exact * 100);
-  return { type: "outs", key: `o:${o}:${flop ? 2 : 1}`, outs: o, label, flop, answer: ans, rule: o * (flop ? 4 : 2), options: makeOptions(ans) };
+  const ans = Math.round(exact * 100), rule = o * (flop ? 4 : 2);
+  return { type: "outs", key: `o:${o}:${flop ? 2 : 1}`, outs: o, label, flop, answer: ans, rule, options: makeOptions(ans, [rule]) };
 }
 
 // Call or fold with a draw: compare the chance to hit (rule of 4 and 2) with the price (pot odds).
@@ -998,19 +1004,19 @@ function decisionQuestion() {
     const [o, label] = OUTS[Math.floor(Math.random() * OUTS.length)];
     const street = Math.random() < 0.6 ? "flop" : "turn";
     const allin = street === "flop" && Math.random() < 0.4;
-    const [f] = BET_SIZES.filter(b => b[0] <= 1)[Math.floor(Math.random() * 6)];
-    const pot = [8, 10, 12, 16, 20, 24, 30][Math.floor(Math.random() * 7)];
-    const bet = Math.round(pot * f * 2) / 2;
-    if (bet <= 0) continue;
-    const need = bet / (pot + 2 * bet) * 100;
+    const [f, size] = BET_SIZES.filter(b => b[0] <= 1)[Math.floor(Math.random() * 6)];
+    const pot = PRICE_POTS[Math.floor(Math.random() * PRICE_POTS.length)], bet = pot * EXACT_FRAC(f);
+    const need = PRICE(f);
     const unseen = street === "flop" ? 47 : 46;
     const hit = (allin ? 1 - ((47 - o) * (46 - o)) / (47 * 46) : o / unseen) * 100;
     const rule = o * (allin ? 4 : 2);
-    if (Math.abs(hit - need) < 4 || (rule >= need) !== (hit >= need)) continue;
-    return { type: "dec", key: `d:${o}:${street}:${allin ? 1 : 0}:${pot}:${bet}`, outs: o, label, street, allin, pot, bet, need: Math.round(need), hit: Math.round(hit), rule,
+    // never a near coin flip (6+ points apart), and the quick rule must agree with the exact math
+    if (Math.abs(Math.round(hit) - need) < 6 || (rule >= need) !== (hit >= need)) continue;
+    // the key is the situation, not the numbers: the same draw against the same bet size doesn't come back soon
+    return { type: "dec", key: `d:${o}:${street}:${allin ? 1 : 0}:${f}`, outs: o, label, street, allin, pot, bet, frac: f, size, need, hit: Math.round(hit), rule,
       answer: hit >= need ? "call" : "fold" };
   }
-  return { type: "dec", key: "d:fallback", outs: 9, label: "a flush draw", street: "flop", allin: true, pot: 10, bet: 5, need: 25, hit: 35, rule: 36, answer: "call" };
+  return { type: "dec", key: "d:fallback", outs: 9, label: "a flush draw", street: "flop", allin: true, pot: 12, bet: 6, frac: 0.5, size: "half the pot", need: 25, hit: 35, rule: 36, answer: "call" };
 }
 
 // ===== Why a hand plays the way it does (facing a raise) =====
@@ -1289,7 +1295,7 @@ var PATH = [
 ];
 const PATH_DAILY = 30, PATH_WARMUP = 5;
 
-function freshPath() { return { recent: {}, passed: {}, read: {}, done: {}, test: null, day: "", today: 0, warm: { day: "", left: 0, stage: "" } }; }
+function freshPath() { return { recent: {}, passed: {}, stars: {}, read: {}, done: {}, test: null, day: "", today: 0, warm: { day: "", left: 0, stage: "" } }; }
 // which stage an answer belongs to: the drill played and, after the flop, the kind of spot dealt
 function stageForAnswer(mode, kind) {
   if (mode === "post") return kind === "first" || kind === "vsCheck" ? "cbet" : kind === "vsBet" ? "defend" : null;
@@ -1297,17 +1303,34 @@ function stageForAnswer(mode, kind) {
 }
 const pathStage = id => PATH.find(s => s.id === id);
 function rollDay(P, today) { if (P.day !== today) { P.day = today; P.today = 0; } }
-// one graded answer: counts toward today and the stage's recent window; passes the stage when the bar is met
+// Stars, judged on a full window: 3 = the stage's bar, 2 = 5 points under it, 1 = 10 points under it. One star passes
+// the stage. The best stars reached are kept (P.stars); a stage passed before stars existed counts 3, by skip test 1.
+const STAR_STEP = 5;
+const starNeed = (st, k) => Math.round(st.bar * 100) - (3 - k) * STAR_STEP;
+const starsFor = (st, pct) => [3, 2, 1].find(k => pct >= starNeed(st, k) - 1e-9) || 0;
+function stageStars(P, st) {
+  const s = P.stars && P.stars[st.id];
+  if (s !== undefined) return s;
+  const p = P.passed[st.id]; return !p ? 0 : String(p).startsWith("skipped") ? 1 : 3;
+}
+// the next star to earn and the % it needs, or null at three stars
+function nextStar(st, pr) { const k = (pr.stars || 0) + 1; return k > 3 ? null : { stars: k, need: starNeed(st, k) }; }
+// one graded answer: counts toward today and the stage's recent window; returns whether it passed the stage now and the
+// new best stars (0 when they didn't go up)
 function recordAnswer(P, stageId, ok, today) {
   rollDay(P, today); P.today++;
-  const st = pathStage(stageId); if (!st) return { passedNow: false };
+  const st = pathStage(stageId); if (!st) return { passedNow: false, starsNow: 0 };
   const r = P.recent[stageId] = (P.recent[stageId] || []).concat(ok ? 1 : 0).slice(-st.window);
-  if (!P.passed[stageId] && r.length >= st.window && r.reduce((a, b) => a + b, 0) / st.window >= st.bar - 1e-9) { P.passed[stageId] = today; return { passedNow: true }; }
-  return { passedNow: false };
+  if (r.length < st.window) return { passedNow: false, starsNow: 0 };
+  const had = stageStars(P, st), now = starsFor(st, r.reduce((a, b) => a + b, 0) / st.window * 100);
+  if (now <= had) return { passedNow: false, starsNow: 0 };
+  P.stars = P.stars || {}; P.stars[stageId] = now;
+  const passedNow = !P.passed[stageId]; if (passedNow) P.passed[stageId] = today;
+  return { passedNow, starsNow: now };
 }
 function stageProgress(P, st) {
   const r = P.recent[st.id] || [], n = r.length;
-  return { n, window: st.window, pct: n ? Math.round(r.reduce((a, b) => a + b, 0) / n * 100) : null, passed: !!P.passed[st.id] };
+  return { n, window: st.window, pct: n ? Math.round(r.reduce((a, b) => a + b, 0) / n * 100) : null, passed: !!P.passed[st.id], stars: stageStars(P, st) };
 }
 const availableStages = avail => PATH.filter(s => avail(s.drill));
 const currentStage = (P, stages) => stages.find(s => !P.passed[s.id]) || null;
@@ -2429,28 +2452,35 @@ function priceBar(bet, pot, hit) {
     + `<small><span><i class="you"></i> your call ${bet}bb</span><span><i class="win"></i> the pot + their bet ${Math.round((pot + bet) * 10) / 10}bb</span>${hit !== undefined ? `<span><b class="hit"></b> you hit ${Math.round(hit)}%</span>` : ""}</small></div>`;
 }
 
+// the price table: bet size → how often a call must win. "on" marks the row of this question.
+function priceTableHTML(on) {
+  return `<div class="ptable" aria-label="Price of a call by bet size">` + [[0.25, "¼ pot"], [0.33, "⅓"], [0.5, "½"], [0.66, "⅔"], [0.75, "¾"], [1, "pot"]]
+    .map(([f, l]) => `<span${f === on ? ' class="on"' : ""}><b>${l}</b>${PRICE(f)}%</span>`).join("") + `</div>`;
+}
+
 // ===== Quick math =====
 let oq = null, oDone = false;
 function newOdds() {
   oq = freshQuestion(oddsQuestion, S.mathMem); oDone = false;
   if (oq.type === "outs") oq.ex = outsExample(oq.outs, oq.flop ? 2 : 1);
   $("#oQ").innerHTML = oq.type === "pot"
-    ? `Pot: <b>${oq.pot}bb</b><br>Opponent bets: <b>${oq.bet}bb</b><br>How often must you win for a call to pay off?`
+    ? `Pot: <b>${oq.pot}bb</b><br>Opponent bets <b>${oq.label}</b>: ${oq.bet}bb.<br>How often must you win for a call to pay off?`
     : `${mathCards(oq.ex)}You have ${oq.label}: <b>${oq.outs} ${T("outs")}</b>.<br>${oq.flop ? "Two cards to come." : "One card to come."}<br>What’s your chance to hit?`;
   $("#oOpts").innerHTML = oq.options.map(o => `<button class="opt" data-v="${o}">${o}%</button>`).join("");
   $("#oResult").hidden = true;
 }
 $("#oOpts").addEventListener("click", e => {
   const b = e.target.closest("[data-v]"); if (!b || oDone) return; oDone = true;
-  const ok = +b.dataset.v === oq.answer; bump(S.stats.odds, ok); rememberQuestion(S.mathMem, oq.key, ok); save(); if (window.PATH_READY) pathMathAnswer(ok);
+  const ok = +b.dataset.v === oq.answer; bump(S.stats.odds, ok); rememberQuestion(S.mathMem, oq.key, ok); save();   // free practice: the math stage counts call or fold only
   [...$("#oOpts").children].forEach(x => { if (+x.dataset.v === oq.answer) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); x.disabled = true; });
   $("#oResult").className = "result " + (ok ? "good" : "bad");
   $("#oIcon").textContent = ok ? "✓" : "✕";
   $("#oTitle").textContent = ok ? "Correct" : `It’s ${oq.answer}%`;
   if (oq.type === "pot") {
     const total = Math.round((oq.pot + oq.bet * 2) * 10) / 10;
-    $("#oSub").textContent = "How to work it out:";
-    $("#oWhy").innerHTML = priceBar(oq.bet, oq.pot) + `Your call ÷ the pot after you call.<br>${oq.bet} ÷ (${oq.pot} + ${oq.bet} + ${oq.bet}) = ${oq.bet} ÷ ${total} ≈ ${oq.answer}%.<br>If you win more often than that, call.`;
+    $("#oSub").textContent = "Remember it by bet size:";
+    $("#oWhy").innerHTML = priceBar(oq.bet, oq.pot) + priceTableHTML(oq.frac <= 1 ? oq.frac : null)
+      + `A bet of ${oq.label} needs <b>${oq.answer}%</b> (${oq.bet} ÷ ${total}, whatever the pot). If you win more often than that, call.`;
   } else {
     $("#oSub").textContent = "Quick way to work it out:";
     $("#oWhy").innerHTML = deckHTML(oq.ex) + `${oq.outs} outs × ${oq.flop ? 4 : 2} = ${oq.rule}%. The exact number is ${oq.answer}%. Close enough at the table.`;
@@ -2466,7 +2496,7 @@ function newDecision() {
   dq.ex = outsExample(dq.outs, dq.street === "turn" ? 1 : 2);
   const when = dq.allin ? "Your opponent is <b>all-in</b>, so you see both the turn and the river."
     : dq.street === "flop" ? "On the <b>flop</b>. You see one more card before the next bet." : "On the <b>turn</b>. One card to come.";
-  $("#dQ").innerHTML = `${mathCards(dq.ex)}Pot: <b>${dq.pot}bb</b><br>Opponent bets: <b>${dq.bet}bb</b><br>You have ${dq.label}: <b>${dq.outs} ${T("outs")}</b>.<br>${when}`;
+  $("#dQ").innerHTML = `${mathCards(dq.ex)}Pot: <b>${dq.pot}bb</b><br>Opponent bets <b>${dq.size}</b>: ${dq.bet}bb.<br>You have ${dq.label}: <b>${dq.outs} ${T("outs")}</b>.<br>${when}`;
   [...$("#dOpts").children].forEach(x => { x.classList.remove("right", "wrong"); x.disabled = false; });
   $("#dResult").hidden = true;
 }
@@ -2479,7 +2509,7 @@ $("#dOpts").addEventListener("click", e => {
   $("#dTitle").textContent = (ok ? "Correct: " : "Better: ") + (dq.answer === "call" ? "call" : "fold");
   $("#dSub").textContent = "Chance to hit vs. the price:";
   const total = Math.round((dq.pot + dq.bet * 2) * 10) / 10;
-  $("#dWhy").innerHTML = priceBar(dq.bet, dq.pot, dq.rule) + deckHTML(dq.ex) + `You need: ${dq.bet} ÷ ${total} ≈ <b>${dq.need}%</b>.<br>`
+  $("#dWhy").innerHTML = priceBar(dq.bet, dq.pot, dq.rule) + priceTableHTML(dq.frac) + deckHTML(dq.ex) + `You need: a bet of ${dq.size} → <b>${dq.need}%</b> (${dq.bet} ÷ ${total}).<br>`
     + `You hit: ${dq.outs} outs × ${dq.allin ? 4 : 2} ≈ <b>${dq.rule}%</b> (exactly ${dq.hit}%).<br>`
     + (dq.answer === "call" ? `You hit more often than you need, so the call pays off.` : `You hit less often than you need, so the call loses money.`)
     + (!dq.allin && dq.street === "flop" ? `<br>Times 4 only counts when you surely see both cards. Here another bet can come on the turn, so use times 2.` : "");
@@ -4095,6 +4125,13 @@ function pathStageNow(mode) {
   const kind = mode === "post" && spot && spot.path !== undefined ? nodeKind(spot.path) : null;
   return stageForAnswer(mode, kind);
 }
+// stars: "★★☆", and the line a running stage shows: "★★☆ · 73% · 2% more for ★★★" (or "12/20" while the window fills)
+const starStr = k => "★".repeat(k) + "☆".repeat(3 - k);
+function stageLine(st) {
+  const pr = stageProgress(S.path, st), nx = nextStar(st, pr);
+  if (pr.n < st.window) return (pr.stars ? starStr(pr.stars) + " · " : "") + `${pr.n}/${st.window}`;
+  return `${starStr(pr.stars)} · ${pr.pct}%` + (nx ? ` · ${Math.max(1, nx.need - pr.pct)}% more for ${starStr(nx.stars)}` : "");
+}
 // record one graded answer; returns the message to show (stage passed, warm-up over, done for today) or ""
 function pathRecord(mode, ok) {
   const id = mode === "math" ? "odds" : pathStageNow(mode), P = S.path;
@@ -4110,9 +4147,13 @@ function pathRecord(mode, ok) {
     P.warm.left--;
     if (!P.warm.left) { const st = currentStage(P, pathStages()); msg = `<b>Warm-up done.</b>${st ? `Now: Stage ${pathNum(st)}, ${st.name}.<span class="sbtns"><button class="primary" data-path="${st.id}">Continue ›</button></span>` : ""}`; }
   }
+  if (r.starsNow && !r.passedNow && !t) {
+    const st = pathStage(id);
+    msg = `<b>${starStr(r.starsNow)} on Stage ${pathNum(st)}!</b>${r.starsNow < 3 ? `Keep going for ${starStr(r.starsNow + 1)}: ${starNeed(st, r.starsNow + 1)}% on the last ${st.window}.` : "All three stars."}`;
+  }
   if (r.passedNow && !t) {
     const st = pathStage(id), next = currentStage(P, pathStages());
-    msg = `<b>Stage ${pathNum(st)} passed!</b>${next ? `Next: Stage ${pathNum(next)}, ${next.name}.<span class="sbtns"><button class="primary" data-path="${next.id}">Start ›</button><button class="ghost" data-keep>Keep practising</button></span>` : "That was the last stage. The path card now picks your weakest stage for practice."}`;
+    msg = `<b>Stage ${pathNum(st)} passed: ${starStr(r.starsNow)}</b>${r.starsNow < 3 ? `<span class="pmore">Come back any time from the map for more stars.</span>` : ""}${next ? `Next: Stage ${pathNum(next)}, ${next.name}.<span class="sbtns"><button class="primary" data-path="${next.id}">Start ›</button><button class="ghost" data-keep>Keep practising</button></span>` : "That was the last stage. The path card now picks your weakest stage for practice."}`;
   }
   if (P.today >= PATH_DAILY && P.dailyShown !== pathToday()) {   // once a day, alongside any other message
     P.dailyShown = pathToday();
@@ -4127,16 +4168,17 @@ function pathDrillLabel() {
   const st = id && pathStage(id); if (!st || !pathStages().includes(st)) return "";
   if (S.path.test && S.path.test.stage === id) return `Skip test · ${S.path.test.n}/${SKIP_TEST} · need ${SKIP_PASS}`;
   const pr = stageProgress(S.path, st);
-  return `Stage ${pathNum(st)} · ${pr.passed ? "✓ passed" : pr.n < st.window ? `${pr.n}/${st.window}` : `${pr.pct}% · need ${Math.round(st.bar * 100)}%`}`;
+  return `Stage ${pathNum(st)} · ${stageLine(st)}`;
 }
 function pathWeakest() {
   const list = pathStages().filter(s => s.drill !== "hand");
-  return list.slice().sort((a, b) => (stageProgress(S.path, a).pct ?? 0) - (stageProgress(S.path, b).pct ?? 0))[0];
+  const key = st => { const pr = stageProgress(S.path, st); return pr.stars * 1000 + (pr.pct ?? 0); };   // fewest stars, then lowest %
+  return list.slice().sort((a, b) => key(a) - key(b))[0];
 }
 // start a stage's drill with the stage's options (all positions, spots and stacks; the stage's postflop kinds)
 function pathStart(id) {
   const st = pathStage(id); if (!st) return;
-  if (st.drill === "math") { S.mathMode = "odds"; save(); location.hash = "#math"; renderMath(); return; }
+  if (st.drill === "math") { S.mathMode = "dec"; save(); location.hash = "#math"; renderMath(); return; }
   S.positions = POSITIONS.slice(); S.vsSpots = openIds(); S.vs3Spots = reIds();
   S.pfRoles = ["push", "call"]; S.pfStacks = PF_STACKS.slice();
   if (st.kinds) S.postKinds = st.kinds.filter(k => POST_KINDS_PRESENT.includes(k));
@@ -4169,12 +4211,12 @@ function mapHTML() {
   const P = S.path;
   return `<ol class="amap">` + pathMap().chapters.map((c, i) => {
     const st = PATH[i], pr = stageProgress(P, st), nDone = c.lessons.filter(l => l.state === "done").length;
-    const sub = c.state === "done" ? "Done" : c.state === "locked" ? `Locked · ${c.lessons.length} lesson${c.lessons.length > 1 ? "s" : ""}`
+    const sub = c.state === "done" ? (c.boss ? `Done · ${starStr(pr.stars)}` : "Done") : c.state === "locked" ? `Locked · ${c.lessons.length} lesson${c.lessons.length > 1 ? "s" : ""}`
       : c.bossState === "current" ? (pr.n ? `Practice: ${pr.pct}% right on ${pr.n}` : "Lessons done. Practice next.") : `${nDone} of ${c.lessons.length} lessons done`;
     const nodes = c.lessons.map(l => {
       const t = `<span class="nm">${MARK[l.state]}</span><span>${lessonTitle(l.id)}</span>`;
       return `<li class="nd ${l.state}">${c.state === "locked" ? `<span class="ndi">${t}</span>` : `<a href="#learn/${l.id}">${t}</a>`}</li>`;
-    }).join("") + (c.boss ? `<li class="nd boss ${c.bossState}"><button data-boss="${c.id}"${c.state === "locked" ? " disabled" : ""}><span class="nm">${MARK[c.bossState]}</span><span>Practice: ${st.window} ${st.drill === "math" ? "questions" : "hands"}, ${Math.round(st.bar * 100)}% to pass</span></button></li>` : "");
+    }).join("") + (c.boss ? `<li class="nd boss ${c.bossState}"><button data-boss="${c.id}"${c.state === "locked" ? " disabled" : ""}><span class="nm">${MARK[c.bossState]}</span><span>Practice: ${st.window} ${st.drill === "math" ? "questions" : "hands"} · ★ ${starNeed(st, 1)}% · ★★ ${starNeed(st, 2)}% · ★★★ ${starNeed(st, 3)}%</span></button></li>` : "");
     const skip = c.state === "locked" && skipTestFor(c.id, pathAvail)
       ? `<button class="linkbtn skipbtn" data-skiptest="${c.id}">Know this already? Skip test: ${SKIP_PASS} of ${SKIP_TEST} right opens it ›</button>` : "";
     return `<li class="ch ${c.state}"><details${c.state === "current" ? " open" : ""}><summary><span class="cn">${MARK[c.state]}</span><span><b>Stage ${i + 1} · ${st.name}</b><small>${sub}</small></span></summary><ol class="nodes">${nodes}</ol>${skip}</details></li>`;
@@ -4186,11 +4228,11 @@ function renderPathCard() {
   const warmDue = P.warm.day !== pathToday() && stages.some(s => P.passed[s.id] && s.drill !== "math" && s.drill !== "hand");
   let head, bar = "", sub;
   if (cur) {
-    const pr = stageProgress(P, cur), need = Math.round(cur.bar * 100);
+    const pr = stageProgress(P, cur), need = starNeed(cur, 1);
     head = `Stage ${pathNum(cur)} of ${PATH.length} · ${cur.name}`;
     const fill = pr.n < cur.window ? pr.n / cur.window * 100 : Math.min(100, pr.pct / need * 100);
     bar = `<div class="pbar"><i style="width:${fill}%"></i></div>`;
-    sub = nx.kind === "lesson" ? `Next: the lesson “${lessonTitle(nx.id)}”` : pr.n < cur.window ? `${pr.n} of ${cur.window} hands played${pr.n ? ` · ${pr.pct}% right` : ""}` : `${pr.pct}% right · need ${need}% on the last ${cur.window}`;
+    sub = nx.kind === "lesson" ? `Next: the lesson “${lessonTitle(nx.id)}”` : pr.n < cur.window ? `${pr.n} of ${cur.window} hands played${pr.n ? ` · ${pr.pct}% right` : ""}` : `${pr.pct}% right · ${need}% on the last ${cur.window} for ★`;
   } else { head = "All stages passed"; sub = "Continue practises your weakest stage."; }
   const label = warmDue ? `Warm-up: ${PATH_WARMUP} hands ›` : nx && nx.kind === "lesson" ? "Start the lesson ›" : "Continue ›";
   box.innerHTML = `<div class="ph"><b>${head}</b>${bar}<small>${sub}</small><small class="ptoday">Today: ${Math.min(today, PATH_DAILY)}/${PATH_DAILY} hands${today >= PATH_DAILY ? " ✓" : ""}</small></div>`
@@ -4294,11 +4336,11 @@ renderMath = function () { pathRenderMath(); pathMathLine(); };
 function pathMathLine() {
   const el = $("#pathMath"), st = pathStage("odds");
   if (!el) return;
-  const on = (S.mathMode === "odds" || S.mathMode === "dec") && pathStages().includes(st);
+  const on = S.mathMode === "dec" && pathStages().includes(st);   // the stage counts call-or-fold answers only
   el.hidden = !on; if (!on) return;
   const pr = stageProgress(S.path, st);
   if (S.path.test && S.path.test.stage === "odds") { el.innerHTML = `Skip test · ${S.path.test.n}/${SKIP_TEST} · need ${SKIP_PASS}`; return; }
-  el.innerHTML = `Stage ${pathNum(st)} · ${st.name} · ${pr.passed ? "✓ passed" : pr.n < st.window ? `${pr.n}/${st.window}` : `${pr.pct}% · need ${Math.round(st.bar * 100)}%`}`;
+  el.innerHTML = `Stage ${pathNum(st)} · ${st.name} · ${stageLine(st)}`;
 }
 function pathMathAnswer(ok) {
   const r = pathRecord("math", ok), box = $("#pathMathMsg");
