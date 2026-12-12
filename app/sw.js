@@ -34,6 +34,11 @@ self.addEventListener("fetch", e => {
   const here = p => url.origin === location.origin && url.pathname.startsWith(new URL(p, location).pathname);
   // the static /videos/ pages are separate documents: leave them to the network, never cache them as the app shell
   if (here("./videos/")) return;
+  // the same for the static topic pages (/preflop-charts/, /pot-odds-chart/, ...) and robots/sitemap/llms files: only the
+  // app itself ("./" or "./index.html") is the shell; any other page must not be cached as (or answered with) index.html
+  const root = new URL("./", location).pathname;
+  if (url.origin === location.origin && (req.mode === "navigate" || /\.(html|txt|xml)$/.test(url.pathname))
+      && url.pathname !== root && url.pathname !== root + "index.html") return;
   const isPage = req.mode === "navigate" || url.pathname.endsWith(".html");
   const isData = here("./post/") || here("./fh/") || here("./audio/");
   // the full-hand list and the river solver: network first too, so new data and builds show up
