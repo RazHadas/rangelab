@@ -29,6 +29,13 @@ function stageLine(st) {
   if (pr.n < st.window) return (pr.stars ? starStr(pr.stars) + " · " : "") + `${pr.n}/${st.window}`;
   return `${starStr(pr.stars)} · ${pr.pct}%` + (nx ? ` · ${Math.max(1, nx.need - pr.pct)}% more for ${starStr(nx.stars)}` : "");
 }
+// the buttons under a star message: back to the path card (the app's start) or keep going
+const HOME_BTNS = `<span class="sbtns"><button class="primary" data-home>Back to the path</button><button class="ghost" data-keep>Keep practising</button></span>`;
+// all three stars on a stage: its own, bigger message (the stage is mastered)
+function starsAllHTML(st, passed) {
+  return `<div class="star3" role="status"><span class="s3">★★★</span><b>Stage ${pathNum(st)} ${passed ? "passed and " : ""}mastered!</b><small>${st.name}: ${starNeed(st, 3)}% or better on the last ${st.window}.</small></div>`
+    + (passed ? "" : HOME_BTNS);
+}
 // record one graded answer; returns the message to show (stage passed, warm-up over, done for today) or ""
 function pathRecord(mode, ok) {
   const id = mode === "math" ? "odds" : pathStageNow(mode), P = S.path;
@@ -46,11 +53,14 @@ function pathRecord(mode, ok) {
   }
   if (r.starsNow && !r.passedNow && !t) {
     const st = pathStage(id);
-    msg = `<b>${starStr(r.starsNow)} on Stage ${pathNum(st)}!</b>${r.starsNow < 3 ? `Keep going for ${starStr(r.starsNow + 1)}: ${starNeed(st, r.starsNow + 1)}% on the last ${st.window}.` : "All three stars."}`;
+    msg = r.starsNow === 3 ? starsAllHTML(st)
+      : `<b>${starStr(r.starsNow)} on Stage ${pathNum(st)}!</b>Keep going for ${starStr(r.starsNow + 1)}: ${starNeed(st, r.starsNow + 1)}% on the last ${st.window}.${HOME_BTNS}`;
   }
   if (r.passedNow && !t) {
     const st = pathStage(id), next = currentStage(P, pathStages());
-    msg = `<b>Stage ${pathNum(st)} passed: ${starStr(r.starsNow)}</b>${r.starsNow < 3 ? `<span class="pmore">Come back any time from the map for more stars.</span>` : ""}${next ? `Next: Stage ${pathNum(next)}, ${next.name}.<span class="sbtns"><button class="primary" data-path="${next.id}">Start ›</button><button class="ghost" data-keep>Keep practising</button></span>` : "That was the last stage. The path card now picks your weakest stage for practice."}`;
+    msg = (r.starsNow === 3 ? starsAllHTML(st, true) : `<b>Stage ${pathNum(st)} passed: ${starStr(r.starsNow)}</b><span class="pmore">Come back any time from the map for more stars.</span>`)
+      + (next ? `Next: Stage ${pathNum(next)}, ${next.name}.<span class="sbtns"><button class="primary" data-path="${next.id}">Start ›</button><button class="ghost" data-home>Back to the path</button><button class="ghost" data-keep>Keep practising</button></span>`
+        : `That was the last stage. The path card now picks your weakest stage for practice.${HOME_BTNS}`);
   }
   if (P.today >= PATH_DAILY && P.dailyShown !== pathToday()) {   // once a day, alongside any other message
     P.dailyShown = pathToday();
@@ -93,6 +103,12 @@ function pathOpen(id) {
   if (l) { S.path.read[st.id] = true; save(); location.hash = "#learn/" + l.id; return; }
   pathStart(st.id);
 }
+// back to the start of the app: the Train tab's path card
+function pathHome() {
+  ["#suggest", "#pathMathMsg"].forEach(q => { const el = $(q); if (el) el.hidden = true; });
+  if (location.hash !== "#train") location.hash = "#train";
+  showPicker();
+}
 function pathContinue() {
   const P = S.path, stages = pathStages();
   const warm = warmupPick(P, stages, pathToday(), Math.random);
@@ -104,6 +120,25 @@ function pathContinue() {
 }
 // the map: one entry per stage; the current one open, done ones ✓, later ones 🔒 with a skip test
 const MARK = { done: "✓", current: "▶", locked: "🔒" };
+// every other drill sits in the stage it practises, as extra practice (it doesn't count toward the stars)
+const PATH_EXTRA = {
+  open: [["Build the chart: no raise yet", { tab: "build", buildMode: "rfi" }]],
+  "vs-raise": [["Build the chart: facing a raise", { tab: "build", buildMode: "vs" }]],
+  odds: [["Who wins? (all-in guesses)", { tab: "math", mathMode: "eq" }], ["Pot odds and outs quiz", { tab: "math", mathMode: "odds" }]],
+  "vs-3bet": [["Facing a 4-bet", { mode: "vs4" }]],
+};
+function extraHTML(id, locked) {
+  return (PATH_EXTRA[id] || []).filter(([, set]) => !set.mode || drillAvailable(set.mode))
+    .map(([l, set]) => `<li class="nd extra"><button data-extra='${JSON.stringify(set)}'${locked ? " disabled" : ""}><span class="nm">+</span><span>Extra practice: ${l}</span></button></li>`).join("");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-extra]"); if (!b) return;
+  const set = JSON.parse(b.dataset.extra);
+  if (set.tab === "math") { S.mathMode = set.mathMode; save(); location.hash = "#math"; renderMath(); return; }
+  if (set.tab === "build") { S.buildMode = set.buildMode; save(); location.hash = "#build"; renderBuild(); return; }
+  if (location.hash !== "#train") location.hash = "#train";
+  startDrill(set.mode);
+});
 function mapHTML() {
   const P = S.path;
   return `<ol class="amap">` + pathMap().chapters.map((c, i) => {
@@ -113,7 +148,8 @@ function mapHTML() {
     const nodes = c.lessons.map(l => {
       const t = `<span class="nm">${MARK[l.state]}</span><span>${lessonTitle(l.id)}</span>`;
       return `<li class="nd ${l.state}">${c.state === "locked" ? `<span class="ndi">${t}</span>` : `<a href="#learn/${l.id}">${t}</a>`}</li>`;
-    }).join("") + (c.boss ? `<li class="nd boss ${c.bossState}"><button data-boss="${c.id}"${c.state === "locked" ? " disabled" : ""}><span class="nm">${MARK[c.bossState]}</span><span>Practice: ${st.window} ${st.drill === "math" ? "questions" : "hands"} · ★ ${starNeed(st, 1)}% · ★★ ${starNeed(st, 2)}% · ★★★ ${starNeed(st, 3)}%</span></button></li>` : "");
+    }).join("") + (c.boss ? `<li class="nd boss ${c.bossState}"><button data-boss="${c.id}"${c.state === "locked" ? " disabled" : ""}><span class="nm">${MARK[c.bossState]}</span><span>Practice: ${st.window} ${st.drill === "math" ? "questions" : "hands"} · ★ ${starNeed(st, 1)}% · ★★ ${starNeed(st, 2)}% · ★★★ ${starNeed(st, 3)}%</span></button></li>` : "")
+      + extraHTML(c.id, c.state === "locked");
     const skip = c.state === "locked" && skipTestFor(c.id, pathAvail)
       ? `<button class="linkbtn skipbtn" data-skiptest="${c.id}">Know this already? Skip test: ${SKIP_PASS} of ${SKIP_TEST} right opens it ›</button>` : "";
     return `<li class="ch ${c.state}"><details${c.state === "current" ? " open" : ""}><summary><span class="cn">${MARK[c.state]}</span><span><b>Stage ${i + 1} · ${st.name}</b><small>${sub}</small></span></summary><ol class="nodes">${nodes}</ol>${skip}</details></li>`;
@@ -140,6 +176,7 @@ function renderPathCard() {
 }
 document.addEventListener("click", e => {
   if (e.target.closest("#pathGo")) { pathContinue(); return; }
+  if (e.target.closest("[data-home]")) { pathHome(); return; }
   if (e.target.closest("#pathSkipWarm")) { S.path.warm = { day: pathToday(), left: 0, stage: "" }; save(); renderPathCard(); return; }
   if (e.target.closest("#pathAllDrills")) { const open = trainView().classList.toggle("alldrills"); e.target.setAttribute("aria-expanded", open); return; }
   const dn = e.target.closest("[data-done]");               // finishing a lesson marks it ✓ on the map
@@ -177,13 +214,26 @@ renderLearn = function () {
     : `<a class="primary" href="#learn">Back to the map</a>`;
   const done = !!S.path.done[id] || !!S.path.passed[st.id];
   $("#learnBody .lesson").insertAdjacentHTML("afterend", checkHTML(id, done) + `<div class="pathend">${main}${more.length ? `<div class="pmore">${more.join("")}</div>` : ""}</div>`);
-  lessonSteps(done);
+  const was = S.lastLesson && S.lastLesson.id === id ? S.lastLesson.step : 0;
+  S.lastLesson = { id, step: was }; save();
+  lessonSteps(done, was);
 };
+// Leaving a lesson half way (to Charts, Train...) and tapping Learn or Lessons again opens it where you stopped.
+// "‹ The map" forgets it, so the map stays one tap away.
+function learnTarget() {
+  const l = S.lastLesson;
+  return l && window.LESSONS && LESSONS.some(x => x.id === l.id) ? "#learn/" + l.id : "#learn";
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest('.tabs a[href="#learn"], #chartsSeg [data-m="lessons"]');
+  if (a && !location.hash.startsWith("#learn")) { e.preventDefault(); e.stopPropagation(); location.hash = learnTarget(); return; }
+  if (e.target.closest("#learnBody .back")) { S.lastLesson = null; save(); }
+}, true);
 // ===== Lessons in steps =====
 // The lesson opens one step at a time (a step = a heading and what follows it, or one worked example), so a new
 // player meets one idea at a time. "Next step" opens the next; the check question and the way on come after the last.
 // A lesson already done opens whole. Steps only hide parts of the rendered page; the lesson text is unchanged.
-function lessonSteps(done) {
+function lessonSteps(done, upTo = 0) {
   const art = $("#learnBody .lesson"); if (!art) return;
   const kids = [...art.children], steps = [];
   const heads = kids.filter(k => k.tagName === "H3").length;
@@ -199,9 +249,11 @@ function lessonSteps(done) {
   after.forEach(el => el.hidden = true);
   art.insertAdjacentHTML("afterbegin", `<div class="lsteps" aria-live="polite"><span class="lsdots">${steps.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</span><small>Step <b>1</b> of ${steps.length}</small></div>`);
   art.insertAdjacentHTML("beforeend", `<button class="primary lnext" data-steps="${steps.length}">Next step ›</button>`);
+  for (let i = 0; i < Math.min(upTo, steps.length - 1); i++) nextStep(true);   // back where you stopped
 }
-document.addEventListener("click", e => {
-  const b = e.target.closest(".lnext"); if (!b) return;
+document.addEventListener("click", e => { if (e.target.closest(".lnext")) nextStep(false); });
+function nextStep(quiet) {
+  const b = $("#learnBody .lnext"); if (!b) return;
   const art = $("#learnBody .lesson"), n = +b.dataset.steps;
   const shown = art.querySelectorAll(".lstep:not([hidden])").length;
   art.querySelectorAll(`.lstep[data-step="${shown}"]`).forEach(k => k.hidden = false);
@@ -209,8 +261,9 @@ document.addEventListener("click", e => {
   art.querySelector(".lsteps b").textContent = shown + 1;
   const first = art.querySelector(`.lstep[data-step="${shown}"]`);
   if (shown + 1 >= n) { b.remove(); ["#learnBody .lcheck", "#learnBody .pathend"].forEach(q => { const el = $(q); if (el) el.hidden = false; }); }
-  if (first) first.scrollIntoView({ behavior: "smooth", block: "start" });
-});
+  if (S.lastLesson) { S.lastLesson.step = shown; save(); }
+  if (first && !quiet) first.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 // the check question at the end of a lesson: a right answer marks the lesson ✓ on the map
 function checkHTML(id, done) {
   const c = window.LESSON_CHECKS && LESSON_CHECKS[id]; if (!c) return "";
@@ -225,7 +278,7 @@ document.addEventListener("click", e => {
   b.classList.add(ok ? "right" : "wrong");
   const res = box.querySelector(".lcres"); res.hidden = false;
   res.innerHTML = ok ? `✓ Right. ${why} <b>Lesson done.</b>` : `Not quite. Try another answer.`;
-  if (ok) { box.querySelectorAll("[data-ci]").forEach(x => x.disabled = true); S.path.done[id] = S.path.done[id] || pathToday(); save(); }
+  if (ok) { box.querySelectorAll("[data-ci]").forEach(x => x.disabled = true); S.path.done[id] = S.path.done[id] || pathToday(); S.lastLesson = null; save(); }
 });
 // the Math tab: progress for stage 3 above the question, messages under the answer
 const pathRenderMath = renderMath;

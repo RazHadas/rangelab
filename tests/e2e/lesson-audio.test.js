@@ -27,6 +27,7 @@ const base = process.argv[2];
   // read every lesson twice: with the default 5% rake and with rake off (lessons that quote the solve read differently)
   for (const rake of ["5", "0"]) {
     await page.evaluate(r => localStorage.setItem("rangelab.v1", JSON.stringify(r === "0" ? { welcomed: true, rake: r } : { welcomed: true })), rake);
+    await page.reload();   // the app saves its state on the way (the lesson you were in), so it must start from this one
     for (const id of ids) {
       // without full-hand data (a local build) the turn examples are missing: those lessons can't match here, skip them
       const needsFh = await page.evaluate(i => /turnEx|Full hand/.test(String(LESSONS.find(l => l.id === i).body)), id);
@@ -42,7 +43,7 @@ const base = process.argv[2];
       if (shown !== same) ok(`Listen ${same ? "shown" : "hidden"} on ${id} (rake ${rake})`, false, `matches recording: ${same}, button: ${shown}`);
     }
   }
-  await page.evaluate(() => localStorage.setItem("rangelab.v1", JSON.stringify({ welcomed: true })));
+  await page.evaluate(() => localStorage.setItem("rangelab.v1", JSON.stringify({ welcomed: true }))); await page.reload();
   console.log(`recorded and matching: ${matching.length}/${ids.length}${stale.size ? "; out of date or not recorded: " + [...stale].join(", ") : ""}`);
   fs.writeFileSync("lesson-audio-stale.json", JSON.stringify([...stale]));
   if (stale.size) console.log(`::warning::Lesson audio out of date or missing: ${[...stale].join(", ")}. Run: py -3 scripts/lesson_audio.py --only ${[...stale].join(",")}`);
@@ -85,7 +86,7 @@ const base = process.argv[2];
     // offline, a paragraph that isn't saved is skipped with a note (a fresh context: nothing cached yet)
     const ctx2 = await browser.newContext({ viewport: { width: 390, height: 800 }, serviceWorkers: "block" });
     const p2 = await ctx2.newPage();
-    await p2.goto(base); await p2.evaluate(() => localStorage.setItem("rangelab.v1", JSON.stringify({ welcomed: true })));
+    await p2.goto(base); await p2.evaluate(() => localStorage.setItem("rangelab.v1", JSON.stringify({ welcomed: true }))); await p2.reload();
     await p2.goto(base + "#learn/" + id); await p2.reload();
     await p2.waitForSelector("#listenBtn", { timeout: 20000 });
     await p2.route(/audio\/lessons\/.*\.mp3/, r => r.abort());

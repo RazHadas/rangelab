@@ -38,6 +38,33 @@ function fhInit() {
   });
 }
 
+// the full-hand flops in the phone's data cache ("BTN_BB/Ks7h2d"), or null without caches
+async function fhSaved() {
+  try {
+    if (!window.caches) return null;
+    const c = await caches.open("rangelab-data"), out = new Set();
+    for (const r of await c.keys()) { const m = /\/fh\/([^/]+)\/([^/]+)\.json\.gz$/.exec(r.url); if (m) out.add(m[1] + "/" + m[2]); }
+    return out;
+  } catch (e) { return null; }
+}
+// Full hands work offline: while online, keep a few flops of each spot on the phone (about 0.4 MB each), so a
+// stage of 10 hands can be played with no connection. Once, quietly, after the first full hand starts.
+let fhWarmed = false;
+async function fhWarm() {
+  if (fhWarmed || !window.caches || navigator.onLine === false || !FH.index || !/^http/.test(location.protocol)) return;
+  fhWarmed = true;
+  try {
+    const saved = await fhSaved() || new Set(), c = await caches.open("rangelab-data");
+    for (const sp of [...new Set(FH.index.map(x => x.s))]) {
+      const list = FH.index.filter(x => x.s === sp), have = list.filter(x => saved.has(sp + "/" + x.b)).length;
+      for (const x of list.filter(x => !saved.has(sp + "/" + x.b)).slice(0, Math.max(0, FH_WARM - have))) {
+        const u = `fh/${x.s}/${x.b}.json.gz`, r = await fetch(u);
+        if (r.ok) await c.put(new URL(u, location.href).href, r);
+      }
+    }
+  } catch (e) {}
+}
+const FH_WARM = 4;
 async function fhLoad(s, b) {
   const key = s + "/" + b;
   if (FH.cache.has(key)) return FH.cache.get(key);
@@ -283,14 +310,21 @@ async function goFlop(s) {
   const h = hand, me = h;
   handLoading("Dealing the flop…");
   $("#table").innerHTML = handPreTableHTML();
-  const boards = FH.index.filter(x => x.s === s && !boardCards(x.b).some(c => h.used.has(c)));
+  const fits = FH.index.filter(x => x.s === s && !boardCards(x.b).some(c => h.used.has(c)));
+  // offline: only the flops already on the phone (played before, or saved on the Progress tab)
+  const saved = await fhSaved();
+  const boards = navigator.onLine === false && saved ? fits.filter(x => saved.has(x.s + "/" + x.b)) : fits;
   let f = null;
   for (let tries = 0; tries < 3 && !f && boards.length; tries++) {
     const pick = boards[Math.floor(hr() * boards.length)];
     try { f = await fhLoad(pick.s, pick.b); } catch (e) { f = null; }
   }
+  if (!f && saved) for (const x of fits.filter(x => saved.has(x.s + "/" + x.b))) {   // the connection dropped: a saved flop
+    try { f = await fhLoad(x.s, x.b); break; } catch (e) { f = null; }
+  }
   if (hand !== me || !spot || !spot.hand) return;      // you moved on while it loaded
   if (!f) { h.broken = true; return preEnd("nodata", "Couldn’t load the flop data. Check your connection and try again."); }
+  setTimeout(fhWarm, 3000);
   const rangeOf = p => { const nd = Object.values(f.n).find(n => n.p === p); return nd ? Object.keys(nd.s) : []; };
   const W = [0, 1].map(p => Object.fromEntries(rangeOf(p).map(c => [c, f.R && f.R[p][comboKey(c)] !== undefined ? f.R[p][comboKey(c)] : 1])));
   const m = spotMeta(f), hero = m.ip === h.heroSeat ? 0 : 1, board = boardCards(f.b);
@@ -473,13 +507,9 @@ function postWhy(node, fr, top, ctx, mine) {
   }
   return out;
 }
-function postWhyFull(node, fr, top, ctx) {
-  const h = hand, hc = comboCards(h.combos[h.hero]), river = h.street === "river";
-  // on the river there is nothing left to draw to
-  const words = river ? (describeHand(hc, h.board).replace(/(^| with )(a flush draw|an open-ended straight draw|a gutshot straight draw).*$/, "")
-    || `${RANK_NAME[RANKS[Math.max(...hc.map(x => x >> 2))]]} high, nothing`) : describeHand(hc, h.board);
-  const eq = equityVsRange(hc, h.board, h.W[1 - h.hero]), w = node.a[top].split(" ")[0];
-  const c = streetCommits(h.path), call = Math.max(0, c[1 - node.p] - c[node.p]), pot = h.streetPot + c[0] + c[1];
+// why perfect play does what it does, from your hand, your chance to win against their range, and the price
+// (shared by full hands and the After the flop drill)
+function whyFromEq({ words, eq, w, call, pot, river }) {
   const draw = /draw/.test(words) && !river;
   const vs = call > 0 ? "against the hands that bet like this" : "against the hands they can have here";
   const win = eq === null ? "" : `you win about ${eq}% ${vs}`, Win = win && win[0].toUpperCase() + win.slice(1);
@@ -510,6 +540,15 @@ function postWhyFull(node, fr, top, ctx) {
       : `Weak (${win}), and a bet would rarely make better hands fold: check.`;
   }
   return { text: r, words, eq };
+}
+function postWhyFull(node, fr, top, ctx) {
+  const h = hand, hc = comboCards(h.combos[h.hero]), river = h.street === "river";
+  // on the river there is nothing left to draw to
+  const words = river ? (describeHand(hc, h.board).replace(/(^| with )(a flush draw|an open-ended straight draw|a gutshot straight draw).*$/, "")
+    || `${RANK_NAME[RANKS[Math.max(...hc.map(x => x >> 2))]]} high, nothing`) : describeHand(hc, h.board);
+  const eq = equityVsRange(hc, h.board, h.W[1 - h.hero]), w = node.a[top].split(" ")[0];
+  const c = streetCommits(h.path), call = Math.max(0, c[1 - node.p] - c[node.p]), pot = h.streetPot + c[0] + c[1];
+  return whyFromEq({ words, eq, w, call, pot, river });
 }
 
 // ---- screen ----
@@ -655,8 +694,7 @@ function handEnd() {
   const bad = h.decisions.filter(d => d.grade === "bad"), lost = bad.reduce((t, d) => t + (d.loss || 0), 0);
   $("#reason").innerHTML = n ? `<b>${good}/${n} correct</b>${bad.length ? ` · ${bad.length} mistake${bad.length > 1 ? "s" : ""} (${bad.map(d => STREET_NAME[d.street].toLowerCase()).join(", ")}${lost ? `, −${lost.toFixed(2)}bb` : ""})` : ""}. Winning the pot is luck; the decisions count.` : "You had no decisions this hand.";
   $("#strat").innerHTML = h.decisions.map(reviewHTML).join("");
-  const how = `Graded against perfect play (preflop charts, then TexasSolver; the river is solved on your device). A play it uses ${PRE_MIX}%+ of the time, or one that costs ${EV_CLOSE}bb or less, counts as correct. “You win about X%” is your chance against the hands the opponent can still have.`;
-  $("#evline").hidden = false; $("#evline").innerHTML = `<div class="story">${handStoryHTML()}</div>` + moreHTML(how);
+  $("#evline").hidden = false; $("#evline").innerHTML = `<div class="story">${handStoryHTML()}</div>`;
   $("#chartToggle").hidden = true; $("#fbChart").hidden = true;
   $("#nextBtn").textContent = "Next hand";
   $("#actionsWrap").hidden = true; $("#result").hidden = false;

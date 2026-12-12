@@ -146,6 +146,10 @@ body.listening main{padding-bottom:84px}
 .filter::-webkit-scrollbar{display:none}
 .filter{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 .filter>span{color:var(--muted);font-size:14px;flex:none}
+.star3{text-align:center;padding:6px 0 8px}.star3 .s3{display:block;font-size:34px;letter-spacing:4px;color:var(--accent);animation:s3pop .6s ease-out}
+.star3 b{display:block;font-size:19px}.star3 small{display:block;color:var(--muted)}
+@keyframes s3pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.2);opacity:1}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.star3 .s3{animation:none}}
 .chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 13px;font-weight:600;font-size:14px;color:var(--muted)}
 .chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 
@@ -250,6 +254,7 @@ body.listening main{padding-bottom:84px}
 .amap .nd.locked>a,.amap .nd.locked>button,.amap .nd>.ndi{color:var(--muted)}
 .amap .nd.boss>button{background:var(--surface2);font-weight:600}
 .amap .nd>button:disabled{cursor:default}
+.amap .nd.extra>button{border-style:dashed;font-size:14px;color:var(--muted)}
 .amap .skipbtn{display:block;margin:0 12px 12px;text-align:start}
 .pathend{margin:18px 0;display:grid;gap:4px}.pathend .primary{width:100%;display:block;text-align:center;text-decoration:none;box-sizing:border-box}.pathend .linkbtn{justify-self:center}
 .basics-hands{list-style:none;padding:0;display:grid;gap:8px}.basics-hands li{display:flex;gap:12px;align-items:center}
@@ -395,7 +400,7 @@ body.listening main{padding-bottom:84px}
 .cell.M,.cell.v3F{background:linear-gradient(135deg,var(--raise) 50%,var(--fold-cell) 50%);color:var(--ink)}
 .cell.v3C{background:linear-gradient(135deg,var(--raise) 50%,var(--call) 50%)}
 .cell.vCF{background:linear-gradient(135deg,var(--call) 50%,var(--fold-cell) 50%);color:var(--ink)}
-.cell.mark{outline:3px solid var(--accent);outline-offset:-1px;position:relative;z-index:1}
+.cell.mark{outline:3px solid var(--ink);outline-offset:0;box-shadow:inset 0 0 0 2px var(--bg);position:relative;z-index:2;font-weight:800;transform:scale(1.12)}
 .legend{display:flex;gap:14px;margin:8px 0 0;font-size:14px;color:var(--muted);flex-wrap:wrap}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
 .lg-r{background:var(--raise)}.lg-c{background:var(--call)}.lg-f{background:var(--fold-cell)}.lg-m{background:linear-gradient(135deg,var(--raise) 50%,var(--fold-cell) 50%)}

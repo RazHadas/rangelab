@@ -146,6 +146,10 @@ body.listening main{padding-bottom:84px}
 .filter::-webkit-scrollbar{display:none}
 .filter{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 .filter>span{color:var(--muted);font-size:14px;flex:none}
+.star3{text-align:center;padding:6px 0 8px}.star3 .s3{display:block;font-size:34px;letter-spacing:4px;color:var(--accent);animation:s3pop .6s ease-out}
+.star3 b{display:block;font-size:19px}.star3 small{display:block;color:var(--muted)}
+@keyframes s3pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.2);opacity:1}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.star3 .s3{animation:none}}
 .chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 13px;font-weight:600;font-size:14px;color:var(--muted)}
 .chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 
@@ -250,6 +254,7 @@ body.listening main{padding-bottom:84px}
 .amap .nd.locked>a,.amap .nd.locked>button,.amap .nd>.ndi{color:var(--muted)}
 .amap .nd.boss>button{background:var(--surface2);font-weight:600}
 .amap .nd>button:disabled{cursor:default}
+.amap .nd.extra>button{border-style:dashed;font-size:14px;color:var(--muted)}
 .amap .skipbtn{display:block;margin:0 12px 12px;text-align:start}
 .pathend{margin:18px 0;display:grid;gap:4px}.pathend .primary{width:100%;display:block;text-align:center;text-decoration:none;box-sizing:border-box}.pathend .linkbtn{justify-self:center}
 .basics-hands{list-style:none;padding:0;display:grid;gap:8px}.basics-hands li{display:flex;gap:12px;align-items:center}
@@ -395,7 +400,7 @@ body.listening main{padding-bottom:84px}
 .cell.M,.cell.v3F{background:linear-gradient(135deg,var(--raise) 50%,var(--fold-cell) 50%);color:var(--ink)}
 .cell.v3C{background:linear-gradient(135deg,var(--raise) 50%,var(--call) 50%)}
 .cell.vCF{background:linear-gradient(135deg,var(--call) 50%,var(--fold-cell) 50%);color:var(--ink)}
-.cell.mark{outline:3px solid var(--accent);outline-offset:-1px;position:relative;z-index:1}
+.cell.mark{outline:3px solid var(--ink);outline-offset:0;box-shadow:inset 0 0 0 2px var(--bg);position:relative;z-index:2;font-weight:800;transform:scale(1.12)}
 .legend{display:flex;gap:14px;margin:8px 0 0;font-size:14px;color:var(--muted);flex-wrap:wrap}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
 .lg-r{background:var(--raise)}.lg-c{background:var(--call)}.lg-f{background:var(--fold-cell)}.lg-m{background:linear-gradient(135deg,var(--raise) 50%,var(--fold-cell) 50%)}
@@ -1878,7 +1883,6 @@ function showSpot(sp, tag) {
 function kstats(tiles) {
   $("#kstats").innerHTML = tiles.filter(Boolean).map(t => `<div class="kstat ${t.tone || ""}"><b>${t.big}</b><small>${t.label}</small></div>`).join("");
 }
-const moreHTML = html => `<details class="how"><summary>More details</summary><p class="note">${html}</p></details>`;
 function stratRows(rows, chosen) {
   return rows.map(([id, name, color, share]) => {
     const word = PRE_SOLVED && spot && !spot.pf ? Math.round(share * 100) + "%" : share === 1 ? "Always" : share === 0 ? "Never" : "Sometimes";
@@ -2356,6 +2360,23 @@ function postGridHTML(f, node, path, markKey) {
   }
   return h + "</div>" + `<div class="legend">${node.a.map((a, i) => `<span><i style="background:var(${colors[i]})"></i>${actLabel(a, f, path, node.p)[0]}</span>`).join("")}</div>`;
 }
+// the opponent's range at this point of the After the flop drill: their starting range, thinned by what they did
+function oppRangeAt(f, path, opp) {
+  const acts = pathActs(path), nd0 = Object.values(f.n).find(n => n.p === opp); if (!nd0) return {};
+  const w = {}; for (const c in nd0.s) w[c] = weightOf(f, opp, c);
+  acts.forEach((a, i) => {
+    const nd = f.n[acts.slice(0, i).join("/")]; if (!nd || nd.p !== opp) return;
+    const j = nd.a.indexOf(a); if (j < 0) return;
+    for (const c in w) w[c] *= nd.s[c] ? nd.s[c][j] / 100 : 0;
+  });
+  return w;
+}
+// "You have top pair. You win about 72% against the hands they can have here: bet so worse hands pay you."
+function postWhyDrill(f, node, path, top) {
+  const hc = comboCards(spot.combo), board = boardCards(f.b), words = describeHand(hc, board);
+  let eq = null; try { eq = equityVsRange(hc, board, oppRangeAt(f, path, 1 - node.p), 400); } catch (e) {}
+  return whyFromEq({ words, eq, w: node.a[top].split(" ")[0], call: toCallAt(path, node.p), pot: potAt(f, path), river: false }).text;
+}
 function postAnswer(i) {
   const f = POST[spot.flop], path = spot.path, node = f.n[path], fr = node.s[spot.combo];
   const ev = node.e && node.e[spot.combo], hasEv = !!evOf(ev);
@@ -2370,25 +2391,17 @@ function postAnswer(i) {
   }
   save();
   const top = fr.indexOf(Math.max(...fr)), topName = label(node.a[top]);
-  const hand = describeHand(comboCards(spot.combo), boardCards(f.b));
-  const sh = rangeShares(f, node);
-  const rangeLine = `With all the hands it could have here, perfect play goes: ${node.a.map((a, j) => `${Math.round(sh[j])}% ${label(a).toLowerCase()}`).join(", ")}.`;
   $("#result").className = "result " + grade;
   $("#vIcon").textContent = grade === "good" ? "✓" : grade === "close" ? "≈" : "✕";
   $("#vTitle").textContent = grade === "good" ? "Correct" : grade === "close" ? "Okay" : "Mistake";
   const loss = hasEv ? Math.max(...ev) - ev[i] : null;
   kstats([{ big: `${fr[i]}%`, label: "how often perfect play does this", tone: grade },
-    hasEv ? { big: `${loss < 0.005 ? "0.00" : loss.toFixed(2)}bb`, label: "what your play cost", tone: loss <= EV_OK ? "good" : loss <= EV_CLOSE ? "close" : "bad" }
+    hasEv ? { big: loss < 0.005 ? "0bb" : `−${loss.toFixed(2)}bb`, label: loss < 0.005 ? "lost vs the best play: none" : "lost vs the best play (0 is perfect)", tone: loss <= EV_OK ? "good" : loss <= EV_CLOSE ? "close" : "bad" }
       : { big: topName, label: `perfect play's choice · ${fr[top]}%` }]);
   $("#vSub").textContent = grade === "good" && fr[i] < 90 ? "Perfect play mixes here." : "";
-  $("#reason").innerHTML = `You have ${hand}.` + (ok ? "" : " You’ll see this hand again soon.");
+  $("#reason").innerHTML = postWhyDrill(f, node, path, top) + (ok ? "" : " You’ll see this hand again soon.");
   $("#strat").innerHTML = postRows(f, node, path, fr, i, hasEv ? ev : null);
-  const exploit = f.exploit ? `, ${(+f.exploit).toFixed(2)}% from perfect` : "";
-  const note = hasEv
-    ? `Grading (TexasSolver${exploit}): a play perfect play uses ${IN_MIX}% of the time or more is correct; a rarer play is okay if it costs ${EV_CLOSE}bb or less, otherwise a mistake.`
-    : `Grading (TexasSolver${exploit}): 40% or more, or the top play, is correct; ${IN_MIX}–40% is okay.`;
-  $("#evline").hidden = false;
-  $("#evline").innerHTML = moreHTML(`${rangeLine}<br>${note}`);
+  $("#evline").hidden = true; $("#evline").innerHTML = "";
   $("#fbChart").innerHTML = postGridHTML(f, node, path, spot.key);
   $("#fbChart").hidden = true; $("#chartToggle").textContent = "Show the chart for this spot";
   $("#actionsWrap").hidden = true; $("#tip").hidden = true; $("#result").hidden = false;
@@ -2778,6 +2791,33 @@ function fhInit() {
   });
 }
 
+// the full-hand flops in the phone's data cache ("BTN_BB/Ks7h2d"), or null without caches
+async function fhSaved() {
+  try {
+    if (!window.caches) return null;
+    const c = await caches.open("rangelab-data"), out = new Set();
+    for (const r of await c.keys()) { const m = /\/fh\/([^/]+)\/([^/]+)\.json\.gz$/.exec(r.url); if (m) out.add(m[1] + "/" + m[2]); }
+    return out;
+  } catch (e) { return null; }
+}
+// Full hands work offline: while online, keep a few flops of each spot on the phone (about 0.4 MB each), so a
+// stage of 10 hands can be played with no connection. Once, quietly, after the first full hand starts.
+let fhWarmed = false;
+async function fhWarm() {
+  if (fhWarmed || !window.caches || navigator.onLine === false || !FH.index || !/^http/.test(location.protocol)) return;
+  fhWarmed = true;
+  try {
+    const saved = await fhSaved() || new Set(), c = await caches.open("rangelab-data");
+    for (const sp of [...new Set(FH.index.map(x => x.s))]) {
+      const list = FH.index.filter(x => x.s === sp), have = list.filter(x => saved.has(sp + "/" + x.b)).length;
+      for (const x of list.filter(x => !saved.has(sp + "/" + x.b)).slice(0, Math.max(0, FH_WARM - have))) {
+        const u = `fh/${x.s}/${x.b}.json.gz`, r = await fetch(u);
+        if (r.ok) await c.put(new URL(u, location.href).href, r);
+      }
+    }
+  } catch (e) {}
+}
+const FH_WARM = 4;
 async function fhLoad(s, b) {
   const key = s + "/" + b;
   if (FH.cache.has(key)) return FH.cache.get(key);
@@ -3023,14 +3063,21 @@ async function goFlop(s) {
   const h = hand, me = h;
   handLoading("Dealing the flop…");
   $("#table").innerHTML = handPreTableHTML();
-  const boards = FH.index.filter(x => x.s === s && !boardCards(x.b).some(c => h.used.has(c)));
+  const fits = FH.index.filter(x => x.s === s && !boardCards(x.b).some(c => h.used.has(c)));
+  // offline: only the flops already on the phone (played before, or saved on the Progress tab)
+  const saved = await fhSaved();
+  const boards = navigator.onLine === false && saved ? fits.filter(x => saved.has(x.s + "/" + x.b)) : fits;
   let f = null;
   for (let tries = 0; tries < 3 && !f && boards.length; tries++) {
     const pick = boards[Math.floor(hr() * boards.length)];
     try { f = await fhLoad(pick.s, pick.b); } catch (e) { f = null; }
   }
+  if (!f && saved) for (const x of fits.filter(x => saved.has(x.s + "/" + x.b))) {   // the connection dropped: a saved flop
+    try { f = await fhLoad(x.s, x.b); break; } catch (e) { f = null; }
+  }
   if (hand !== me || !spot || !spot.hand) return;      // you moved on while it loaded
   if (!f) { h.broken = true; return preEnd("nodata", "Couldn’t load the flop data. Check your connection and try again."); }
+  setTimeout(fhWarm, 3000);
   const rangeOf = p => { const nd = Object.values(f.n).find(n => n.p === p); return nd ? Object.keys(nd.s) : []; };
   const W = [0, 1].map(p => Object.fromEntries(rangeOf(p).map(c => [c, f.R && f.R[p][comboKey(c)] !== undefined ? f.R[p][comboKey(c)] : 1])));
   const m = spotMeta(f), hero = m.ip === h.heroSeat ? 0 : 1, board = boardCards(f.b);
@@ -3213,13 +3260,9 @@ function postWhy(node, fr, top, ctx, mine) {
   }
   return out;
 }
-function postWhyFull(node, fr, top, ctx) {
-  const h = hand, hc = comboCards(h.combos[h.hero]), river = h.street === "river";
-  // on the river there is nothing left to draw to
-  const words = river ? (describeHand(hc, h.board).replace(/(^| with )(a flush draw|an open-ended straight draw|a gutshot straight draw).*$/, "")
-    || `${RANK_NAME[RANKS[Math.max(...hc.map(x => x >> 2))]]} high, nothing`) : describeHand(hc, h.board);
-  const eq = equityVsRange(hc, h.board, h.W[1 - h.hero]), w = node.a[top].split(" ")[0];
-  const c = streetCommits(h.path), call = Math.max(0, c[1 - node.p] - c[node.p]), pot = h.streetPot + c[0] + c[1];
+// why perfect play does what it does, from your hand, your chance to win against their range, and the price
+// (shared by full hands and the After the flop drill)
+function whyFromEq({ words, eq, w, call, pot, river }) {
   const draw = /draw/.test(words) && !river;
   const vs = call > 0 ? "against the hands that bet like this" : "against the hands they can have here";
   const win = eq === null ? "" : `you win about ${eq}% ${vs}`, Win = win && win[0].toUpperCase() + win.slice(1);
@@ -3250,6 +3293,15 @@ function postWhyFull(node, fr, top, ctx) {
       : `Weak (${win}), and a bet would rarely make better hands fold: check.`;
   }
   return { text: r, words, eq };
+}
+function postWhyFull(node, fr, top, ctx) {
+  const h = hand, hc = comboCards(h.combos[h.hero]), river = h.street === "river";
+  // on the river there is nothing left to draw to
+  const words = river ? (describeHand(hc, h.board).replace(/(^| with )(a flush draw|an open-ended straight draw|a gutshot straight draw).*$/, "")
+    || `${RANK_NAME[RANKS[Math.max(...hc.map(x => x >> 2))]]} high, nothing`) : describeHand(hc, h.board);
+  const eq = equityVsRange(hc, h.board, h.W[1 - h.hero]), w = node.a[top].split(" ")[0];
+  const c = streetCommits(h.path), call = Math.max(0, c[1 - node.p] - c[node.p]), pot = h.streetPot + c[0] + c[1];
+  return whyFromEq({ words, eq, w, call, pot, river });
 }
 
 // ---- screen ----
@@ -3395,8 +3447,7 @@ function handEnd() {
   const bad = h.decisions.filter(d => d.grade === "bad"), lost = bad.reduce((t, d) => t + (d.loss || 0), 0);
   $("#reason").innerHTML = n ? `<b>${good}/${n} correct</b>${bad.length ? ` · ${bad.length} mistake${bad.length > 1 ? "s" : ""} (${bad.map(d => STREET_NAME[d.street].toLowerCase()).join(", ")}${lost ? `, −${lost.toFixed(2)}bb` : ""})` : ""}. Winning the pot is luck; the decisions count.` : "You had no decisions this hand.";
   $("#strat").innerHTML = h.decisions.map(reviewHTML).join("");
-  const how = `Graded against perfect play (preflop charts, then TexasSolver; the river is solved on your device). A play it uses ${PRE_MIX}%+ of the time, or one that costs ${EV_CLOSE}bb or less, counts as correct. “You win about X%” is your chance against the hands the opponent can still have.`;
-  $("#evline").hidden = false; $("#evline").innerHTML = `<div class="story">${handStoryHTML()}</div>` + moreHTML(how);
+  $("#evline").hidden = false; $("#evline").innerHTML = `<div class="story">${handStoryHTML()}</div>`;
   $("#chartToggle").hidden = true; $("#fbChart").hidden = true;
   $("#nextBtn").textContent = "Next hand";
   $("#actionsWrap").hidden = true; $("#result").hidden = false;
@@ -4144,6 +4195,13 @@ function stageLine(st) {
   if (pr.n < st.window) return (pr.stars ? starStr(pr.stars) + " · " : "") + `${pr.n}/${st.window}`;
   return `${starStr(pr.stars)} · ${pr.pct}%` + (nx ? ` · ${Math.max(1, nx.need - pr.pct)}% more for ${starStr(nx.stars)}` : "");
 }
+// the buttons under a star message: back to the path card (the app's start) or keep going
+const HOME_BTNS = `<span class="sbtns"><button class="primary" data-home>Back to the path</button><button class="ghost" data-keep>Keep practising</button></span>`;
+// all three stars on a stage: its own, bigger message (the stage is mastered)
+function starsAllHTML(st, passed) {
+  return `<div class="star3" role="status"><span class="s3">★★★</span><b>Stage ${pathNum(st)} ${passed ? "passed and " : ""}mastered!</b><small>${st.name}: ${starNeed(st, 3)}% or better on the last ${st.window}.</small></div>`
+    + (passed ? "" : HOME_BTNS);
+}
 // record one graded answer; returns the message to show (stage passed, warm-up over, done for today) or ""
 function pathRecord(mode, ok) {
   const id = mode === "math" ? "odds" : pathStageNow(mode), P = S.path;
@@ -4161,11 +4219,14 @@ function pathRecord(mode, ok) {
   }
   if (r.starsNow && !r.passedNow && !t) {
     const st = pathStage(id);
-    msg = `<b>${starStr(r.starsNow)} on Stage ${pathNum(st)}!</b>${r.starsNow < 3 ? `Keep going for ${starStr(r.starsNow + 1)}: ${starNeed(st, r.starsNow + 1)}% on the last ${st.window}.` : "All three stars."}`;
+    msg = r.starsNow === 3 ? starsAllHTML(st)
+      : `<b>${starStr(r.starsNow)} on Stage ${pathNum(st)}!</b>Keep going for ${starStr(r.starsNow + 1)}: ${starNeed(st, r.starsNow + 1)}% on the last ${st.window}.${HOME_BTNS}`;
   }
   if (r.passedNow && !t) {
     const st = pathStage(id), next = currentStage(P, pathStages());
-    msg = `<b>Stage ${pathNum(st)} passed: ${starStr(r.starsNow)}</b>${r.starsNow < 3 ? `<span class="pmore">Come back any time from the map for more stars.</span>` : ""}${next ? `Next: Stage ${pathNum(next)}, ${next.name}.<span class="sbtns"><button class="primary" data-path="${next.id}">Start ›</button><button class="ghost" data-keep>Keep practising</button></span>` : "That was the last stage. The path card now picks your weakest stage for practice."}`;
+    msg = (r.starsNow === 3 ? starsAllHTML(st, true) : `<b>Stage ${pathNum(st)} passed: ${starStr(r.starsNow)}</b><span class="pmore">Come back any time from the map for more stars.</span>`)
+      + (next ? `Next: Stage ${pathNum(next)}, ${next.name}.<span class="sbtns"><button class="primary" data-path="${next.id}">Start ›</button><button class="ghost" data-home>Back to the path</button><button class="ghost" data-keep>Keep practising</button></span>`
+        : `That was the last stage. The path card now picks your weakest stage for practice.${HOME_BTNS}`);
   }
   if (P.today >= PATH_DAILY && P.dailyShown !== pathToday()) {   // once a day, alongside any other message
     P.dailyShown = pathToday();
@@ -4208,6 +4269,12 @@ function pathOpen(id) {
   if (l) { S.path.read[st.id] = true; save(); location.hash = "#learn/" + l.id; return; }
   pathStart(st.id);
 }
+// back to the start of the app: the Train tab's path card
+function pathHome() {
+  ["#suggest", "#pathMathMsg"].forEach(q => { const el = $(q); if (el) el.hidden = true; });
+  if (location.hash !== "#train") location.hash = "#train";
+  showPicker();
+}
 function pathContinue() {
   const P = S.path, stages = pathStages();
   const warm = warmupPick(P, stages, pathToday(), Math.random);
@@ -4219,6 +4286,25 @@ function pathContinue() {
 }
 // the map: one entry per stage; the current one open, done ones ✓, later ones 🔒 with a skip test
 const MARK = { done: "✓", current: "▶", locked: "🔒" };
+// every other drill sits in the stage it practises, as extra practice (it doesn't count toward the stars)
+const PATH_EXTRA = {
+  open: [["Build the chart: no raise yet", { tab: "build", buildMode: "rfi" }]],
+  "vs-raise": [["Build the chart: facing a raise", { tab: "build", buildMode: "vs" }]],
+  odds: [["Who wins? (all-in guesses)", { tab: "math", mathMode: "eq" }], ["Pot odds and outs quiz", { tab: "math", mathMode: "odds" }]],
+  "vs-3bet": [["Facing a 4-bet", { mode: "vs4" }]],
+};
+function extraHTML(id, locked) {
+  return (PATH_EXTRA[id] || []).filter(([, set]) => !set.mode || drillAvailable(set.mode))
+    .map(([l, set]) => `<li class="nd extra"><button data-extra='${JSON.stringify(set)}'${locked ? " disabled" : ""}><span class="nm">+</span><span>Extra practice: ${l}</span></button></li>`).join("");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-extra]"); if (!b) return;
+  const set = JSON.parse(b.dataset.extra);
+  if (set.tab === "math") { S.mathMode = set.mathMode; save(); location.hash = "#math"; renderMath(); return; }
+  if (set.tab === "build") { S.buildMode = set.buildMode; save(); location.hash = "#build"; renderBuild(); return; }
+  if (location.hash !== "#train") location.hash = "#train";
+  startDrill(set.mode);
+});
 function mapHTML() {
   const P = S.path;
   return `<ol class="amap">` + pathMap().chapters.map((c, i) => {
@@ -4228,7 +4314,8 @@ function mapHTML() {
     const nodes = c.lessons.map(l => {
       const t = `<span class="nm">${MARK[l.state]}</span><span>${lessonTitle(l.id)}</span>`;
       return `<li class="nd ${l.state}">${c.state === "locked" ? `<span class="ndi">${t}</span>` : `<a href="#learn/${l.id}">${t}</a>`}</li>`;
-    }).join("") + (c.boss ? `<li class="nd boss ${c.bossState}"><button data-boss="${c.id}"${c.state === "locked" ? " disabled" : ""}><span class="nm">${MARK[c.bossState]}</span><span>Practice: ${st.window} ${st.drill === "math" ? "questions" : "hands"} · ★ ${starNeed(st, 1)}% · ★★ ${starNeed(st, 2)}% · ★★★ ${starNeed(st, 3)}%</span></button></li>` : "");
+    }).join("") + (c.boss ? `<li class="nd boss ${c.bossState}"><button data-boss="${c.id}"${c.state === "locked" ? " disabled" : ""}><span class="nm">${MARK[c.bossState]}</span><span>Practice: ${st.window} ${st.drill === "math" ? "questions" : "hands"} · ★ ${starNeed(st, 1)}% · ★★ ${starNeed(st, 2)}% · ★★★ ${starNeed(st, 3)}%</span></button></li>` : "")
+      + extraHTML(c.id, c.state === "locked");
     const skip = c.state === "locked" && skipTestFor(c.id, pathAvail)
       ? `<button class="linkbtn skipbtn" data-skiptest="${c.id}">Know this already? Skip test: ${SKIP_PASS} of ${SKIP_TEST} right opens it ›</button>` : "";
     return `<li class="ch ${c.state}"><details${c.state === "current" ? " open" : ""}><summary><span class="cn">${MARK[c.state]}</span><span><b>Stage ${i + 1} · ${st.name}</b><small>${sub}</small></span></summary><ol class="nodes">${nodes}</ol>${skip}</details></li>`;
@@ -4255,6 +4342,7 @@ function renderPathCard() {
 }
 document.addEventListener("click", e => {
   if (e.target.closest("#pathGo")) { pathContinue(); return; }
+  if (e.target.closest("[data-home]")) { pathHome(); return; }
   if (e.target.closest("#pathSkipWarm")) { S.path.warm = { day: pathToday(), left: 0, stage: "" }; save(); renderPathCard(); return; }
   if (e.target.closest("#pathAllDrills")) { const open = trainView().classList.toggle("alldrills"); e.target.setAttribute("aria-expanded", open); return; }
   const dn = e.target.closest("[data-done]");               // finishing a lesson marks it ✓ on the map
@@ -4292,13 +4380,26 @@ renderLearn = function () {
     : `<a class="primary" href="#learn">Back to the map</a>`;
   const done = !!S.path.done[id] || !!S.path.passed[st.id];
   $("#learnBody .lesson").insertAdjacentHTML("afterend", checkHTML(id, done) + `<div class="pathend">${main}${more.length ? `<div class="pmore">${more.join("")}</div>` : ""}</div>`);
-  lessonSteps(done);
+  const was = S.lastLesson && S.lastLesson.id === id ? S.lastLesson.step : 0;
+  S.lastLesson = { id, step: was }; save();
+  lessonSteps(done, was);
 };
+// Leaving a lesson half way (to Charts, Train...) and tapping Learn or Lessons again opens it where you stopped.
+// "‹ The map" forgets it, so the map stays one tap away.
+function learnTarget() {
+  const l = S.lastLesson;
+  return l && window.LESSONS && LESSONS.some(x => x.id === l.id) ? "#learn/" + l.id : "#learn";
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest('.tabs a[href="#learn"], #chartsSeg [data-m="lessons"]');
+  if (a && !location.hash.startsWith("#learn")) { e.preventDefault(); e.stopPropagation(); location.hash = learnTarget(); return; }
+  if (e.target.closest("#learnBody .back")) { S.lastLesson = null; save(); }
+}, true);
 // ===== Lessons in steps =====
 // The lesson opens one step at a time (a step = a heading and what follows it, or one worked example), so a new
 // player meets one idea at a time. "Next step" opens the next; the check question and the way on come after the last.
 // A lesson already done opens whole. Steps only hide parts of the rendered page; the lesson text is unchanged.
-function lessonSteps(done) {
+function lessonSteps(done, upTo = 0) {
   const art = $("#learnBody .lesson"); if (!art) return;
   const kids = [...art.children], steps = [];
   const heads = kids.filter(k => k.tagName === "H3").length;
@@ -4314,9 +4415,11 @@ function lessonSteps(done) {
   after.forEach(el => el.hidden = true);
   art.insertAdjacentHTML("afterbegin", `<div class="lsteps" aria-live="polite"><span class="lsdots">${steps.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</span><small>Step <b>1</b> of ${steps.length}</small></div>`);
   art.insertAdjacentHTML("beforeend", `<button class="primary lnext" data-steps="${steps.length}">Next step ›</button>`);
+  for (let i = 0; i < Math.min(upTo, steps.length - 1); i++) nextStep(true);   // back where you stopped
 }
-document.addEventListener("click", e => {
-  const b = e.target.closest(".lnext"); if (!b) return;
+document.addEventListener("click", e => { if (e.target.closest(".lnext")) nextStep(false); });
+function nextStep(quiet) {
+  const b = $("#learnBody .lnext"); if (!b) return;
   const art = $("#learnBody .lesson"), n = +b.dataset.steps;
   const shown = art.querySelectorAll(".lstep:not([hidden])").length;
   art.querySelectorAll(`.lstep[data-step="${shown}"]`).forEach(k => k.hidden = false);
@@ -4324,8 +4427,9 @@ document.addEventListener("click", e => {
   art.querySelector(".lsteps b").textContent = shown + 1;
   const first = art.querySelector(`.lstep[data-step="${shown}"]`);
   if (shown + 1 >= n) { b.remove(); ["#learnBody .lcheck", "#learnBody .pathend"].forEach(q => { const el = $(q); if (el) el.hidden = false; }); }
-  if (first) first.scrollIntoView({ behavior: "smooth", block: "start" });
-});
+  if (S.lastLesson) { S.lastLesson.step = shown; save(); }
+  if (first && !quiet) first.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 // the check question at the end of a lesson: a right answer marks the lesson ✓ on the map
 function checkHTML(id, done) {
   const c = window.LESSON_CHECKS && LESSON_CHECKS[id]; if (!c) return "";
@@ -4340,7 +4444,7 @@ document.addEventListener("click", e => {
   b.classList.add(ok ? "right" : "wrong");
   const res = box.querySelector(".lcres"); res.hidden = false;
   res.innerHTML = ok ? `✓ Right. ${why} <b>Lesson done.</b>` : `Not quite. Try another answer.`;
-  if (ok) { box.querySelectorAll("[data-ci]").forEach(x => x.disabled = true); S.path.done[id] = S.path.done[id] || pathToday(); save(); }
+  if (ok) { box.querySelectorAll("[data-ci]").forEach(x => x.disabled = true); S.path.done[id] = S.path.done[id] || pathToday(); S.lastLesson = null; save(); }
 });
 // the Math tab: progress for stage 3 above the question, messages under the answer
 const pathRenderMath = renderMath;
