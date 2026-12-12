@@ -23,6 +23,7 @@ LESSONS.splice(LESSONS.findIndex(l => l.id === "bet-size") + 1, 0,
         <li><b>Few draws, few calling hands:</b> bet small, keep the worse hands in, and get more money on later streets.</li>
         <li><b>Many draws and strong calling hands:</b> bet big, charge the draws, and get paid by the hands that can't fold.</li>
       </ul>
+      ${thumb("Dry board: small bet with your strong hands. Wet board, many draws: big bet.")}
       <p>Against a player who calls too much, bet bigger anyway: see "Against weaker players".</p>
       ${practice("Practice: betting first after the flop", { mode: "post", postKinds: ["first", "vsCheck"] })}` });
 

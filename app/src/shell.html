@@ -339,6 +339,17 @@ body.listening main{padding-bottom:84px}
 .ex-cards .card{width:34px;height:48px;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.25)}.ex-cards .card .cr{font-size:20px}.ex-cards .card .cs{font-size:14px}
 .ex p{margin:10px 0 0;font-size:15.5px}
 .pbars{margin:10px 0}
+.nbars .bar{grid-template-columns:minmax(96px,128px) 1fr auto}.nbars .bar b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.thumb{background:color-mix(in srgb,var(--accent) 16%,var(--surface));border-inline-start:4px solid var(--accent);border-radius:10px;padding:10px 12px;margin:14px 0}
+.thumb b:first-child::before{content:"👍 "}
+.potpic{margin:10px 0 14px}.pp-bar{display:flex;height:30px;border-radius:8px;overflow:hidden;font-size:13px;font-weight:700;color:#fff}
+.pp-bar i,.pp-bar b{display:flex;align-items:center;justify-content:center;font-style:normal;white-space:nowrap;overflow:hidden}
+.pp-bar i{background:var(--fold)}.pp-bar b{background:var(--raise);min-width:56px}
+.potpic small{display:block;margin-top:4px;color:var(--muted);font-size:14px}.potpic small b{color:var(--ink)}
+.hrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.hlab{font-weight:700;font-size:14px;min-width:64px}
+.hchip{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 7px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.hchip .ex-cards .card{width:26px;height:37px}.hchip .ex-cards .card .cr{font-size:15px}.hchip .ex-cards .card .cs{font-size:11px}
+.hchip b{font-size:13px}.hchip em{font-style:normal;font-weight:800;font-size:12px;color:#fff;border-radius:999px;padding:1px 8px;white-space:nowrap}
 .back{display:inline-block;color:var(--muted);text-decoration:none;font-weight:600;margin-bottom:8px;padding:6px 0}
 .nextlesson{display:block;margin-top:18px;text-align:end;color:var(--ink);font-weight:700;text-decoration:none;padding:10px 0}
 .practice{margin-top:18px}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Poker Glossary: Poker Terms for Beginners, Explained</title>
-<meta name="description" content="53 poker terms in plain words: positions (UTG, Button), bb, 3-bet, c-bet, pot odds, outs, equity, GTO, solver, ranges and more. Each term has its own link.">
+<meta name="description" content="61 poker terms in plain words: positions (UTG, Button), bb, 3-bet, c-bet, pot odds, outs, equity, GTO, solver, ranges and more. Each term has its own link.">
 <link rel="canonical" href="https://razhadas.github.io/rangelab/glossary/">
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
 <meta name="author" content="Raz Hadas">
@@ -12,14 +12,14 @@
 <meta property="og:site_name" content="RangeLab">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Poker Glossary: Poker Terms for Beginners, Explained">
-<meta property="og:description" content="53 poker terms in plain words: positions (UTG, Button), bb, 3-bet, c-bet, pot odds, outs, equity, GTO, solver, ranges and more. Each term has its own link.">
+<meta property="og:description" content="61 poker terms in plain words: positions (UTG, Button), bb, 3-bet, c-bet, pot odds, outs, equity, GTO, solver, ranges and more. Each term has its own link.">
 <meta property="og:url" content="https://razhadas.github.io/rangelab/glossary/">
 <meta property="og:image" content="https://razhadas.github.io/rangelab/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Poker Glossary: Poker Terms for Beginners, Explained">
-<meta name="twitter:description" content="53 poker terms in plain words: positions (UTG, Button), bb, 3-bet, c-bet, pot odds, outs, equity, GTO, solver, ranges and more. Each term has its own link.">
+<meta name="twitter:description" content="61 poker terms in plain words: positions (UTG, Button), bb, 3-bet, c-bet, pot odds, outs, equity, GTO, solver, ranges and more. Each term has its own link.">
 <meta name="twitter:image" content="https://razhadas.github.io/rangelab/og-image.jpg">
 <meta name="theme-color" content="#0f4a42">
 <link rel="icon" href="../icon-192.png">
@@ -55,7 +55,7 @@
    "@id": "https://razhadas.github.io/rangelab/glossary/#page",
    "url": "https://razhadas.github.io/rangelab/glossary/",
    "name": "Poker Glossary: Poker Terms for Beginners, Explained",
-   "description": "53 poker terms in plain words: positions (UTG, Button), bb, 3-bet, c-bet, pot odds, outs, equity, GTO, solver, ranges and more. Each term has its own link.",
+   "description": "61 poker terms in plain words: positions (UTG, Button), bb, 3-bet, c-bet, pot odds, outs, equity, GTO, solver, ranges and more. Each term has its own link.",
    "inLanguage": "en",
    "isPartOf": {
     "@type": "WebSite",
@@ -273,6 +273,13 @@
     },
     {
      "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-squeeze",
+     "name": "squeeze",
+     "description": "A 3-bet after someone opened and someone else called. The two players in front are squeezed: the caller usually can't continue.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
      "@id": "https://razhadas.github.io/rangelab/glossary/#g-position",
      "name": "position",
      "description": "Acting after your opponent. You see what they do before you decide, which is a big edge.",
@@ -303,7 +310,7 @@
      "@type": "DefinedTerm",
      "@id": "https://razhadas.github.io/rangelab/glossary/#g-ev",
      "name": "EV",
-     "description": "Expected value: how much a play wins or loses on average, in bb. +0.4bb means the play earns 0.4bb more than the other option, on average.",
+     "description": "Expected value: how much a play wins or loses on average, in bb. Chance × amount, for every outcome, added up. A call that wins 24bb 36% of the time and loses 8bb the rest has EV 0.36 × 24 − 0.64 × 8 = +3.5bb.",
      "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
     },
     {
@@ -359,35 +366,35 @@
      "@type": "DefinedTerm",
      "@id": "https://razhadas.github.io/rangelab/glossary/#g-gto",
      "name": "GTO",
-     "description": "“Game Theory Optimal.” A way of playing that opponents can’t take advantage of, worked out by computer programs.",
+     "description": "“Game Theory Optimal.” A way of playing that no opponent can beat in the long run, worked out by a solver. RangeLab calls it perfect play.",
      "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
     },
     {
      "@type": "DefinedTerm",
      "@id": "https://razhadas.github.io/rangelab/glossary/#g-solver",
      "name": "solver",
-     "description": "A program that works out the GTO play, such as TexasSolver.",
+     "description": "A computer program that plays a poker spot against itself millions of times, until neither side can win more by changing its play. The result is the GTO strategy. Every answer in RangeLab comes from one.",
      "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
     },
     {
      "@type": "DefinedTerm",
      "@id": "https://razhadas.github.io/rangelab/glossary/#g-range",
      "name": "range",
-     "description": "All the hands a player could have in a spot, given what they did so far. You play against a range, not one hand.",
+     "description": "All the hands a player could have in a spot, given what they did so far. A Button raise means roughly 4 hands in 10: AA, KQo, 76s, A5s and so on. You play against that whole list, not one hand.",
      "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
     },
     {
      "@type": "DefinedTerm",
      "@id": "https://razhadas.github.io/rangelab/glossary/#g-mixed",
      "name": "mixed",
-     "description": "A hand that’s close: strong players sometimes play it one way and sometimes the other. Both count as correct.",
+     "description": "A hand the solver plays two ways, like raise 65% and fold 35%. Both plays earn about the same, so both count as correct.",
      "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
     },
     {
      "@type": "DefinedTerm",
      "@id": "https://razhadas.github.io/rangelab/glossary/#g-equity",
      "name": "equity",
-     "description": "Your chance to win if all the cards were dealt now.",
+     "description": "Your chance to win if all the cards were dealt now, with no more betting. AKo against 22 has about 47%.",
      "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
     },
     {
@@ -401,7 +408,7 @@
      "@type": "DefinedTerm",
      "@id": "https://razhadas.github.io/rangelab/glossary/#g-pot-odds",
      "name": "pot odds",
-     "description": "How much chance to win you need for a call to pay off. Call ÷ total pot after your call.",
+     "description": "How often you must win for a call to pay off: your call ÷ the pot after you call. Calling 5 into a pot that becomes 20 needs 25%.",
      "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
     },
     {
@@ -493,6 +500,55 @@
      "@id": "https://razhadas.github.io/rangelab/glossary/#g-check-raise",
      "name": "check-raise",
      "description": "Checking, then raising after the opponent bets. It shows strength: a strong hand or a big draw.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-value-bet",
+     "name": "value bet",
+     "description": "A bet with a strong hand that wants a call from worse hands. Top pair betting into weaker pairs.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-bluff",
+     "name": "bluff",
+     "description": "A bet with a weak hand that wants better hands to fold.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-semi-bluff",
+     "name": "semi-bluff",
+     "description": "A bluff with a draw. If the opponent folds you win now; if they call you can still hit, like a flush draw betting.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-polarized",
+     "name": "polarized",
+     "description": "A betting range made of very strong hands and bluffs, with the medium hands checking. Big bets usually come from a polarized range.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-minimum-defense",
+     "name": "minimum defense",
+     "description": "How much of your range must keep playing so the opponent can't profit by bluffing every hand. Against half the pot, about 67%; against the full pot, 50%.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-slowplay",
+     "name": "slowplay",
+     "description": "Playing a strong hand weakly, by checking or calling, to let the opponent catch up or bluff. Usually less profitable than betting.",
+     "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://razhadas.github.io/rangelab/glossary/#g-calling-station",
+     "name": "calling station",
+     "description": "A player who calls too much and rarely folds. Don't bluff them; bet your good hands bigger.",
      "inDefinedTermSet": "https://razhadas.github.io/rangelab/glossary/#terms"
     }
    ]
@@ -639,7 +695,7 @@ dl.gl dt a{color:var(--muted);text-decoration:none;font-weight:400;margin-inline
 <main>
 <p class="crumb"><a href="../">RangeLab</a> &rsaquo; Glossary</p>
 <h1>Poker glossary: the words you need</h1>
-<p class="answer">This poker glossary explains 53 terms beginners meet first, in plain words: the seats (UTG, Hijack, Cutoff, Button, blinds), betting words like open, 3-bet and c-bet, hand names like suited and offsuit, and the math: pot odds, outs, equity and the rule of 4 and 2. Each term has its own link.</p>
+<p class="answer">This poker glossary explains 61 terms beginners meet first, in plain words: the seats (UTG, Hijack, Cutoff, Button, blinds), betting words like open, 3-bet and c-bet, hand names like suited and offsuit, and the math: pot odds, outs, equity and the rule of 4 and 2. Each term has its own link.</p>
 <div class="cta"><a class="btn" href="../#train">Open the trainer</a><a class="btn alt" href="../#learn/basics">Start the first lesson</a></div>
 <h2>Seats</h2>
 <dl class="gl">
@@ -667,11 +723,12 @@ dl.gl dt a{color:var(--muted);text-decoration:none;font-weight:400;margin-inline
 <dt id="g-showdown">showdown<a href="#g-showdown" aria-label="Link to showdown">#</a></dt><dd>The end of the hand, when the players still in show their cards and the best hand wins the pot.</dd>
 <dt id="g-rake">rake<a href="#g-rake" aria-label="Link to rake">#</a></dt><dd>The small cut the cardroom or site takes from each pot. Here 5% of the pot, at most 3bb.</dd>
 <dt id="g-limp">limp<a href="#g-limp" aria-label="Link to limp">#</a></dt><dd>Just calling the big blind when nobody raised. Good players almost never do this.</dd>
+<dt id="g-squeeze">squeeze<a href="#g-squeeze" aria-label="Link to squeeze">#</a></dt><dd>A 3-bet after someone opened and someone else called. The two players in front are squeezed: the caller usually can&#x27;t continue.</dd>
 <dt id="g-position">position<a href="#g-position" aria-label="Link to position">#</a></dt><dd>Acting after your opponent. You see what they do before you decide, which is a big edge.</dd>
 <dt id="g-all-in">all-in<a href="#g-all-in" aria-label="Link to all-in">#</a></dt><dd>Betting all your chips. Also called a push or a shove.</dd>
 <dt id="g-push-fold">push/fold<a href="#g-push-fold" aria-label="Link to push/fold">#</a></dt><dd>With a short stack (about 20bb or less), the best play is often to go all-in or fold, with nothing in between.</dd>
 <dt id="g-nash">Nash<a href="#g-nash" aria-label="Link to Nash">#</a></dt><dd>A strategy pair where neither player can win more by changing their play. The short-stack charts here are exact Nash charts.</dd>
-<dt id="g-ev">EV<a href="#g-ev" aria-label="Link to EV">#</a></dt><dd>Expected value: how much a play wins or loses on average, in bb. +0.4bb means the play earns 0.4bb more than the other option, on average.</dd>
+<dt id="g-ev">EV<a href="#g-ev" aria-label="Link to EV">#</a></dt><dd>Expected value: how much a play wins or loses on average, in bb. Chance × amount, for every outcome, added up. A call that wins 24bb 36% of the time and loses 8bb the rest has EV 0.36 × 24 − 0.64 × 8 = +3.5bb.</dd>
 </dl>
 <h2>Hand names</h2>
 <dl class="gl">
@@ -685,16 +742,16 @@ dl.gl dt a{color:var(--muted);text-decoration:none;font-weight:400;margin-inline
 </dl>
 <h2>Strategy</h2>
 <dl class="gl">
-<dt id="g-gto">GTO<a href="#g-gto" aria-label="Link to GTO">#</a></dt><dd>“Game Theory Optimal.” A way of playing that opponents can’t take advantage of, worked out by computer programs.</dd>
-<dt id="g-solver">solver<a href="#g-solver" aria-label="Link to solver">#</a></dt><dd>A program that works out the GTO play, such as TexasSolver.</dd>
-<dt id="g-range">range<a href="#g-range" aria-label="Link to range">#</a></dt><dd>All the hands a player could have in a spot, given what they did so far. You play against a range, not one hand.</dd>
-<dt id="g-mixed">mixed<a href="#g-mixed" aria-label="Link to mixed">#</a></dt><dd>A hand that’s close: strong players sometimes play it one way and sometimes the other. Both count as correct.</dd>
+<dt id="g-gto">GTO<a href="#g-gto" aria-label="Link to GTO">#</a></dt><dd>“Game Theory Optimal.” A way of playing that no opponent can beat in the long run, worked out by a solver. RangeLab calls it perfect play.</dd>
+<dt id="g-solver">solver<a href="#g-solver" aria-label="Link to solver">#</a></dt><dd>A computer program that plays a poker spot against itself millions of times, until neither side can win more by changing its play. The result is the GTO strategy. Every answer in RangeLab comes from one.</dd>
+<dt id="g-range">range<a href="#g-range" aria-label="Link to range">#</a></dt><dd>All the hands a player could have in a spot, given what they did so far. A Button raise means roughly 4 hands in 10: AA, KQo, 76s, A5s and so on. You play against that whole list, not one hand.</dd>
+<dt id="g-mixed">mixed<a href="#g-mixed" aria-label="Link to mixed">#</a></dt><dd>A hand the solver plays two ways, like raise 65% and fold 35%. Both plays earn about the same, so both count as correct.</dd>
 </dl>
 <h2>Math</h2>
 <dl class="gl">
-<dt id="g-equity">equity<a href="#g-equity" aria-label="Link to equity">#</a></dt><dd>Your chance to win if all the cards were dealt now.</dd>
+<dt id="g-equity">equity<a href="#g-equity" aria-label="Link to equity">#</a></dt><dd>Your chance to win if all the cards were dealt now, with no more betting. AKo against 22 has about 47%.</dd>
 <dt id="g-implied-odds">implied odds<a href="#g-implied-odds" aria-label="Link to implied odds">#</a></dt><dd>Extra chips you expect to win on later streets when you hit. They can make a call worth it even when the pot odds alone are short.</dd>
-<dt id="g-pot-odds">pot odds<a href="#g-pot-odds" aria-label="Link to pot odds">#</a></dt><dd>How much chance to win you need for a call to pay off. Call ÷ total pot after your call.</dd>
+<dt id="g-pot-odds">pot odds<a href="#g-pot-odds" aria-label="Link to pot odds">#</a></dt><dd>How often you must win for a call to pay off: your call ÷ the pot after you call. Calling 5 into a pot that becomes 20 needs 25%.</dd>
 <dt id="g-outs">outs<a href="#g-outs" aria-label="Link to outs">#</a></dt><dd>Cards still in the deck that would make your hand.</dd>
 <dt id="g-rule-of-4-and-2">rule of 4 and 2<a href="#g-rule-of-4-and-2" aria-label="Link to rule of 4 and 2">#</a></dt><dd>Quick math for your chance to hit: outs × 2 for one card to come, outs × 4 for two cards (only when you surely see both, e.g. against an all-in).</dd>
 </dl>
@@ -711,6 +768,13 @@ dl.gl dt a{color:var(--muted);text-decoration:none;font-weight:400;margin-inline
 <dt id="g-open-ended">open-ended<a href="#g-open-ended" aria-label="Link to open-ended">#</a></dt><dd>A straight draw open at both ends, like 9-8-7-6 needing a T or a 5. 8 outs.</dd>
 <dt id="g-backdoor-draw">backdoor draw<a href="#g-backdoor-draw" aria-label="Link to backdoor draw">#</a></dt><dd>A draw that needs both the turn and the river, like three cards to a flush on the flop. Weak alone, but it adds to a hand.</dd>
 <dt id="g-check-raise">check-raise<a href="#g-check-raise" aria-label="Link to check-raise">#</a></dt><dd>Checking, then raising after the opponent bets. It shows strength: a strong hand or a big draw.</dd>
+<dt id="g-value-bet">value bet<a href="#g-value-bet" aria-label="Link to value bet">#</a></dt><dd>A bet with a strong hand that wants a call from worse hands. Top pair betting into weaker pairs.</dd>
+<dt id="g-bluff">bluff<a href="#g-bluff" aria-label="Link to bluff">#</a></dt><dd>A bet with a weak hand that wants better hands to fold.</dd>
+<dt id="g-semi-bluff">semi-bluff<a href="#g-semi-bluff" aria-label="Link to semi-bluff">#</a></dt><dd>A bluff with a draw. If the opponent folds you win now; if they call you can still hit, like a flush draw betting.</dd>
+<dt id="g-polarized">polarized<a href="#g-polarized" aria-label="Link to polarized">#</a></dt><dd>A betting range made of very strong hands and bluffs, with the medium hands checking. Big bets usually come from a polarized range.</dd>
+<dt id="g-minimum-defense">minimum defense<a href="#g-minimum-defense" aria-label="Link to minimum defense">#</a></dt><dd>How much of your range must keep playing so the opponent can&#x27;t profit by bluffing every hand. Against half the pot, about 67%; against the full pot, 50%.</dd>
+<dt id="g-slowplay">slowplay<a href="#g-slowplay" aria-label="Link to slowplay">#</a></dt><dd>Playing a strong hand weakly, by checking or calling, to let the opponent catch up or bluff. Usually less profitable than betting.</dd>
+<dt id="g-calling-station">calling station<a href="#g-calling-station" aria-label="Link to calling station">#</a></dt><dd>A player who calls too much and rarely folds. Don&#x27;t bluff them; bet your good hands bigger.</dd>
 </dl>
 
 <section class="faq" id="faq"><h2>Frequently asked questions</h2>

@@ -5,6 +5,8 @@ It runs as a single HTML page, works on phones, and keeps progress in the browse
 
 **Live version:** https://razhadas.github.io/rangelab/ (installable on phones: “Add to Home Screen”)
 
+**Free guides:** [preflop charts](https://razhadas.github.io/rangelab/preflop-charts/) · [3-bet chart](https://razhadas.github.io/rangelab/3-bet-chart/) · [push/fold chart](https://razhadas.github.io/rangelab/push-fold-chart/) · [pot odds chart](https://razhadas.github.io/rangelab/pot-odds-chart/) · [poker outs](https://razhadas.github.io/rangelab/poker-outs/) · [rule of 2 and 4](https://razhadas.github.io/rangelab/rule-of-2-and-4/) · [hand rankings](https://razhadas.github.io/rangelab/hand-rankings/) · [positions](https://razhadas.github.io/rangelab/poker-positions/) · [glossary](https://razhadas.github.io/rangelab/glossary/)
+
 ## What’s in the app today
 
 Train opens on a **drill picker** (one card per drill, with your accuracy) and resumes your last drill.
