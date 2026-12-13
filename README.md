@@ -3,9 +3,9 @@
 A free, open poker trainer for 6-max No-Limit Hold’em cash games (100bb) and short-stack push/fold.
 It runs as a single HTML page, works on phones, and keeps progress in the browser.
 
-**Live version:** https://razhadas.github.io/rangelab/ (installable on phones: “Add to Home Screen”)
+**Live version:** https://rlpoker.org/ (installable on phones: “Add to Home Screen”)
 
-**Free guides:** [preflop charts](https://razhadas.github.io/rangelab/preflop-charts/) · [3-bet chart](https://razhadas.github.io/rangelab/3-bet-chart/) · [push/fold chart](https://razhadas.github.io/rangelab/push-fold-chart/) · [pot odds chart](https://razhadas.github.io/rangelab/pot-odds-chart/) · [poker outs](https://razhadas.github.io/rangelab/poker-outs/) · [rule of 2 and 4](https://razhadas.github.io/rangelab/rule-of-2-and-4/) · [hand rankings](https://razhadas.github.io/rangelab/hand-rankings/) · [positions](https://razhadas.github.io/rangelab/poker-positions/) · [glossary](https://razhadas.github.io/rangelab/glossary/)
+**Free guides:** [preflop charts](https://rlpoker.org/preflop-charts/) · [3-bet chart](https://rlpoker.org/3-bet-chart/) · [push/fold chart](https://rlpoker.org/push-fold-chart/) · [pot odds chart](https://rlpoker.org/pot-odds-chart/) · [poker outs](https://rlpoker.org/poker-outs/) · [rule of 2 and 4](https://rlpoker.org/rule-of-2-and-4/) · [hand rankings](https://rlpoker.org/hand-rankings/) · [positions](https://rlpoker.org/poker-positions/) · [glossary](https://rlpoker.org/glossary/)
 
 ## What’s in the app today
 

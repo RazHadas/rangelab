@@ -1,11 +1,11 @@
 # Browser tests (tests/e2e): the local build on every pull request that touches the app or the tests,
-# and the full suite (including full-hand data) against the live site after every Pages deploy.
+# and the full suite (including full-hand data) against the live site after every deploy to rlpoker.org.
 name: Browser tests
 on:
   pull_request:
     paths: ["app/**", "tests/**", ".github/workflows/e2e.yml"]
   workflow_run:
-    workflows: ["Deploy app to GitHub Pages"]
+    workflows: ["Deploy to Cloudflare (rlpoker.org)"]
     types: [completed]
   workflow_dispatch:
 permissions:
@@ -41,7 +41,7 @@ jobs:
         if: github.event_name == 'workflow_run'
         run: |
           sleep 30   # let the CDN pick up the new deploy
-          node tests/e2e/run.js "https://razhadas.github.io/rangelab/index.html?v=${{ github.run_id }}"
+          node tests/e2e/run.js "https://rlpoker.org/index.html?v=${{ github.run_id }}"
       - name: Lesson audio issue (after a deploy)
         if: always() && github.event_name == 'workflow_run'
         env: { GH_TOKEN: "${{ github.token }}" }

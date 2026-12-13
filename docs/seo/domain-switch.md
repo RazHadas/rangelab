@@ -1,96 +1,42 @@
-# Moving RangeLab to rlpoker.org
+# Hosting: rlpoker.org on Cloudflare
 
-Today the site is `https://razhadas.github.io/rangelab/` (GitHub Pages, repo `RazHadas/rangelab`, deployed by
-`.github/workflows/pages.yml` with "Source: GitHub Actions"). The address lives in **one constant**:
-`SITE_URL` in `app/build_seo.py`. Canonicals, Open Graph, JSON-LD, `sitemap.xml`, `robots.txt`, `llms.txt`, the topic
-pages, the video pages (rewritten on build) and the app's own `<head>` (`{{SITE_URL}}` in `app/src/shell.html`) all
-come from it.
+Since 2026-12-13 the site lives at `https://rlpoker.org/`. The address is **one constant**: `SITE_URL` in
+`app/build_seo.py` (canonicals, Open Graph, JSON-LD, `sitemap.xml`, `robots.txt`, `llms.txt`, topic and video pages,
+the app's `<head>`).
 
-Why it matters: `robots.txt` and `llms.txt` only count at the **root of a host**. On `razhadas.github.io/rangelab/`
-crawlers look for `razhadas.github.io/robots.txt`, not ours, so they start working only on the custom domain.
+## How it is served
 
-## 1. Buy the domain (owner)
+- Cloudflare Worker `rangelab` with static assets only (`wrangler.jsonc`, folder `site/`). Custom domains
+  `rlpoker.org` and `www.rlpoker.org` are attached in `wrangler.jsonc`, so DNS is managed by Cloudflare.
+- `scripts/cf_build.sh` builds `site/`: the app, the topic pages, videos, audio, fonts and the full-hand data
+  (`fh/`, downloaded from the `fullhand-data` release). Cache rules are in `app/_headers`.
+- Limits: 20,000 files and 25 MiB per file (the site is about 3,400 files).
 
-Buy `rlpoker.org` at any registrar (Cloudflare Registrar sells at cost). Nothing else in this repo needs money.
+## Deploying
 
-## 2. DNS (at the registrar or Cloudflare DNS)
+- Automatic: `.github/workflows/cloudflare.yml` on every push to `main` that touches the app. Needs repository
+  secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (without them the job builds and skips the deploy).
+- By hand: `bash scripts/cf_build.sh && npx -y wrangler@latest deploy` (after `npx wrangler login`).
+- After a deploy, `.github/workflows/e2e.yml` runs the browser tests against `https://rlpoker.org/`.
 
-Apex `rlpoker.org`:
+## The old address
 
-| Type | Name | Value |
-|---|---|---|
-| A | @ | 185.199.108.153 |
-| A | @ | 185.199.109.153 |
-| A | @ | 185.199.110.153 |
-| A | @ | 185.199.111.153 |
-| AAAA | @ | 2606:50c0:8000::153 |
-| AAAA | @ | 2606:50c0:8001::153 |
-| AAAA | @ | 2606:50c0:8002::153 |
-| AAAA | @ | 2606:50c0:8003::153 |
-| CNAME | www | razhadas.github.io |
+`razhadas.github.io/rangelab/` is still deployed by `.github/workflows/pages.yml`, but only with redirect pages from
+`scripts/old_site.py`:
 
-On Cloudflare: set these records to **DNS only (grey cloud)** until GitHub has issued the HTTPS certificate; you can
-turn the proxy on later (then use SSL mode "Full", not "Flexible"). Optional but recommended: verify the domain for
-your account in GitHub (Settings → Pages → Add a verified domain → TXT record `_github-pages-challenge-razhadas`), which
-stops anyone else from claiming it.
+- every old page sends the visitor to the same path on rlpoker.org (meta refresh + script, canonical to the new page,
+  `noindex,follow`), so search engines move the ranking over;
+- on the app page the saved progress (`localStorage "rangelab.v1"`) is carried along in `#move=<base64>`; the inline
+  script at the top of `app/src/shell.html` stores it before the app starts (it keeps the longer save if both exist);
+- a new `sw.js` removes the old installed app's cache and service worker, so old phone installs reach the redirect.
 
-## 3. Tell GitHub Pages
+Players who installed the app on a phone should open it once (it then moves them) and install it again from
+rlpoker.org.
 
-```bash
-gh api -X PUT repos/RazHadas/rangelab/pages -f cname=rlpoker.org
-# wait until the certificate exists (a few minutes to an hour), then:
-gh api -X PUT repos/RazHadas/rangelab/pages -F https_enforced=true
-gh api repos/RazHadas/rangelab/pages   # check: "cname": "rlpoker.org", "https_enforced": true, status "built"
-```
-
-(Or Settings → Pages → Custom domain → `rlpoker.org` → Save, then tick **Enforce HTTPS**.) With the Actions deploy no
-`CNAME` file is needed. GitHub then redirects `razhadas.github.io/rangelab/*` to `rlpoker.org/*` with 301s, so old
-links and the YouTube/itch links keep working.
-
-## 4. Flip the constant and rebuild
+## Checks
 
 ```bash
-# app/build_seo.py
-SITE_URL = os.environ.get("RANGELAB_SITE_URL", "https://rlpoker.org").rstrip("/")
-# and add the old address to OLD_BASES if it is not there yet (it is: "https://razhadas.github.io/rangelab/")
-py -3 app/build.py          # with the local video content folder present, so app/videos/ and sitemap.xml are rewritten too
-git grep -n "razhadas.github.io/rangelab" -- app ':!app/build_seo.py'   # should print nothing
-```
-
-Also update the hard-coded live URLs outside the build: `README.md`, `tests/e2e/README.md` and the live-site step of
-`.github/workflows/e2e.yml` (`https://razhadas.github.io/rangelab/index.html` → `https://rlpoker.org/index.html`),
-the YouTube channel/video descriptions, the itch.io page, the GitHub repo "Website" field
-(`gh repo edit RazHadas/rangelab --homepage https://rlpoker.org`).
-
-## 5. Manifest, service worker, installed apps
-
-- `app/manifest.webmanifest` uses relative `start_url: "./index.html#train"` and `scope: "./"`: correct on the new
-  host, no change needed.
-- The service worker is per origin. People who installed the PWA from `razhadas.github.io` keep that install; it is
-  redirected to the new domain when online, but its offline cache, progress (localStorage) and saved flops stay on the
-  old origin and cannot be moved automatically. Say so in a short note (e.g. on the Progress tab or the next video):
-  "RangeLab moved to rlpoker.org: open it there and Add to Home Screen again".
-- No code change needed in `app/sw.js`: it uses relative paths and only treats `./` and `./index.html` as the app shell.
-
-## 6. Search engines
-
-1. **Google Search Console**: add a *Domain property* `rlpoker.org` (DNS TXT verification), submit
-   `https://rlpoker.org/sitemap.xml`. Keep the old property (`https://razhadas.github.io/rangelab/`, already verified via
-   the meta tag in `app/src/analytics_head.html`).
-   *Change of Address* only works between domain-level properties, so it can't be used from a `github.io/rangelab`
-   URL-prefix property; the 301 redirects plus the new canonicals do the job. Use URL Inspection → Request indexing on
-   the home page and the main topic pages.
-2. **Bing Webmaster Tools**: import from Google Search Console (or verify with DNS), submit the sitemap. Bing's Site
-   Move tool also needs a verified old *domain*; rely on the 301s.
-3. **IndexNow** (optional, Bing/Yandex): add a key file and ping after deploys.
-4. Google Analytics: add `rlpoker.org` to the GA4 web stream's domain list if cross-domain is configured (the tag itself
-   is the same).
-
-## 7. Check after the switch
-
-```bash
-curl -sI https://razhadas.github.io/rangelab/pot-odds-chart/ | grep -i "^location"   # → https://rlpoker.org/pot-odds-chart/
-curl -s https://rlpoker.org/robots.txt | tail -1                                     # Sitemap: https://rlpoker.org/sitemap.xml
-curl -s https://rlpoker.org/ | grep -o '<link rel="canonical"[^>]*>'
-curl -s https://rlpoker.org/llms.txt | head -3
+curl -sI https://rlpoker.org/ | head -1                                  # 200
+curl -s https://rlpoker.org/robots.txt | grep Sitemap                     # https://rlpoker.org/sitemap.xml
+curl -s https://razhadas.github.io/rangelab/pot-odds-chart/ | grep refresh  # → https://rlpoker.org/pot-odds-chart/
 ```

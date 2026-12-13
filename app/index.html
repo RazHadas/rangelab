@@ -2,18 +2,24 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
+<script>/* progress handed over from the old address (razhadas.github.io/rangelab, scripts/old_site.py) in #move=..., before the app reads storage */
+(function () { var m = location.hash.match(/^#move=([^&]*)(?:&to=(.*))?$/); if (!m) return;
+  try { var s = decodeURIComponent(escape(atob(decodeURIComponent(m[1])))); JSON.parse(s);
+    var cur = localStorage.getItem("rangelab.v1"); if (!cur || cur.length < s.length) localStorage.setItem("rangelab.v1", s); } catch (e) {}
+  history.replaceState(null, "", location.pathname + location.search + (m[2] ? decodeURIComponent(m[2]) : "")); })();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Free Poker Trainer for Beginners, No Sign-Up | RangeLab</title>
 <meta name="description" content="Free poker trainer for beginners: drill 6-max preflop charts, push/fold, pot odds and outs with short lessons and solver answers. No sign-up, works on your phone.">
-<link rel="canonical" href="https://razhadas.github.io/rangelab/">
+<link rel="canonical" href="https://rlpoker.org/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RangeLab">
 <meta property="og:locale" content="en_US">
-<meta property="og:url" content="https://razhadas.github.io/rangelab/">
+<meta property="og:url" content="https://rlpoker.org/">
 <meta property="og:title" content="RangeLab – Free Poker Trainer">
 <meta property="og:description" content="Drill preflop ranges, exact push/fold Nash charts and solver-based flop spots. Free, no sign-up, works on your phone.">
-<meta property="og:image" content="https://razhadas.github.io/rangelab/og-image.jpg">
+<meta property="og:image" content="https://rlpoker.org/og-image.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -21,13 +27,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="RangeLab – Free Poker Trainer">
 <meta name="twitter:description" content="Drill preflop ranges, exact push/fold Nash charts and solver-based flop spots. Free, no sign-up, works on your phone.">
-<meta name="twitter:image" content="https://razhadas.github.io/rangelab/og-image.jpg">
+<meta name="twitter:image" content="https://rlpoker.org/og-image.jpg">
 <meta name="twitter:image:alt" content="RangeLab poker trainer: a 13 by 13 starting-hand chart on green poker felt">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://razhadas.github.io/rangelab/#org","name":"RangeLab","alternateName":"RangeLab Poker","url":"https://razhadas.github.io/rangelab/","logo":"https://razhadas.github.io/rangelab/icon-512.png","sameAs":["https://www.youtube.com/@RangeLabPoker","https://github.com/razhadas/rangelab"]},
-{"@type":"WebSite","@id":"https://razhadas.github.io/rangelab/#site","name":"RangeLab","url":"https://razhadas.github.io/rangelab/"},
-{"@type":"WebApplication","publisher":{"@id":"https://razhadas.github.io/rangelab/#org"},"name":"RangeLab","alternateName":"RangeLab Poker Trainer",
-"url":"https://razhadas.github.io/rangelab/","image":"https://razhadas.github.io/rangelab/og-image.jpg",
+{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://rlpoker.org/#org","name":"RangeLab","alternateName":"RangeLab Poker","url":"https://rlpoker.org/","logo":"https://rlpoker.org/icon-512.png","sameAs":["https://www.youtube.com/@RangeLabPoker","https://github.com/razhadas/rangelab"]},
+{"@type":"WebSite","@id":"https://rlpoker.org/#site","name":"RangeLab","url":"https://rlpoker.org/"},
+{"@type":"WebApplication","publisher":{"@id":"https://rlpoker.org/#org"},"name":"RangeLab","alternateName":"RangeLab Poker Trainer",
+"url":"https://rlpoker.org/","image":"https://rlpoker.org/og-image.jpg",
 "description":"Free poker trainer for 6-max No-Limit Hold’em cash games: preflop open and 3-bet ranges, exact heads-up push/fold Nash charts, TexasSolver flop drills, equity and pot-odds quizzes.",
 "applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","inLanguage":"en","isAccessibleForFree":true,
 "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},

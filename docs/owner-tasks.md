@@ -1,15 +1,18 @@
 # Owner tasks: things only the owner can do
 
-Claude does everything else. These need the owner's money, accounts or hands. Updated 2026-12-12.
+Claude does everything else. These need the owner's money, accounts or hands. Updated 2026-12-13. rlpoker.org is bought and live.
 
-## 1. Buy the domain rlpoker.org
-- Buy it (Cloudflare Registrar is at cost, about $10 a year). It was free on 2026-12-12 (RDAP check).
-- Then tell Claude "bought". Claude adds the DNS records, sets GitHub Pages to the domain and switches `SITE_URL`
-  (steps in `docs/seo/domain-switch.md`).
-- Players who installed the app reinstall it from the new address; progress stays on the old address.
+## 1. Security and automatic deploys
+- Turn on two-factor login for Cloudflare and GitHub (the site and the domain depend on them).
+- Automatic deploy to rlpoker.org: in Cloudflare, My Profile → API Tokens → "Edit Cloudflare Workers" template,
+  limited to your account and the rlpoker.org zone. Then run (it asks for the token, nothing is shown):
+  `gh secret set CLOUDFLARE_API_TOKEN -R RazHadas/rangelab` and
+  `gh secret set CLOUDFLARE_ACCOUNT_ID -R RazHadas/rangelab` (the account ID is on the Workers overview page).
+  Until then Claude deploys by hand with wrangler.
 
-## 2. Search engines (after the domain works)
-- Google Search Console: add the domain property, verify by DNS, submit `sitemap.xml`.
+## 2. Search engines
+- Google Search Console: add the Domain property `rlpoker.org`, verify by DNS (Cloudflare can add the TXT record
+  in one click), submit `https://rlpoker.org/sitemap.xml`. In the old property use "Change of address" if offered.
 - Bing Webmaster Tools: import from Search Console (one click).
 
 ## 3. Posts from your own accounts

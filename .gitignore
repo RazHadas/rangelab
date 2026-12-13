@@ -16,3 +16,6 @@ app/content/videos/
 *.log
 dist/
 lesson-audio-stale.json
+site/
+.wrangler/
+.dev.vars

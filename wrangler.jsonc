@@ -1,0 +1,15 @@
+// Cloudflare Worker "rangelab": serves the built site (site/, made by scripts/cf_build.sh) on rlpoker.org.
+// Deploy: bash scripts/cf_build.sh && npx wrangler deploy
+{
+  "name": "rangelab",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  },
+  "routes": [
+    { "pattern": "rlpoker.org", "custom_domain": true },
+    { "pattern": "www.rlpoker.org", "custom_domain": true }
+  ]
+}
