@@ -69,7 +69,7 @@
    "author": {
     "@id": "https://razhadas.github.io/rangelab/about/#raz"
    },
-   "dateModified": "2026-12-12",
+   "dateModified": "2026-12-13",
    "primaryImageOfPage": "https://razhadas.github.io/rangelab/og-image.jpg"
   },
   {
@@ -257,6 +257,9 @@ details summary{cursor:pointer;font-weight:600}
 .q ol{margin:6px 0;padding-inline-start:22px}
 dl.gl dt{font-weight:700;margin-top:14px;scroll-margin-top:70px}dl.gl dd{margin:2px 0 0}
 dl.gl dt a{color:var(--muted);text-decoration:none;font-weight:400;margin-inline-start:6px}
+.lesson .thumb{background:color-mix(in srgb,var(--accent) 16%,var(--surface));border-inline-start:4px solid var(--accent);border-radius:10px;padding:10px 12px}
+.lesson .ex{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 14px 10px;margin:14px 0}
+ul.hl{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;padding:0;margin:4px 0 10px}
 .foot{max-width:800px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:14.5px}
 .foot a{color:var(--muted)}
 .foot ul{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0;margin:8px 0;list-style:none}
@@ -267,7 +270,7 @@ dl.gl dt a{color:var(--muted);text-decoration:none;font-weight:400;margin-inline
 <main>
 <p class="crumb"><a href="../../">RangeLab</a> &rsaquo; <a href="../../preflop-charts/">Preflop charts</a> &rsaquo; UTG</p>
 <h1>Under the Gun (UTG) preflop chart: 6-max opening range</h1>
-<p class="answer">From Under the Gun (UTG) in 6-max at 100bb, open-raise about 17% of hands when everyone before you folds. 34 hand types are pure raises, 8 are mixed, and everything else folds. First to act. 5 players after you, so play only strong hands.</p>
+<p class="answer">From Under the Gun (UTG) in 6-max at 100bb, open-raise about 17% of hands when everyone before you folds. 26 hand types are always raised, 24 are mixed, and everything else folds. First to act. 5 players after you, so play only strong hands.</p>
 <div class="cta"><a class="btn" href="../../#train">Drill UTG opens free</a><a class="btn alt" href="../../#charts">Open the interactive chart</a></div>
 <table class="rg"><caption>Under the Gun (UTG) opening range, 6-max 100bb, everyone folded to you</caption><tbody><tr><td class="r" title="AA: raise 100%, fold 0%">AA</td><td class="r" title="AKs: raise 100%, fold 0%">AKs</td><td class="r" title="AQs: raise 100%, fold 0%">AQs</td><td class="r" title="AJs: raise 100%, fold 0%">AJs</td><td class="r" title="ATs: raise 100%, fold 0%">ATs</td><td class="r" title="A9s: raise 100%, fold 0%">A9s</td><td class="r" title="A8s: raise 99%, fold 1%">A8s</td><td class="r" title="A7s: raise 89%, fold 11%">A7s</td><td class="m" title="A6s: raise 38%, fold 62%">A6s</td><td class="r" title="A5s: raise 99%, fold 0%">A5s</td><td class="r" title="A4s: raise 99%, fold 1%">A4s</td><td class="r" title="A3s: raise 96%, fold 4%">A3s</td><td class="m" title="A2s: raise 26%, fold 74%">A2s</td></tr>
 <tr><td class="r" title="AKo: raise 100%, fold 0%">AKo</td><td class="r" title="KK: raise 100%, fold 0%">KK</td><td class="r" title="KQs: raise 100%, fold 0%">KQs</td><td class="r" title="KJs: raise 100%, fold 0%">KJs</td><td class="r" title="KTs: raise 100%, fold 0%">KTs</td><td class="r" title="K9s: raise 92%, fold 7%">K9s</td><td title="K8s: raise 6%, fold 94%">K8s</td><td title="K7s: raise 1%, fold 99%">K7s</td><td title="K6s: raise 0%, fold 100%">K6s</td><td title="K5s: raise 0%, fold 100%">K5s</td><td title="K4s: raise 0%, fold 100%">K4s</td><td title="K3s: raise 0%, fold 100%">K3s</td><td title="K2s: raise 0%, fold 100%">K2s</td></tr>
@@ -284,19 +287,35 @@ dl.gl dt a{color:var(--muted);text-decoration:none;font-weight:400;margin-inline
 <tr><td title="A2o: raise 0%, fold 100%">A2o</td><td title="K2o: raise 0%, fold 100%">K2o</td><td title="Q2o: raise 0%, fold 100%">Q2o</td><td title="J2o: raise 0%, fold 100%">J2o</td><td title="T2o: raise 0%, fold 100%">T2o</td><td title="92o: raise 0%, fold 100%">92o</td><td title="82o: raise 0%, fold 100%">82o</td><td title="72o: raise 0%, fold 100%">72o</td><td title="62o: raise 0%, fold 100%">62o</td><td title="52o: raise 0%, fold 100%">52o</td><td title="42o: raise 0%, fold 100%">42o</td><td title="32o: raise 0%, fold 100%">32o</td><td class="r" title="22: raise 96%, fold 4%">22</td></tr></tbody></table>
 <ul class="legend"><li style="--k:var(--raise)">Raise</li><li style="--k:linear-gradient(135deg,var(--raise) 50%,var(--fold-cell) 50%)">Mixed (raise or fold)</li><li style="--k:var(--fold-cell)">Fold</li></ul>
 <p>Source: a 6-max, 100bb GTOpen preflop solve run by RangeLab (opens to 2.5bb, limps allowed, 5% rake capped at 3bb). A play the solver uses at least 15% of the time counts as part of the mix.</p>
-<h2>Pure raises from Under the Gun</h2>
-<p>Hands the solver raises every time (any other play under 15%): AA, AKs, AQs, AJs, ATs, A9s, A8s, A7s, A5s, A4s, A3s, AKo, KK, KQs, KJs, KTs, K9s, AQo, KQo, QQ, QJs, QTs, AJo, JJ, JTs, ATo, TT, T9s, 99, 88, 77, 66, 55, 22</p>
-<h2>Mixed hands: played more than one way</h2>
+<h2>Always raise from Under the Gun</h2>
+<p>Hands the solver raises 100% of the time: AA, AKs, AQs, AJs, ATs, A9s, AKo, KK, KQs, KJs, KTs, AQo, KQo, QQ, QJs, QTs, AJo, JJ, JTs, ATo, TT, 99, 88, 77, 66, 55</p>
+<h2>Mixed and mostly-raise hands</h2>
 <p>The solver splits these hands between plays. RangeLab counts any play used 15% of the time or more as correct.</p>
 <div class="tw"><table class="t"><caption>UTG: mixed hands and how often each play is used</caption><thead><tr><th scope="col">Hand</th><th scope="col" class=n>Raise</th><th scope="col" class=n>Fold</th></tr></thead><tbody>
+<tr><th scope="row">A8s</th><td class=n>99%</td><td class=n>1%</td></tr>
+<tr><th scope="row">A7s</th><td class=n>89%</td><td class=n>11%</td></tr>
 <tr><th scope="row">A6s</th><td class=n>38%</td><td class=n>62%</td></tr>
+<tr><th scope="row">A5s</th><td class=n>99%</td><td class=n>0%</td></tr>
+<tr><th scope="row">A4s</th><td class=n>99%</td><td class=n>1%</td></tr>
+<tr><th scope="row">A3s</th><td class=n>96%</td><td class=n>4%</td></tr>
 <tr><th scope="row">A2s</th><td class=n>26%</td><td class=n>74%</td></tr>
+<tr><th scope="row">K9s</th><td class=n>92%</td><td class=n>7%</td></tr>
+<tr><th scope="row">K8s</th><td class=n>6%</td><td class=n>94%</td></tr>
+<tr><th scope="row">K7s</th><td class=n>1%</td><td class=n>99%</td></tr>
 <tr><th scope="row">Q9s</th><td class=n>29%</td><td class=n>71%</td></tr>
 <tr><th scope="row">KJo</th><td class=n>45%</td><td class=n>55%</td></tr>
+<tr><th scope="row">J9s</th><td class=n>2%</td><td class=n>98%</td></tr>
+<tr><th scope="row">J8s</th><td class=n>2%</td><td class=n>98%</td></tr>
+<tr><th scope="row">KTo</th><td class=n>1%</td><td class=n>99%</td></tr>
+<tr><th scope="row">T9s</th><td class=n>95%</td><td class=n>5%</td></tr>
+<tr><th scope="row">T8s</th><td class=n>1%</td><td class=n>99%</td></tr>
 <tr><th scope="row">A9o</th><td class=n>62%</td><td class=n>38%</td></tr>
+<tr><th scope="row">98s</th><td class=n>1%</td><td class=n>99%</td></tr>
+<tr><th scope="row">87s</th><td class=n>4%</td><td class=n>96%</td></tr>
 <tr><th scope="row">76s</th><td class=n>65%</td><td class=n>35%</td></tr>
 <tr><th scope="row">44</th><td class=n>49%</td><td class=n>50%</td></tr>
 <tr><th scope="row">33</th><td class=n>16%</td><td class=n>84%</td></tr>
+<tr><th scope="row">22</th><td class=n>96%</td><td class=n>4%</td></tr>
 </tbody></table></div>
 <h2>When the Under the Gun player opens: how the seats behind respond</h2>
 <div class="tw"><table class="t"><caption>Share of all hands each seat plays against a UTG open</caption><thead><tr><th scope="col">Seat behind</th><th scope="col" class=n>3-bet</th><th scope="col" class=n>Call</th><th scope="col" class=n>Total defend</th></tr></thead><tbody>
@@ -321,9 +340,9 @@ dl.gl dt a{color:var(--muted);text-decoration:none;font-weight:400;margin-inline
 <h2>Practice it in the free trainer</h2>
 <p>RangeLab is a free poker trainer: no sign-up, no ads, works on your phone and offline. Every number on this page comes from the same data the trainer grades you with.</p>
 <div class="cta"><a class="btn" href="../../#train">Drill UTG opens free</a><a class="btn alt" href="../../#charts">Open the interactive chart</a></div>
-<p class="meta">By <a href="../../about/">Raz Hadas</a> &middot; Updated 2026-12-12 &middot; <a href="../../about/#method">How these numbers were made</a></p>
+<p class="meta">By <a href="../../about/">Raz Hadas</a> &middot; Updated 2026-12-13 &middot; <a href="../../about/#method">How these numbers were made</a></p>
 </main>
-<footer class="foot"><nav aria-label="Topics"><ul><li><a href="../../preflop-charts/">Preflop charts</a></li><li><a href="../../3-bet-chart/">3-bet charts</a></li><li><a href="../../pot-odds-chart/">Pot odds chart</a></li><li><a href="../../poker-outs/">Outs chart</a></li><li><a href="../../rule-of-2-and-4/">Rule of 2 and 4</a></li><li><a href="../../hand-rankings/">Hand rankings</a></li><li><a href="../../poker-positions/">Positions</a></li><li><a href="../../push-fold-chart/">Push/fold charts</a></li><li><a href="../../glossary/">Glossary</a></li><li><a href="../../poker-quiz/">Poker quiz</a></li><li><a href="../../learn-poker/">Learn poker</a></li><li><a href="../../about/">About</a></li><li><a href="../../videos/">Video lessons</a></li></ul></nav>
+<footer class="foot"><nav aria-label="Topics"><ul><li><a href="../../preflop-charts/">Preflop charts</a></li><li><a href="../../3-bet-chart/">3-bet charts</a></li><li><a href="../../pot-odds-chart/">Pot odds chart</a></li><li><a href="../../poker-outs/">Outs chart</a></li><li><a href="../../rule-of-2-and-4/">Rule of 2 and 4</a></li><li><a href="../../hand-rankings/">Hand rankings</a></li><li><a href="../../poker-positions/">Positions</a></li><li><a href="../../push-fold-chart/">Push/fold charts</a></li><li><a href="../../glossary/">Glossary</a></li><li><a href="../../poker-quiz/">Poker quiz</a></li><li><a href="../../hands/">Starting hands</a></li><li><a href="../../bb-defense-chart/">BB defense chart</a></li><li><a href="../../c-bet-chart/">C-bet chart</a></li><li><a href="../../poker-odds-chart/">Poker odds chart</a></li><li><a href="../../learn-poker/">Learn poker</a></li><li><a href="../../about/">About</a></li><li><a href="../../videos/">Video lessons</a></li></ul></nav>
 <p>RangeLab is a free, open-source poker trainer for 6-max No-Limit Hold&rsquo;em. <a href="../../">Open the trainer</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker">YouTube</a> &middot; <a href="https://github.com/RazHadas/rangelab">GitHub</a></p></footer>
 </body>
 </html>

@@ -288,7 +288,7 @@ def page_html(v, live, order):
         {"@type": "VideoObject", "@id": url + "#video", "name": v["title"], "description": v["answer"], "thumbnailUrl": [thumb],
          "uploadDate": upload, "duration": iso_dur(dur), "embedUrl": f"https://www.youtube.com/embed/{vid}", "contentUrl": watch,
          "inLanguage": "en", "educationalLevel": v["level"], "learningResourceType": "Video lesson", "about": about,
-         "keywords": ", ".join(v["tags"]), "publisher": {"@id": ORG_ID}, "isPartOf": {"@id": ORG_ID},
+         "keywords": ", ".join(v["tags"]), "publisher": {"@id": ORG_ID}, "isPartOf": {"@id": SITE + "#site"},
          "transcript": transcript, "hasPart": clips},
         {"@type": "FAQPage", "@id": url + "#faq",
          "mainEntity": [{"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in v["faq"]]},

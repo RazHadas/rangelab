@@ -69,7 +69,7 @@
    "author": {
     "@id": "https://razhadas.github.io/rangelab/about/#raz"
    },
-   "dateModified": "2026-12-12",
+   "dateModified": "2026-12-13",
    "primaryImageOfPage": "https://razhadas.github.io/rangelab/og-image.jpg"
   },
   {
@@ -257,6 +257,9 @@ details summary{cursor:pointer;font-weight:600}
 .q ol{margin:6px 0;padding-inline-start:22px}
 dl.gl dt{font-weight:700;margin-top:14px;scroll-margin-top:70px}dl.gl dd{margin:2px 0 0}
 dl.gl dt a{color:var(--muted);text-decoration:none;font-weight:400;margin-inline-start:6px}
+.lesson .thumb{background:color-mix(in srgb,var(--accent) 16%,var(--surface));border-inline-start:4px solid var(--accent);border-radius:10px;padding:10px 12px}
+.lesson .ex{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 14px 10px;margin:14px 0}
+ul.hl{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;padding:0;margin:4px 0 10px}
 .foot{max-width:800px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:14.5px}
 .foot a{color:var(--muted)}
 .foot ul{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0;margin:8px 0;list-style:none}
@@ -284,46 +287,94 @@ dl.gl dt a{color:var(--muted);text-decoration:none;font-weight:400;margin-inline
 <tr><td class="r" title="A2o: raise 98%, limp 2%, fold 0%">A2o</td><td class="c" title="K2o: raise 0%, limp 100%, fold 0%">K2o</td><td class="c" title="Q2o: raise 0%, limp 100%, fold 0%">Q2o</td><td class="cf" title="J2o: raise 0%, limp 62%, fold 38%">J2o</td><td title="T2o: raise 0%, fold 100%">T2o</td><td title="92o: raise 0%, fold 100%">92o</td><td title="82o: raise 0%, fold 100%">82o</td><td title="72o: raise 0%, fold 100%">72o</td><td title="62o: raise 0%, fold 100%">62o</td><td title="52o: raise 0%, fold 100%">52o</td><td title="42o: raise 0%, fold 100%">42o</td><td title="32o: raise 0%, fold 100%">32o</td><td class="r" title="22: raise 100%, fold 0%">22</td></tr></tbody></table>
 <ul class="legend"><li style="--k:var(--raise)">Raise</li><li style="--k:var(--call)">Limp (call 0.5bb)</li><li style="--k:linear-gradient(135deg,var(--raise) 50%,var(--call) 50%)">Raise or limp</li><li style="--k:linear-gradient(135deg,var(--call) 50%,var(--fold-cell) 50%)">Limp or fold</li><li style="--k:var(--fold-cell)">Fold</li></ul>
 <p>Source: a 6-max, 100bb GTOpen preflop solve run by RangeLab (opens to 2.5bb, limps allowed, 5% rake capped at 3bb). A play the solver uses at least 15% of the time counts as part of the mix.</p>
-<h2>Pure raises from the Small Blind</h2>
-<p>Hands the solver raises every time (any other play under 15%): AKs, ATs, A9s, A8s, A7s, A6s, A5s, A4s, A3s, A2s, KQs, KJs, KTs, K9s, K8s, K7s, KQo, QQ, QJs, QTs, Q9s, JJ, JTs, J9s, J8s, J4s, J3s, J2s, ATo, T9s, T8s, A9o, K9o, T9o, 98s, K8o, Q8o, 87s, K7o, 76s, A6o, K6o, 66, K5o, 55, A3o, 33, A2o, 22</p>
+<h2>Always raise from the Small Blind</h2>
+<p>Hands the solver raises 100% of the time: A9s, A8s, A7s, A6s, A5s, A4s, A3s, A2s, KQs, KJs, KTs, K9s, K8s, QJs, QTs, Q9s, JTs, J9s, ATo, T9s, A9o, 87s, 76s, 66, 33, 22</p>
 <h2>Hands to limp from the Small Blind</h2>
 <p>AJs, K6s, K5s, K4s, K3s, K2s, Q8s, Q7s, Q6s, Q5s, Q4s, Q3s, Q2s, QJo, QTo, JTo, T5s, T4s, T3s, T2s, J9o, 96s, 95s, T8o, 98o, 86s, 85s, Q7o, J7o, T7o, 97o, 75s, Q6o, 65s, 64s, A5o, Q5o, 54s, 53s, Q4o, 44, Q3o, J3o, K2o, Q2o</p>
-<h2>Mixed hands: played more than one way</h2>
+<h2>Mixed and mostly-raise hands</h2>
 <p>The solver splits these hands between plays. RangeLab counts any play used 15% of the time or more as correct.</p>
 <div class="tw"><table class="t"><caption>SB: mixed hands and how often each play is used</caption><thead><tr><th scope="col">Hand</th><th scope="col" class=n>Raise</th><th scope="col" class=n>Limp</th><th scope="col" class=n>Fold</th></tr></thead><tbody>
 <tr><th scope="row">AA</th><td class=n>52%</td><td class=n>48%</td><td class=n>0%</td></tr>
+<tr><th scope="row">AKs</th><td class=n>99%</td><td class=n>1%</td><td class=n>0%</td></tr>
 <tr><th scope="row">AQs</th><td class=n>20%</td><td class=n>80%</td><td class=n>0%</td></tr>
+<tr><th scope="row">AJs</th><td class=n>3%</td><td class=n>97%</td><td class=n>0%</td></tr>
+<tr><th scope="row">ATs</th><td class=n>99%</td><td class=n>1%</td><td class=n>0%</td></tr>
 <tr><th scope="row">AKo</th><td class=n>77%</td><td class=n>23%</td><td class=n>0%</td></tr>
 <tr><th scope="row">KK</th><td class=n>53%</td><td class=n>47%</td><td class=n>0%</td></tr>
+<tr><th scope="row">K7s</th><td class=n>99%</td><td class=n>1%</td><td class=n>0%</td></tr>
+<tr><th scope="row">K6s</th><td class=n>2%</td><td class=n>98%</td><td class=n>0%</td></tr>
+<tr><th scope="row">K5s</th><td class=n>2%</td><td class=n>98%</td><td class=n>0%</td></tr>
+<tr><th scope="row">K4s</th><td class=n>1%</td><td class=n>99%</td><td class=n>0%</td></tr>
+<tr><th scope="row">K3s</th><td class=n>1%</td><td class=n>99%</td><td class=n>0%</td></tr>
+<tr><th scope="row">K2s</th><td class=n>1%</td><td class=n>99%</td><td class=n>0%</td></tr>
 <tr><th scope="row">AQo</th><td class=n>26%</td><td class=n>74%</td><td class=n>0%</td></tr>
+<tr><th scope="row">KQo</th><td class=n>97%</td><td class=n>3%</td><td class=n>0%</td></tr>
+<tr><th scope="row">QQ</th><td class=n>99%</td><td class=n>1%</td><td class=n>0%</td></tr>
+<tr><th scope="row">Q8s</th><td class=n>2%</td><td class=n>98%</td><td class=n>0%</td></tr>
 <tr><th scope="row">AJo</th><td class=n>77%</td><td class=n>23%</td><td class=n>0%</td></tr>
 <tr><th scope="row">KJo</th><td class=n>66%</td><td class=n>34%</td><td class=n>0%</td></tr>
+<tr><th scope="row">QJo</th><td class=n>2%</td><td class=n>98%</td><td class=n>0%</td></tr>
+<tr><th scope="row">JJ</th><td class=n>91%</td><td class=n>9%</td><td class=n>0%</td></tr>
+<tr><th scope="row">J8s</th><td class=n>96%</td><td class=n>4%</td><td class=n>0%</td></tr>
 <tr><th scope="row">J7s</th><td class=n>44%</td><td class=n>56%</td><td class=n>0%</td></tr>
 <tr><th scope="row">J6s</th><td class=n>41%</td><td class=n>60%</td><td class=n>0%</td></tr>
 <tr><th scope="row">J5s</th><td class=n>43%</td><td class=n>57%</td><td class=n>0%</td></tr>
+<tr><th scope="row">J4s</th><td class=n>91%</td><td class=n>9%</td><td class=n>0%</td></tr>
+<tr><th scope="row">J3s</th><td class=n>89%</td><td class=n>11%</td><td class=n>0%</td></tr>
+<tr><th scope="row">J2s</th><td class=n>96%</td><td class=n>4%</td><td class=n>0%</td></tr>
 <tr><th scope="row">KTo</th><td class=n>17%</td><td class=n>83%</td><td class=n>0%</td></tr>
+<tr><th scope="row">QTo</th><td class=n>1%</td><td class=n>99%</td><td class=n>0%</td></tr>
+<tr><th scope="row">JTo</th><td class=n>2%</td><td class=n>98%</td><td class=n>0%</td></tr>
 <tr><th scope="row">TT</th><td class=n>67%</td><td class=n>33%</td><td class=n>0%</td></tr>
+<tr><th scope="row">T8s</th><td class=n>95%</td><td class=n>5%</td><td class=n>0%</td></tr>
 <tr><th scope="row">T7s</th><td class=n>48%</td><td class=n>52%</td><td class=n>0%</td></tr>
 <tr><th scope="row">T6s</th><td class=n>49%</td><td class=n>51%</td><td class=n>0%</td></tr>
+<tr><th scope="row">T5s</th><td class=n>5%</td><td class=n>95%</td><td class=n>0%</td></tr>
+<tr><th scope="row">T4s</th><td class=n>2%</td><td class=n>97%</td><td class=n>0%</td></tr>
+<tr><th scope="row">T3s</th><td class=n>5%</td><td class=n>95%</td><td class=n>0%</td></tr>
+<tr><th scope="row">T2s</th><td class=n>1%</td><td class=n>99%</td><td class=n>0%</td></tr>
+<tr><th scope="row">K9o</th><td class=n>99%</td><td class=n>1%</td><td class=n>0%</td></tr>
 <tr><th scope="row">Q9o</th><td class=n>62%</td><td class=n>38%</td><td class=n>0%</td></tr>
+<tr><th scope="row">J9o</th><td class=n>12%</td><td class=n>88%</td><td class=n>0%</td></tr>
+<tr><th scope="row">T9o</th><td class=n>94%</td><td class=n>6%</td><td class=n>0%</td></tr>
 <tr><th scope="row">99</th><td class=n>65%</td><td class=n>35%</td><td class=n>0%</td></tr>
+<tr><th scope="row">98s</th><td class=n>86%</td><td class=n>14%</td><td class=n>0%</td></tr>
 <tr><th scope="row">97s</th><td class=n>15%</td><td class=n>85%</td><td class=n>0%</td></tr>
 <tr><th scope="row">94s</th><td class=n>29%</td><td class=n>70%</td><td class=n>1%</td></tr>
 <tr><th scope="row">93s</th><td class=n>0%</td><td class=n>51%</td><td class=n>49%</td></tr>
 <tr><th scope="row">92s</th><td class=n>47%</td><td class=n>52%</td><td class=n>1%</td></tr>
 <tr><th scope="row">A8o</th><td class=n>23%</td><td class=n>77%</td><td class=n>0%</td></tr>
+<tr><th scope="row">K8o</th><td class=n>99%</td><td class=n>1%</td><td class=n>0%</td></tr>
+<tr><th scope="row">Q8o</th><td class=n>95%</td><td class=n>5%</td><td class=n>0%</td></tr>
 <tr><th scope="row">J8o</th><td class=n>38%</td><td class=n>62%</td><td class=n>0%</td></tr>
 <tr><th scope="row">88</th><td class=n>60%</td><td class=n>40%</td><td class=n>0%</td></tr>
+<tr><th scope="row">86s</th><td class=n>1%</td><td class=n>99%</td><td class=n>0%</td></tr>
 <tr><th scope="row">A7o</th><td class=n>60%</td><td class=n>40%</td><td class=n>0%</td></tr>
+<tr><th scope="row">K7o</th><td class=n>99%</td><td class=n>1%</td><td class=n>0%</td></tr>
+<tr><th scope="row">97o</th><td class=n>3%</td><td class=n>97%</td><td class=n>0%</td></tr>
 <tr><th scope="row">87o</th><td class=n>53%</td><td class=n>47%</td><td class=n>0%</td></tr>
 <tr><th scope="row">77</th><td class=n>40%</td><td class=n>60%</td><td class=n>0%</td></tr>
+<tr><th scope="row">75s</th><td class=n>1%</td><td class=n>99%</td><td class=n>0%</td></tr>
+<tr><th scope="row">A6o</th><td class=n>98%</td><td class=n>2%</td><td class=n>0%</td></tr>
+<tr><th scope="row">K6o</th><td class=n>99%</td><td class=n>1%</td><td class=n>0%</td></tr>
 <tr><th scope="row">J6o</th><td class=n>0%</td><td class=n>52%</td><td class=n>48%</td></tr>
 <tr><th scope="row">96o</th><td class=n>0%</td><td class=n>26%</td><td class=n>74%</td></tr>
+<tr><th scope="row">65s</th><td class=n>2%</td><td class=n>98%</td><td class=n>0%</td></tr>
+<tr><th scope="row">64s</th><td class=n>8%</td><td class=n>92%</td><td class=n>0%</td></tr>
+<tr><th scope="row">A5o</th><td class=n>7%</td><td class=n>93%</td><td class=n>0%</td></tr>
+<tr><th scope="row">K5o</th><td class=n>99%</td><td class=n>1%</td><td class=n>0%</td></tr>
 <tr><th scope="row">J5o</th><td class=n>0%</td><td class=n>51%</td><td class=n>49%</td></tr>
+<tr><th scope="row">95o</th><td class=n>0%</td><td class=n>1%</td><td class=n>99%</td></tr>
+<tr><th scope="row">55</th><td class=n>99%</td><td class=n>1%</td><td class=n>0%</td></tr>
+<tr><th scope="row">54s</th><td class=n>5%</td><td class=n>95%</td><td class=n>0%</td></tr>
+<tr><th scope="row">53s</th><td class=n>7%</td><td class=n>93%</td><td class=n>0%</td></tr>
 <tr><th scope="row">A4o</th><td class=n>73%</td><td class=n>27%</td><td class=n>0%</td></tr>
 <tr><th scope="row">K4o</th><td class=n>49%</td><td class=n>51%</td><td class=n>0%</td></tr>
 <tr><th scope="row">J4o</th><td class=n>0%</td><td class=n>51%</td><td class=n>50%</td></tr>
+<tr><th scope="row">44</th><td class=n>11%</td><td class=n>89%</td><td class=n>0%</td></tr>
+<tr><th scope="row">A3o</th><td class=n>98%</td><td class=n>2%</td><td class=n>0%</td></tr>
 <tr><th scope="row">K3o</th><td class=n>46%</td><td class=n>54%</td><td class=n>0%</td></tr>
+<tr><th scope="row">A2o</th><td class=n>98%</td><td class=n>2%</td><td class=n>0%</td></tr>
 <tr><th scope="row">J2o</th><td class=n>0%</td><td class=n>62%</td><td class=n>38%</td></tr>
 </tbody></table></div>
 <h2>When the Small Blind opens: how the seats behind respond</h2>
@@ -345,9 +396,9 @@ dl.gl dt a{color:var(--muted);text-decoration:none;font-weight:400;margin-inline
 <h2>Practice it in the free trainer</h2>
 <p>RangeLab is a free poker trainer: no sign-up, no ads, works on your phone and offline. Every number on this page comes from the same data the trainer grades you with.</p>
 <div class="cta"><a class="btn" href="../../#train">Drill SB opens free</a><a class="btn alt" href="../../#charts">Open the interactive chart</a></div>
-<p class="meta">By <a href="../../about/">Raz Hadas</a> &middot; Updated 2026-12-12 &middot; <a href="../../about/#method">How these numbers were made</a></p>
+<p class="meta">By <a href="../../about/">Raz Hadas</a> &middot; Updated 2026-12-13 &middot; <a href="../../about/#method">How these numbers were made</a></p>
 </main>
-<footer class="foot"><nav aria-label="Topics"><ul><li><a href="../../preflop-charts/">Preflop charts</a></li><li><a href="../../3-bet-chart/">3-bet charts</a></li><li><a href="../../pot-odds-chart/">Pot odds chart</a></li><li><a href="../../poker-outs/">Outs chart</a></li><li><a href="../../rule-of-2-and-4/">Rule of 2 and 4</a></li><li><a href="../../hand-rankings/">Hand rankings</a></li><li><a href="../../poker-positions/">Positions</a></li><li><a href="../../push-fold-chart/">Push/fold charts</a></li><li><a href="../../glossary/">Glossary</a></li><li><a href="../../poker-quiz/">Poker quiz</a></li><li><a href="../../learn-poker/">Learn poker</a></li><li><a href="../../about/">About</a></li><li><a href="../../videos/">Video lessons</a></li></ul></nav>
+<footer class="foot"><nav aria-label="Topics"><ul><li><a href="../../preflop-charts/">Preflop charts</a></li><li><a href="../../3-bet-chart/">3-bet charts</a></li><li><a href="../../pot-odds-chart/">Pot odds chart</a></li><li><a href="../../poker-outs/">Outs chart</a></li><li><a href="../../rule-of-2-and-4/">Rule of 2 and 4</a></li><li><a href="../../hand-rankings/">Hand rankings</a></li><li><a href="../../poker-positions/">Positions</a></li><li><a href="../../push-fold-chart/">Push/fold charts</a></li><li><a href="../../glossary/">Glossary</a></li><li><a href="../../poker-quiz/">Poker quiz</a></li><li><a href="../../hands/">Starting hands</a></li><li><a href="../../bb-defense-chart/">BB defense chart</a></li><li><a href="../../c-bet-chart/">C-bet chart</a></li><li><a href="../../poker-odds-chart/">Poker odds chart</a></li><li><a href="../../learn-poker/">Learn poker</a></li><li><a href="../../about/">About</a></li><li><a href="../../videos/">Video lessons</a></li></ul></nav>
 <p>RangeLab is a free, open-source poker trainer for 6-max No-Limit Hold&rsquo;em. <a href="../../">Open the trainer</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker">YouTube</a> &middot; <a href="https://github.com/RazHadas/rangelab">GitHub</a></p></footer>
 </body>
 </html>

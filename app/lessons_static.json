@@ -1,0 +1,354 @@
+[
+ {
+  "id": "basics",
+  "title": "The words of poker",
+  "blurb": "Seats, blinds, hand names and what you can do. The first two minutes.",
+  "html": "<p>Everything in RangeLab uses a few short words. Here they are, once. You can always tap a dotted word to see it again, or press ? for the full list.</p>\n      <h3>The table</h3><p>Six players sit at the table. Each seat has a short name, in the order they act before the flop:\n      <a href=\"../../glossary/#g-utg\">UTG</a>, <a href=\"../../glossary/#g-hj\">HJ</a>, <a href=\"../../glossary/#g-co\">CO</a>, <a href=\"../../glossary/#g-btn\">BTN</a> (the Button, the dealer), <a href=\"../../glossary/#g-sb\">SB</a> and <a href=\"../../glossary/#g-bb\">BB</a> (the two blinds).\n      The Button acts last after the flop, which is why it is the best seat.</p>\n      <h3>Blinds and big blinds</h3><p>Before the cards come, the Small Blind puts in half a chip and the Big Blind one chip, so there is something to win.\n      All bets here are counted in big blinds, written <a href=\"../../glossary/#g-bb\">bb</a>: \"raise to 2.5bb\" means two and a half big blinds. Everyone starts with <a href=\"../../glossary/#g-100bb\">100bb</a>: that is your <a href=\"../../glossary/#g-stack\">stack</a>, the chips you have left.</p>\n      <h3>Hand names</h3><p>Your two cards get a short name: the two ranks, highest first, then <b>s</b> if they share a suit (<a href=\"../../glossary/#g-suited\">suited</a>) or <b>o</b> if they don't (<a href=\"../../glossary/#g-offsuit\">offsuit</a>).\n      <a href=\"../../glossary/#g-t\">T</a> means Ten.</p><ul class=\"basics-hands\">\n        <li><span>A♠ K♠ </span><span><b>AKs</b>: Ace and King of the same suit</span></li>\n        <li><span>A♣ K♦ </span><span><b>AKo</b>: Ace and King of different suits</span></li>\n        <li><span>8♦ 8♣ </span><span><b>88</b>: a pair of eights (pairs need no letter)</span></li>\n      </ul>\n      <h3>What you can do</h3><ul>\n        <li><b><a href=\"../../glossary/#g-fold\">fold</a></b>: give up the hand.</li>\n        <li><b>check</b>: pass without betting, when nobody has bet.</li>\n        <li><b><a href=\"../../glossary/#g-call\">call</a></b>: match the bet.</li>\n        <li><b>bet / raise</b>: put in more. The first raise is an <a href=\"../../glossary/#g-open\">open</a>; a re-raise before the flop is a <a href=\"../../glossary/#g-3-bet\">3-bet</a>.</li>\n      </ul>\n      <h3>The four rounds</h3><p><a href=\"../../glossary/#g-preflop\">preflop</a> (just your two cards), then the flop (three cards on the table), the turn (one more) and the river (the last). Each round is also called a <a href=\"../../glossary/#g-street\">street</a>.\n      You'll start with preflop, where most of the money is won or lost, and reach the later rounds step by step.</p>\n      <h3>Solver and range</h3><p>The answers in RangeLab come from a <a href=\"../../glossary/#g-solver\">solver</a>: a program that works out the best play. It doesn't guess your opponent's exact cards.\n      It thinks about their <a href=\"../../glossary/#g-range\">range</a>: all the hands they could have, given what they did so far.</p>",
+  "check": [
+   "Your cards are the King of hearts and the Ten of clubs. What is the hand called?",
+   [
+    "KTs",
+    "KTo",
+    "TKo"
+   ],
+   1,
+   "Highest rank first, and o because the suits differ."
+  ]
+ },
+ {
+  "id": "raise-first",
+  "title": "Raise first, don’t limp",
+  "blurb": "Why the solver opens with a raise from every seat but the Small Blind.",
+  "html": "<p>Everyone folds to you. You can fold, <a href=\"../../glossary/#g-limp\">limp</a> (just call the 1bb) or raise.\n      From the first four seats the solver <b>never limps</b>. It raises or it folds. It opens UTG 17%, HJ 20%, CO 26%, BTN 36% of hands.</p><p class=\"meta\">Cutoff:</p><ul class=\"hl\"><li><b>AA</b>: Raise</li><li><b>AJo</b>: Raise</li><li><b>KTo</b>: Raise</li><li><b>76s</b>: Raise</li><li><b>Q8o</b>: Fold</li><li><b>J4o</b>: Fold</li></ul>\n      <h3>Why a raise beats a limp</h3><ul>\n        <li><b>You can win now.</b> Raise to 2.5bb and often everyone folds: you take the 1.5bb of blinds. A limp almost never does.</li>\n        <li><b>You keep the lead.</b> After the flop, a small <a href=\"../../glossary/#g-c-bet\">c-bet</a> from the raiser wins many pots.</li>\n        <li><b>No cheap flops for the others.</b> A limp lets the players behind in cheaply, or lets them raise you off your hand.</li>\n        <li><b>Big pots with good hands.</b> The hands you play are better than average, so you want chips in the middle.</li>\n      </ul><p class=\"thumb\"><b>Rule of thumb:</b> Nobody raised yet? Raise or fold. Don't limp, except from the Small Blind.</p>\n      <h3>The exception: the Small Blind</h3><p>Only the Big Blind is left, and it <a href=\"../../glossary/#g-closes-the-action\">closes the action</a>: nobody can raise after it. You already have 0.5bb in, so a limp costs only 0.5bb more.\n      Here the solver limps about 35% of hands and raises about 32%.</p><p class=\"meta\">Small Blind:</p><ul class=\"hl\"><li><b>AA</b>: Raise 52%</li><li><b>KTo</b>: Limp 83%</li><li><b>Q5s</b>: Limp</li><li><b>J7o</b>: Limp</li><li><b>93o</b>: Fold</li></ul><div class=\"ex\"><h3>A9o in the UTG</h3><p class=\"meta\">You are first to act.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Raise</th><td class=\"n\">62%</td></tr><tr><th scope=\"row\">Fold</th><td class=\"n\">38%</td></tr></tbody></table><p>Five players are still to act, so the solver mixes A9o: mostly raise, sometimes fold. Weak aces get <a href=\"../../glossary/#g-dominated\">dominated</a>: when both players hit the Ace, the better second card wins.</p></div><div class=\"ex\"><h3>Q5s in the BTN</h3><p class=\"meta\">Everyone before you folded.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Raise</th><td class=\"n\">100%</td></tr><tr><th scope=\"row\">Fold</th><td class=\"n\">0%</td></tr></tbody></table><p>On the Button only the two blinds are left, and you will act last after the flop. Even Q5s is a raise.</p></div><div class=\"ex\"><h3>KTo in the SB</h3><p class=\"meta\">Everyone before you folded.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Raise</th><td class=\"n\">17%</td></tr><tr><th scope=\"row\">Limp</th><td class=\"n\">83%</td></tr><tr><th scope=\"row\">Fold</th><td class=\"n\">0%</td></tr></tbody></table><p>Against the Big Blind alone, KTo is often a limp: good enough to see a flop, not strong enough to raise when the Big Blind can 3-bet you.</p></div>",
+  "check": [
+   "Everyone folds to you on the Button. What does perfect play almost never do?",
+   [
+    "Raise",
+    "Fold",
+    "Limp (just call the big blind)"
+   ],
+   2,
+   "From every seat but the Small Blind it raises or folds."
+  ]
+ },
+ {
+  "id": "position",
+  "title": "Position: why the Button plays more hands",
+  "blurb": "The later you act, the more hands you can play.",
+  "html": "<p><a href=\"../../glossary/#g-position\">Position</a> means acting after your opponent. The Button acts last on every <a href=\"../../glossary/#g-street\">street</a> after the flop: it sees what the others do\n      before it decides. That is worth so much that the solver opens far more hands (a wider <a href=\"../../glossary/#g-range\">range</a>) on the Button than in the first seat:</p><div class=\"tw\"><table class=\"t\"><tbody><tr><th scope=\"row\">UTG</th><td class=\"n\">17%</td></tr><tr><th scope=\"row\">HJ</th><td class=\"n\">20%</td></tr><tr><th scope=\"row\">CO</th><td class=\"n\">26%</td></tr><tr><th scope=\"row\">BTN</th><td class=\"n\">36%</td></tr><tr><th scope=\"row\">SB</th><td class=\"n\">67%</td></tr></tbody></table></div><p>Also, fewer players are left behind you, so fewer can hold a big hand.</p><p>Same hands, two seats:</p><p class=\"meta\">UTG:</p><ul class=\"hl\"><li><b>A5s</b>: Raise 99%</li><li><b>KTo</b>: Fold 99%</li><li><b>Q9s</b>: Fold 71%</li><li><b>76s</b>: Raise 65%</li><li><b>A8o</b>: Fold</li></ul><p class=\"meta\">Button:</p><ul class=\"hl\"><li><b>A5s</b>: Raise</li><li><b>KTo</b>: Raise</li><li><b>Q9s</b>: Raise</li><li><b>76s</b>: Raise</li><li><b>A8o</b>: Raise</li></ul><p class=\"thumb\"><b>Rule of thumb:</b> The later your seat, the more hands you open. About 17% from the first seat, about 36% on the Button.</p>\n      <div class=\"ex\"><h3>KTo in the UTG</h3><p class=\"meta\">You are first to act.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Raise</th><td class=\"n\">1%</td></tr><tr><th scope=\"row\">Fold</th><td class=\"n\">99%</td></tr></tbody></table><p>Five players are still to act. When one of them plays back, KTo is usually behind a better king or ace. Fold.</p></div>\n      <div class=\"ex\"><h3>KTo in the CO</h3><p class=\"meta\">Everyone before you folded.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Raise</th><td class=\"n\">100%</td></tr><tr><th scope=\"row\">Fold</th><td class=\"n\">0%</td></tr></tbody></table><p>Two seats later the same hand is a clear raise: fewer players can have you beaten, and you will often have position.</p></div>",
+  "check": [
+   "Of the first four seats (UTG to the Button), which opens the most hands?",
+   [
+    "UTG, the first seat",
+    "The Button",
+    "They all open the same"
+   ],
+   1,
+   "The Button acts last after the flop, and only the blinds are left."
+  ]
+ },
+ {
+  "id": "three-or-fold",
+  "title": "Facing a raise: 3-bet or fold",
+  "blurb": "Why the solver almost never just calls an open when it isn't in the blinds.",
+  "html": "<p>Someone opens and you are in the Hijack, Cutoff or Button. The solver almost never calls.\n      On the Button against a Cutoff open it re-raises (<a href=\"../../glossary/#g-3-bet\">3-bet</a>) 11% of hands and never calls.</p><p class=\"meta\">Button:</p><ul class=\"hl\"><li><b>AA</b>: 3-bet</li><li><b>AQs</b>: 3-bet</li><li><b>A5s</b>: 3-bet</li><li><b>77</b>: 3-bet</li><li><b>98s</b>: Fold</li><li><b>KJo</b>: Fold</li></ul>\n      <h3>Why not call?</h3><ul>\n        <li><b>The blinds are still behind you.</b> They can raise again (a <a href=\"../../glossary/#g-squeeze\">squeeze</a>), and your call is wasted.</li>\n        <li><b>A 3-bet can win now.</b> The opener folds many hands to it.</li>\n        <li><b><a href=\"../../glossary/#g-rake\">Rake</a>.</b> The cardroom takes 5% of each pot (up to 3bb). That cut turns small, close calls into losing ones.</li>\n        <li><b>You keep the lead</b> when you 3-bet and get called.</li>\n      </ul><p class=\"thumb\"><b>Rule of thumb:</b> Not in the blinds and someone raised? 3-bet or fold. Calling is for the Big Blind.</p>\n      <h3>The blinds are different</h3><p>The Big Blind already has 1bb in and <a href=\"../../glossary/#g-closes-the-action\">closes the action</a>: a good price, and nobody can squeeze behind it.\n      Against a Button open it calls 38% and 3-bets 12% of hands.\n      The Small Blind calls only 15%: the Big Blind can still squeeze it.</p><p class=\"meta\">Big Blind:</p><ul class=\"hl\"><li><b>AQs</b>: 3-bet</li><li><b>K9o</b>: Call</li><li><b>76s</b>: Call</li><li><b>A2o</b>: Call</li><li><b>J4s</b>: Fold 99%</li><li><b>83o</b>: Fold</li></ul><div class=\"ex\"><h3>77 in the BTN</h3><p class=\"meta\">The CO raised to 2.5bb.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">3-bet</th><td class=\"n\">100%</td></tr><tr><th scope=\"row\">Call</th><td class=\"n\">0%</td></tr><tr><th scope=\"row\">Fold</th><td class=\"n\">0%</td></tr></tbody></table><p>A medium pair on the Button. A call lets the blinds squeeze; a 3-bet often takes the pot right there.</p></div><div class=\"ex\"><h3>98s in the BTN</h3><p class=\"meta\">The CO raised to 2.5bb.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">3-bet</th><td class=\"n\">0%</td></tr><tr><th scope=\"row\">Call</th><td class=\"n\">0%</td></tr><tr><th scope=\"row\">Fold</th><td class=\"n\">100%</td></tr></tbody></table><p>Nice to play, but too weak to 3-bet, and calling isn't an option here. Fold.</p></div><div class=\"ex\"><h3>K9o in the BB</h3><p class=\"meta\">The BTN raised to 2.5bb.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">3-bet</th><td class=\"n\">0%</td></tr><tr><th scope=\"row\">Call</th><td class=\"n\">100%</td></tr><tr><th scope=\"row\">Fold</th><td class=\"n\">0%</td></tr></tbody></table><p>In the Big Blind the same kind of hand is an easy call: you already paid 1bb and you close the action.</p></div>",
+  "check": [
+   "You are on the Button and the Cutoff opens. Why does perfect play almost never just call?",
+   [
+    "Calling is against the rules",
+    "The blinds can still raise behind you",
+    "The Button always folds"
+   ],
+   1,
+   "A call can be squeezed by the blinds; a 3-bet often wins the pot right away."
+  ]
+ },
+ {
+  "id": "pot-odds",
+  "title": "Pot odds: how much you need to win",
+  "blurb": "The price of a call, and why the Big Blind defends so wide.",
+  "html": "<p><a href=\"../../glossary/#g-pot-odds\">Pot odds</a> answer one question: how often must I win to make this call pay?\n      <b>Your call ÷ the pot after you call.</b></p>\n      <h3>Example: Big Blind against a Button open</h3><p>The Button raises to 2.5bb and the Small Blind folds. In the pot: 2.5 + 0.5 + 1 = 4bb. You call 1.5bb more, so the pot becomes 5.5bb.\n      You need 1.5 ÷ 5.5 = <b>27%</b>.</p><p>You pay 1.5 of 5.5bb, so you need to win <b>27%</b></p><p>Against a wide Button <a href=\"../../glossary/#g-range\">range</a>, most hands have more than 27% <a href=\"../../glossary/#g-equity\">equity</a>: chance to win if all the cards were dealt now. So the Big Blind defends a lot.\n      It still folds the very weakest hands: acting first after the flop, they win less than that number says.</p><p class=\"meta\">Big Blind:</p><ul class=\"hl\"><li><b>A2o</b>: Call</li><li><b>K5s</b>: Call</li><li><b>T7o</b>: Fold</li><li><b>J4s</b>: Fold 99%</li><li><b>72o</b>: Fold</li></ul>\n      <h3>Example: a bet after the flop</h3><p>The pot is 24bb and the opponent bets 16bb, two thirds of the pot. In the middle now: 40bb. You call 16, so the pot becomes 56bb. You need 16 ÷ 56 = <b>29%</b>.</p><p>You pay 16 of 56bb, so you need to win <b>29%</b></p>\n      <h3>The price by bet size</h3><p>Only the bet compared with the pot matters, not the pot's size. Half the pot needs 25%, two thirds needs 29%, the full pot needs 33%:</p><div class=\"tw\"><table class=\"t\"><tbody><tr><th scope=\"row\">¼ pot</th><td class=\"n\">17%</td></tr><tr><th scope=\"row\">⅓ pot</th><td class=\"n\">20%</td></tr><tr><th scope=\"row\">½ pot</th><td class=\"n\">25%</td></tr><tr><th scope=\"row\">⅔ pot</th><td class=\"n\">29%</td></tr><tr><th scope=\"row\">¾ pot</th><td class=\"n\">30%</td></tr><tr><th scope=\"row\">1× pot</th><td class=\"n\">33%</td></tr><tr><th scope=\"row\">2× pot</th><td class=\"n\">40%</td></tr></tbody></table></div><p class=\"thumb\"><b>Rule of thumb:</b> Bigger bet, higher price. Against half the pot, win 1 time in 4. Against the full pot, 1 time in 3.</p><div class=\"ex\"><h3>A2o in the BB</h3><p class=\"meta\">The BTN raised to 2.5bb.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">3-bet</th><td class=\"n\">0%</td></tr><tr><th scope=\"row\">Call</th><td class=\"n\">100%</td></tr><tr><th scope=\"row\">Fold</th><td class=\"n\">0%</td></tr></tbody></table><p>A weak ace, but against a wide Button range it has more than the 27% it needs. Call.</p></div><div class=\"ex\"><h3>J4s in the BB</h3><p class=\"meta\">The BTN raised to 2.5bb.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">3-bet</th><td class=\"n\">0%</td></tr><tr><th scope=\"row\">Call</th><td class=\"n\">1%</td></tr><tr><th scope=\"row\">Fold</th><td class=\"n\">99%</td></tr></tbody></table><p>Even at a good price, J4s wins too little. The solver mostly folds it.</p></div>",
+  "check": [
+   "The opponent bets two thirds of the pot. How often must you win to call?",
+   [
+    "20%",
+    "29%",
+    "40%"
+   ],
+   1,
+   "Two thirds of the pot needs 29%, whatever size the pot is."
+  ]
+ },
+ {
+  "id": "quick-math",
+  "title": "Quick math: call or fold with a draw",
+  "blurb": "Count your outs, use the rule of 4 and 2, and compare with the price.",
+  "html": "<p>You have a draw and the opponent bets. Compare two numbers: how often you <b>hit</b>, and how often you <b>need</b> to win.\n      Hit more often than you need? Call. If not, fold.</p>\n      <h3>1. Count your outs</h3><p><a href=\"../../glossary/#g-outs\">Outs</a> are the cards left in the deck that make your hand. With 8♠7♠ on 9♠6♦2♠ you have a flush draw (any spade) and a straight draw (any 10 or 5).</p><ul>\n        <li><a href=\"../../glossary/#g-gutshot\">Gutshot</a> (one card in the middle, like 9-8-6-5 needing a 7): <b>4</b> outs</li>\n        <li><a href=\"../../glossary/#g-open-ended\">Open-ended</a> straight draw (like 9-8-7-6): <b>8</b> outs</li>\n        <li>Flush draw: <b>9</b> outs</li>\n        <li>Flush draw plus an open-ended straight draw: <b>15</b> outs</li>\n      </ul>\n      <h3>2. Outs into a chance to hit</h3><p>The <a href=\"../../glossary/#g-rule-of-4-and-2\">rule of 4 and 2</a>: one card to come, outs × <b>2</b>. Two cards to come, outs × <b>4</b>.</p><div class=\"tw\"><table class=\"t\"><tbody><tr><th scope=\"row\">Gutshot 4</th><td class=\"n\">8% · 16%</td></tr><tr><th scope=\"row\">Open-end 8</th><td class=\"n\">16% · 32%</td></tr><tr><th scope=\"row\">Flush 9</th><td class=\"n\">18% · 36%</td></tr><tr><th scope=\"row\">Combo 15</th><td class=\"n\">30% · 60%</td></tr></tbody></table></div><p>Times 4 only counts if you surely see <i>both</i> cards: when the opponent is all-in. If they can bet again on the turn, use times 2.</p>\n      <h3>3. The price</h3><p>From the pot odds lesson: half the pot needs 25%, two thirds 29%, the full pot 33%.</p>\n      <h3>Examples</h3><ul>\n        <li><b>Flop, flush draw, half-pot bet.</b> Need 25%, hit 9 × 2 = 18%. Fold, on the numbers alone.</li>\n        <li><b>Same, but the bet is all-in.</b> Both cards come: 9 × 4 = 36% beats 25%. Call.</li>\n        <li><b>Turn, flush draw, quarter-pot bet.</b> Need 17%, hit 18%. Call.</li>\n        <li><b>Gutshot against a two-thirds bet.</b> 8% against 29%. Fold.</li>\n      </ul><p>When you hit, you often win more bets later: <a href=\"../../glossary/#g-implied-odds\">implied odds</a>. That is why the solver calls some draws that are a little short.</p><p class=\"thumb\"><b>Rule of thumb:</b> Outs × 2 against the price. With one card to come, a flush draw pays for a bet of about a quarter of the pot. Against bigger bets it needs implied odds or an all-in.</p>",
+  "check": [
+   "Flush draw (9 outs) on the flop, and the opponent is all-in. About how often do you hit by the river?",
+   [
+    "18%",
+    "36%",
+    "50%"
+   ],
+   1,
+   "Two cards to come: 9 × 4 = 36%."
+  ]
+ },
+ {
+  "id": "ev",
+  "title": "Expected value (EV)",
+  "blurb": "Chance times result, added up: is this call worth it on average?",
+  "html": "<p><a href=\"../../glossary/#g-ev\">Expected value</a> is what a play wins <i>on average</i>. Each outcome: its chance × what you win or lose. Add them up.\n      Above zero, the play makes money over time. Below zero, it loses.</p>\n      <h3>Example: flush draw, one card to come</h3><p>The pot is 16bb and the opponent bets 8. You call 8. You hit about 18% (9 outs × 2) and win 24bb: the 16 in the pot plus their 8.\n      You miss 82% and lose your 8.</p><div class=\"tw\"><table class=\"t\"><tbody><tr><th scope=\"row\">Win 18% × 24</th><td class=\"n\">+4.32</td></tr><tr><th scope=\"row\">Lose 82% × 8</th><td class=\"n\">−6.56</td></tr></tbody></table></div><p><b>EV = 0.18 × 24 − 0.82 × 8 = 4.32 − 6.56 = −2.24bb.</b> The red bar is longer: fold, on the numbers alone. (<a href=\"../../glossary/#g-implied-odds\">Implied odds</a> can change that.)</p>\n      <h3>Same draw, all-in</h3><p>Now you see both cards, so you hit about 36%. <b>EV = 0.36 × 24 − 0.64 × 8 = 8.64 − 5.12 = +3.52bb.</b> Call.</p><div class=\"tw\"><table class=\"t\"><tbody><tr><th scope=\"row\">Win 36% × 24</th><td class=\"n\">+8.64</td></tr><tr><th scope=\"row\">Lose 64% × 8</th><td class=\"n\">−5.12</td></tr></tbody></table></div>\n      <h3>EV and pot odds are the same thing</h3><p>Break-even means EV = 0: chance × 24 = (1 − chance) × 8. That gives 8 ÷ 32 = <b>25%</b>, exactly the <a href=\"../../glossary/#g-pot-odds\">pot odds</a> you already know.\n      Win more often than that and the call has positive EV.</p>\n      <h3>EV of a bluff</h3><p>You bet 8 into 12. If they fold you win 12; if they call you lose 8. <b>EV = fold% × 12 − (1 − fold%) × 8.</b> It breaks even when they fold\n      8 ÷ 20 = <b>40%</b> of the time. In general, a bet of B into a pot of P breaks even when they fold B ÷ (P + B) of the time. The c-bet defense lesson uses the same formula from the other side.</p>\n      <h3>Plus EV, and you still lost?</h3><p>Take the all-in call above and play it 100 times. You win 36 times: 36 × 24 = 864bb. You lose 64 times: 64 × 8 = 512bb.\n      Net <b>+352bb, which is +3.52bb per hand.</b> Any single hand can lose; the average is what counts.</p>\n      <h3>EV in RangeLab</h3><p>After the flop, the app shows what your play cost: <b>lost vs the best play</b>. That is EV. −0.40bb means your play earns 0.40bb less, on average, than the best one. 0 is perfect.</p><p class=\"thumb\"><b>Rule of thumb:</b> Judge the decision, not the result. A good call that lost is still a good call.</p>",
+  "check": [
+   "A call wins on average +2bb, but this time you lost. Was it a bad call?",
+   [
+    "Yes, it lost",
+    "No, it wins on average",
+    "Can't tell"
+   ],
+   1,
+   "Judge the decision, not one result."
+  ]
+ },
+ {
+  "id": "facing-3bet",
+  "title": "When your open gets 3-bet",
+  "blurb": "4-bet, call or fold after you open and someone re-raises.",
+  "html": "<p>You open, and a player behind you 3-bets. The solver keeps playing about half of its opening hands:\n      from the first seat against a Button 3-bet it <a href=\"../../glossary/#g-4-bet\">4-bet</a>s (raises again) 15% and calls 53% of the hands it opened.</p><p class=\"meta\">UTG:</p><ul class=\"hl\"><li><b>AA</b>: 4-bet</li><li><b>KK</b>: 4-bet</li><li><b>AKs</b>: 4-bet 92%</li><li><b>QQ</b>: 4-bet 98%</li><li><b>AKo</b>: Call 73%</li><li><b>TT</b>: Call 99%</li><li><b>A5s</b>: Call</li><li><b>76s</b>: Call 99%</li><li><b>AJo</b>: Fold 92%</li><li><b>KJo</b>: Fold</li></ul><ul>\n        <li><b>4-bet</b> the best hands: AA, KK, often QQ and AKs. They want a big pot.</li>\n        <li><b>Call</b> hands that play well after the flop: suited aces, <a href=\"../../glossary/#g-suited-connectors\">suited connectors</a> like 76s, medium pairs. You already put 2.5bb in, so the price is good.</li>\n        <li><b>Fold</b> weak offsuit hands like AJo and KJo. They are often <a href=\"../../glossary/#g-dominated\">dominated</a>: the 3-bettor holds AQ or AK.</li>\n      </ul><p>The Button calls a Big Blind 3-bet with many hands: it will have position after the flop.</p><p class=\"thumb\"><b>Rule of thumb:</b> Facing a 3-bet: 4-bet the very best, call suited hands and pairs, fold weak offsuit cards.</p>\n      <div class=\"ex\"><h3>AKo in the UTG</h3><p class=\"meta\">You opened to 2.5bb; the BTN 3-bet to 7.5bb.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">4-bet</th><td class=\"n\">27%</td></tr><tr><th scope=\"row\">Call</th><td class=\"n\">73%</td></tr><tr><th scope=\"row\">Fold</th><td class=\"n\">0%</td></tr></tbody></table><p>Strong, but from the first seat the solver mostly calls with AKo and 4-bets only some of the time. That keeps its 4-bets strong and its calling range protected.</p></div>\n      <div class=\"ex\"><h3>AJo in the UTG</h3><p class=\"meta\">You opened to 2.5bb; the BTN 3-bet to 7.5bb.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">4-bet</th><td class=\"n\">0%</td></tr><tr><th scope=\"row\">Call</th><td class=\"n\">8%</td></tr><tr><th scope=\"row\">Fold</th><td class=\"n\">92%</td></tr></tbody></table><p>A fine opening hand that does badly against a 3-bet: the hands that 3-bet often have AQ or AK. Fold.</p></div>\n      <div class=\"ex\"><h3>76s in the BTN</h3><p class=\"meta\">You opened to 2.5bb; the BB 3-bet to 10bb.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">4-bet</th><td class=\"n\">0%</td></tr><tr><th scope=\"row\">Call</th><td class=\"n\">100%</td></tr><tr><th scope=\"row\">Fold</th><td class=\"n\">0%</td></tr></tbody></table><p>With position for the rest of the hand, a suited connector is a good call. It makes straights and flushes that win big pots.</p></div>",
+  "check": [
+   "You open AJo from the first seat and the Button 3-bets. What does perfect play do?",
+   [
+    "4-bet",
+    "Call",
+    "Fold"
+   ],
+   2,
+   "The hands that 3-bet often have AQ or AK: AJo is dominated."
+  ]
+ },
+ {
+  "id": "mixing",
+  "title": "Why the solver mixes",
+  "blurb": "Some hands are played two ways. How RangeLab grades them.",
+  "html": "<p>A <a href=\"../../glossary/#g-solver\">solver</a> sometimes plays the same hand two ways: raise 65% of the time and fold 35%, for example.\n      That is a <a href=\"../../glossary/#g-mixed\">mixed strategy</a>. It happens when both plays earn almost the same, and playing only one of them would make you\n      easy to read.</p><p>For you, this means <b>both plays are fine</b>. RangeLab counts any play the solver uses at least 15% of the time as correct.\n      Plays the solver uses less than that are where real mistakes are.</p><p>After the flop, a play the solver uses at least 15% of the time, or its top play, is correct. A rarer play is \"okay\" when it gives up 0.25bb or less, and a mistake when it costs more.</p><p class=\"thumb\"><b>Rule of thumb:</b> If perfect play uses it at least 15% of the time, it's fine. Spend your attention on the plays it never makes.</p>\n      <div class=\"ex\"><h3>76s in the UTG</h3><p class=\"meta\">You are first to act.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Raise</th><td class=\"n\">65%</td></tr><tr><th scope=\"row\">Fold</th><td class=\"n\">35%</td></tr></tbody></table><p>The solver raises 76s from the first seat about two thirds of the time. Raise or fold, both are graded correct.</p></div>\n      <div class=\"ex\"><h3>KTo in the UTG</h3><p class=\"meta\">You are first to act.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Raise</th><td class=\"n\">1%</td></tr><tr><th scope=\"row\">Fold</th><td class=\"n\">99%</td></tr></tbody></table><p>Here the mix is almost all fold. Raising KTo from the first seat is a real mistake.</p></div>",
+  "check": [
+   "The solver raises a hand 60% of the time and folds it 40%. You fold. Is that a mistake?",
+   [
+    "Yes, always raise",
+    "No, both plays are fine",
+    "Only if you are in the blinds"
+   ],
+   1,
+   "Any play used at least 15% of the time is graded correct."
+  ]
+ },
+ {
+  "id": "push-fold",
+  "title": "Short stacks: all-in or fold",
+  "blurb": "With 15bb or less, the best play is often all-in.",
+  "html": "<p>With a short <a href=\"../../glossary/#g-stack\">stack</a>, a normal raise already commits a big part of your chips. Going <a href=\"../../glossary/#g-all-in\">all-in</a> puts the most pressure on the\n      opponent, and nobody can bluff you later. These charts are exact (<a href=\"../../glossary/#g-nash\">Nash</a>): Small Blind against Big Blind, everyone else folded.</p>\n      <div class=\"tw\"><table class=\"t\"><tbody><tr><th scope=\"row\">5bb</th><td class=\"n\">71%</td></tr><tr><th scope=\"row\">10bb</th><td class=\"n\">58%</td></tr><tr><th scope=\"row\">15bb</th><td class=\"n\">44%</td></tr><tr><th scope=\"row\">20bb</th><td class=\"n\">39%</td></tr></tbody></table></div>\n      <p>That is how often the Small Blind goes all-in at each stack. Shorter stack, more hands: with 5bb the blinds are a big prize next to what you risk.</p>\n      <p class=\"meta\">10bb:</p><ul class=\"hl\"><li><b>A2o</b>: All-in</li><li><b>K7o</b>: All-in</li><li><b>Q9o</b>: All-in</li><li><b>J8s</b>: All-in</li><li><b>T8o</b>: All-in</li><li><b>65s</b>: All-in</li><li><b>22</b>: All-in</li><li><b>93o</b>: Fold</li></ul>\n      <p>The Big Blind calls with fewer hands than the Small Blind pushes: the caller risks the whole stack and can't win the blinds right away.</p>\n      <p class=\"thumb\"><b>Rule of thumb:</b> From the Small Blind with 10bb, go all-in with about 58% of hands: any pair, any ace, any king. Call an all-in with fewer: about 37%.</p>",
+  "check": [
+   "Small Blind with 8bb, everyone folds to you. What is usually the best play?",
+   [
+    "Raise small",
+    "All-in or fold",
+    "Limp"
+   ],
+   1,
+   "With a short stack, all-in puts the most pressure on and you can't be bluffed later."
+  ]
+ },
+ {
+  "id": "cbet",
+  "title": "The flop c-bet: when and how big",
+  "blurb": "Small bets on dry boards, more checks and bigger bets on connected ones.",
+  "html": "<p>The player who raised before the flop bets again on the flop: a <a href=\"../../glossary/#g-c-bet\">c-bet</a>. How often, and how big, depends on the\n      <a href=\"../../glossary/#g-flop-texture\">board</a>.</p>\n      <h3>Dry, high boards: bet small and often</h3><p>On K♠7♥2♦ the raiser has many more kings and big pairs than the Big Blind, who would have 3-bet them. A small bet is enough to fold the weak hands.</p><div class=\"ex\"><h3>BTN vs BB, flop K♠ 7♥ 2♦</h3><p class=\"meta\">The Big Blind checked. How the BTN's whole range plays:</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Check</th><td class=\"n\">25%</td></tr><tr><th scope=\"row\">Bet 2bb</th><td class=\"n\">66%</td></tr><tr><th scope=\"row\">Bet 4bb</th><td class=\"n\">10%</td></tr></tbody></table><p>The Button bets about 75% of its range here, mostly with the small size.</p></div>\n      <h3>Connected, middle boards: check more, bet bigger</h3><p>On 9♠8♥7♦ the Big Blind's calling range hits hard: straights, two pairs, draws. The raiser checks much more, and bets big with its very strong hands and good draws.</p><div class=\"ex\"><h3>BTN vs BB, flop 9♠ 8♥ 7♦</h3><p class=\"meta\">The Big Blind checked. How the BTN's whole range plays:</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Check</th><td class=\"n\">51%</td></tr><tr><th scope=\"row\">Bet 2bb</th><td class=\"n\">12%</td></tr><tr><th scope=\"row\">Bet 4bb</th><td class=\"n\">37%</td></tr></tbody></table><p>Here the Button checks about 51% of its range. Compare with the king-high board above.</p></div><p class=\"thumb\"><b>Rule of thumb:</b> High, dry board: bet small, often. Low, connected board: check more, bet big when you bet.</p>",
+  "check": [
+   "The flop is K♠7♥2♦ and you raised before the flop. How does perfect play bet?",
+   [
+    "Often, and small",
+    "Rarely, and big",
+    "Never"
+   ],
+   0,
+   "The raiser has many more kings and big pairs here, so a small bet works."
+  ]
+ },
+ {
+  "id": "defend",
+  "title": "Facing a c-bet: how often to defend",
+  "blurb": "If you fold too much, any bet wins. Minimum defense, explained.",
+  "html": "<p>Fold too often, and the opponent can bet any two cards and profit. A bet of B into a pot P is a\n      profitable bluff when you fold more than B ÷ (P + B) of the time.</p><p>Against 4bb into 5.5bb (73% of the pot) a bluff needs you to fold 4 ÷ 9.5 = 42%. So keep playing (call or raise) with about <b>58%</b> of your range:\n      the <a href=\"../../glossary/#g-minimum-defense\">minimum defense</a>. By bet size:</p><div class=\"tw\"><table class=\"t\"><tbody><tr><th scope=\"row\">⅓ pot</th><td class=\"n\">75%</td></tr><tr><th scope=\"row\">½ pot</th><td class=\"n\">67%</td></tr><tr><th scope=\"row\">¾ pot</th><td class=\"n\">57%</td></tr><tr><th scope=\"row\">1× pot</th><td class=\"n\">50%</td></tr><tr><th scope=\"row\">2× pot</th><td class=\"n\">33%</td></tr></tbody></table></div><p>It is a starting point, not a law. The Big Blind's range is weaker (it 3-bets its best hands), so the solver folds a bit more and lets some bluffs work.\n      What matters is <i>which</i> hands keep playing: pairs, draws and <a href=\"../../glossary/#g-overcard\">overcards</a> with <a href=\"../../glossary/#g-backdoor-draw\">backdoor draws</a>, not random high cards.</p><p class=\"thumb\"><b>Rule of thumb:</b> Against half the pot, keep at least 2 hands in 3. Against the full pot, keep half. Keep the hands that can win or improve.</p>\n      <div class=\"ex\"><h3>BTN vs BB, flop K♠ 7♥ 2♦</h3><p class=\"meta\">The Big Blind checked. The Button bet 4bb. How the BB's whole range plays:</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Fold</th><td class=\"n\">52%</td></tr><tr><th scope=\"row\">Call</th><td class=\"n\">38%</td></tr><tr><th scope=\"row\">Raise to 12bb</th><td class=\"n\">9%</td></tr></tbody></table><p>Facing the big bet on this dry king-high board, the Big Blind folds about 52% of its range and keeps playing the rest.</p></div>\n      <div class=\"ex\"><h3>BTN vs BB, flop 9♠ 8♥ 7♦</h3><p class=\"meta\">The Big Blind checked. The Button bet 4bb. How the BB's whole range plays:</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Fold</th><td class=\"n\">44%</td></tr><tr><th scope=\"row\">Call</th><td class=\"n\">44%</td></tr><tr><th scope=\"row\">Raise to 12bb</th><td class=\"n\">12%</td></tr></tbody></table><p>On 9-8-7 it folds about 44%. Here many of the hands it keeps are straights, two pairs and straight draws, so it also raises more.</p></div>",
+  "check": [
+   "The opponent bets half the pot. About what share of your range should keep playing, at least?",
+   [
+    "About one third",
+    "About two thirds",
+    "All of it"
+   ],
+   1,
+   "A bluff of B into P needs folds B ÷ (P + B) = 33%; defend about 67%."
+  ]
+ },
+ {
+  "id": "bet-size",
+  "title": "Bet sizing: small or big?",
+  "blurb": "Why the solver bets a third of the pot on some boards and three quarters on others.",
+  "html": "<p>The flop drills give the raiser two sizes: about a third of the pot and about three quarters. The choice depends on how far ahead the whole range is.</p><ul>\n        <li><b>Small bets</b> when your whole range is ahead: bet many hands, cheaply. Boards: high, dry, paired (K-7-2, K-K-5).</li>\n        <li><b>Big bets</b> when your range is <a href=\"../../glossary/#g-polarized\">polarized</a>: very strong hands and draws bet, medium hands check. Boards: connected middle cards (8-7-4, 9-8-5).</li>\n      </ul>\n      <div class=\"ex\"><h3>BTN vs BB, flop K♠ K♥ 5♠</h3><p class=\"meta\">The Big Blind checked. How the BTN's whole range plays:</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Check</th><td class=\"n\">33%</td></tr><tr><th scope=\"row\">Bet 2bb</th><td class=\"n\">65%</td></tr><tr><th scope=\"row\">Bet 4bb</th><td class=\"n\">1%</td></tr></tbody></table><p>On K-K-5 the Button bets about 66% of its range, mostly small: the Big Blind rarely has a king here.</p></div>\n      <div class=\"ex\"><h3>BTN vs BB, flop 8♠ 7♥ 4♦</h3><p class=\"meta\">The Big Blind checked. How the BTN's whole range plays:</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Check</th><td class=\"n\">36%</td></tr><tr><th scope=\"row\">Bet 2bb</th><td class=\"n\">24%</td></tr><tr><th scope=\"row\">Bet 4bb</th><td class=\"n\">40%</td></tr></tbody></table><p>On 8-7-4 the Button checks about 36%. Its bets lean big: 40% of the range bets big and 24% bets small.</p></div><p class=\"thumb\"><b>Rule of thumb:</b> Many hands betting: small size. Few hands betting, all strong or drawing: big size.</p>",
+  "check": [
+   "On which board does the raiser use bigger bets?",
+   [
+    "K-K-5",
+    "K-7-2",
+    "8-7-4"
+   ],
+   2,
+   "On connected middle boards the range is polarized: very strong hands and draws."
+  ]
+ },
+ {
+  "id": "value-sizing",
+  "title": "You have a strong hand: how much to bet?",
+  "blurb": "Small on dry boards to keep worse hands in, big on connected boards to charge draws.",
+  "html": "<p>You have a strong hand. You want the opponent to put in as many chips as possible. The question is not \"how much can I win\n      if they call?\" but \"<b>which worse hands can still call, and how much will they pay?</b>\"</p>\n      <h3>Before the flop: the size never changes</h3><p>Perfect play opens to the same 2.5bb with aces and with 7-6 suited. If you raised bigger with your best hands, good players would read\n      your cards from the size. Your strong hands make money later, when the opponent pairs up and keeps paying.</p>\n      <h3>Dry board: bet small</h3><p>On K♠7♥2♦ there are almost no draws. The hands that can call are a weaker king, a seven or a small pair. Bet big and they fold;\n      bet small and they call, and often call again on the turn. The solver bets its sets and its best kings mostly <b>small</b>.</p><div class=\"ex\"><h3>7♠ 7♦ on K♠ 7♥ 2♦</h3><p class=\"meta\">BTN vs BB. The Big Blind checked. You have a set of Sevens.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Check</th><td class=\"n\">0%</td></tr><tr><th scope=\"row\">Bet 2bb</th><td class=\"n\">69%</td></tr><tr><th scope=\"row\">Bet 4bb</th><td class=\"n\">31%</td></tr></tbody></table><p>A set of sevens on a dry board: the small bet, most of the time. A big bet would fold out the weaker kings and sevens that pay.</p></div>\n      <h3>Connected board: bet big</h3><p>On 8♠7♥4♦ the opponent has many straight draws and pairs with draws. Those hands call any size, and they can beat you on the turn.\n      So the strong hands bet <b>big</b>: the draws pay a high price, and the pairs and two pairs that call lose more.</p><div class=\"ex\"><h3>4♥ 4♣ on 8♠ 7♥ 4♦</h3><p class=\"meta\">BTN vs BB. The Big Blind checked. You have a set of Fours.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Check</th><td class=\"n\">0%</td></tr><tr><th scope=\"row\">Bet 2bb</th><td class=\"n\">20%</td></tr><tr><th scope=\"row\">Bet 4bb</th><td class=\"n\">80%</td></tr></tbody></table><p>The same kind of hand, a set, on a connected board: now it bets big most of the time. Draws must pay to see the next card.</p></div><div class=\"ex\"><h3>J♠ T♠ on 9♠ 8♥ 7♦</h3><p class=\"meta\">BTN vs BB. The Big Blind checked. You have a straight.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Check</th><td class=\"n\">8%</td></tr><tr><th scope=\"row\">Bet 2bb</th><td class=\"n\">15%</td></tr><tr><th scope=\"row\">Bet 4bb</th><td class=\"n\">76%</td></tr></tbody></table><p>A straight on 9-8-7: big bets almost every time. Two pairs, sets and draws will call.</p></div>\n      <h3>The rule</h3><ul>\n        <li><b>Few draws, few calling hands:</b> bet small, keep the worse hands in, and get more money on later streets.</li>\n        <li><b>Many draws and strong calling hands:</b> bet big, charge the draws, and get paid by the hands that can't fold.</li>\n      </ul><p class=\"thumb\"><b>Rule of thumb:</b> Dry board: small bet with your strong hands. Wet board, many draws: big bet.</p><p>Against a player who calls too much, bet bigger anyway: see \"Against weaker players\".</p>",
+  "check": [
+   "You flop a set on 8♠7♥4♦. Why bet big?",
+   [
+    "To make everyone fold",
+    "Draws and pairs call, so they pay more",
+    "Big bets are always better"
+   ],
+   1,
+   "Draws and two pairs call any size here, and they can beat you on the turn."
+  ]
+ },
+ {
+  "id": "which-hands",
+  "title": "Which hands bet: value, bluffs and checks",
+  "blurb": "The same board, four hands, four different reasons.",
+  "html": "<p>A betting range has two kinds of hands. <a href=\"../../glossary/#g-value-bet\">Value bets</a> want a call from worse. <a href=\"../../glossary/#g-bluff\">Bluffs</a> want a fold from better.\n      The best bluffs have a draw (a <a href=\"../../glossary/#g-semi-bluff\">semi-bluff</a>): called, they can still improve. Medium hands often check.</p>\n      <div class=\"ex\"><h3>K♦ Q♦ on K♠ 7♥ 2♦</h3><p class=\"meta\">BTN vs BB. The Big Blind checked. You have top pair (Kings) with a Queen kicker.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Check</th><td class=\"n\">0%</td></tr><tr><th scope=\"row\">Bet 2bb</th><td class=\"n\">82%</td></tr><tr><th scope=\"row\">Bet 4bb</th><td class=\"n\">18%</td></tr></tbody></table><p>Top pair with a good <a href=\"../../glossary/#g-kicker\">kicker</a> (the Queen, the second card). Worse kings and sevens will call, so it bets for value, mostly small.</p></div>\n      <div class=\"ex\"><h3>J♠ T♠ on K♠ 7♥ 2♦</h3><p class=\"meta\">BTN vs BB. The Big Blind checked. You have Jack high, nothing yet.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Check</th><td class=\"n\">7%</td></tr><tr><th scope=\"row\">Bet 2bb</th><td class=\"n\">73%</td></tr><tr><th scope=\"row\">Bet 4bb</th><td class=\"n\">21%</td></tr></tbody></table><p>No pair, but two <a href=\"../../glossary/#g-overcard\">overcards</a> to the seven, a <a href=\"../../glossary/#g-backdoor-draw\">backdoor</a> straight draw and, with the K♠ on board, a backdoor flush draw (each needs both the turn and the river). It bets almost every time: a bluff that can still improve.</p></div>\n      <div class=\"ex\"><h3>A♣ Q♣ on K♠ 7♥ 2♦</h3><p class=\"meta\">BTN vs BB. The Big Blind checked. You have Ace high, nothing yet.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Check</th><td class=\"n\">60%</td></tr><tr><th scope=\"row\">Bet 2bb</th><td class=\"n\">40%</td></tr><tr><th scope=\"row\">Bet 4bb</th><td class=\"n\">0%</td></tr></tbody></table><p>Ace high beats many of the hands that would fold to a bet. Perfect play checks it a bit more than half the time to keep it as a hand that can win at <a href=\"../../glossary/#g-showdown\">showdown</a>, and bets small the rest.</p></div>\n      <div class=\"ex\"><h3>5♣ 4♣ on K♠ 7♥ 2♦</h3><p class=\"meta\">BTN vs BB. The Big Blind checked. You have Five high, nothing yet.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Check</th><td class=\"n\">100%</td></tr><tr><th scope=\"row\">Bet 2bb</th><td class=\"n\">0%</td></tr><tr><th scope=\"row\">Bet 4bb</th><td class=\"n\">0%</td></tr></tbody></table><p>Little chance to win at showdown and almost nothing to hit, so it checks and gives up. The bluffs come from hands with backdoor draws, like J♠ T♠ above.</p></div><p class=\"thumb\"><b>Rule of thumb:</b> Bet hands that want a call, and hands that can improve. Check hands that are happy to see a free card and a showdown.</p>",
+  "check": [
+   "Which hand makes the best bluff on K♠7♥2♦?",
+   [
+    "5♣4♣",
+    "J♠10♠",
+    "A♣Q♣"
+   ],
+   1,
+   "It has backdoor straight and flush draws, so it can improve if called."
+  ]
+ },
+ {
+  "id": "check-raise",
+  "title": "The Big Blind's check-raise",
+  "blurb": "How often the defender fights back, and on which boards.",
+  "html": "<p>The Big Blind acts first after the flop. It checks, the raiser bets, and then it can fold, call or raise: a <a href=\"../../glossary/#g-check-raise\">check-raise</a>.\n      Strong hands and good draws raise, so the raiser can't bet freely.</p><p>It raises most on <b>low, connected boards</b> that hit its wide range (two pairs, sets, straight draws), and least on <b>high boards</b>, where the raiser has the big pairs.</p>\n      <div class=\"ex\"><h3>BTN vs BB, flop 6♠ 5♥ 2♥</h3><p class=\"meta\">The Big Blind checked. The Button bet 2bb. How the BB's whole range plays:</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Fold</th><td class=\"n\">28%</td></tr><tr><th scope=\"row\">Call</th><td class=\"n\">53%</td></tr><tr><th scope=\"row\">Raise to 8bb</th><td class=\"n\">19%</td></tr></tbody></table><p>On 6-5-2 the Big Blind raises about 19% of its range against the small bet.</p></div>\n      <div class=\"ex\"><h3>BTN vs BB, flop A♠ K♥ 6♦</h3><p class=\"meta\">The Big Blind checked. The Button bet 2bb. How the BB's whole range plays:</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Fold</th><td class=\"n\">40%</td></tr><tr><th scope=\"row\">Call</th><td class=\"n\">49%</td></tr><tr><th scope=\"row\">Raise to 8bb</th><td class=\"n\">11%</td></tr></tbody></table><p>On A-K-6 it raises only about 11%: the Button has most of the aces and kings.</p></div><p class=\"thumb\"><b>Rule of thumb:</b> Check-raise on low, connected boards. On ace- or king-high boards, mostly call or fold.</p>",
+  "check": [
+   "On which flop does the Big Blind check-raise the most?",
+   [
+    "A-K-6",
+    "6-5-2",
+    "K-K-5"
+   ],
+   1,
+   "Low connected boards hit the Big Blind's wide range."
+  ]
+ },
+ {
+  "id": "three-bet-pots",
+  "title": "3-bet pots: the 3-bettor leads",
+  "blurb": "When the Big Blind 3-bets and is called, it bets first and often.",
+  "html": "<p>The last raiser before the flop has the stronger range, even out of position. When the Big Blind 3-bets the Button and gets called,\n      the Big Blind usually bets the flop itself.</p><p>The pot is big next to the stacks: about 22bb in the middle, about 89bb left in each <a href=\"../../glossary/#g-stack\">stack</a>. A small bet already puts on pressure.</p><div class=\"tw\"><table class=\"t\"><tbody><tr><th scope=\"row\">Pot</th><td class=\"n\">22bb</td></tr><tr><th scope=\"row\">Each stack</th><td class=\"n\">89bb</td></tr></tbody></table></div>\n      <div class=\"ex\"><h3>3-bet pot, flop K♠ 7♥ 3♠</h3><p class=\"meta\">First to act. How the BB's whole range plays:</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Check</th><td class=\"n\">5%</td></tr><tr><th scope=\"row\">Bet 7bb</th><td class=\"n\">72%</td></tr><tr><th scope=\"row\">Bet 15bb</th><td class=\"n\">23%</td></tr></tbody></table><p>On K-7-3 the Big Blind bets about 95% of its range.</p></div>\n      <div class=\"ex\"><h3>3-bet pot, flop 9♠ 8♥ 5♦</h3><p class=\"meta\">First to act. How the BB's whole range plays:</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Check</th><td class=\"n\">3%</td></tr><tr><th scope=\"row\">Bet 7bb</th><td class=\"n\">41%</td></tr><tr><th scope=\"row\">Bet 15bb</th><td class=\"n\">56%</td></tr></tbody></table><p>Even on 9-8-5, a board that is better for the caller, it still bets about 97%, more often with the big size.</p></div><p class=\"thumb\"><b>Rule of thumb:</b> You made the last raise before the flop? You lead: bet first, and often.</p>",
+  "check": [
+   "The Big Blind 3-bet and the Button called. Who usually bets the flop?",
+   [
+    "The Big Blind",
+    "The Button",
+    "Nobody, both check"
+   ],
+   0,
+   "The last raiser before the flop has the stronger range."
+  ]
+ },
+ {
+  "id": "textures",
+  "title": "Paired and one-suit boards",
+  "blurb": "Two board types that change the c-bet a lot.",
+  "html": "<p><b>Paired boards</b> rarely help either player, so the raiser keeps its lead and bets small. On a high pair like K-K-5 it bets a lot;\n      on a middle pair like 9-9-2, which fits the Big Blind better, much less.</p><p><b>One-suit boards</b> (three cards of one suit): anyone holding that suit has a flush draw, some already have a flush. The ranges are closer, so the raiser checks more.</p>\n      <div class=\"ex\"><h3>BTN vs BB, flop 9♠ 9♥ 2♠</h3><p class=\"meta\">The Big Blind checked. How the BTN's whole range plays:</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Check</th><td class=\"n\">64%</td></tr><tr><th scope=\"row\">Bet 2bb</th><td class=\"n\">35%</td></tr><tr><th scope=\"row\">Bet 4bb</th><td class=\"n\">1%</td></tr></tbody></table><p>On 9-9-2 the Button bets about 36% of its range, almost all of it with the small size.</p></div>\n      <div class=\"ex\"><h3>BTN vs BB, flop J♠ 9♠ 3♠</h3><p class=\"meta\">The Big Blind checked. How the BTN's whole range plays:</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Check</th><td class=\"n\">54%</td></tr><tr><th scope=\"row\">Bet 2bb</th><td class=\"n\">32%</td></tr><tr><th scope=\"row\">Bet 4bb</th><td class=\"n\">14%</td></tr></tbody></table><p>On J-9-3 all spades it checks about 54%.</p></div><p class=\"thumb\"><b>Rule of thumb:</b> Paired board: bet small and often. Three of one suit: check more.</p>",
+  "check": [
+   "Three cards of one suit on the flop. What does the raiser do?",
+   [
+    "Bets more",
+    "Checks more",
+    "Always bets big"
+   ],
+   1,
+   "Flush draws and made flushes bring the ranges closer."
+  ]
+ },
+ {
+  "id": "slowplay",
+  "title": "Slowplay: when to hide a strong hand",
+  "blurb": "Should you just call with aces to let more players in? What perfect play does.",
+  "html": "<p>A <a href=\"../../glossary/#g-slowplay\">slowplay</a> means playing a strong hand weakly (a limp, a call, a check) so more players come in or the opponent bets for you.\n      It sounds clever, but it usually costs money: a chip you don't put in with the best hand is a chip you can't win.</p>\n      <h3>Before the flop: almost never</h3><p>From every seat but the Small Blind, perfect play raises AA and KK every time. A raise still gets called by worse hands, players behind can re-raise for you,\n      and if you only limp your aces, others will notice.</p><div class=\"ex\"><h3>AA in the UTG</h3><p class=\"meta\">You are first to act.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Raise</th><td class=\"n\">100%</td></tr><tr><th scope=\"row\">Fold</th><td class=\"n\">0%</td></tr></tbody></table><p>Raise every time. Being first to act with five players behind, you want the pot big with the best hand.</p></div><p>The exception: the Small Blind when everyone else folded. Its limps need some strong hands too, or the Big Blind could raise every limp.</p><div class=\"ex\"><h3>AA in the SB</h3><p class=\"meta\">Everyone before you folded.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Raise</th><td class=\"n\">52%</td></tr><tr><th scope=\"row\">Limp</th><td class=\"n\">48%</td></tr><tr><th scope=\"row\">Fold</th><td class=\"n\">0%</td></tr></tbody></table><p>Here perfect play limps about half the time. The limps are protected: if the Big Blind raises, aces are happy to re-raise.</p></div>\n      <h3>After the flop: bet your very strong hands on dry boards</h3><p>On a dry board like K♠7♥2♦ almost nothing can catch up, so checking looks free. But the opponent has few hands that will bet for you,\n      so perfect play bets its <a href=\"../../glossary/#g-set\">sets</a> (three of a kind with a pocket pair).</p><div class=\"ex\"><h3>7♠ 7♦ on K♠ 7♥ 2♦</h3><p class=\"meta\">BTN vs BB. The Big Blind checked. You have a set of Sevens.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Check</th><td class=\"n\">0%</td></tr><tr><th scope=\"row\">Bet 2bb</th><td class=\"n\">69%</td></tr><tr><th scope=\"row\">Bet 4bb</th><td class=\"n\">31%</td></tr></tbody></table><p>A set of sevens. The Button bets it every time: worse kings and sevens will pay.</p></div><div class=\"ex\"><h3>2♠ 2♣ on K♠ 7♥ 2♦</h3><p class=\"meta\">BTN vs BB. The Big Blind checked. The Button bet 2bb. You have a set of Twos.</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Fold</th><td class=\"n\">0%</td></tr><tr><th scope=\"row\">Call</th><td class=\"n\">0%</td></tr><tr><th scope=\"row\">Raise to 8bb</th><td class=\"n\">100%</td></tr></tbody></table><p>In the Big Blind facing a small bet, a set doesn't just call. It raises to build the pot while the Button still has hands that pay.</p></div><p><b>When a slowplay makes sense:</b> against a player who bets too much, or when the opponent has many hands that will bet if you check. Perfect play does it in small doses.</p><p class=\"thumb\"><b>Rule of thumb:</b> Strong hand? Bet or raise. Slowplay only against players who bet for you.</p>",
+  "check": [
+   "You have AA under the gun. What does perfect play do?",
+   [
+    "Limp to trap",
+    "Raise",
+    "Fold"
+   ],
+   1,
+   "Raise every time: you want the pot big with the best hand."
+  ]
+ },
+ {
+  "id": "weak-players",
+  "title": "Against weaker players",
+  "blurb": "Perfect play is a safe default. How to adjust when the table plays badly.",
+  "html": "<p>RangeLab assumes the opponent plays perfectly too. That is a safe default: nobody can beat it in the long run.\n      Real tables are full of mistakes, and the biggest profits come from adjusting to them. These changes are <b>not</b> solver output; they are standard advice.\n      Use them only after you have seen a player repeat the mistake.</p>\n      <ul>\n        <li><b>Calls too much (a <a href=\"../../glossary/#g-calling-station\">calling station</a>):</b> stop bluffing. Bet your good hands bigger and more often: top pair bets three streets.</li>\n        <li><b>Folds too much:</b> bluff more, with small c-bets on dry boards. Give up when they fight back.</li>\n        <li><b>Bets and raises too much:</b> check your strong hands and let them bet. Call down with more medium hands, like middle pair.</li>\n        <li><b>Plays too many hands before the flop:</b> raise bigger with your strong hands, to 3bb or 4bb, and play fewer small suited hands against them.</li>\n        <li><b>Too tight before the flop:</b> steal their blinds more often. When they finally raise, fold your medium hands.</li>\n      </ul>\n      <p class=\"thumb\"><b>Rule of thumb:</b> Start from perfect play. Change <i>one</i> thing to attack the mistake you see. Not sure? Go back to perfect play.</p>",
+  "check": [
+   "The opponent calls too much. What do you change?",
+   [
+    "Bluff more",
+    "Bluff less, bet good hands bigger",
+    "Nothing"
+   ],
+   1,
+   "Calling stations pay off value bets and call bluffs."
+  ]
+ },
+ {
+  "id": "turn-cards",
+  "title": "The turn: which cards help whom",
+  "blurb": "A new card changes who is ahead. How betting changes card by card.",
+  "html": "<p>When the flop is checked by both, both ranges are still wide. The turn card decides who gains. Aces and kings mostly help the\n      preflop raiser, who holds more of them. Low and middle cards, and cards that complete straights and flushes, help the caller, with its small pairs,\n      <a href=\"../../glossary/#g-suited-connectors\">suited connectors</a> and draws.</p><p>Perfect play follows that: the player a card helps bets more on it.</p>\n      <div class=\"ex\"><h3>Big Blind leads the turn on K♠ 7♥ 3♠</h3><p class=\"meta\">Flop checked through. Share of the range that bets, by turn card:</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Turn 10♠</th><td class=\"n\">34%</td></tr><tr><th scope=\"row\">Turn 9♠</th><td class=\"n\">34%</td></tr><tr><th scope=\"row\">Turn 5♥</th><td class=\"n\">33%</td></tr><tr><th scope=\"row\">Turn K♦</th><td class=\"n\">22%</td></tr><tr><th scope=\"row\">Turn A♦</th><td class=\"n\">21%</td></tr></tbody></table><p>The Big Blind bets about 34% on the 10♠ but only about 21% on the A♦: aces and kings belong to the Button.</p></div>\n      <div class=\"ex\"><h3>Button bets after the Big Blind checks</h3><p class=\"meta\">Flop checked through. Share of the range that bets, by turn card:</p><table class=\"t\"><thead><tr><th scope=\"col\">Play</th><th scope=\"col\" class=\"n\">How often</th></tr></thead><tbody><tr><th scope=\"row\">Turn K♥</th><td class=\"n\">65%</td></tr><tr><th scope=\"row\">Turn A♠</th><td class=\"n\">55%</td></tr><tr><th scope=\"row\">Turn 5♥</th><td class=\"n\">33%</td></tr><tr><th scope=\"row\">Turn 7♠</th><td class=\"n\">31%</td></tr></tbody></table><p>The Button bets about 65% when another king arrives, and about 31% when the turn pairs the 7.</p></div><p class=\"thumb\"><b>Rule of thumb:</b> On every turn card, ask \"who does this card help?\" before you look at your own two cards.</p>",
+  "check": [
+   "The turn is an Ace after the Button raised and the Big Blind called. Who does it help more?",
+   [
+    "The Button",
+    "The Big Blind",
+    "Neither"
+   ],
+   0,
+   "The preflop raiser holds more aces and kings."
+  ]
+ },
+ {
+  "id": "full-hand",
+  "title": "Turn and river: ranges get narrower",
+  "blurb": "How every action tells you something, and how the full-hand mode works.",
+  "html": "<p>Every action narrows a range. A player who calls a flop bet rarely has nothing; a player who checks twice rarely has a very strong hand.</p>\n      <ul>\n        <li><b>Turn:</b> cards that complete draws help the caller; high cards often help the preflop raiser.</li>\n        <li><b>River:</b> no more cards come, so draws are made or worthless. Bets get <a href=\"../../glossary/#g-polarized\">polarized</a>: very strong hands and bluffs bet, medium hands check.</li>\n      </ul>\n      <p class=\"thumb\"><b>Rule of thumb:</b> On the river with a medium hand, check. With a very strong hand or nothing at all, think about a bet.</p>\n      <p>In <b>Full hand</b> mode the flop and turn come from solves made in advance. The river is solved on your phone the moment it is dealt.\n      The opponent plays the cards it really holds, the way the solver would.</p>",
+  "check": [
+   "The river is checked to you and you have a medium hand. What does perfect play often do?",
+   [
+    "Bet big",
+    "Check and go to showdown",
+    "Fold"
+   ],
+   1,
+   "On the river, bets are polarized: very strong hands and bluffs. Medium hands check."
+  ]
+ }
+]

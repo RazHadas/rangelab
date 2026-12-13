@@ -38,7 +38,7 @@ SEAT_LONG = {"UTG": "Under the Gun", "HJ": "Hijack", "CO": "Cutoff", "BTN": "But
 SEAT_WHERE = {"UTG": "Under the Gun (UTG)", "HJ": "in the Hijack (HJ)", "CO": "in the Cutoff (CO)", "BTN": "on the Button (BTN)", "SB": "in the Small Blind (SB)"}
 THE = {p: ("" if p == "UTG" else "the ") + SEAT_LONG[p] for p in SEAT_LONG}
 OPENER = {p: "the " + SEAT_LONG[p] + (" player" if p == "UTG" else "") for p in SEAT_LONG}
-EXTRA_FILES = ["robots.txt", "llms.txt", "llms-full.txt"]
+EXTRA_FILES = ["robots.txt", "llms.txt", "llms-full.txt", "data"]
 
 
 def pct(x, d=0):
@@ -124,6 +124,9 @@ details summary{cursor:pointer;font-weight:600}
 .q ol{margin:6px 0;padding-inline-start:22px}
 dl.gl dt{font-weight:700;margin-top:14px;scroll-margin-top:70px}dl.gl dd{margin:2px 0 0}
 dl.gl dt a{color:var(--muted);text-decoration:none;font-weight:400;margin-inline-start:6px}
+.lesson .thumb{background:color-mix(in srgb,var(--accent) 16%,var(--surface));border-inline-start:4px solid var(--accent);border-radius:10px;padding:10px 12px}
+.lesson .ex{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 14px 10px;margin:14px 0}
+ul.hl{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;padding:0;margin:4px 0 10px}
 .foot{max-width:800px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:14.5px}
 .foot a{color:var(--muted)}
 .foot ul{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0;margin:8px 0;list-style:none}
@@ -175,7 +178,7 @@ def render(p, today):
              {"@type": page_type, "@id": url + "#page", "url": url, "name": p["title"], "description": p["desc"], "inLanguage": "en",
               "isPartOf": {"@type": "WebSite", "@id": SITE + "#site", "name": "RangeLab", "url": SITE},
               "publisher": {"@id": ORG_ID}, "author": {"@id": SITE + "about/#raz"}, "dateModified": today,
-              "primaryImageOfPage": SITE + "og-image.jpg"},
+              "primaryImageOfPage": SITE + "og-image.jpg", **({"headline": p["h1"], "image": SITE + "og-image.jpg", "datePublished": "2026-12-13"} if page_type == "Article" else {})},
              crumbs_ld(trail)]
     if p.get("faqs"):
         graph.append(faq_ld(p["faqs"], url))
@@ -334,10 +337,14 @@ def build_pages(D):
     body = "<h2>Opening range by position (6-max, 100bb)</h2>\n" + table(
         ["Seat", "Raise first in", "Limp", "Why"], rows, "Share of all 1,326 starting hands the solver opens when everyone before it folded", (1, 2))
     body += f'<p>{E(src_line)} The Small Blind is the only seat that limps: it raises {pct(R["SB"]["pct"])} and limps {pct(R["SB"]["limpPct"])}, so it plays about {pct(sb_total)} of hands in total.</p>\n'
-    body += "<h2>How to read a preflop chart</h2>\n<p>Each chart is a 13 by 13 grid of the 169 starting hands. Pairs run along the diagonal from AA to 22. Suited hands (s, both cards the same suit) sit above the diagonal, offsuit hands (o) below it. A colored cell is a hand you play; a gray cell is a fold. Hover or long-press a cell to see the exact percentages.</p>\n"
+    body += "<h2>How to read a preflop chart</h2>\n<p>Each chart is a 13 by 13 grid of the 169 starting hands. Pairs run along the diagonal from AA to 22. Suited hands (s, both cards the same suit) sit above the diagonal, offsuit hands (o) below it. A colored cell is a hand you play; a gray cell is a fold. The grid below is the Button; each seat's page has its own grid and a table of every mixed hand with its exact percentages.</p>\n"
+    body += rfi_grid(D, "BTN") + legend(LEG_RFI)
     for p in POS:
-        body += f'<h2 id="{p.lower()}">{SEAT_LONG[p]} ({p}) opening chart</h2>\n' + rfi_grid(D, p) + legend(LEG_SB if p == "SB" else LEG_RFI)
-        body += f'<p>Opens about <b>{pct(op[p])}</b> of hands. <a href="{p.lower()}/">Full {p} chart with every mixed hand and how to defend</a>.</p>\n'
+        H = R[p]["hands"]
+        edge = order_keys(D, [k for k in H if 15 <= H[k]["f"][0] <= 85])[:12]
+        body += f'<h2 id="{p.lower()}">{SEAT_LONG[p]} ({p}) opening range</h2>\n'
+        body += f'<p>Opens about <b>{pct(op[p])}</b> of hands. Hands at the edge (raised 15-85% of the time): {hand_list(edge)}. <a href="{p.lower()}/">Full {p} chart with every percentage</a>.</p>\n'
+    body += '<p>Also: <a href="rake-vs-no-rake/">how rake changes these ranges</a> &middot; <a href="../hands/">how to play popular hands</a> &middot; <a href="../about/#data">download the charts (CSV/JSON)</a>.</p>\n'
     body += '<h2>After the open: facing a raise</h2>\n<p>These charts are for the first raise only. When someone has already opened, you need a tighter, different chart: see the <a href="../3-bet-chart/">3-bet and call charts for every seat</a>. With 20bb or less, use the <a href="../push-fold-chart/">push/fold charts</a> instead.</p>\n'
     P(slug="preflop-charts", crumb="Preflop charts", nav="Preflop charts",
       title="Preflop Charts 6-Max: Free Opening Ranges by Position",
@@ -357,17 +364,17 @@ def build_pages(D):
     # ---- per-position subpages
     for p in POS:
         H = R[p]["hands"]
-        pure = order_keys(D, [k for k in H if H[k]["a"] == "R"])
-        mixed = order_keys(D, [k for k in H if len(H[k]["a"]) > 1])
+        pure = order_keys(D, [k for k in H if H[k]["f"][0] >= 99.5])
+        mixed = order_keys(D, [k for k in H if k not in pure and H[k]["f"][2] < 99.5 and H[k]["f"][1] < 99.5])
         limps = order_keys(D, [k for k in H if H[k]["a"] == "L"])
         body = rfi_grid(D, p) + legend(LEG_SB if p == "SB" else LEG_RFI)
         body += f"<p>{E(src_line)}</p>\n"
-        body += f"<h2>Pure raises from {THE[p]}</h2>\n<p>Hands the solver raises every time (any other play under {D['preMix']}%): {hand_list(pure)}</p>\n"
+        body += f"<h2>Always raise from {THE[p]}</h2>\n<p>Hands the solver raises 100% of the time: {hand_list(pure)}</p>\n"
         if limps:
             body += f"<h2>Hands to limp from the Small Blind</h2>\n<p>{hand_list(limps)}</p>\n"
         if mixed:
             mrows = [[k, f'{H[k]["f"][0]}%'] + ([f'{H[k]["f"][1]}%'] if p == "SB" else []) + [f'{H[k]["f"][2]}%'] for k in mixed]
-            body += f"<h2>Mixed hands: played more than one way</h2>\n<p>The solver splits these hands between plays. RangeLab counts any play used {D['preMix']}% of the time or more as correct.</p>\n"
+            body += f"<h2>Mixed and mostly-raise hands</h2>\n<p>The solver splits these hands between plays. RangeLab counts any play used {D['preMix']}% of the time or more as correct.</p>\n"
             body += table(["Hand", "Raise"] + (["Limp"] if p == "SB" else []) + ["Fold"], mrows, f"{p}: mixed hands and how often each play is used", (1, 2, 3))
         defs = [s for s in D["vs"] if s["opener"] == p]
         if defs:
@@ -384,7 +391,7 @@ def build_pages(D):
                    f"{pct(R['SB']['limpPct'])}, playing roughly {pct(sb_total)} in total. It is the only seat that limps, because only the Big Blind is left and you already have half a big blind in.")
         else:
             ans = (f"From {THE[p]} ({p}) in 6-max at 100bb, open-raise about {pct(op[p])} of hands when everyone before you folds. "
-                   f"{n_pure} hand types are pure raises, {len(mixed)} are mixed, and everything else folds. {D['seatTip'][p][0].upper() + D['seatTip'][p][1:]}")
+                   f"{n_pure} hand types are always raised, {len(mixed)} are mixed, and everything else folds. {D['seatTip'][p][0].upper() + D['seatTip'][p][1:]}")
         faqs = [(f"What percentage of hands should you open from {THE[p]}?", f"About {pct(op[p])} of all starting hands in 6-max at 100bb, per RangeLab's GTOpen solve" + (f", plus about {pct(R['SB']['limpPct'])} as limps." if p == "SB" else ".")),
                 (f"Should you limp from {THE[p]}?", "Yes: the Small Blind is the one seat where the solver limps a large share of hands." if p == "SB" else "No. The solver raises or folds from this seat; limping lets the blinds in cheaply and gives up the initiative."),
                 (f"Is A5s a raise from {THE[p]}?", f"The solve plays A5s as: raise {H['A5s']['f'][0]}%" + (f", limp {H['A5s']['f'][1]}%" if H['A5s']['f'][1] else "") + f", fold {H['A5s']['f'][2]}%. A5s is a popular open: it blocks aces and can make the wheel straight (A-2-3-4-5).")]
@@ -451,7 +458,7 @@ def build_pages(D):
             ("What pot odds do you need to call a flush draw?", "A flush draw has 9 outs: about 19% to hit on the next card and about 35% by the river if you see both cards. One card justifies calling only bets up to about a quarter of the pot; seeing both cards (for example against an all-in) justifies a pot-sized bet."),
             ("What is the difference between pot odds and implied odds?", "Pot odds use only the chips in the pot now. Implied odds add the chips you expect to win on later streets when you hit, which is why some draws are a call even when the pot odds are slightly short."),
             ("What is MDF?", "Minimum defense frequency: pot ÷ (pot + bet), the share of your range you must continue with so that a bluff can't profit automatically. Against a half-pot bet it is 67%.")],
-      ld_extra=[howto])
+      ld_extra=[])
 
     # ---- outs
     rows = []
@@ -467,6 +474,13 @@ def build_pages(D):
         body += f"<li>{E(x['label'][0].upper() + x['label'][1:])}: <b>{x['outs']}</b> outs</li>"
     body += "</ul>\n<p>A flush draw has 9 outs because 13 cards of a suit minus the 4 you can see leaves 9. An open-ended straight draw like 9-8-7-6 has 8: four tens and four fives. Discount outs that also give your opponent a better hand, such as a flush card that pairs the board.</p>\n"
     body += '<p>To decide whether to call, compare the chance to hit with the <a href="../pot-odds-chart/">pot odds</a>, or estimate quickly with the <a href="../rule-of-2-and-4/">rule of 2 and 4</a>.</p>\n'
+    body += (f'<h2 id="flush-draw">Should I call with a flush draw?</h2>\n<p>A flush draw hits {pct(turn_only(9), 1)} on the turn and {pct(river_only(9), 1)} on the river. '
+             f"If the opponent can bet again on the turn, you are paying for one card, so compare {pct(turn_only(9), 1)} with the price. Against an all-in you see both cards: {pct(flop_to_river(9), 1)}. "
+             "Count only clean outs: a flush card that pairs the board can give the opponent a full house.</p>\n")
+    frows = [[frac_name[b["f"]], f"{b['price']}%", "Call" if turn_only(9) >= b["price"] else "Fold, unless implied odds",
+              "Call" if flop_to_river(9) >= b["price"] else "Fold"] for b in B]
+    body += table(["Bet size", "Equity needed", f"One card ({pct(turn_only(9), 1)})", f"All-in, both cards ({pct(flop_to_river(9), 1)})"], frows,
+                  "Flush draw on the flop: call or fold on the numbers alone", (1,))
     P(slug="poker-outs", crumb="Poker outs chart", nav="Outs chart",
       title="Poker Outs Chart: Outs to Percentage (Flop, Turn, River)",
       desc="Poker outs chart from 1 to 20 outs: exact chance to hit on the turn, the river or both, with odds against, common draws and how to count your outs.",
@@ -505,7 +519,7 @@ def build_pages(D):
             ("Is the rule of 4 and 2 accurate?", f"Within about one percentage point for up to 8 outs. It overestimates big draws: 15 outs × 4 = 60%, but the exact chance is {pct(flop_to_river(15), 1)}."),
             ("When should I use the rule of 4?", "Only when you are sure to see both the turn and the river, usually because your opponent is all-in. Otherwise use × 2 and pay for one card at a time."),
             ("Is it the rule of 2 and 4 or the rule of 4 and 2?", "Both names mean the same shortcut: ×4 on the flop with two cards to come, ×2 with one card to come.")],
-      ld_extra=[howto])
+      ld_extra=[])
 
     # ---- hand rankings
     C = math.comb
@@ -692,9 +706,10 @@ def build_pages(D):
     for i, (q, opts, a, why) in enumerate(qs):
         body += f'<div class="q"><h3>{i + 1}. {E(q)}</h3><ol type="A">' + "".join(f"<li>{E(o)}</li>" for o in opts) + f"</ol><details><summary>Show the answer</summary><p><b>{E(a)}.</b> {E(why)}</p></details></div>\n"
     body += '<p>Want more? The trainer asks endless questions like these and grades each one: <a href="../#math">pot odds and outs</a>, <a href="../#train">preflop and push/fold drills</a>.</p>\n'
-    quiz_ld = {"@type": "Quiz", "name": "Free poker quiz for beginners", "about": "Poker strategy: pot odds, outs, preflop ranges",
+    quiz_ld = {"@type": "Quiz", "name": "Free poker quiz for beginners", "about": {"@type": "Thing", "name": "Poker strategy: pot odds, outs, preflop ranges"},
                "educationalLevel": "Beginner", "hasPart": [{"@type": "Question", "name": q, "eduQuestionType": "Multiple choice",
-                                                              "acceptedAnswer": {"@type": "Answer", "text": f"{a}. {why}"}} for q, _, a, why in qs]}
+                                                              "suggestedAnswer": [{"@type": "Answer", "text": o} for o in opts if o != a],
+                                                              "acceptedAnswer": {"@type": "Answer", "text": f"{a}. {why}"}} for q, opts, a, why in qs]}
     P(slug="poker-quiz", crumb="Poker quiz", nav="Poker quiz",
       title="Free Poker Quiz for Beginners: 15 Questions with Answers",
       desc="Free poker quiz with answers: pot odds, outs, the rule of 2 and 4, preflop ranges and push/fold. Every answer checked against exact math or solver data.",
@@ -705,6 +720,10 @@ def build_pages(D):
       faqs=[("Is this poker quiz free?", "Yes. The quiz and the RangeLab trainer are free, with no sign-up and no ads."),
             ("Where do the answers come from?", "Math questions use exact formulas. Preflop answers come from RangeLab's 6-max 100bb GTOpen solve, and push/fold answers from an exact heads-up Nash calculation.")],
       ld_extra=[quiz_ld])
+
+    # ---- more pages: static lessons, hands, rake, BB defense, c-bets, odds, data files (build_seo_more.py)
+    import build_seo_more as MORE
+    static_lessons, data_list = MORE.more_pages(D, P)
 
     # ---- learn poker hub
     vids = []
@@ -719,8 +738,12 @@ def build_pages(D):
     body += "<li><b>Preflop:</b> learn the <a href=\"../preflop-charts/\">opening ranges by position</a>, then what to do <a href=\"../3-bet-chart/\">facing a raise</a>.</li>"
     body += "<li><b>Poker math:</b> <a href=\"../pot-odds-chart/\">pot odds</a>, <a href=\"../poker-outs/\">outs</a> and the <a href=\"../rule-of-2-and-4/\">rule of 2 and 4</a>.</li>"
     body += "<li><b>Short stacks:</b> <a href=\"../push-fold-chart/\">push/fold charts</a>.</li><li><b>Check yourself:</b> the <a href=\"../poker-quiz/\">poker quiz</a>, then drill in the trainer.</li></ol>\n"
-    body += f"<h2>All {len(lessons)} interactive lessons</h2>\n<p>Each lesson opens in the free trainer, with worked hands from the solver data and a drill to practise.</p>\n"
-    body += cards([(f"#learn/{l['id']}", l["title"], l["blurb"]) for l in lessons], "../")
+    body += f"<h2>All {len(lessons)} lessons</h2>\n<p>Each lesson has worked hands from the solver data, a rule of thumb and a check question, and opens in the free trainer with a drill to practise.</p>\n"
+    have = {l["id"] for l in static_lessons}
+    body += cards([((f"learn/{l['id']}/" if l["id"] in have else f"#learn/{l['id']}"), l["title"], l["blurb"]) for l in lessons], "../")
+    body += "<h2>More charts and guides</h2>\n" + cards([("hands/", "Starting hands", "How to play AA, AK, JJ, 76s and more, seat by seat."), ("bb-defense-chart/", "Big Blind defense", "How wide to defend against every open."),
+                                                  ("c-bet-chart/", "C-bet chart", "How often to c-bet on each flop, from 1,755 solved flops."), ("poker-odds-chart/", "Poker odds chart", "Preflop matchups and flop odds, exact."),
+                                                  ("preflop-charts/rake-vs-no-rake/", "Rake vs no rake", "What rake changes in preflop ranges.")], "../")
     if vids:
         body += "<h2>Video lessons</h2>\n" + cards([(f"videos/{s}/", t, "Video, key numbers and transcript") for s, t in vids], "../")
     body += "<h2>Reference pages</h2>\n" + cards([(q["slug"] + "/", q["nav"], q["desc"]) for q in pages if "/" not in q["slug"]] + [("about/", "About RangeLab", "Who makes RangeLab and how every number is made.")], "../")
@@ -748,7 +771,7 @@ def build_pages(D):
 <h3>Math</h3>
 <p>Pot odds, outs and the rule of 2 and 4 use exact formulas. Equity quizzes use Monte Carlo simulation (12,000 deals), usually within 1% of the true value.</p>
 <p>The full write-up of what each source assumes and how far to trust it: <a href="{REPO}/blob/main/docs/DATA_ACCURACY.md">Data accuracy notes</a>.</p>
-"""
+""" + MORE.data_html(data_list)
     P(slug="about", crumb="About", nav="About",
       title="About RangeLab: Free Poker Trainer and Its Methods",
       desc=f"Who makes RangeLab, a free open-source poker trainer, and how its numbers are made: GTOpen preflop solve, exact push/fold Nash, TexasSolver flops, exact math.",
@@ -756,7 +779,7 @@ def build_pages(D):
       answer=(f"RangeLab is a free, open-source poker trainer for 6-max No-Limit Hold'em made by {AUTHOR}. Its preflop charts come from a GTOpen solve at 100bb, "
               "its push/fold charts from an exact heads-up Nash calculation, its flop drills from TexasSolver, and its math quizzes from exact formulas. No ads, no sign-up."),
       body=body, cta=[("Open the trainer", "#train"), ("Source code on GitHub", REPO)], kind="AboutPage",
-      ld_extra=[{**person(), "description": "Maker of RangeLab, a free open-source poker trainer.", "worksFor": {"@id": ORG_ID}}])
+      ld_extra=[{**person(), "description": "Maker of RangeLab, a free open-source poker trainer.", "worksFor": {"@id": ORG_ID}}, MORE.dataset_ld(data_list)])
     return pages
 
 
@@ -804,6 +827,8 @@ def update_sitemap(path, entries):
                 keep.append((loc, rest))
     if not any(l == SITE for l, _ in keep):
         keep.insert(0, (SITE, "<changefreq>monthly</changefreq>"))
+    newest = max([d for _, d in entries] or [dt.date.today().isoformat()])
+    keep = [(l, f"<lastmod>{newest}</lastmod>" + r if l == SITE and "<lastmod>" not in r else r) for l, r in keep]
     xml = ['<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n']
     xml += [f"  <url><loc>{l}</loc>{r}</url>\n" for l, r in keep]
     xml += [f"  <url><loc>{SITE}{s}/</loc><lastmod>{d}</lastmod><changefreq>monthly</changefreq></url>\n" for s, d in entries]
@@ -856,7 +881,7 @@ def build(sitemap_path):
         if not 70 <= len(p["desc"]) <= 165:
             problems.append(f"description {len(p['desc'])} chars: {p['slug']}")
         w = words(p["answer"])
-        if not 35 <= w <= 70:
+        if not 35 <= w <= 70 and not p["slug"].startswith("learn/"):
             problems.append(f"answer {w} words: {p['slug']}")
     for k in [k for k in lm if k not in {p["slug"] for p in pages}]:
         del lm[k]
