@@ -13,13 +13,14 @@ the app's `<head>`).
 - Cloudflare zone settings (dashboard): "Always Use HTTPS" on (http → https 301); Redirect Rule "Redirect from WWW to
   root" (`https://www.*` → `https://${1}`, 301, keeps the query string). Certificate: Universal SSL (Google Trust Services).
 - Search: Google Search Console Domain property (TXT record `google-site-verification=...` in DNS) with
-  `sitemap.xml` submitted; IndexNow (`scripts/indexnow.py`, key in `app/indexnow-key.txt`) runs after each CI deploy.
+  `sitemap.xml` submitted; IndexNow (`scripts/indexnow.py`, key in `app/indexnow-key.txt`) runs after each deploy.
 - Limits: 20,000 files and 25 MiB per file (the site is about 3,400 files).
 
 ## Deploying
 
-- Automatic: `.github/workflows/cloudflare.yml` on every push to `main` that touches the app. Needs repository
-  secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (without them the job builds and skips the deploy).
+- Automatic: Cloudflare Workers Builds (Worker "rangelab" → Settings → Builds, connected to this repo, branch `main`,
+  build `bash scripts/cf_build.sh`, deploy `npx wrangler deploy`). No Cloudflare secrets in GitHub.
+  `.github/workflows/cloudflare.yml` only waits for that deploy and pings IndexNow.
 - By hand: `bash scripts/cf_build.sh && npx -y wrangler@latest deploy` (after `npx wrangler login`).
 - After a deploy, `.github/workflows/e2e.yml` runs the browser tests against `https://rlpoker.org/`.
 
