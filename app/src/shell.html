@@ -104,6 +104,9 @@ h1,h2,h3{margin:0}
 .daily .dicon{width:38px;height:38px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:19px;flex:none}
 .daily b{display:block;font-size:16px}
 .daily small{color:var(--muted);font-size:14px}
+.synccard{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:6px 0 14px}
+.synccard>div:first-child{flex:1 1 220px;min-width:0}.synccard b{display:block}.synccard small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.synccard .primary{margin:0;width:auto;padding:10px 16px}.synccard .syncerr{flex-basis:100%;color:var(--bad,#c0392b)}.syncbtns{display:flex;gap:8px}
 .daily .go{margin-inline-start:auto;font-weight:700;color:var(--ink);white-space:nowrap}
 .daily.done .dicon{background:var(--good);color:var(--on-color)}
 .daily.done .go{color:var(--good)}
@@ -646,6 +649,7 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
   <section class="view page" data-view="stats" hidden>
     <h2>Your progress</h2>
     <p class="sub">Saved on this device.</p>
+    <div class="synccard" id="syncCard"></div>
     <div class="tiles" id="tiles"></div>
     <h3>No raise yet, by seat</h3>
     <div id="posBars"></div>
@@ -704,7 +708,7 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
       <p>You don’t have to choose anything. On the Train tab press the big button (<b>Start the lesson</b>, later <b>Continue</b>): the app walks you through up to 8 stages,
         from opening hands to whole hands. Each stage is a short lesson, then practice, until you pass it. The first lesson teaches the words of poker.</p>
       <p>About 30 hands a day (15 minutes) is plenty. Every drill and lesson stays open if you want to explore.</p>
-      <p class="welfree">RangeLab is free and <a href="https://github.com/RazHadas/rangelab" target="_blank" rel="noopener">open source</a>: no ads, no sign-up, no real-money gambling.</p>
+      <p class="welfree">RangeLab is free and <a href="https://github.com/RazHadas/rangelab" target="_blank" rel="noopener">open source</a>: no ads, no sign-up needed, no real-money gambling.</p>
       <p>Tap any dotted word to see what it means. The ? button shows all words.</p>
       <button class="primary" id="startBtn">Start</button>
     </div>

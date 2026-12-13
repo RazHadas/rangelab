@@ -2,8 +2,16 @@
 
 Claude does everything else. These need the owner's money, accounts or hands. Updated 2026-12-13. rlpoker.org is bought and live.
 
+## 0. Turn on Google sign-in (2 minutes, needed for "keep progress on all devices")
+- Open https://console.firebase.google.com/project/rlpoker/authentication/providers signed in as
+  tovtech.org@gmail.com (the project owner; Chrome's default account hrazhadas@gmail.com has no access).
+- "Get started" → Google → Enable → support email tovtech.org@gmail.com → Save.
+- Tell Claude "done": Claude adds rlpoker.org to the authorized domains, deploys and tests sign-in.
+
 ## 1. Security and automatic deploys
-- Turn on two-factor login for Cloudflare and GitHub (the site and the domain depend on them).
+- Recommended, not required: two-factor login for Cloudflare and GitHub (the site, the domain and the code depend on
+  them). Cloudflare: My Profile → Authentication → Two-Factor Authentication → scan the QR code with an authenticator
+  app on your phone and keep the backup codes somewhere safe.
 - Automatic deploy to rlpoker.org: in Cloudflare, My Profile → API Tokens → "Edit Cloudflare Workers" template,
   limited to your account and the rlpoker.org zone. Then run (it asks for the token, nothing is shown):
   `gh secret set CLOUDFLARE_API_TOKEN -R RazHadas/rangelab` and
@@ -13,8 +21,7 @@ Claude does everything else. These need the owner's money, accounts or hands. Up
 ## 2. Search engines
 - Google Search Console: done 2026-12-13 (Domain property `rlpoker.org` in hrazhadas@gmail.com, TXT record, sitemap
   submitted: 76 pages).
-- Bing Webmaster Tools: sign in at bing.com/webmasters, then "Import from Google Search Console". Bing already gets
-  the pages through IndexNow (`scripts/indexnow.py`), so this is only for Bing's reports.
+- Bing Webmaster Tools: done 2026-12-13 (imported by the owner).
 
 ## 3. Posts from your own accounts
 - Show HN on Hacker News: draft title and first comment are ready (ask Claude for them).

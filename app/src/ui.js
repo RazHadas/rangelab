@@ -131,7 +131,7 @@ function sanitizeState() {
   }));
 }
 sanitizeState();
-function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { S.savedAt = Date.now(); try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} if (typeof syncSoon === "function") syncSoon(); }
 function bump(b, ok) { b.n++; if (ok) b.c++; }
 
 const $ = s => document.querySelector(s);
