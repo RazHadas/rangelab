@@ -69,7 +69,7 @@
    "author": {
     "@id": "https://razhadas.github.io/rangelab/about/#raz"
    },
-   "dateModified": "2026-12-12",
+   "dateModified": "2026-12-13",
    "primaryImageOfPage": "https://razhadas.github.io/rangelab/og-image.jpg"
   },
   {
@@ -114,13 +114,30 @@
   {
    "@type": "Quiz",
    "name": "Free poker quiz for beginners",
-   "about": "Poker strategy: pot odds, outs, preflop ranges",
+   "about": {
+    "@type": "Thing",
+    "name": "Poker strategy: pot odds, outs, preflop ranges"
+   },
    "educationalLevel": "Beginner",
    "hasPart": [
     {
      "@type": "Question",
      "name": "Your opponent bets half the pot. What equity do you need to call?",
      "eduQuestionType": "Multiple choice",
+     "suggestedAnswer": [
+      {
+       "@type": "Answer",
+       "text": "17%"
+      },
+      {
+       "@type": "Answer",
+       "text": "33%"
+      },
+      {
+       "@type": "Answer",
+       "text": "50%"
+      }
+     ],
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "25%. Bet ÷ (pot + bet + call) = 0.50 ÷ 2.00 = 25%."
@@ -130,6 +147,20 @@
      "@type": "Question",
      "name": "Your opponent bets the full pot. What equity do you need to call?",
      "eduQuestionType": "Multiple choice",
+     "suggestedAnswer": [
+      {
+       "@type": "Answer",
+       "text": "25%"
+      },
+      {
+       "@type": "Answer",
+       "text": "40%"
+      },
+      {
+       "@type": "Answer",
+       "text": "50%"
+      }
+     ],
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "33%. Bet ÷ (pot + bet + call) = 1.00 ÷ 3.00 = 33%."
@@ -139,6 +170,20 @@
      "@type": "Question",
      "name": "Your opponent bets two thirds of the pot. What equity do you need to call?",
      "eduQuestionType": "Multiple choice",
+     "suggestedAnswer": [
+      {
+       "@type": "Answer",
+       "text": "20%"
+      },
+      {
+       "@type": "Answer",
+       "text": "25%"
+      },
+      {
+       "@type": "Answer",
+       "text": "40%"
+      }
+     ],
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "29%. Bet ÷ (pot + bet + call) = 0.67 ÷ 2.33 = 29%."
@@ -148,6 +193,20 @@
      "@type": "Question",
      "name": "You have a flush draw on the flop and your opponent is all-in. About how often do you hit by the river?",
      "eduQuestionType": "Multiple choice",
+     "suggestedAnswer": [
+      {
+       "@type": "Answer",
+       "text": "19%"
+      },
+      {
+       "@type": "Answer",
+       "text": "26%"
+      },
+      {
+       "@type": "Answer",
+       "text": "45%"
+      }
+     ],
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "35%. Exact: 35.0%. Rule of 4: 9 × 4 = 36%."
@@ -157,6 +216,20 @@
      "@type": "Question",
      "name": "On the turn you have an open-ended straight draw. About how often do you hit on the river?",
      "eduQuestionType": "Multiple choice",
+     "suggestedAnswer": [
+      {
+       "@type": "Answer",
+       "text": "9%"
+      },
+      {
+       "@type": "Answer",
+       "text": "24%"
+      },
+      {
+       "@type": "Answer",
+       "text": "32%"
+      }
+     ],
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "17%. Exact: 8 ÷ 46 = 17.4%. Rule of 2: 8 × 2 = 16%."
@@ -166,6 +239,12 @@
      "@type": "Question",
      "name": "Flop: you have a gutshot and face a two-thirds pot bet (not all-in). Call or fold on the numbers?",
      "eduQuestionType": "Multiple choice",
+     "suggestedAnswer": [
+      {
+       "@type": "Answer",
+       "text": "Call"
+      }
+     ],
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "Fold. You need 29%; a gutshot hits about 4 × 2 = 8% on the next card (exactly 8.5%)."
@@ -175,6 +254,12 @@
      "@type": "Question",
      "name": "You are Under the Gun (UTG), everyone folded to you, 100bb deep. You hold A5s. Raise or fold?",
      "eduQuestionType": "Multiple choice",
+     "suggestedAnswer": [
+      {
+       "@type": "Answer",
+       "text": "Fold"
+      }
+     ],
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "Raise. The solver plays A5s from UTG: raise 99%, fold 0%."
@@ -184,6 +269,12 @@
      "@type": "Question",
      "name": "You are on the Button (BTN), everyone folded to you, 100bb deep. You hold K8o. Raise or fold?",
      "eduQuestionType": "Multiple choice",
+     "suggestedAnswer": [
+      {
+       "@type": "Answer",
+       "text": "Fold"
+      }
+     ],
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "Raise. The solver plays K8o from BTN: raise 91%, fold 9%."
@@ -193,6 +284,12 @@
      "@type": "Question",
      "name": "You are in the Cutoff (CO), everyone folded to you, 100bb deep. You hold 22. Raise or fold?",
      "eduQuestionType": "Multiple choice",
+     "suggestedAnswer": [
+      {
+       "@type": "Answer",
+       "text": "Fold"
+      }
+     ],
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "Raise. The solver plays 22 from CO: raise 100%, fold 0%."
@@ -202,6 +299,12 @@
      "@type": "Question",
      "name": "You are in the Hijack (HJ), everyone folded to you, 100bb deep. You hold QJo. Raise or fold?",
      "eduQuestionType": "Multiple choice",
+     "suggestedAnswer": [
+      {
+       "@type": "Answer",
+       "text": "Raise"
+      }
+     ],
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "Fold. The solver plays QJo from HJ: raise 0%, fold 100%."
@@ -211,6 +314,16 @@
      "@type": "Question",
      "name": "The Button opens to 2.5bb and you are in the Big Blind with A2o. 3-bet, call or fold?",
      "eduQuestionType": "Multiple choice",
+     "suggestedAnswer": [
+      {
+       "@type": "Answer",
+       "text": "3-bet"
+      },
+      {
+       "@type": "Answer",
+       "text": "Fold"
+      }
+     ],
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "Call. The solver: 3-bet 0%, call 100%, fold 0%."
@@ -220,6 +333,16 @@
      "@type": "Question",
      "name": "The Button opens to 2.5bb and you are in the Big Blind with J4s. 3-bet, call or fold?",
      "eduQuestionType": "Multiple choice",
+     "suggestedAnswer": [
+      {
+       "@type": "Answer",
+       "text": "3-bet"
+      },
+      {
+       "@type": "Answer",
+       "text": "Call"
+      }
+     ],
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "Fold. The solver: 3-bet 0%, call 1%, fold 99%."
@@ -229,6 +352,16 @@
      "@type": "Question",
      "name": "The Cutoff opens to 2.5bb and you are in the Button with AQo. 3-bet, call or fold?",
      "eduQuestionType": "Multiple choice",
+     "suggestedAnswer": [
+      {
+       "@type": "Answer",
+       "text": "Call"
+      },
+      {
+       "@type": "Answer",
+       "text": "Fold"
+      }
+     ],
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "3-bet. The solver: 3-bet 100%, call 0%, fold 0%."
@@ -238,6 +371,12 @@
      "@type": "Question",
      "name": "10bb deep, folded to you in the Small Blind with K7o. All-in or fold?",
      "eduQuestionType": "Multiple choice",
+     "suggestedAnswer": [
+      {
+       "@type": "Answer",
+       "text": "Fold"
+      }
+     ],
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "All-in. Nash EV of all-in vs fold: +0.45bb."
@@ -247,6 +386,12 @@
      "@type": "Question",
      "name": "10bb deep, the Small Blind goes all-in and you hold A7o in the Big Blind. Call or fold?",
      "eduQuestionType": "Multiple choice",
+     "suggestedAnswer": [
+      {
+       "@type": "Answer",
+       "text": "Fold"
+      }
+     ],
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "Call. Nash EV of call vs fold: +1.86bb."
@@ -386,6 +531,9 @@ details summary{cursor:pointer;font-weight:600}
 .q ol{margin:6px 0;padding-inline-start:22px}
 dl.gl dt{font-weight:700;margin-top:14px;scroll-margin-top:70px}dl.gl dd{margin:2px 0 0}
 dl.gl dt a{color:var(--muted);text-decoration:none;font-weight:400;margin-inline-start:6px}
+.lesson .thumb{background:color-mix(in srgb,var(--accent) 16%,var(--surface));border-inline-start:4px solid var(--accent);border-radius:10px;padding:10px 12px}
+.lesson .ex{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 14px 10px;margin:14px 0}
+ul.hl{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;padding:0;margin:4px 0 10px}
 .foot{max-width:800px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:14.5px}
 .foot a{color:var(--muted)}
 .foot ul{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0;margin:8px 0;list-style:none}
@@ -425,9 +573,9 @@ dl.gl dt a{color:var(--muted);text-decoration:none;font-weight:400;margin-inline
 <h2>Practice it in the free trainer</h2>
 <p>RangeLab is a free poker trainer: no sign-up, no ads, works on your phone and offline. Every number on this page comes from the same data the trainer grades you with.</p>
 <div class="cta"><a class="btn" href="../#math">Take the endless quiz</a><a class="btn alt" href="../#train">Drill preflop spots</a></div>
-<p class="meta">By <a href="../about/">Raz Hadas</a> &middot; Updated 2026-12-12 &middot; <a href="../about/#method">How these numbers were made</a></p>
+<p class="meta">By <a href="../about/">Raz Hadas</a> &middot; Updated 2026-12-13 &middot; <a href="../about/#method">How these numbers were made</a></p>
 </main>
-<footer class="foot"><nav aria-label="Topics"><ul><li><a href="../preflop-charts/">Preflop charts</a></li><li><a href="../3-bet-chart/">3-bet charts</a></li><li><a href="../pot-odds-chart/">Pot odds chart</a></li><li><a href="../poker-outs/">Outs chart</a></li><li><a href="../rule-of-2-and-4/">Rule of 2 and 4</a></li><li><a href="../hand-rankings/">Hand rankings</a></li><li><a href="../poker-positions/">Positions</a></li><li><a href="../push-fold-chart/">Push/fold charts</a></li><li><a href="../glossary/">Glossary</a></li><li><a href="../poker-quiz/">Poker quiz</a></li><li><a href="../learn-poker/">Learn poker</a></li><li><a href="../about/">About</a></li><li><a href="../videos/">Video lessons</a></li></ul></nav>
+<footer class="foot"><nav aria-label="Topics"><ul><li><a href="../preflop-charts/">Preflop charts</a></li><li><a href="../3-bet-chart/">3-bet charts</a></li><li><a href="../pot-odds-chart/">Pot odds chart</a></li><li><a href="../poker-outs/">Outs chart</a></li><li><a href="../rule-of-2-and-4/">Rule of 2 and 4</a></li><li><a href="../hand-rankings/">Hand rankings</a></li><li><a href="../poker-positions/">Positions</a></li><li><a href="../push-fold-chart/">Push/fold charts</a></li><li><a href="../glossary/">Glossary</a></li><li><a href="../poker-quiz/">Poker quiz</a></li><li><a href="../hands/">Starting hands</a></li><li><a href="../bb-defense-chart/">BB defense chart</a></li><li><a href="../c-bet-chart/">C-bet chart</a></li><li><a href="../poker-odds-chart/">Poker odds chart</a></li><li><a href="../learn-poker/">Learn poker</a></li><li><a href="../about/">About</a></li><li><a href="../videos/">Video lessons</a></li></ul></nav>
 <p>RangeLab is a free, open-source poker trainer for 6-max No-Limit Hold&rsquo;em. <a href="../">Open the trainer</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker">YouTube</a> &middot; <a href="https://github.com/RazHadas/rangelab">GitHub</a></p></footer>
 </body>
 </html>

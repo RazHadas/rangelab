@@ -1,94 +1,274 @@
 {
  "3-bet-chart": {
-  "date": "2026-12-12",
-  "hash": "fcc3ca3ff099377c"
+  "date": "2026-12-13",
+  "hash": "db6886fd8701302d"
  },
  "about": {
-  "date": "2026-12-12",
-  "hash": "6dbd4c54b11c936f"
+  "date": "2026-12-13",
+  "hash": "b34b8dd82472d68e"
+ },
+ "bb-defense-chart": {
+  "date": "2026-12-13",
+  "hash": "2c0d679bd3266e61"
+ },
+ "c-bet-chart": {
+  "date": "2026-12-13",
+  "hash": "fc2ba3de288a4d13"
  },
  "glossary": {
-  "date": "2026-12-12",
-  "hash": "b0d4ea9ba9831699"
+  "date": "2026-12-13",
+  "hash": "7ab9dd8b373d257f"
  },
  "hand-rankings": {
-  "date": "2026-12-12",
-  "hash": "a4220c51a8f83bb6"
+  "date": "2026-12-13",
+  "hash": "ab7139cdd0a5c5dc"
+ },
+ "hands": {
+  "date": "2026-12-13",
+  "hash": "cffbb5383d30a137"
+ },
+ "hands/76s": {
+  "date": "2026-12-13",
+  "hash": "2d0e657eabf19a30"
+ },
+ "hands/77": {
+  "date": "2026-12-13",
+  "hash": "194dd2af7d6c1fe0"
+ },
+ "hands/a5s": {
+  "date": "2026-12-13",
+  "hash": "9481063138bc1344"
+ },
+ "hands/aa": {
+  "date": "2026-12-13",
+  "hash": "340de8bf4c4c66fd"
+ },
+ "hands/ajo": {
+  "date": "2026-12-13",
+  "hash": "ddfcde0381add873"
+ },
+ "hands/ako": {
+  "date": "2026-12-13",
+  "hash": "fe17c69d4200f6be"
+ },
+ "hands/aks": {
+  "date": "2026-12-13",
+  "hash": "689397ba1d03f66a"
+ },
+ "hands/aqo": {
+  "date": "2026-12-13",
+  "hash": "36de9d6b9d026fca"
+ },
+ "hands/aqs": {
+  "date": "2026-12-13",
+  "hash": "dae082c5108adced"
+ },
+ "hands/jj": {
+  "date": "2026-12-13",
+  "hash": "21c44ac1876b4565"
+ },
+ "hands/k9o": {
+  "date": "2026-12-13",
+  "hash": "38576aa3238fdb1e"
+ },
+ "hands/kjs": {
+  "date": "2026-12-13",
+  "hash": "86c915d1adb03991"
+ },
+ "hands/kk": {
+  "date": "2026-12-13",
+  "hash": "d4ddf25374e80ee7"
+ },
+ "hands/kqo": {
+  "date": "2026-12-13",
+  "hash": "0b9e93503f720d32"
+ },
+ "hands/qjs": {
+  "date": "2026-12-13",
+  "hash": "1bfbe7e1a9479446"
+ },
+ "hands/qq": {
+  "date": "2026-12-13",
+  "hash": "082be9e83402959e"
+ },
+ "hands/t9s": {
+  "date": "2026-12-13",
+  "hash": "7d273b3e7aa070b4"
+ },
+ "hands/tt": {
+  "date": "2026-12-13",
+  "hash": "6e13dac1d448dfef"
  },
  "learn-poker": {
-  "date": "2026-12-12",
-  "hash": "14c2fb358a4ef870"
+  "date": "2026-12-13",
+  "hash": "d134f66ec393f124"
+ },
+ "learn/basics": {
+  "date": "2026-12-13",
+  "hash": "a836bce706d33ab4"
+ },
+ "learn/bet-size": {
+  "date": "2026-12-13",
+  "hash": "7f3a9d9b70f401ab"
+ },
+ "learn/cbet": {
+  "date": "2026-12-13",
+  "hash": "8d88bd947dc19bdb"
+ },
+ "learn/check-raise": {
+  "date": "2026-12-13",
+  "hash": "d234834afe418018"
+ },
+ "learn/defend": {
+  "date": "2026-12-13",
+  "hash": "0c13c1f331638401"
+ },
+ "learn/ev": {
+  "date": "2026-12-13",
+  "hash": "9fa735e3808811d9"
+ },
+ "learn/facing-3bet": {
+  "date": "2026-12-13",
+  "hash": "d6b544681415851f"
+ },
+ "learn/full-hand": {
+  "date": "2026-12-13",
+  "hash": "59db6544468a39e4"
+ },
+ "learn/mixing": {
+  "date": "2026-12-13",
+  "hash": "40dd38617cce36ee"
+ },
+ "learn/position": {
+  "date": "2026-12-13",
+  "hash": "171a4aaf1517a842"
+ },
+ "learn/pot-odds": {
+  "date": "2026-12-13",
+  "hash": "ee50a4551d7b2397"
+ },
+ "learn/push-fold": {
+  "date": "2026-12-13",
+  "hash": "be2d6b08eb4249be"
+ },
+ "learn/quick-math": {
+  "date": "2026-12-13",
+  "hash": "a235fac5020a1779"
+ },
+ "learn/raise-first": {
+  "date": "2026-12-13",
+  "hash": "3c426b8b31ed574d"
+ },
+ "learn/slowplay": {
+  "date": "2026-12-13",
+  "hash": "fe90d1c646fcddda"
+ },
+ "learn/textures": {
+  "date": "2026-12-13",
+  "hash": "19caae559fd33434"
+ },
+ "learn/three-bet-pots": {
+  "date": "2026-12-13",
+  "hash": "835f763e1e8b0f77"
+ },
+ "learn/three-or-fold": {
+  "date": "2026-12-13",
+  "hash": "c7099a2f6b83a861"
+ },
+ "learn/turn-cards": {
+  "date": "2026-12-13",
+  "hash": "65b9db2ced638572"
+ },
+ "learn/value-sizing": {
+  "date": "2026-12-13",
+  "hash": "553f5526143c3ad3"
+ },
+ "learn/weak-players": {
+  "date": "2026-12-13",
+  "hash": "926b94d1d5aee61a"
+ },
+ "learn/which-hands": {
+  "date": "2026-12-13",
+  "hash": "268409c07bd5a19b"
+ },
+ "poker-odds-chart": {
+  "date": "2026-12-13",
+  "hash": "817cc8dee68feffe"
  },
  "poker-outs": {
-  "date": "2026-12-12",
-  "hash": "b434cb5f51194af4"
+  "date": "2026-12-13",
+  "hash": "2b73825c27635379"
  },
  "poker-positions": {
-  "date": "2026-12-12",
-  "hash": "ae65055680c62c68"
+  "date": "2026-12-13",
+  "hash": "5f3174384639c376"
  },
  "poker-quiz": {
-  "date": "2026-12-12",
-  "hash": "2503e2491878e9a8"
+  "date": "2026-12-13",
+  "hash": "2602e5e733ffbb28"
  },
  "pot-odds-chart": {
-  "date": "2026-12-12",
-  "hash": "45799e3f029d7628"
+  "date": "2026-12-13",
+  "hash": "1a6cc2bbe365c20c"
  },
  "preflop-charts": {
-  "date": "2026-12-12",
-  "hash": "7dc0918125cd1d81"
+  "date": "2026-12-13",
+  "hash": "04b650d06982ee6c"
  },
  "preflop-charts/btn": {
-  "date": "2026-12-12",
-  "hash": "ae49df14abed7228"
+  "date": "2026-12-13",
+  "hash": "e2a9066fa2a204c5"
  },
  "preflop-charts/co": {
-  "date": "2026-12-12",
-  "hash": "db8ffd73422a2a52"
+  "date": "2026-12-13",
+  "hash": "fa13d82d9f194356"
  },
  "preflop-charts/hj": {
-  "date": "2026-12-12",
-  "hash": "c5805e2a1f59e3c4"
+  "date": "2026-12-13",
+  "hash": "c07299abdd2ebed3"
+ },
+ "preflop-charts/rake-vs-no-rake": {
+  "date": "2026-12-13",
+  "hash": "79fd59d41edf28e8"
  },
  "preflop-charts/sb": {
-  "date": "2026-12-12",
-  "hash": "07a61b488f7e344c"
+  "date": "2026-12-13",
+  "hash": "e2a5a251e04b9cad"
  },
  "preflop-charts/utg": {
-  "date": "2026-12-12",
-  "hash": "3efbc48133488785"
+  "date": "2026-12-13",
+  "hash": "5307ff371c9633f6"
  },
  "push-fold-chart": {
-  "date": "2026-12-12",
-  "hash": "41ee581bfabe9ab0"
+  "date": "2026-12-13",
+  "hash": "59d9e837a3de49a8"
  },
  "push-fold-chart/10bb": {
-  "date": "2026-12-12",
-  "hash": "5104ee8fc8606ba9"
+  "date": "2026-12-13",
+  "hash": "d7f7c1d5b389a3d0"
  },
  "push-fold-chart/12bb": {
-  "date": "2026-12-12",
-  "hash": "005a924903cec3da"
+  "date": "2026-12-13",
+  "hash": "6047297879fc44c3"
  },
  "push-fold-chart/15bb": {
-  "date": "2026-12-12",
-  "hash": "658d2127d4c6b73f"
+  "date": "2026-12-13",
+  "hash": "a40c2c9fa334735e"
  },
  "push-fold-chart/20bb": {
-  "date": "2026-12-12",
-  "hash": "f3c38a5bad22ea79"
+  "date": "2026-12-13",
+  "hash": "9166ba50f05b91f8"
  },
  "push-fold-chart/5bb": {
-  "date": "2026-12-12",
-  "hash": "4cff58148546d46b"
+  "date": "2026-12-13",
+  "hash": "327942c5714a329f"
  },
  "push-fold-chart/8bb": {
-  "date": "2026-12-12",
-  "hash": "740f4cdceafc1ecf"
+  "date": "2026-12-13",
+  "hash": "e6c68c1a3bf7401e"
  },
  "rule-of-2-and-4": {
-  "date": "2026-12-12",
-  "hash": "ee6467c17305c79b"
+  "date": "2026-12-13",
+  "hash": "96c0d71f2c955e46"
  }
 }

@@ -30,6 +30,51 @@
 - [20bb push/fold chart (Small Blind vs Big Blind)](https://razhadas.github.io/rangelab/push-fold-chart/20bb/): 20bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 39.1% of hands, Big Blind calls 21.7%. EV per hand.
 - [Poker glossary: the words you need](https://razhadas.github.io/rangelab/glossary/): 61 poker terms in plain words: positions (UTG, Button), bb, 3-bet, c-bet, pot odds, outs, equity, GTO, solver, ranges and more. Each term has its own link.
 - [Poker quiz: 15 questions with answers](https://razhadas.github.io/rangelab/poker-quiz/): Free poker quiz with answers: pot odds, outs, the rule of 2 and 4, preflop ranges and push/fold. Every answer checked against exact math or solver data.
+- [The words of poker](https://razhadas.github.io/rangelab/learn/basics/): Seats, blinds, hand names and what you can do. The first two minutes. A free poker lesson with real hands and solver numbers.
+- [Raise first, don't limp](https://razhadas.github.io/rangelab/learn/raise-first/): Why the solver opens with a raise from every seat but the Small Blind. A free poker lesson with real hands and solver numbers: Nobody raised yet? Raise or…
+- [Position: why the Button plays more hands](https://razhadas.github.io/rangelab/learn/position/): The later you act, the more hands you can play. A free poker lesson with real hands and solver numbers: The later your seat, the more hands you open. About…
+- [Facing a raise: 3-bet or fold](https://razhadas.github.io/rangelab/learn/three-or-fold/): Why the solver almost never just calls an open when it isn't in the blinds. A free poker lesson with real hands and solver numbers: Not in the blinds and…
+- [Pot odds: how much you need to win](https://razhadas.github.io/rangelab/learn/pot-odds/): The price of a call, and why the Big Blind defends so wide. A free poker lesson with real hands and solver numbers: Bigger bet, higher price. Against half the…
+- [Quick math: call or fold with a draw](https://razhadas.github.io/rangelab/learn/quick-math/): Count your outs, use the rule of 4 and 2, and compare with the price. A free poker lesson with real hands and solver numbers: Outs × 2 against the price. With…
+- [Expected value (EV)](https://razhadas.github.io/rangelab/learn/ev/): Chance times result, added up: is this call worth it on average? A free poker lesson with real hands and solver numbers: Judge the decision, not the result. A…
+- [When your open gets 3-bet](https://razhadas.github.io/rangelab/learn/facing-3bet/): 4-bet, call or fold after you open and someone re-raises. A free poker lesson with real hands and solver numbers: Facing a 3-bet: 4-bet the very best, call…
+- [Why the solver mixes](https://razhadas.github.io/rangelab/learn/mixing/): Some hands are played two ways. How RangeLab grades them. A free poker lesson with real hands and solver numbers: If perfect play uses it at least 15% of the…
+- [Short stacks: all-in or fold](https://razhadas.github.io/rangelab/learn/push-fold/): With 15bb or less, the best play is often all-in. A free poker lesson with real hands and solver numbers: From the Small Blind with 10bb, go all-in with about…
+- [The flop c-bet: when and how big](https://razhadas.github.io/rangelab/learn/cbet/): Small bets on dry boards, more checks and bigger bets on connected ones. A free poker lesson with real hands and solver numbers: High, dry board: bet small,…
+- [Facing a c-bet: how often to defend](https://razhadas.github.io/rangelab/learn/defend/): If you fold too much, any bet wins. Minimum defense, explained. A free poker lesson with real hands and solver numbers: Against half the pot, keep at least 2…
+- [Bet sizing: small or big?](https://razhadas.github.io/rangelab/learn/bet-size/): Why the solver bets a third of the pot on some boards and three quarters on others. A free poker lesson with real hands and solver numbers: Many hands…
+- [You have a strong hand: how much to bet?](https://razhadas.github.io/rangelab/learn/value-sizing/): Small on dry boards to keep worse hands in, big on connected boards to charge draws. A free poker lesson with real hands and solver numbers: Dry board: small…
+- [Which hands bet: value, bluffs and checks](https://razhadas.github.io/rangelab/learn/which-hands/): The same board, four hands, four different reasons. A free poker lesson with real hands and solver numbers: Bet hands that want a call, and hands that can…
+- [The Big Blind's check-raise](https://razhadas.github.io/rangelab/learn/check-raise/): How often the defender fights back, and on which boards. A free poker lesson with real hands and solver numbers: Check-raise on low, connected boards. On ace-…
+- [3-bet pots: the 3-bettor leads](https://razhadas.github.io/rangelab/learn/three-bet-pots/): When the Big Blind 3-bets and is called, it bets first and often. A free poker lesson with real hands and solver numbers: You made the last raise before the…
+- [Paired and one-suit boards](https://razhadas.github.io/rangelab/learn/textures/): Two board types that change the c-bet a lot. A free poker lesson with real hands and solver numbers: Paired board: bet small and often. Three of one suit:…
+- [Slowplay: when to hide a strong hand](https://razhadas.github.io/rangelab/learn/slowplay/): Should you just call with aces to let more players in? What perfect play does. A free poker lesson with real hands and solver numbers: Strong hand? Bet or…
+- [Against weaker players](https://razhadas.github.io/rangelab/learn/weak-players/): Perfect play is a safe default. How to adjust when the table plays badly. A free poker lesson with real hands and solver numbers: Start from perfect play.…
+- [The turn: which cards help whom](https://razhadas.github.io/rangelab/learn/turn-cards/): A new card changes who is ahead. How betting changes card by card. A free poker lesson with real hands and solver numbers: On every turn card, ask "who does…
+- [Turn and river: ranges get narrower](https://razhadas.github.io/rangelab/learn/full-hand/): How every action tells you something, and how the full-hand mode works. A free poker lesson with real hands and solver numbers: On the river with a medium…
+- [How to play Pocket Aces (AA) preflop](https://razhadas.github.io/rangelab/hands/aa/): How to play Pocket Aces (AA) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
+- [How to play Pocket Kings (KK) preflop](https://razhadas.github.io/rangelab/hands/kk/): How to play Pocket Kings (KK) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
+- [How to play Pocket Queens (QQ) preflop](https://razhadas.github.io/rangelab/hands/qq/): How to play Pocket Queens (QQ) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
+- [How to play Pocket Jacks (JJ) preflop](https://razhadas.github.io/rangelab/hands/jj/): How to play Pocket Jacks (JJ) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
+- [How to play Pocket Tens (TT) preflop](https://razhadas.github.io/rangelab/hands/tt/): How to play Pocket Tens (TT) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
+- [How to play Pocket Sevens (77) preflop](https://razhadas.github.io/rangelab/hands/77/): How to play Pocket Sevens (77) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
+- [How to play Ace-King suited (AKs) preflop](https://razhadas.github.io/rangelab/hands/aks/): How to play Ace-King suited (AKs) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
+- [How to play Ace-King offsuit (AKo) preflop](https://razhadas.github.io/rangelab/hands/ako/): How to play Ace-King offsuit (AKo) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
+- [How to play Ace-Queen suited (AQs) preflop](https://razhadas.github.io/rangelab/hands/aqs/): How to play Ace-Queen suited (AQs) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
+- [How to play Ace-Queen offsuit (AQo) preflop](https://razhadas.github.io/rangelab/hands/aqo/): How to play Ace-Queen offsuit (AQo) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
+- [How to play Ace-Jack offsuit (AJo) preflop](https://razhadas.github.io/rangelab/hands/ajo/): How to play Ace-Jack offsuit (AJo) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
+- [How to play King-Queen offsuit (KQo) preflop](https://razhadas.github.io/rangelab/hands/kqo/): How to play King-Queen offsuit (KQo) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
+- [How to play Ace-Five suited (A5s) preflop](https://razhadas.github.io/rangelab/hands/a5s/): How to play Ace-Five suited (A5s) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
+- [How to play King-Jack suited (KJs) preflop](https://razhadas.github.io/rangelab/hands/kjs/): How to play King-Jack suited (KJs) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
+- [How to play Queen-Jack suited (QJs) preflop](https://razhadas.github.io/rangelab/hands/qjs/): How to play Queen-Jack suited (QJs) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
+- [How to play Ten-Nine suited (T9s) preflop](https://razhadas.github.io/rangelab/hands/t9s/): How to play Ten-Nine suited (T9s) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
+- [How to play Seven-Six suited (76s) preflop](https://razhadas.github.io/rangelab/hands/76s/): How to play Seven-Six suited (76s) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
+- [How to play King-Nine offsuit (K9o) preflop](https://razhadas.github.io/rangelab/hands/k9o/): How to play King-Nine offsuit (K9o) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
+- [How to play popular starting hands](https://razhadas.github.io/rangelab/hands/): How to play 18 popular starting hands preflop, from pocket aces to 76s: opening seats, 3-bet or call, and push/fold, from solver data.
+- [How rake changes preflop ranges](https://razhadas.github.io/rangelab/preflop-charts/rake-vs-no-rake/): Two 6-max 100bb preflop solves, with 5% rake and without: opening and defending ranges side by side, and the hands whose play changes most.
+- [Big Blind defense chart (6-max, 100bb)](https://razhadas.github.io/rangelab/bb-defense-chart/): Big Blind defense charts for 6-max 100bb: defend 50% against a Button open and 35% against UTG, with 3-bet and call grids from a solver.
+- [C-bet chart: how often to c-bet on each flop](https://razhadas.github.io/rangelab/c-bet-chart/): How often to c-bet on every flop texture, from 1,755 solved flops: the Button c-bets 72% overall vs the Big Blind, with small and big sizes by board.
+- [Poker odds chart: matchups and flop odds](https://razhadas.github.io/rangelab/poker-odds-chart/): Exact poker odds: AA vs KK 83%, QQ vs AK 57%, flopping a set 11.8%, a flush draw 10.9%, and more.
 - [Learn poker online, free](https://razhadas.github.io/rangelab/learn-poker/): Learn poker online free, step by step: 21 short interactive lessons, video lessons, charts and quizzes, from the basics to solver strategy. No sign-up.
 - [About RangeLab](https://razhadas.github.io/rangelab/about/): Who makes RangeLab, a free open-source poker trainer, and how its numbers are made: GTOpen preflop solve, exact push/fold Nash, TexasSolver flops, exact math.
 
@@ -58,7 +103,7 @@ A: Learn one seat at a time, starting with the Button and UTG, then drill hands 
 ### Under the Gun (UTG) preflop chart: 6-max opening range
 URL: https://razhadas.github.io/rangelab/preflop-charts/utg/
 
-From Under the Gun (UTG) in 6-max at 100bb, open-raise about 17% of hands when everyone before you folds. 34 hand types are pure raises, 8 are mixed, and everything else folds. First to act. 5 players after you, so play only strong hands.
+From Under the Gun (UTG) in 6-max at 100bb, open-raise about 17% of hands when everyone before you folds. 26 hand types are always raised, 24 are mixed, and everything else folds. First to act. 5 players after you, so play only strong hands.
 
 Q: What percentage of hands should you open from Under the Gun?
 A: About 17% of all starting hands in 6-max at 100bb, per RangeLab's GTOpen solve.
@@ -72,7 +117,7 @@ A: The solve plays A5s as: raise 99%, fold 0%. A5s is a popular open: it blocks 
 ### Hijack (HJ) preflop chart: 6-max opening range
 URL: https://razhadas.github.io/rangelab/preflop-charts/hj/
 
-From the Hijack (HJ) in 6-max at 100bb, open-raise about 20% of hands when everyone before you folds. 43 hand types are pure raises, 3 are mixed, and everything else folds. 4 players after you. Still play fairly tight.
+From the Hijack (HJ) in 6-max at 100bb, open-raise about 20% of hands when everyone before you folds. 38 hand types are always raised, 12 are mixed, and everything else folds. 4 players after you. Still play fairly tight.
 
 Q: What percentage of hands should you open from the Hijack?
 A: About 20% of all starting hands in 6-max at 100bb, per RangeLab's GTOpen solve.
@@ -86,7 +131,7 @@ A: The solve plays A5s as: raise 100%, fold 0%. A5s is a popular open: it blocks
 ### Cutoff (CO) preflop chart: 6-max opening range
 URL: https://razhadas.github.io/rangelab/preflop-charts/co/
 
-From the Cutoff (CO) in 6-max at 100bb, open-raise about 26% of hands when everyone before you folds. 53 hand types are pure raises, 4 are mixed, and everything else folds. 3 players after you. You can open more hands.
+From the Cutoff (CO) in 6-max at 100bb, open-raise about 26% of hands when everyone before you folds. 48 hand types are always raised, 12 are mixed, and everything else folds. 3 players after you. You can open more hands.
 
 Q: What percentage of hands should you open from the Cutoff?
 A: About 26% of all starting hands in 6-max at 100bb, per RangeLab's GTOpen solve.
@@ -100,7 +145,7 @@ A: The solve plays A5s as: raise 100%, fold 0%. A5s is a popular open: it blocks
 ### Button (BTN) preflop chart: 6-max opening range
 URL: https://razhadas.github.io/rangelab/preflop-charts/btn/
 
-From the Button (BTN) in 6-max at 100bb, open-raise about 36% of hands when everyone before you folds. 73 hand types are pure raises, 2 are mixed, and everything else folds. The dealer seat. You act last after the flop. Open the most hands here.
+From the Button (BTN) in 6-max at 100bb, open-raise about 36% of hands when everyone before you folds. 68 hand types are always raised, 13 are mixed, and everything else folds. The dealer seat. You act last after the flop. Open the most hands here.
 
 Q: What percentage of hands should you open from the Button?
 A: About 36% of all starting hands in 6-max at 100bb, per RangeLab's GTOpen solve.
@@ -340,6 +385,435 @@ A: Yes. The quiz and the RangeLab trainer are free, with no sign-up and no ads.
 
 Q: Where do the answers come from?
 A: Math questions use exact formulas. Preflop answers come from RangeLab's 6-max 100bb GTOpen solve, and push/fold answers from an exact heads-up Nash calculation.
+
+### The words of poker
+URL: https://razhadas.github.io/rangelab/learn/basics/
+
+Seats, blinds, hand names and what you can do. The first two minutes.
+
+Q: Your cards are the King of hearts and the Ten of clubs. What is the hand called?
+A: KTo. Highest rank first, and o because the suits differ.
+
+### Raise first, don't limp
+URL: https://razhadas.github.io/rangelab/learn/raise-first/
+
+Why the solver opens with a raise from every seat but the Small Blind. Rule of thumb: Nobody raised yet? Raise or fold. Don't limp, except from the Small Blind.
+
+Q: Everyone folds to you on the Button. What does perfect play almost never do?
+A: Limp (just call the big blind). From every seat but the Small Blind it raises or folds.
+
+### Position: why the Button plays more hands
+URL: https://razhadas.github.io/rangelab/learn/position/
+
+The later you act, the more hands you can play. Rule of thumb: The later your seat, the more hands you open. About 17% from the first seat, about 36% on the Button.
+
+Q: Of the first four seats (UTG to the Button), which opens the most hands?
+A: The Button. The Button acts last after the flop, and only the blinds are left.
+
+### Facing a raise: 3-bet or fold
+URL: https://razhadas.github.io/rangelab/learn/three-or-fold/
+
+Why the solver almost never just calls an open when it isn't in the blinds. Rule of thumb: Not in the blinds and someone raised? 3-bet or fold. Calling is for the Big Blind.
+
+Q: You are on the Button and the Cutoff opens. Why does perfect play almost never just call?
+A: The blinds can still raise behind you. A call can be squeezed by the blinds; a 3-bet often wins the pot right away.
+
+### Pot odds: how much you need to win
+URL: https://razhadas.github.io/rangelab/learn/pot-odds/
+
+The price of a call, and why the Big Blind defends so wide. Rule of thumb: Bigger bet, higher price. Against half the pot, win 1 time in 4. Against the full pot, 1 time in 3.
+
+Q: The opponent bets two thirds of the pot. How often must you win to call?
+A: 29%. Two thirds of the pot needs 29%, whatever size the pot is.
+
+### Quick math: call or fold with a draw
+URL: https://razhadas.github.io/rangelab/learn/quick-math/
+
+Count your outs, use the rule of 4 and 2, and compare with the price. Rule of thumb: Outs × 2 against the price. With one card to come, a flush draw pays for a bet of about a quarter of the pot. Against bigger bets it needs implied odds or an all-in.
+
+Q: Flush draw (9 outs) on the flop, and the opponent is all-in. About how often do you hit by the river?
+A: 36%. Two cards to come: 9 × 4 = 36%.
+
+### Expected value (EV)
+URL: https://razhadas.github.io/rangelab/learn/ev/
+
+Chance times result, added up: is this call worth it on average? Rule of thumb: Judge the decision, not the result. A good call that lost is still a good call.
+
+Q: A call wins on average +2bb, but this time you lost. Was it a bad call?
+A: No, it wins on average. Judge the decision, not one result.
+
+### When your open gets 3-bet
+URL: https://razhadas.github.io/rangelab/learn/facing-3bet/
+
+4-bet, call or fold after you open and someone re-raises. Rule of thumb: Facing a 3-bet: 4-bet the very best, call suited hands and pairs, fold weak offsuit cards.
+
+Q: You open AJo from the first seat and the Button 3-bets. What does perfect play do?
+A: Fold. The hands that 3-bet often have AQ or AK: AJo is dominated.
+
+### Why the solver mixes
+URL: https://razhadas.github.io/rangelab/learn/mixing/
+
+Some hands are played two ways. How RangeLab grades them. Rule of thumb: If perfect play uses it at least 15% of the time, it's fine. Spend your attention on the plays it never makes.
+
+Q: The solver raises a hand 60% of the time and folds it 40%. You fold. Is that a mistake?
+A: No, both plays are fine. Any play used at least 15% of the time is graded correct.
+
+### Short stacks: all-in or fold
+URL: https://razhadas.github.io/rangelab/learn/push-fold/
+
+With 15bb or less, the best play is often all-in. Rule of thumb: From the Small Blind with 10bb, go all-in with about 58% of hands: any pair, any ace, any king. Call an all-in with fewer: about 37%.
+
+Q: Small Blind with 8bb, everyone folds to you. What is usually the best play?
+A: All-in or fold. With a short stack, all-in puts the most pressure on and you can't be bluffed later.
+
+### The flop c-bet: when and how big
+URL: https://razhadas.github.io/rangelab/learn/cbet/
+
+Small bets on dry boards, more checks and bigger bets on connected ones. Rule of thumb: High, dry board: bet small, often. Low, connected board: check more, bet big when you bet.
+
+Q: The flop is K♠7♥2♦ and you raised before the flop. How does perfect play bet?
+A: Often, and small. The raiser has many more kings and big pairs here, so a small bet works.
+
+### Facing a c-bet: how often to defend
+URL: https://razhadas.github.io/rangelab/learn/defend/
+
+If you fold too much, any bet wins. Minimum defense, explained. Rule of thumb: Against half the pot, keep at least 2 hands in 3. Against the full pot, keep half. Keep the hands that can win or improve.
+
+Q: The opponent bets half the pot. About what share of your range should keep playing, at least?
+A: About two thirds. A bluff of B into P needs folds B ÷ (P + B) = 33%; defend about 67%.
+
+### Bet sizing: small or big?
+URL: https://razhadas.github.io/rangelab/learn/bet-size/
+
+Why the solver bets a third of the pot on some boards and three quarters on others. Rule of thumb: Many hands betting: small size. Few hands betting, all strong or drawing: big size.
+
+Q: On which board does the raiser use bigger bets?
+A: 8-7-4. On connected middle boards the range is polarized: very strong hands and draws.
+
+### You have a strong hand: how much to bet?
+URL: https://razhadas.github.io/rangelab/learn/value-sizing/
+
+Small on dry boards to keep worse hands in, big on connected boards to charge draws. Rule of thumb: Dry board: small bet with your strong hands. Wet board, many draws: big bet.
+
+Q: You flop a set on 8♠7♥4♦. Why bet big?
+A: Draws and pairs call, so they pay more. Draws and two pairs call any size here, and they can beat you on the turn.
+
+### Which hands bet: value, bluffs and checks
+URL: https://razhadas.github.io/rangelab/learn/which-hands/
+
+The same board, four hands, four different reasons. Rule of thumb: Bet hands that want a call, and hands that can improve. Check hands that are happy to see a free card and a showdown.
+
+Q: Which hand makes the best bluff on K♠7♥2♦?
+A: J♠10♠. It has backdoor straight and flush draws, so it can improve if called.
+
+### The Big Blind's check-raise
+URL: https://razhadas.github.io/rangelab/learn/check-raise/
+
+How often the defender fights back, and on which boards. Rule of thumb: Check-raise on low, connected boards. On ace- or king-high boards, mostly call or fold.
+
+Q: On which flop does the Big Blind check-raise the most?
+A: 6-5-2. Low connected boards hit the Big Blind's wide range.
+
+### 3-bet pots: the 3-bettor leads
+URL: https://razhadas.github.io/rangelab/learn/three-bet-pots/
+
+When the Big Blind 3-bets and is called, it bets first and often. Rule of thumb: You made the last raise before the flop? You lead: bet first, and often.
+
+Q: The Big Blind 3-bet and the Button called. Who usually bets the flop?
+A: The Big Blind. The last raiser before the flop has the stronger range.
+
+### Paired and one-suit boards
+URL: https://razhadas.github.io/rangelab/learn/textures/
+
+Two board types that change the c-bet a lot. Rule of thumb: Paired board: bet small and often. Three of one suit: check more.
+
+Q: Three cards of one suit on the flop. What does the raiser do?
+A: Checks more. Flush draws and made flushes bring the ranges closer.
+
+### Slowplay: when to hide a strong hand
+URL: https://razhadas.github.io/rangelab/learn/slowplay/
+
+Should you just call with aces to let more players in? What perfect play does. Rule of thumb: Strong hand? Bet or raise. Slowplay only against players who bet for you.
+
+Q: You have AA under the gun. What does perfect play do?
+A: Raise. Raise every time: you want the pot big with the best hand.
+
+### Against weaker players
+URL: https://razhadas.github.io/rangelab/learn/weak-players/
+
+Perfect play is a safe default. How to adjust when the table plays badly. Rule of thumb: Start from perfect play. Change one thing to attack the mistake you see. Not sure? Go back to perfect play.
+
+Q: The opponent calls too much. What do you change?
+A: Bluff less, bet good hands bigger. Calling stations pay off value bets and call bluffs.
+
+### The turn: which cards help whom
+URL: https://razhadas.github.io/rangelab/learn/turn-cards/
+
+A new card changes who is ahead. How betting changes card by card. Rule of thumb: On every turn card, ask "who does this card help?" before you look at your own two cards.
+
+Q: The turn is an Ace after the Button raised and the Big Blind called. Who does it help more?
+A: The Button. The preflop raiser holds more aces and kings.
+
+### Turn and river: ranges get narrower
+URL: https://razhadas.github.io/rangelab/learn/full-hand/
+
+How every action tells you something, and how the full-hand mode works. Rule of thumb: On the river with a medium hand, check. With a very strong hand or nothing at all, think about a bet.
+
+Q: The river is checked to you and you have a medium hand. What does perfect play often do?
+A: Check and go to showdown. On the river, bets are polarized: very strong hands and bluffs. Medium hands check.
+
+### How to play Pocket Aces (AA) preflop
+URL: https://razhadas.github.io/rangelab/hands/aa/
+
+Pocket Aces (AA): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 100%, calls 0% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+
+Q: Should you open AA from under the gun?
+A: The solve raises AA from UTG 100% of the time and folds 0%.
+
+Q: Should you 3-bet or call with AA in the Big Blind?
+A: Against a Button open: 3-bet 100%, call 0%, fold 0%, per RangeLab's 100bb 6-max solve.
+
+### How to play Pocket Kings (KK) preflop
+URL: https://razhadas.github.io/rangelab/hands/kk/
+
+Pocket Kings (KK): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 100%, calls 0% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+
+Q: Should you open KK from under the gun?
+A: The solve raises KK from UTG 100% of the time and folds 0%.
+
+Q: Should you 3-bet or call with KK in the Big Blind?
+A: Against a Button open: 3-bet 100%, call 0%, fold 0%, per RangeLab's 100bb 6-max solve.
+
+### How to play Pocket Queens (QQ) preflop
+URL: https://razhadas.github.io/rangelab/hands/qq/
+
+Pocket Queens (QQ): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 100%, calls 0% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+
+Q: Should you open QQ from under the gun?
+A: The solve raises QQ from UTG 100% of the time and folds 0%.
+
+Q: Should you 3-bet or call with QQ in the Big Blind?
+A: Against a Button open: 3-bet 100%, call 0%, fold 0%, per RangeLab's 100bb 6-max solve.
+
+### How to play Pocket Jacks (JJ) preflop
+URL: https://razhadas.github.io/rangelab/hands/jj/
+
+Pocket Jacks (JJ): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 100%, calls 0% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+
+Q: Should you open JJ from under the gun?
+A: The solve raises JJ from UTG 100% of the time and folds 0%.
+
+Q: Should you 3-bet or call with JJ in the Big Blind?
+A: Against a Button open: 3-bet 100%, call 0%, fold 0%, per RangeLab's 100bb 6-max solve.
+
+### How to play Pocket Tens (TT) preflop
+URL: https://razhadas.github.io/rangelab/hands/tt/
+
+Pocket Tens (TT): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 100%, calls 0% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+
+Q: Should you open TT from under the gun?
+A: The solve raises TT from UTG 100% of the time and folds 0%.
+
+Q: Should you 3-bet or call with TT in the Big Blind?
+A: Against a Button open: 3-bet 100%, call 0%, fold 0%, per RangeLab's 100bb 6-max solve.
+
+### How to play Pocket Sevens (77) preflop
+URL: https://razhadas.github.io/rangelab/hands/77/
+
+Pocket Sevens (77): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 100%, calls 0% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+
+Q: Should you open 77 from under the gun?
+A: The solve raises 77 from UTG 100% of the time and folds 0%.
+
+Q: Should you 3-bet or call with 77 in the Big Blind?
+A: Against a Button open: 3-bet 100%, call 0%, fold 0%, per RangeLab's 100bb 6-max solve.
+
+### How to play Ace-King suited (AKs) preflop
+URL: https://razhadas.github.io/rangelab/hands/aks/
+
+Ace-King suited (AKs): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 100%, calls 0% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+
+Q: Should you open AKs from under the gun?
+A: The solve raises AKs from UTG 100% of the time and folds 0%.
+
+Q: Should you 3-bet or call with AKs in the Big Blind?
+A: Against a Button open: 3-bet 100%, call 0%, fold 0%, per RangeLab's 100bb 6-max solve.
+
+### How to play Ace-King offsuit (AKo) preflop
+URL: https://razhadas.github.io/rangelab/hands/ako/
+
+Ace-King offsuit (AKo): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 100%, calls 0% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+
+Q: Should you open AKo from under the gun?
+A: The solve raises AKo from UTG 100% of the time and folds 0%.
+
+Q: Should you 3-bet or call with AKo in the Big Blind?
+A: Against a Button open: 3-bet 100%, call 0%, fold 0%, per RangeLab's 100bb 6-max solve.
+
+### How to play Ace-Queen suited (AQs) preflop
+URL: https://razhadas.github.io/rangelab/hands/aqs/
+
+Ace-Queen suited (AQs): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 100%, calls 0% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+
+Q: Should you open AQs from under the gun?
+A: The solve raises AQs from UTG 100% of the time and folds 0%.
+
+Q: Should you 3-bet or call with AQs in the Big Blind?
+A: Against a Button open: 3-bet 100%, call 0%, fold 0%, per RangeLab's 100bb 6-max solve.
+
+### How to play Ace-Queen offsuit (AQo) preflop
+URL: https://razhadas.github.io/rangelab/hands/aqo/
+
+Ace-Queen offsuit (AQo): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 100%, calls 0% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+
+Q: Should you open AQo from under the gun?
+A: The solve raises AQo from UTG 100% of the time and folds 0%.
+
+Q: Should you 3-bet or call with AQo in the Big Blind?
+A: Against a Button open: 3-bet 100%, call 0%, fold 0%, per RangeLab's 100bb 6-max solve.
+
+### How to play Ace-Jack offsuit (AJo) preflop
+URL: https://razhadas.github.io/rangelab/hands/ajo/
+
+Ace-Jack offsuit (AJo): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 100%, calls 0% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+
+Q: Should you open AJo from under the gun?
+A: The solve raises AJo from UTG 100% of the time and folds 0%.
+
+Q: Should you 3-bet or call with AJo in the Big Blind?
+A: Against a Button open: 3-bet 100%, call 0%, fold 0%, per RangeLab's 100bb 6-max solve.
+
+### How to play King-Queen offsuit (KQo) preflop
+URL: https://razhadas.github.io/rangelab/hands/kqo/
+
+King-Queen offsuit (KQo): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 0% and calls 1%; in the Big Blind against a Button open it 3-bets 45%, calls 55% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+
+Q: Should you open KQo from under the gun?
+A: The solve raises KQo from UTG 100% of the time and folds 0%.
+
+Q: Should you 3-bet or call with KQo in the Big Blind?
+A: Against a Button open: 3-bet 45%, call 55%, fold 0%, per RangeLab's 100bb 6-max solve.
+
+### How to play Ace-Five suited (A5s) preflop
+URL: https://razhadas.github.io/rangelab/hands/a5s/
+
+Ace-Five suited (A5s): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 1%, calls 99% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+
+Q: Should you open A5s from under the gun?
+A: The solve raises A5s from UTG 99% of the time and folds 0%.
+
+Q: Should you 3-bet or call with A5s in the Big Blind?
+A: Against a Button open: 3-bet 1%, call 99%, fold 0%, per RangeLab's 100bb 6-max solve.
+
+### How to play King-Jack suited (KJs) preflop
+URL: https://razhadas.github.io/rangelab/hands/kjs/
+
+King-Jack suited (KJs): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 96% and calls 4%; in the Big Blind against a Button open it 3-bets 16%, calls 84% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+
+Q: Should you open KJs from under the gun?
+A: The solve raises KJs from UTG 100% of the time and folds 0%.
+
+Q: Should you 3-bet or call with KJs in the Big Blind?
+A: Against a Button open: 3-bet 16%, call 84%, fold 0%, per RangeLab's 100bb 6-max solve.
+
+### How to play Queen-Jack suited (QJs) preflop
+URL: https://razhadas.github.io/rangelab/hands/qjs/
+
+Queen-Jack suited (QJs): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 97%, calls 3% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+
+Q: Should you open QJs from under the gun?
+A: The solve raises QJs from UTG 100% of the time and folds 0%.
+
+Q: Should you 3-bet or call with QJs in the Big Blind?
+A: Against a Button open: 3-bet 97%, call 3%, fold 0%, per RangeLab's 100bb 6-max solve.
+
+### How to play Ten-Nine suited (T9s) preflop
+URL: https://razhadas.github.io/rangelab/hands/t9s/
+
+Ten-Nine suited (T9s): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 0% and calls 0%; in the Big Blind against a Button open it 3-bets 2%, calls 98% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+
+Q: Should you open T9s from under the gun?
+A: The solve raises T9s from UTG 95% of the time and folds 5%.
+
+Q: Should you 3-bet or call with T9s in the Big Blind?
+A: Against a Button open: 3-bet 2%, call 98%, fold 0%, per RangeLab's 100bb 6-max solve.
+
+### How to play Seven-Six suited (76s) preflop
+URL: https://razhadas.github.io/rangelab/hands/76s/
+
+Seven-Six suited (76s): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 0% and calls 0%; in the Big Blind against a Button open it 3-bets 0%, calls 100% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+
+Q: Should you open 76s from under the gun?
+A: The solve raises 76s from UTG 65% of the time and folds 35%.
+
+Q: Should you 3-bet or call with 76s in the Big Blind?
+A: Against a Button open: 3-bet 0%, call 100%, fold 0%, per RangeLab's 100bb 6-max solve.
+
+### How to play King-Nine offsuit (K9o) preflop
+URL: https://razhadas.github.io/rangelab/hands/k9o/
+
+King-Nine offsuit (K9o): in 6-max at 100bb a solver opens it from the Button onward. Facing a Cutoff open on the Button it 3-bets 0% and calls 0%; in the Big Blind against a Button open it 3-bets 0%, calls 100% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+
+Q: Should you open K9o from under the gun?
+A: The solve raises K9o from UTG 0% of the time and folds 100%.
+
+Q: Should you 3-bet or call with K9o in the Big Blind?
+A: Against a Button open: 3-bet 0%, call 100%, fold 0%, per RangeLab's 100bb 6-max solve.
+
+### How to play popular starting hands
+URL: https://razhadas.github.io/rangelab/hands/
+
+Each page shows one starting hand the way a 6-max solver plays it at 100bb: how often to open it from every seat, whether to 3-bet, call or fold it against an open, and when it becomes an all-in with a short stack. Pocket aces open from every seat; hands like 76s and K9o open only from later seats.
+
+### How rake changes preflop ranges
+URL: https://razhadas.github.io/rangelab/preflop-charts/rake-vs-no-rake/
+
+Comparing two 6-max 100bb solves, one with 5% rake capped at 3bb and one without: the Button opens 36.4% with rake and 35.8% without (-0.6 points). Rake cuts calling the most: the Big Blind calls a Button open 38.0% with rake and 40.5% without.
+
+Q: Does rake change preflop strategy?
+A: Yes. Rake makes small-edge calls lose money, so solves with rake call less and fold more borderline hands, especially in the blinds.
+
+Q: How much rake does RangeLab use?
+A: The default solve uses 5% of the pot capped at 3bb, a common online level. A second solve without rake is available in the trainer's settings.
+
+### Big Blind defense chart (6-max, 100bb)
+URL: https://razhadas.github.io/rangelab/bb-defense-chart/
+
+The Big Blind defends wider the later the open: about 50% of hands against a Button open (38% calls, 12% 3-bets) but only about 35% against an Under the Gun open. It needs only 27% equity to call a 2.5bb open, which is why it calls so often.
+
+Q: How often should the Big Blind defend?
+A: Against a Button open about 50% of hands; against an Under the Gun open about 35%, per a 6-max 100bb solve.
+
+Q: Should the Big Blind 3-bet or call?
+A: Mostly call: against a Button open the solve calls 38% and 3-bets 12%. The 3-bets are strong hands plus some suited hands that play well as bluffs.
+
+### C-bet chart: how often to c-bet on each flop
+URL: https://razhadas.github.io/rangelab/c-bet-chart/
+
+Across all 1,755 solved flops, the Button c-bets 72% of its range after the Big Blind checks: 41% with a small bet (a third of the pot) and 31% with a big one. By high card it bets most on jack-high flops (82%) and least on king-high flops (64%); monotone flops get only 49%.
+
+Q: How often should you c-bet?
+A: In this Button vs Big Blind solve, about 72% of the time on average, but it ranges from about 23% to 100% depending on the flop.
+
+Q: Should a c-bet be small or big?
+A: Small more often: 41% of the range bets a third of the pot and 31% bets three quarters. Big bets come on connected boards where the range is polarized.
+
+Q: What is a c-bet?
+A: A continuation bet: the player who raised before the flop bets again on the flop.
+
+### Poker odds chart: matchups and flop odds
+URL: https://razhadas.github.io/rangelab/poker-odds-chart/
+
+Exact odds: pocket aces beat kings 82.6% of the time all-in preflop, queens beat Ace-King offsuit 56.8%, and 22 beats AKo 52.6%. A pocket pair flops a set or better 11.8% of the time (about 1 in 8.5), and suited cards flop a flush draw 10.9%.
+
+Q: What are the odds of flopping a set?
+A: 11.8% with a pocket pair, about 1 in 8.5 flops.
+
+Q: Is AK a favourite against QQ?
+A: No. Queens win 56.8% against Ace-King offsuit and 54.1% against Ace-King suited.
+
+Q: How often do pocket aces beat kings?
+A: About 82.6% of the time when all the money goes in before the flop.
 
 ### Learn poker online, free
 URL: https://razhadas.github.io/rangelab/learn-poker/
