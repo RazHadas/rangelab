@@ -6,7 +6,7 @@
 // Full-hand turn examples load fh/ data; a local build without it gets those files from the live site (as lesson_units.js).
 const { chromium } = require("../tests/e2e/pw");
 const fs = require("fs"), path = require("path");
-const LIVE = "https://razhadas.github.io/rangelab/";
+const LIVE = "https://rlpoker.org/";
 (async () => {
   const base = process.argv[2];
   const browser = await chromium.launch();

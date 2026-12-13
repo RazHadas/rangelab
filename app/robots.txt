@@ -35,4 +35,4 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://razhadas.github.io/rangelab/sitemap.xml
+Sitemap: https://rlpoker.org/sitemap.xml

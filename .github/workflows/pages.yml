@@ -1,12 +1,11 @@
-# Publishes app/ to GitHub Pages on every push to main.
-# One-time: Settings → Pages → Source: "GitHub Actions".
-# Pages on a private repo needs a paid GitHub plan; otherwise make the repo public
-# or use Netlify / Cloudflare Pages with "app" as the publish folder.
-name: Deploy app to GitHub Pages
+# The old address, razhadas.github.io/rangelab: since the move to rlpoker.org (Cloudflare, see cloudflare.yml) it only
+# serves small pages that send every old link to the same page on rlpoker.org and carry the saved progress along
+# (scripts/old_site.py), plus a service worker that removes the old installed app.
+name: Old address redirects (GitHub Pages)
 on:
   push:
     branches: [main]
-    paths: ["app/**", ".github/workflows/pages.yml"]
+    paths: ["app/**", "scripts/old_site.py", "scripts/cf_build.sh", ".github/workflows/pages.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,29 +26,15 @@ jobs:
         with: { python-version: "3.12" }
       - uses: actions/setup-node@v4
         with: { node-version: "20" }
-      - name: Build index.html from app/src (and the topic pages, which run app/seo_data.js with Node)
-        run: python app/build.py
-      - name: Collect site files
+      - name: Build the site (for the list of pages)
         run: |
-          mkdir site
-          cp app/index.html app/sw.js app/manifest.webmanifest app/icon-*.png app/og-image.jpg app/sitemap.xml site/
-          cp -r app/videos site/
-          # static topic pages (preflop-charts/, pot-odds-chart/, ...), robots.txt, llms.txt, llms-full.txt: see app/build_seo.py
+          python app/build.py
+          mkdir site && cp app/index.html site/ && cp -r app/videos site/
           for f in $(python app/build_seo.py --list); do cp -r "app/$f" site/; done
-          cp -r app/fonts site/
-          [ -d app/post ] && cp -r app/post site/ || true
-          cp -r app/river site/
-          [ -d app/audio ] && cp -r app/audio site/ || true
-      - name: Full-hand data (flop + turn) from the fullhand-data release, if there is one
-        env: { GH_TOKEN: "${{ github.token }}" }
-        run: |
-          if gh release download fullhand-data -R ${{ github.repository }} -p fullhand-data.tar -D /tmp 2>/dev/null; then
-            mkdir -p site/fh && tar -xf /tmp/fullhand-data.tar -C site/fh
-            python3 -c "import json,glob,os; ix=[{'s':p.split(os.sep)[-2],'b':os.path.basename(p)[:-8]} for p in sorted(glob.glob('site/fh/*/*.json.gz'))]; json.dump(ix,open('site/fh/index.json','w'),separators=(',',':')); print(len(ix),'full-hand flops')"
-            du -sh site/fh
-          else echo "no fullhand-data release yet; full-hand mode stays hidden"; fi
+      - name: Redirect pages
+        run: python scripts/old_site.py site oldsite
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
-        with: { path: site }
+        with: { path: oldsite }
       - id: deployment
         uses: actions/deploy-pages@v4

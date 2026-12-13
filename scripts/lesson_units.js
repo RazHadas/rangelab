@@ -5,7 +5,7 @@
 // A local build has no full-hand data (fh/); those requests are answered from the live site, so lessons with
 // turn examples read the same as on the site.
 const { chromium } = require("../tests/e2e/pw");
-const LIVE = "https://razhadas.github.io/rangelab/";
+const LIVE = "https://rlpoker.org/";
 (async () => {
   const [base, ...rest] = process.argv.slice(2);
   const rake = (rest.find(x => x.startsWith("--rake=")) || "").slice(7), only = rest.filter(x => !x.startsWith("--"));

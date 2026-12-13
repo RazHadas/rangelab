@@ -23,7 +23,7 @@ import re
 import subprocess
 import sys
 
-SITE_URL = os.environ.get("RANGELAB_SITE_URL", "https://razhadas.github.io/rangelab").rstrip("/")
+SITE_URL = os.environ.get("RANGELAB_SITE_URL", "https://rlpoker.org").rstrip("/")
 SITE = SITE_URL + "/"
 OLD_BASES = ["https://razhadas.github.io/rangelab/"]  # earlier addresses, rewritten to SITE in committed video pages
 CHANNEL = "https://www.youtube.com/@RangeLabPoker"

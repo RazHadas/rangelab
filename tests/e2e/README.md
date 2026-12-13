@@ -8,7 +8,7 @@ borderline short-stack hands, all lessons, full hands, and saving flops for offl
 npm i -D playwright@1.61.1 && npx playwright install chromium   # once
 python app/build.py && (cd app && python -m http.server 8765 &)
 node tests/e2e/run.js http://127.0.0.1:8765/index.html --no-fh     # a local build has no full-hand data
-node tests/e2e/run.js https://razhadas.github.io/rangelab/index.html # everything, against the live site
+node tests/e2e/run.js https://rlpoker.org/index.html # everything, against the live site
 ```
 
 CI: `.github/workflows/e2e.yml` runs the local suite on every pull request that touches `app/` or
