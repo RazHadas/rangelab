@@ -2,6 +2,12 @@
 
 Claude does everything else. These need the owner's money, accounts or hands. Updated 2026-12-13. rlpoker.org is bought and live.
 
+## 0. Turn on Google sign-in (2 minutes, needed for "keep progress on all devices")
+- Open https://console.firebase.google.com/project/rlpoker/authentication/providers signed in as
+  tovtech.org@gmail.com (the project owner; Chrome's default account hrazhadas@gmail.com has no access).
+- "Get started" → Google → Enable → support email tovtech.org@gmail.com → Save.
+- Tell Claude "done": Claude adds rlpoker.org to the authorized domains, deploys and tests sign-in.
+
 ## 1. Security and automatic deploys
 - Turn on two-factor login for Cloudflare and GitHub (the site and the domain depend on them).
 - Automatic deploy to rlpoker.org: in Cloudflare, My Profile → API Tokens → "Edit Cloudflare Workers" template,

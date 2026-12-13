@@ -1,0 +1,16 @@
+rules_version = '2';
+// RangeLab: each signed-in player can read and write only their own save, progress/{uid} (app/src/sync.js).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /progress/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['data', 'savedAt', 'v'])
+        && request.resource.data.data is string && request.resource.data.data.size() < 800000
+        && request.resource.data.savedAt is int && request.resource.data.v == 1;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

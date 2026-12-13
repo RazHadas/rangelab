@@ -11,6 +11,7 @@ cp -r app/videos site/
 for f in $(PY app/build_seo.py --list); do cp -r "app/$f" site/; done
 cp -r app/fonts site/
 [ -d app/post ] && cp -r app/post site/ || true
+cp -r app/privacy site/
 cp -r app/river site/
 [ -d app/audio ] && cp -r app/audio site/ || true
 [ -f app/_headers ] && cp app/_headers site/ || true
