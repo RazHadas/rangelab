@@ -11,9 +11,10 @@ Claude does everything else. These need the owner's money, accounts or hands. Up
   Until then Claude deploys by hand with wrangler.
 
 ## 2. Search engines
-- Google Search Console: add the Domain property `rlpoker.org`, verify by DNS (Cloudflare can add the TXT record
-  in one click), submit `https://rlpoker.org/sitemap.xml`. In the old property use "Change of address" if offered.
-- Bing Webmaster Tools: import from Search Console (one click).
+- Google Search Console: done 2026-12-13 (Domain property `rlpoker.org` in hrazhadas@gmail.com, TXT record, sitemap
+  submitted: 76 pages).
+- Bing Webmaster Tools: sign in at bing.com/webmasters, then "Import from Google Search Console". Bing already gets
+  the pages through IndexNow (`scripts/indexnow.py`), so this is only for Bing's reports.
 
 ## 3. Posts from your own accounts
 - Show HN on Hacker News: draft title and first comment are ready (ask Claude for them).

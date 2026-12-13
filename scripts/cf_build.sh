@@ -14,6 +14,7 @@ cp -r app/fonts site/
 cp -r app/river site/
 [ -d app/audio ] && cp -r app/audio site/ || true
 [ -f app/_headers ] && cp app/_headers site/ || true
+cp app/indexnow-key.txt site/   # IndexNow key (public by design), see scripts/indexnow.py
 if [ -s /tmp/fullhand-data.tar ] || curl -sSfL -o /tmp/fullhand-data.tar https://github.com/RazHadas/rangelab/releases/download/fullhand-data/fullhand-data.tar; then
   mkdir -p site/fh && tar -xf /tmp/fullhand-data.tar -C site/fh
   PY -c "import json,glob,os; ix=[{'s':p.split(os.sep)[-2],'b':os.path.basename(p)[:-8]} for p in sorted(glob.glob('site/fh/*/*.json.gz'))]; json.dump(ix,open('site/fh/index.json','w'),separators=(',',':')); print(len(ix),'full-hand flops')"

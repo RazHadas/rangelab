@@ -10,6 +10,10 @@ the app's `<head>`).
   `rlpoker.org` and `www.rlpoker.org` are attached in `wrangler.jsonc`, so DNS is managed by Cloudflare.
 - `scripts/cf_build.sh` builds `site/`: the app, the topic pages, videos, audio, fonts and the full-hand data
   (`fh/`, downloaded from the `fullhand-data` release). Cache rules are in `app/_headers`.
+- Cloudflare zone settings (dashboard): "Always Use HTTPS" on (http → https 301); Redirect Rule "Redirect from WWW to
+  root" (`https://www.*` → `https://${1}`, 301, keeps the query string). Certificate: Universal SSL (Google Trust Services).
+- Search: Google Search Console Domain property (TXT record `google-site-verification=...` in DNS) with
+  `sitemap.xml` submitted; IndexNow (`scripts/indexnow.py`, key in `app/indexnow-key.txt`) runs after each CI deploy.
 - Limits: 20,000 files and 25 MiB per file (the site is about 3,400 files).
 
 ## Deploying
