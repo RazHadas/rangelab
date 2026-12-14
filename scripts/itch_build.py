@@ -35,6 +35,8 @@ for n in range(0, len(index), POST_SHARD):
 page = os.path.join(out, "index.html")
 html = open(page, encoding="utf-8").read()
 html = html.replace("<head>", f"<head>\n<script>window.POST_SHARD = {POST_SHARD};</script>", 1)
+# Google sign-in only works on rlpoker.org (authorized domain, API key limited to it): hide the account button and card
+html = html.replace("</head>", "<style>.acct,#syncCard{display:none!important}</style>\n</head>", 1)
 html = re.sub(r"navigator\.serviceWorker\.register\([^)]*\)", "Promise.resolve()", html)
 open(page, "w", encoding="utf-8", newline="\n").write(html)
 
