@@ -4656,6 +4656,7 @@ const FB_CONFIG = { apiKey: "AIzaSyDLfKGY_i9K559h0BhI28C6ATKEWqu6190", authDomai
   appId: "1:825766266289:web:5209cc8c0ce91677d82990", messagingSenderId: "825766266289" };
 const FB_VER = "13.5.0", FB_CDN = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
 const SYNC_FLAG = "rangelab.sync";   // "1" while signed in on this device, so the next start loads Firebase
+const SYNC_UID = "rangelab.syncUid";   // the account this device's save was last synced with (its cloud copy exists)
 var FB = null, syncUser = null, syncTimer = 0, syncState = "", syncLast = 0;   // var: save() may run before this file does
 
 // ---- merging two saves: counters and dates keep the larger value, the rest comes from the newer save ----
@@ -4691,11 +4692,28 @@ async function fbLoad() {
 }
 const progressDoc = () => FB.fs.doc(FB.D, "progress", syncUser.uid);
 
+async function syncGone() {   // the account was deleted on another device: sign out here, never recreate its cloud copy
+  localStorage.removeItem(SYNC_UID); localStorage.removeItem(SYNC_FLAG);
+  syncUser = null; clearTimeout(syncTimer);
+  try { await FB.auth.signOut(FB.A); } catch (e) {}
+  syncSet("");
+}
+function syncSwitch(remote) {   // a different account signs in on this device: keep the two players' progress apart
+  try {
+    localStorage.setItem("rangelab.v1.prev", JSON.stringify(S));   // the other player's save, kept aside (it is also in their account)
+    if (remote) { localStorage.setItem(STORE_KEY, JSON.stringify(remote)); localStorage.setItem(SYNC_UID, syncUser.uid); }
+    else { localStorage.removeItem(STORE_KEY); localStorage.removeItem(SYNC_UID); }   // a new account starts from an empty save
+  } catch (e) {}
+  sessionStorage.setItem("rangelab.synced", "1"); location.reload();
+}
 async function syncPull() {   // merge the cloud save into this one; reload if anything changed
   const snap = await FB.fs.getDoc(progressDoc());
-  if (!snap.exists()) { await syncPush(); return; }
-  let remote; try { remote = JSON.parse(snap.data().data); } catch (e) { remote = null; }
-  if (!isObj(remote)) { await syncPush(); return; }
+  const prev = localStorage.getItem(SYNC_UID), other = !!prev && prev !== syncUser.uid;
+  let remote = null;
+  if (snap.exists()) { try { remote = JSON.parse(snap.data().data); } catch (e) {} }
+  if (!snap.exists() && prev === syncUser.uid) { await syncGone(); return; }
+  if (other) { syncSwitch(isObj(remote) ? remote : null); return; }
+  if (!isObj(remote)) { await syncPush(S, true); return; }
   const local = JSON.parse(JSON.stringify(S)), merged = syncMerge(local, remote);
   const same = (x, y) => JSON.stringify(Object.assign({}, x, { savedAt: 0 })) === JSON.stringify(Object.assign({}, y, { savedAt: 0 }));
   const changed = !same(merged, local);
@@ -4703,20 +4721,22 @@ async function syncPull() {   // merge the cloud save into this one; reload if a
     merged.savedAt = Date.now();
     try { localStorage.setItem(STORE_KEY, JSON.stringify(merged)); } catch (e) {}
   }
+  localStorage.setItem(SYNC_UID, syncUser.uid);
   if (changed || !same(merged, remote)) await syncPush(changed ? merged : S);
   // reload so every screen shows the merged save; at most once a minute, in case loading reshapes the save
   const last = +sessionStorage.getItem("rangelab.syncReload") || 0;
   if (changed && Date.now() - last > 60000) { sessionStorage.setItem("rangelab.syncReload", Date.now()); sessionStorage.setItem("rangelab.synced", "1"); location.reload(); }
   else syncSet("ok");
 }
-async function syncPush(data) {
+async function syncPush(data, create) {   // create: first upload for this account; later uploads only update the copy
   if (!syncUser) return;
-  const save = data || S;
+  const save = data || S, doc = { data: JSON.stringify(save), savedAt: save.savedAt || Date.now(), v: 1 };
   syncSet("saving");
   try {
-    await FB.fs.setDoc(progressDoc(), { data: JSON.stringify(save), savedAt: save.savedAt || Date.now(), v: 1 });
+    if (create) { await FB.fs.setDoc(progressDoc(), doc); localStorage.setItem(SYNC_UID, syncUser.uid); }
+    else await FB.fs.updateDoc(progressDoc(), doc);   // fails if the copy was deleted, so a deleted account stays deleted
     syncLast = Date.now(); syncSet("ok");
-  } catch (e) { syncSet("error"); }
+  } catch (e) { if (e && e.code === "not-found") await syncGone(); else syncSet("error"); }
 }
 function syncSoon() {   // called by save(): upload a few seconds after the last change
   if (!syncUser) return;
@@ -4755,7 +4775,7 @@ async function syncDelete() {   // remove the cloud copy and the account; this d
       if (e.code !== "auth/requires-recent-login") throw e;
       await FB.auth.reauthenticateWithPopup(syncUser, new FB.auth.GoogleAuthProvider()); await syncUser.delete();
     });
-    localStorage.removeItem(SYNC_FLAG);
+    localStorage.removeItem(SYNC_FLAG); localStorage.removeItem(SYNC_UID);
   } catch (e) { syncSet("error", e && e.code); }
 }
 

@@ -1,6 +1,8 @@
 # Cloudflare Pages headers (copied to the site root by scripts/cf_build.sh)
 /sw.js
   Cache-Control: no-cache
+/
+  Cache-Control: no-cache
 /index.html
   Cache-Control: no-cache
 /fh/*
