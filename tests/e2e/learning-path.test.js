@@ -24,6 +24,7 @@ async function fresh(b, scheme, store) {
     ok(T("card_says_stage_1_lesson_first"), /Stage 1 of \d/.test(await p.textContent("#pathCard")) && /Start the lesson/.test(await p.textContent("#pathGo")));
     ok(T("welcome_names_the_first_button"), /Start the lesson/.test(await p.textContent("#welcome")));
     ok(T("no_horizontal_scroll"), await p.evaluate(() => document.documentElement.scrollWidth <= 390));
+    ok(T("no_stars_before_a_stage_is_passed"), await p.evaluate(() => { renderPathCard(); return !/[★☆]/.test(document.querySelector("#pathCard").innerHTML); }));
     await p.click("#pathGo"); await p.waitForTimeout(300);
     ok(T("continue_opens_the_words_lesson_first"), (await p.evaluate(() => location.hash)) === "#learn/basics");
     ok(T("lesson_opens_in_steps"), await p.locator(".lsteps").count() === 1 && !(await vis(p, ".pathend")) && await vis(p, ".lnext"));
