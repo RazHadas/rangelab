@@ -5,7 +5,7 @@
 <script>/* progress handed over from the old address (razhadas.github.io/rangelab, scripts/old_site.py) in #move=..., before the app reads storage */
 (function () { var m = location.hash.match(/^#move=([^&]*)(?:&to=(.*))?$/); if (!m) return;
   try { var s = decodeURIComponent(escape(atob(decodeURIComponent(m[1])))); JSON.parse(s);
-    var cur = localStorage.getItem("rangelab.v1"); if (!cur || cur.length < s.length) localStorage.setItem("rangelab.v1", s); } catch (e) {}
+    if (!localStorage.getItem("rangelab.v1")) localStorage.setItem("rangelab.v1", s);   /* only into an empty browser: a link must never replace a save */ } catch (e) {}
   history.replaceState(null, "", location.pathname + location.search + (m[2] ? decodeURIComponent(m[2]) : "")); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
