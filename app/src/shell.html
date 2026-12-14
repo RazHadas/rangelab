@@ -106,6 +106,10 @@ h1,h2,h3{margin:0}
 .daily small{color:var(--muted);font-size:14px}
 .synccard{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:6px 0 14px}
 .synccard>div:first-child{flex:1 1 220px;min-width:0}.synccard b{display:block}.synccard small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.acct{position:relative;flex:none}#acctBtn{overflow:hidden;padding:0;position:relative}#acctBtn img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#acctBtn .ini{font-size:17px;font-weight:700}#acctBtn.in::after{content:"";position:absolute;right:1px;bottom:1px;width:10px;height:10px;border-radius:50%;background:var(--good);border:2px solid var(--bg)}
+.acctmenu{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:min(290px,calc(100vw - 20px));background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.acctmenu b{display:block}.acctmenu small{display:block;color:var(--muted);font-size:14px;margin-top:2px;overflow-wrap:anywhere}.acctmenu .primary{margin:10px 0 0;width:100%}.acctmenu .syncbtns{margin-top:10px;flex-wrap:wrap}.acctmenu .syncerr{color:var(--bad)}
 .synccard .primary{margin:0;width:auto;padding:10px 16px}.synccard .syncerr{flex-basis:100%;color:var(--bad,#c0392b)}.syncbtns{display:flex;gap:8px}
 .daily .go{margin-inline-start:auto;font-weight:700;color:var(--ink);white-space:nowrap}
 .daily.done .dicon{background:var(--good);color:var(--on-color)}
@@ -505,6 +509,7 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
 .table .board .card{width:clamp(30px,9.6vw,38px);height:clamp(42px,13.4vw,54px)}
 .table .board .card .cr{font-size:clamp(18px,5.8vw,23px)}.table .board .card .cs{font-size:clamp(12px,4vw,16px)}
 @media (max-width:360px){.post-hero{top:65%}.top{gap:5px;padding:8px 10px}.top h1{font-size:21px}.pill{padding:4px 8px;font-size:14px}.iconbtn{width:38px;height:38px;font-size:15px}}
+@media (max-width:340px){.top{gap:4px;padding:8px 6px}.top h1{font-size:20px}.pill{padding:3px 7px;font-size:13px}.iconbtn{width:35px;height:35px}}
 @media (min-width:900px){
   main{max-width:1040px;padding:16px 24px 24px}
   .top{padding-inline:max(24px,calc((100vw - 1040px) / 2 + 24px))}
@@ -534,6 +539,10 @@ dialog::backdrop{background:rgba(10,14,22,.6)}
   <button class="iconbtn" id="tipsBtn" aria-pressed="true" aria-label="Turn tips on or off"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.1V16h5v-.1c0-.8.4-1.5 1.1-2.1A6 6 0 0 0 12 3z"/></svg></button>
   <button class="iconbtn" id="helpBtn" aria-label="Open the word list">?</button>
   <button class="iconbtn" id="themeBtn" aria-label="Switch dark or light mode"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+  <div class="acct">
+    <button class="iconbtn" id="acctBtn" aria-label="Account: not signed in" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></button>
+    <div class="acctmenu" id="acctMenu" hidden></div>
+  </div>
 </header>
 <main>
   <section class="view" data-view="train">
