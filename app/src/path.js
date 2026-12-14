@@ -22,10 +22,12 @@ function pathStageNow(mode) {
   const kind = mode === "post" && spot && spot.path !== undefined ? nodeKind(spot.path) : null;
   return stageForAnswer(mode, kind);
 }
-// stars: "★★☆", and the line a running stage shows: "★★☆ · 73% · 2% more for ★★★" (or "12/20" while the window fills)
+// stars: "★★☆", and the line a running stage shows: "★★☆ · 73% · 2% more for ★★★" (or "12/20" while the window fills).
+// Stars and star targets appear only once the stage is passed; before that the line is just "12/20" or "73% right".
 const starStr = k => "★".repeat(k) + "☆".repeat(3 - k);
 function stageLine(st) {
   const pr = stageProgress(S.path, st), nx = nextStar(st, pr);
+  if (!pr.passed) return pr.n < st.window ? `${pr.n}/${st.window}` : `${pr.pct}% right`;
   if (pr.n < st.window) return (pr.stars ? starStr(pr.stars) + " · " : "") + `${pr.n}/${st.window}`;
   return `${starStr(pr.stars)} · ${pr.pct}%` + (nx ? ` · ${Math.max(1, nx.need - pr.pct)}% more for ${starStr(nx.stars)}` : "");
 }
@@ -148,7 +150,7 @@ function mapHTML() {
     const nodes = c.lessons.map(l => {
       const t = `<span class="nm">${MARK[l.state]}</span><span>${lessonTitle(l.id)}</span>`;
       return `<li class="nd ${l.state}">${c.state === "locked" ? `<span class="ndi">${t}</span>` : `<a href="#learn/${l.id}">${t}</a>`}</li>`;
-    }).join("") + (c.boss ? `<li class="nd boss ${c.bossState}"><button data-boss="${c.id}"${c.state === "locked" ? " disabled" : ""}><span class="nm">${MARK[c.bossState]}</span><span>Practice: ${st.window} ${st.drill === "math" ? "questions" : "hands"} · ★ ${starNeed(st, 1)}% · ★★ ${starNeed(st, 2)}% · ★★★ ${starNeed(st, 3)}%</span></button></li>` : "")
+    }).join("") + (c.boss ? `<li class="nd boss ${c.bossState}"><button data-boss="${c.id}"${c.state === "locked" ? " disabled" : ""}><span class="nm">${MARK[c.bossState]}</span><span>Practice: ${st.window} ${st.drill === "math" ? "questions" : "hands"}${pr.passed ? ` · ★ ${starNeed(st, 1)}% · ★★ ${starNeed(st, 2)}% · ★★★ ${starNeed(st, 3)}%` : ""}</span></button></li>` : "")
       + extraHTML(c.id, c.state === "locked");
     const skip = c.state === "locked" && skipTestFor(c.id, pathAvail)
       ? `<button class="linkbtn skipbtn" data-skiptest="${c.id}">Know this already? Skip test: ${SKIP_PASS} of ${SKIP_TEST} right opens it ›</button>` : "";
@@ -165,7 +167,7 @@ function renderPathCard() {
     head = `Stage ${pathNum(cur)} of ${PATH.length} · ${cur.name}`;
     const fill = pr.n < cur.window ? pr.n / cur.window * 100 : Math.min(100, pr.pct / need * 100);
     bar = `<div class="pbar"><i style="width:${fill}%"></i></div>`;
-    sub = nx.kind === "lesson" ? `Next: the lesson “${lessonTitle(nx.id)}”` : pr.n < cur.window ? `${pr.n} of ${cur.window} hands played${pr.n ? ` · ${pr.pct}% right` : ""}` : `${pr.pct}% right · ${need}% on the last ${cur.window} for ★`;
+    sub = nx.kind === "lesson" ? `Next: the lesson “${lessonTitle(nx.id)}”` : pr.n < cur.window ? `${pr.n} of ${cur.window} hands played${pr.n ? ` · ${pr.pct}% right` : ""}` : `${pr.pct}% right on the last ${cur.window}`;
   } else { head = "All stages passed"; sub = "Continue practises your weakest stage."; }
   const label = warmDue ? `Warm-up: ${PATH_WARMUP} hands ›` : nx && nx.kind === "lesson" ? "Start the lesson ›" : "Continue ›";
   box.innerHTML = `<div class="ph"><b>${head}</b>${bar}<small>${sub}</small><small class="ptoday">Today: ${Math.min(today, PATH_DAILY)}/${PATH_DAILY} hands${today >= PATH_DAILY ? " ✓" : ""}</small></div>`
