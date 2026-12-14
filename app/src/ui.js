@@ -79,11 +79,24 @@ function freshState() {
     buildMode: "rfi", buildPos: "BTN", buildVs: "BB_vs_BTN", buildBest: {}, mathMode: "eq", mathMem: { recent: [], right: {} },
     daily: { last: "", streak: 0, best: 0 }, stats: freshStats() };
 }
+// A save can come from a link (#move=, shell.html), an old version or the cloud: drop every key or text that could
+// carry markup, so nothing in it can reach innerHTML as HTML. Real saves hold only ids, dates and numbers.
+function cleanSave(v) {
+  const bad = x => /[<>"'`&]/.test(x);
+  if (typeof v === "string") return bad(v) ? undefined : v;
+  if (Array.isArray(v)) return v.map(cleanSave).filter(x => x !== undefined);
+  if (v && typeof v === "object") {
+    const o = {};
+    for (const k of Object.keys(v)) { if (bad(k) || k === "__proto__") continue; const x = cleanSave(v[k]); if (x !== undefined) o[k] = x; }
+    return o;
+  }
+  return typeof v === "number" || typeof v === "boolean" || v === null ? v : undefined;
+}
 let S = freshState();
 try {
   const raw = localStorage.getItem(STORE_KEY);
   if (raw) {
-    const d = JSON.parse(raw); S = Object.assign(freshState(), d);
+    const d = cleanSave(JSON.parse(raw)); S = Object.assign(freshState(), d);
     if (!("drill" in d) && d.mode) S.drill = d.mode;   // saves from before the drill picker (no "drill" key) keep their drill
     S.stats = Object.assign(freshStats(), d.stats || {});
     S.stats.vs = Object.assign(freshStats().vs, S.stats.vs || {});
@@ -119,6 +132,9 @@ function sanitizeState() {
   S.theme = one(S.theme, ["light", "dark"], "");
   S.audioRate = one(S.audioRate, [1, 1.25, 1.5], 1);
   if (!S.daily || typeof S.daily !== "object") S.daily = freshState().daily;
+  const num = x => (typeof x === "number" && isFinite(x) && x >= 0 ? x : 0);
+  S.daily.streak = num(S.daily.streak); S.daily.best = num(S.daily.best);
+  if (typeof S.daily.last !== "string" || !/^\d{4}-\d\d-\d\d$/.test(S.daily.last)) S.daily.last = "";
   if (!S.buildBest || typeof S.buildBest !== "object") S.buildBest = {};
   // most-missed list: keep only entries whose spot still exists (POST entries are checked when shown)
   const miss = S.stats.miss && typeof S.stats.miss === "object" ? S.stats.miss : {};

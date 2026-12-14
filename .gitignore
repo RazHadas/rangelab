@@ -19,3 +19,10 @@ lesson-audio-stale.json
 site/
 .wrangler/
 .dev.vars
+
+# secrets that must never be committed
+.env
+.env.*
+*.pem
+*service-account*.json
+*credentials*.json
