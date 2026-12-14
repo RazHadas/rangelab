@@ -12,7 +12,7 @@ Claude does everything else. These need the owner's money, accounts or hands. Up
   The "rlpoker org" API token made earlier is not used: delete it in Cloudflare → My Profile → API Tokens.
 
 ## 2. Search engines
-- Google Search Console: done 2026-12-13 (Domain property `rlpoker.org` in hrazhadas@gmail.com, TXT record, sitemap
+- Google Search Console: done 2026-12-13 (Domain property `rlpoker.org`, TXT record, sitemap
   submitted: 76 pages).
 - Bing Webmaster Tools: done 2026-12-13 (imported by the owner).
 

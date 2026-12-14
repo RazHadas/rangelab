@@ -50,7 +50,7 @@ just against the cards we can see).
 - Solver data: preflop `RFI_FREQ`/`VS_FREQ`; flop+turn full-hand strategies in `fh/<SPOT>/<board>.json.gz`
   (spots BTN_BB, CO_BB, SB_BB; boards in `fh/index.json`, built in CI); river solved live by `river/worker.js`.
 - The full-hand engine (`hand.js`) already tracks both ranges street by street and grades decisions.
-- Videos: `C:\Users\meira\rangelab-video` (Remotion kit, Gemini TTS via the making-ai-videos skill, YouTube metadata pipeline).
+- Videos: a separate local folder (kept out of this repo) (Remotion kit, Gemini TTS via the making-ai-videos skill, YouTube metadata pipeline).
 
 ## Approaches considered
 
