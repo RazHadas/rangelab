@@ -111,29 +111,60 @@ async function syncDelete() {   // remove the cloud copy and the account; this d
   } catch (e) { syncSet("error", e && e.code); }
 }
 
-// ---- the card on the Progress tab ----
+// ---- the card on the Progress tab and the account button at the top right ----
 function syncSet(state, code) { syncState = state; syncCode = code || ""; syncRender(); }
 var syncCode = "";
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function syncErrHtml() {
+  return syncState === "error" ? `<small class="syncerr">Sign-in didn’t work${syncCode ? ` (${esc(syncCode)})` : ""}. Try again, or allow pop-ups for this site.</small>` : "";
+}
+function syncInBtn() {
+  return `<button class="primary" data-sync="in"${syncState === "signing" ? " disabled" : ""}>${syncState === "signing" ? "Signing in…" : "Sign in with Google"}</button>`;
+}
+function syncStatus() {
+  return { saving: "Saving…", ok: "Saved to your account", error: "Couldn’t reach the server. Your progress is safe here and will be saved later.", offline: "Offline" }[syncState] || "Signed in";
+}
 function syncRender() {
-  const box = document.getElementById("syncCard"); if (!box) return;
   const sub = document.querySelector('[data-view="stats"] .sub');
   if (sub) sub.textContent = syncUser ? "Saved on this device and in your account." : "Saved on this device.";
-  if (!syncUser) {
-    box.innerHTML = `<div><b>Keep your progress on all your devices</b><small>Optional. Sign in with Google and your phone and computer share one save.
-      We store only your progress, linked to your Google account. <a href="privacy/">Privacy</a></small></div>
-      <button class="primary" id="syncIn"${syncState === "signing" ? " disabled" : ""}>${syncState === "signing" ? "Signing in…" : "Sign in with Google"}</button>
-      ${syncState === "error" ? `<small class="syncerr">Sign-in didn’t work${syncCode ? ` (${syncCode})` : ""}. Try again, or allow pop-ups for this site.</small>` : ""}`;
-    return;
-  }
-  const what = { saving: "Saving…", ok: "Saved to your account", error: "Couldn’t reach the server. Your progress is safe here and will be saved later.", offline: "Offline" }[syncState] || "Signed in";
-  box.innerHTML = `<div><b>${what}</b><small>Signed in as ${(syncUser.email || "Google account").replace(/</g, "&lt;")}</small></div>
-    <div class="syncbtns"><button class="chip" id="syncOut">Sign out</button><button class="chip" id="syncDel">Delete my account</button></div>`;
+  const box = document.getElementById("syncCard");
+  if (box) box.innerHTML = !syncUser
+    ? `<div><b>Keep your progress on all your devices</b><small>Optional. Sign in with Google and your phone and computer share one save.
+      We store only your progress, linked to your Google account. <a href="privacy/">Privacy</a></small></div>${syncInBtn()}${syncErrHtml()}`
+    : `<div><b>${syncStatus()}</b><small>Signed in as ${esc(syncUser.email || "Google account")}</small></div>
+    <div class="syncbtns"><button class="chip" data-sync="out">Sign out</button><button class="chip" data-sync="del">Delete my account</button></div>`;
+  acctRender();
+}
+function acctRender() {
+  const btn = document.getElementById("acctBtn"), menu = document.getElementById("acctMenu"); if (!btn || !menu) return;
+  const u = syncUser, name = u ? (u.displayName || u.email || "Google account") : "";
+  btn.classList.toggle("in", !!u);
+  btn.setAttribute("aria-label", u ? `Account: signed in as ${name}` : "Account: not signed in");
+  const pic = u && u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : "";
+  const ini = u ? `<span class="ini">${esc((name.trim()[0] || "?").toUpperCase())}</span>` : "";
+  const html = u ? (pic || ini) : `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>`;
+  if (btn.dataset.k !== html) { btn.innerHTML = html; btn.dataset.k = html; }
+  const img = btn.querySelector("img"); if (img) img.onerror = () => { btn.innerHTML = ini; btn.dataset.k = ini; };
+  menu.innerHTML = u
+    ? `<b>${esc(u.displayName || "Signed in")}</b><small>${esc(u.email || "")}</small><small>${syncStatus()}</small>
+      <div class="syncbtns"><button class="chip" data-sync="out">Sign out</button></div>`
+    : `<b>Not signed in</b><small>Your progress is saved on this device. Sign in with Google to keep it on all your devices.</small>${syncInBtn()}${syncErrHtml()}`;
+}
+function acctOpen(open) {
+  const btn = document.getElementById("acctBtn"), menu = document.getElementById("acctMenu"); if (!btn || !menu) return;
+  menu.hidden = !open; btn.setAttribute("aria-expanded", open ? "true" : "false");
 }
 document.addEventListener("click", e => {
-  if (e.target.closest("#syncIn")) syncSignIn();
-  else if (e.target.closest("#syncOut")) syncSignOut();
-  else if (e.target.closest("#syncDel")) syncDelete();
+  const act = e.target.closest("[data-sync]");
+  if (act) {
+    const a = act.dataset.sync;
+    if (a === "in") syncSignIn(); else if (a === "out") { acctOpen(false); syncSignOut(); } else if (a === "del") syncDelete();
+    return;
+  }
+  if (e.target.closest("#acctBtn")) { acctOpen(document.getElementById("acctMenu").hidden); return; }
+  if (!e.target.closest("#acctMenu")) acctOpen(false);
 });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.getElementById("acctMenu")?.hidden) { acctOpen(false); document.getElementById("acctBtn").focus(); } });
 syncRender();
 if (localStorage.getItem(SYNC_FLAG)) syncStart();
 if (sessionStorage.getItem("rangelab.synced")) { sessionStorage.removeItem("rangelab.synced"); syncSet("ok"); }
