@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -7,6 +7,7 @@
 <meta name="description" content="A poker range chart is a 13 by 13 grid of 169 hands: pairs on the diagonal, suited hands above it and offsuit hands below. A pair has 6 combos, a suited hand 4 and an offsuit hand 12, for 1,326 starting hands in total.">
 <link rel="canonical" href="https://rlpoker.org/videos/range-chart/">
 <meta property="og:site_name" content="RangeLab">
+<meta property="og:locale" content="he_IL">
 <meta property="og:title" content="How to Read a Poker Range Chart: Combos Explained | RangeLab">
 <meta property="og:description" content="A poker range chart is a 13 by 13 grid of 169 hands: pairs on the diagonal, suited hands above it and offsuit hands below. A pair has 6 combos, a suited hand 4 and an offsuit hand 12, for 1,326 starting hands in total.">
 <meta property="og:url" content="https://rlpoker.org/videos/range-chart/">
@@ -54,8 +55,8 @@
    "embedUrl": "https://www.youtube.com/embed/cAK1htdYT7Y",
    "contentUrl": "https://www.youtube.com/watch?v=cAK1htdYT7Y",
    "inLanguage": "en",
-   "educationalLevel": "Beginner",
-   "learningResourceType": "Video lesson",
+   "educationalLevel": "מתחילים",
+   "learningResourceType": "שיעור וידאו",
    "about": [
     "Preflop Poker Strategy",
     "Poker Math"
@@ -177,6 +178,7 @@
    "@id": "https://rlpoker.org/videos/range-chart/",
    "url": "https://rlpoker.org/videos/range-chart/",
    "name": "How to Read a Poker Range Chart: Combos Explained | RangeLab",
+   "inLanguage": "he",
    "mainEntity": {
     "@id": "https://rlpoker.org/videos/range-chart/#video"
    },
@@ -219,9 +221,9 @@ function gtag(){ dataLayer.push(arguments); }
   function show() {
     if (c) return;
     var b = document.createElement("div");
-    b.id = "rl-consent"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Cookie consent");
-    b.innerHTML = '<span>RangeLab uses Google Analytics cookies to learn which lessons help.</span>'
-      + '<button type="button" data-v="granted">Accept</button><button type="button" data-v="denied">No thanks</button>';
+    b.id = "rl-consent"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "הסכמה לעוגיות");
+    b.innerHTML = '<span>RangeLab משתמש בעוגיות של Google Analytics כדי להבין אילו שיעורים עוזרים.</span>'
+      + '<button type="button" data-v="granted">אישור</button><button type="button" data-v="denied">לא, תודה</button>';
     b.addEventListener("click", function (e) { var v = e.target && e.target.getAttribute("data-v"); if (v) window.rlConsent(v); });
     document.body.appendChild(b);
   }
@@ -229,13 +231,17 @@ function gtag(){ dataLayer.push(arguments); }
 })();
 </script>
 <style>
-#rl-consent{position:fixed;left:12px;right:12px;bottom:88px;z-index:9999;max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px 14px;border-radius:12px;background:#1b2330;color:#e9eef5;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#rl-consent{direction:rtl;position:fixed;left:12px;right:12px;bottom:88px;z-index:9999;max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px 14px;border-radius:12px;background:#1b2330;color:#e9eef5;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 #rl-consent button{border:0;border-radius:8px;padding:7px 14px;font:600 13px system-ui,sans-serif;cursor:pointer}
 #rl-consent [data-v=granted]{background:#2e9d6a;color:#fff}
 #rl-consent [data-v=denied]{background:transparent;color:#c9d2de;text-decoration:underline}
 </style>
 <style>
 /* Barlow and Barlow Condensed, hosted with the app (SIL OFL 1.1, see fonts/OFL.txt) */
+/* Barlow has no Hebrew glyphs: Hebrew text falls back to a system Hebrew font (no network fonts) */
+@font-face{font-family:"Barlow";font-style:normal;font-weight:100 500;src:local("Heebo"),local("Rubik"),local("Assistant"),local("Segoe UI"),local("Arial Hebrew"),local("Noto Sans Hebrew"),local("Arial");unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:600 900;src:local("Heebo Bold"),local("Rubik Bold"),local("Assistant Bold"),local("Segoe UI Bold"),local("Arial Hebrew Bold"),local("Noto Sans Hebrew Bold"),local("Arial Bold");unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:100 900;src:local("Heebo Bold"),local("Rubik Bold"),local("Assistant Bold"),local("Segoe UI Bold"),local("Arial Hebrew Bold"),local("Noto Sans Hebrew Bold"),local("Arial Bold");unicode-range:U+0590-05FF,U+FB1D-FB4F}
 @font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url(../../fonts/barlow-400.woff2) format("woff2")}
 @font-face{font-family:"Barlow";font-style:normal;font-weight:500;font-display:swap;src:url(../../fonts/barlow-500.woff2) format("woff2")}
 @font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(../../fonts/barlow-600.woff2) format("woff2")}
@@ -333,49 +339,50 @@ footer a{color:var(--muted)}
 </style>
 </head>
 <body>
-<header class="bar"><a class="brand" href="../../">Range<i>Lab</i></a><nav aria-label="Site"><a href="../../videos/">Video lessons</a><a href="../../#train">Trainer</a></nav></header>
+<header class="bar"><a class="brand" href="../../">Range<i>Lab</i></a><nav aria-label="האתר"><a href="../../videos/">שיעורי וידאו</a><a href="../../#train">אימון</a></nav></header>
 <main>
-<p class="crumb"><a href="../../">RangeLab</a> &rsaquo; <a href="../">Video lessons</a> &rsaquo; Beginner</p>
-<h1>How to Read a Poker Range Chart: Combos Explained</h1>
-<p class="meta">Beginner &middot; 3:04 video &middot; Updated: 16 Dec 2026</p>
-<p class="answer">A poker range chart is a 13 by 13 grid of 169 hands: pairs on the diagonal, suited hands above it and offsuit hands below. A pair has 6 combos, a suited hand 4 and an offsuit hand 12, for 1,326 starting hands in total.</p>
-<div class="player" data-embed="https://www.youtube-nocookie.com/embed/cAK1htdYT7Y" data-title="How to Read a Poker Range Chart: Combos Explained | RangeLab Poker"><button type="button" aria-label="Play video: How to Read a Poker Range Chart: Combos Explained"><img src="https://i.ytimg.com/vi/cAK1htdYT7Y/hqdefault.jpg" alt="Video thumbnail: How to Read a Poker Range Chart: Combos Explained" loading="lazy" width="480" height="360"><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button>
+<p class="crumb"><a href="../../">RangeLab</a> &rsaquo; <a href="../">שיעורי וידאו</a> &rsaquo; מתחילים</p>
+<h1 dir="ltr" lang="en">How to Read a Poker Range Chart: Combos Explained</h1>
+<p class="meta">מתחילים &middot; סרטון של 3:04 &middot; עודכן: 16 בדצמבר 2026</p>
+<p class="note" role="note"><b>הסרטון באנגלית. גרסה בעברית בהכנה.</b></p>
+<p class="answer" dir="ltr" lang="en">A poker range chart is a 13 by 13 grid of 169 hands: pairs on the diagonal, suited hands above it and offsuit hands below. A pair has 6 combos, a suited hand 4 and an offsuit hand 12, for 1,326 starting hands in total.</p>
+<div class="player" data-embed="https://www.youtube-nocookie.com/embed/cAK1htdYT7Y" data-title="How to Read a Poker Range Chart: Combos Explained | RangeLab Poker"><button type="button" aria-label="הפעלת הסרטון: How to Read a Poker Range Chart: Combos Explained"><img src="https://i.ytimg.com/vi/cAK1htdYT7Y/hqdefault.jpg" alt="תמונה ממוזערת של הסרטון: How to Read a Poker Range Chart: Combos Explained" loading="lazy" width="480" height="360"><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button>
 <noscript><iframe src="https://www.youtube-nocookie.com/embed/cAK1htdYT7Y" title="How to Read a Poker Range Chart: Combos Explained | RangeLab Poker" loading="lazy" allowfullscreen></iframe></noscript></div>
-<p class="note">Plays from YouTube (privacy-enhanced mode) when you press play. <a href="https://www.youtube.com/watch?v=cAK1htdYT7Y">Watch on YouTube</a></p>
-<h2>Key numbers</h2>
+<p class="note">הסרטון מתנגן מיוטיוב (מצב פרטיות משופר) כשלוחצים על ההפעלה. <a href="https://www.youtube.com/watch?v=cAK1htdYT7Y">לצפייה ביוטיוב</a></p>
+<h2>מספרים מרכזיים</h2>
 <ul class="key-numbers">
-<li>13 ranks x 13 ranks = 169 squares.</li>
-<li>Pair: 4 x 3 / 2 = 6 combos. Suited: 4 combos (one per suit). Offsuit: 4 x 4 = 16, minus 4 suited = 12 combos.</li>
-<li>169 - 13 pairs = 156, split in half: 78 suited and 78 offsuit squares.</li>
-<li>13 x 6 = 78, 78 x 4 = 312, 78 x 12 = 936. Total 78 + 312 + 936 = 1,326 hands.</li>
-<li>Colors: red raise, green call, light gray fold. Q9o on the Button: raise 40%, fold 60%. The Button opens about 36% of hands, counted in combos.</li>
+<li dir="ltr" lang="en">13 ranks x 13 ranks = 169 squares.</li>
+<li dir="ltr" lang="en">Pair: 4 x 3 / 2 = 6 combos. Suited: 4 combos (one per suit). Offsuit: 4 x 4 = 16, minus 4 suited = 12 combos.</li>
+<li dir="ltr" lang="en">169 - 13 pairs = 156, split in half: 78 suited and 78 offsuit squares.</li>
+<li dir="ltr" lang="en">13 x 6 = 78, 78 x 4 = 312, 78 x 12 = 936. Total 78 + 312 + 936 = 1,326 hands.</li>
+<li dir="ltr" lang="en">Colors: red raise, green call, light gray fold. Q9o on the Button: raise 40%, fold 60%. The Button opens about 36% of hands, counted in combos.</li>
 </ul>
-<h2>Chapters</h2>
+<h2>פרקים</h2>
 <ul class="chapters">
-<li><a href="https://www.youtube.com/watch?v=cAK1htdYT7Y&amp;t=0s">0:00</a><span>What is a poker range chart?</span></li>
-<li><a href="https://www.youtube.com/watch?v=cAK1htdYT7Y&amp;t=12s">0:12</a><span>The 13x13 grid: pairs, suited, offsuit</span></li>
-<li><a href="https://www.youtube.com/watch?v=cAK1htdYT7Y&amp;t=37s">0:37</a><span>Suited vs offsuit: K7s vs K7o</span></li>
-<li><a href="https://www.youtube.com/watch?v=cAK1htdYT7Y&amp;t=54s">0:54</a><span>Poker combos: 6, 4 and 12</span></li>
-<li><a href="https://www.youtube.com/watch?v=cAK1htdYT7Y&amp;t=75s">1:15</a><span>1,326 starting hands</span></li>
-<li><a href="https://www.youtube.com/watch?v=cAK1htdYT7Y&amp;t=98s">1:38</a><span>Why offsuit hands come up 3x more often</span></li>
-<li><a href="https://www.youtube.com/watch?v=cAK1htdYT7Y&amp;t=113s">1:53</a><span>Chart colors and mixed plays</span></li>
-<li><a href="https://www.youtube.com/watch?v=cAK1htdYT7Y&amp;t=136s">2:16</a><span>Reading a real chart in RangeLab</span></li>
-<li><a href="https://www.youtube.com/watch?v=cAK1htdYT7Y&amp;t=164s">2:44</a><span>Summary</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=cAK1htdYT7Y&amp;t=0s">0:00</a><span>What is a poker range chart?</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=cAK1htdYT7Y&amp;t=12s">0:12</a><span>The 13x13 grid: pairs, suited, offsuit</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=cAK1htdYT7Y&amp;t=37s">0:37</a><span>Suited vs offsuit: K7s vs K7o</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=cAK1htdYT7Y&amp;t=54s">0:54</a><span>Poker combos: 6, 4 and 12</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=cAK1htdYT7Y&amp;t=75s">1:15</a><span>1,326 starting hands</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=cAK1htdYT7Y&amp;t=98s">1:38</a><span>Why offsuit hands come up 3x more often</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=cAK1htdYT7Y&amp;t=113s">1:53</a><span>Chart colors and mixed plays</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=cAK1htdYT7Y&amp;t=136s">2:16</a><span>Reading a real chart in RangeLab</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=cAK1htdYT7Y&amp;t=164s">2:44</a><span>Summary</span></li>
 </ul>
 <section class="faq" id="faq">
-<h2>Questions and answers</h2>
-<h3>How do you read a poker range chart?</h3>
-<p>Pairs run down the diagonal, suited hands (ending in s) are above it and offsuit hands (ending in o) are below. The color tells you the play: red raise, green call, gray fold.</p>
-<h3>How many starting hands are there in Texas Hold&#x27;em?</h3>
-<p>There are 1,326 two-card combinations, shown as 169 squares on a range chart: 13 pairs, 78 suited and 78 offsuit hands.</p>
-<h3>How many combos does a hand have?</h3>
-<p>A pair has 6 combos, a suited hand 4 and an offsuit hand 12.</p>
-<h3>What does a square with two colors mean?</h3>
-<p>It is a mixed play: the solver plays the hand both ways. RangeLab counts both plays as correct.</p>
+<h2>שאלות ותשובות</h2>
+<h3 dir="ltr" lang="en">How do you read a poker range chart?</h3>
+<p dir="ltr" lang="en">Pairs run down the diagonal, suited hands (ending in s) are above it and offsuit hands (ending in o) are below. The color tells you the play: red raise, green call, gray fold.</p>
+<h3 dir="ltr" lang="en">How many starting hands are there in Texas Hold&#x27;em?</h3>
+<p dir="ltr" lang="en">There are 1,326 two-card combinations, shown as 169 squares on a range chart: 13 pairs, 78 suited and 78 offsuit hands.</p>
+<h3 dir="ltr" lang="en">How many combos does a hand have?</h3>
+<p dir="ltr" lang="en">A pair has 6 combos, a suited hand 4 and an offsuit hand 12.</p>
+<h3 dir="ltr" lang="en">What does a square with two colors mean?</h3>
+<p dir="ltr" lang="en">It is a mixed play: the solver plays the hand both ways. RangeLab counts both plays as correct.</p>
 </section>
 <section id="transcript">
-<h2>Full transcript</h2>
-<div class="transcript">
+<h2>תמלול מלא</h2>
+<div class="transcript"{cd}>
 <h3>What is a poker range chart?</h3>
 <p><span class="ts">[0:00]</span>This one is for beginners who know how a hand of hold&#x27;em works.</p>
 <p><span class="ts">[0:05]</span>A range is every hand you play in a spot. A range chart shows it as a grid of colored squares.</p>
@@ -412,18 +419,18 @@ footer a{color:var(--muted)}
 <p><span class="ts">[2:53]</span>Two colors mean both plays are fine. Find the charts in RangeLab, under Learn. It&#x27;s free, right in your browser.</p>
 </div>
 </section>
-<h2>Try it</h2>
+<h2>לנסות בעצמך</h2>
 <div class="btns">
-<a class="btn" href="../../#charts">Open this lesson&#x27;s page in the trainer</a>
-<a class="btn alt" href="../../#train">Practice: Learn → Charts</a>
-<a class="btn alt" href="https://www.youtube.com/watch?v=cAK1htdYT7Y">Watch on YouTube</a>
+<a class="btn" href="../../#charts">לפתוח את השיעור באפליקציה</a>
+<a class="btn alt" href="../../#train">תרגול: Learn → Charts</a>
+<a class="btn alt" href="https://www.youtube.com/watch?v=cAK1htdYT7Y">לצפייה ביוטיוב</a>
 </div>
-<h2>How the numbers are made</h2>
-<p class="how">The frequencies come from the solver data built into RangeLab: TexasSolver for the flop spots and exact Nash charts for push/fold. A solver is a program that works out the best play. The narration is an AI voice, and the visuals are made from the app itself. Updated: 2026-12-16.</p>
-<nav class="pn" aria-label="Lessons"><a href="../preflop-mistakes/"><small>&lsaquo; Previous lesson</small>7 Preflop Mistakes the Solver Punishes (Most Players Make #3)</a></nav>
-<p style="margin-top:18px"><a href="../">All video lessons</a></p>
+<h2>איך המספרים נוצרו</h2>
+<p class="how">התדירויות מגיעות מנתוני הסולבר שמובנים ב-RangeLab: TexasSolver למצבי פלופ וטבלאות נאש מדויקות לאול-אין או פולד. סולבר הוא תוכנה שמחשבת את המשחק הטוב ביותר. הקריינות היא קול של בינה מלאכותית, והתמונות נוצרו מהאפליקציה עצמה. עודכן: <bdi dir="ltr">2026-12-16</bdi>.</p>
+<nav class="pn" aria-label="שיעורים"><a href="../preflop-mistakes/"><small>&lsaquo; השיעור הקודם</small>7 Preflop Mistakes the Solver Punishes (Most Players Make #3)</a></nav>
+<p style="margin-top:18px"><a href="../">כל שיעורי הווידאו</a></p>
 </main>
 <script>document.querySelectorAll(".player button").forEach(function(b){b.addEventListener("click",function(){var p=b.parentNode,f=document.createElement("iframe");f.src=p.dataset.embed+"?autoplay=1&rel=0";f.title=p.dataset.title;f.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";f.allowFullscreen=true;p.innerHTML="";p.appendChild(f)})})</script>
-<footer><p>RangeLab is a free poker trainer for 6-max No-Limit Hold&rsquo;em. <a href="../../">Open the trainer</a> &middot; <a href="../../videos/">All video lessons</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker">RangeLab Poker on YouTube</a></p></footer>
+<footer><p>RangeLab היא אפליקציית אימון חינמית לפוקר No-Limit Hold&rsquo;em בשולחן 6 (6-max). <a href="../../">לפתוח את האפליקציה</a> &middot; <a href="../../videos/">כל שיעורי הווידאו</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker">RangeLab Poker ביוטיוב</a></p></footer>
 </body>
 </html>

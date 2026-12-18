@@ -3,13 +3,13 @@
 // Train opens on the last drill you played (S.drill); new players, and anyone who taps "‹ Drills", see the picker:
 // one card per drill in a suggested order, with your accuracy. Inside a drill the filter chips sit behind Options.
 var DRILLS = [
-  { id: "rfi", group: "Preflop", name: "No raise yet", blurb: "Everyone folded to you: raise, limp or fold.", lesson: "raise-first" },
-  { id: "vs", group: "Preflop", name: "Facing a raise", blurb: "Someone opened: 3-bet, call or fold.", lesson: "three-or-fold" },
-  { id: "vs3", group: "Preflop", name: "Facing a 3-bet", blurb: "You opened and got re-raised: 4-bet, call or fold.", lesson: "facing-3bet" },
-  { id: "vs4", group: "Preflop", name: "Facing a 4-bet", blurb: "You 3-bet and the opener raised again: 5-bet, call or fold.", lesson: "facing-3bet" },
-  { id: "pf", group: "Preflop", name: "Short stack", blurb: "15bb or less: all-in or fold, with exact answers.", lesson: "push-fold" },
-  { id: "post", group: "After the flop", name: "After the flop", blurb: "Solver flop spots: check, bet, call or raise.", lesson: "cbet" },
-  { id: "hand", group: "After the flop", name: "Full hand", blurb: "Play a whole hand, from your two cards to the river.", lesson: "full-hand" },
+  { id: "rfi", group: "פריפלופ", name: "אף אחד עוד לא עשה רייז", blurb: "כולם עשו פולד עד אליך: רייז, לימפ או פולד.", lesson: "raise-first" },
+  { id: "vs", group: "פריפלופ", name: "מול רייז", blurb: "מישהו פתח: 3-בט, קול או פולד.", lesson: "three-or-fold" },
+  { id: "vs3", group: "פריפלופ", name: "מול 3-בט", blurb: "פתחת וקיבלת רי-רייז: 4-בט, קול או פולד.", lesson: "facing-3bet" },
+  { id: "vs4", group: "פריפלופ", name: "מול 4-בט", blurb: "עשית 3-בט והפותח עשה רייז שוב: 5-בט, קול או פולד.", lesson: "facing-3bet" },
+  { id: "pf", group: "פריפלופ", name: "סטאק קצר", blurb: "15bb או פחות: אול-אין או פולד, עם תשובות מדויקות.", lesson: "push-fold" },
+  { id: "post", group: "אחרי הפלופ", name: "אחרי הפלופ", blurb: "מצבי פלופ מהסולבר: צ'ק, בט, קול או רייז.", lesson: "cbet" },
+  { id: "hand", group: "אחרי הפלופ", name: "יד מלאה", blurb: "משחקים יד שלמה, משני הקלפים שלך ועד הריבר.", lesson: "full-hand" },
 ];
 const trainView = () => document.querySelector('.view[data-view="train"]');
 function drillAvailable(id) {
@@ -38,7 +38,7 @@ function renderPicker() {
     const s = drillStats(d.id), pct = drillPct(s);
     h += `<button class="drill${d.id === rec ? " rec" : ""}" data-d="${d.id}"><span class="dn">${i + 1}</span>`
       + `<span class="dt"><b>${d.name}</b><small>${d.blurb}</small></span>`
-      + `<span class="ds">${d.id === rec ? `<em>Recommended</em>` : ""}${s.n ? `${pct}% · ${s.n} hand${s.n > 1 ? "s" : ""}` : "New"}</span></button>`;
+      + `<span class="ds">${d.id === rec ? `<em>מומלץ</em>` : ""}${s.n ? `${pct}% · ${s.n > 1 ? s.n + " ידיים" : "יד אחת"}` : "חדש"}</span></button>`;
   });
   $("#drillList").innerHTML = h;
 }
@@ -73,11 +73,11 @@ function drillTick(ok) {
   if (pct >= 80) {
     const next = DRILLS.slice(i + 1).find(x => drillAvailable(x.id));
     if (!next) return;
-    box.innerHTML = `<b>${pct}% right over ${SUGGEST_AT} hands.</b>Ready for the next drill?<span class="sbtns"><button class="primary" data-switch="${next.id}">Try ${next.name} ›</button><button class="ghost" data-keep>Keep going</button></span>`;
+    box.innerHTML = `<b>${pct}% נכון ב-${SUGGEST_AT} ידיים.</b>מוכנים לתרגיל הבא?<span class="sbtns"><button class="primary" data-switch="${next.id}">לנסות: ${next.name} ›</button><button class="ghost" data-keep>להמשיך כאן</button></span>`;
   } else if (pct < 60 && d && window.LESSONS) {
     const l = LESSONS.find(x => x.id === d.lesson);
     if (!l) return;
-    box.innerHTML = `<b>${pct}% right over ${SUGGEST_AT} hands.</b>This one is tricky. The lesson explains the idea behind the answers.<br><a href="#learn/${l.id}">Read: ${l.title} ›</a>`;
+    box.innerHTML = `<b>${pct}% נכון ב-${SUGGEST_AT} ידיים.</b>התרגיל הזה מסובך. השיעור מסביר את הרעיון שמאחורי התשובות.<br><a href="#learn/${l.id}">לקרוא: ${l.title} ›</a>`;
   } else return;
   run.shown = true; box.hidden = false;
 }

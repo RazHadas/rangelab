@@ -1,8 +1,8 @@
 {
  "id": "pot-odds-k73",
  "kind": "teaching",
- "title": "A flush draw: call the flop, fold the turn",
- "level": "Beginner",
+ "title": "פלאש דרו: קול בפלופ, פולד בטרן",
+ "level": "מתחילים",
  "lesson": "pot-odds",
  "drill": "post",
  "spot": "BTN_BB",
@@ -28,49 +28,49 @@
    "street": "pre",
    "actor": "BTN",
    "action": "raise 2.5",
-   "text": "The Button opens K-Q."
+   "text": "הבאטון פותח עם K-Q."
   },
   {
    "street": "pre",
    "actor": "BB",
    "action": "call",
-   "text": "The Big Blind defends 9-8 suited."
+   "text": "הביג בליינד מגן עם 9-8 סוטד."
   },
   {
    "street": "flop",
    "actor": "BB",
    "action": "check",
-   "text": "Check to the raiser."
+   "text": "צ'ק למי שעשה רייז."
   },
   {
    "street": "flop",
    "actor": "BTN",
    "action": "bet 4",
-   "text": "Top pair with a good kicker: a big bet for value."
+   "text": "טופ פייר עם קיקר טוב: בט גדול לערך."
   },
   {
    "street": "flop",
    "actor": "BB",
    "action": "call",
-   "text": "The Big Blind has a flush draw. Calling 4bb to win a pot of 13.5bb needs 4 ÷ 13.5 ≈ 30%. With two cards to come, a flush draw hits about 35% of the time, and it can win more when it does. Call."
+   "text": "לביג בליינד יש פלאש דרו. קול של 4bb כדי לזכות בקופה של 13.5bb צריך 4 ÷ 13.5 ≈ 30%. עם שני קלפים לבוא, פלאש דרו קולע בערך ב-35% מהמקרים, ואפשר לנצח יותר כשזה קורה. קול."
   },
   {
    "street": "turn",
    "actor": "BB",
    "action": "check",
-   "text": "The 2 of diamonds misses. Check."
+   "text": "2 יהלום לא עוזר. צ'ק."
   },
   {
    "street": "turn",
    "actor": "BTN",
    "action": "bet 9",
-   "text": "The Button bets big again with top pair."
+   "text": "הבאטון מהמר שוב בגדול עם טופ פייר."
   },
   {
    "street": "turn",
    "actor": "BB",
    "action": "fold",
-   "text": "Now one card is left: nine spades out of 46 unseen cards is about 20%. Calling 9bb to win 31.5bb needs about 29%. 20% is less than 29%, so the flush draw folds. Same draw, different price."
+   "text": "עכשיו נשאר קלף אחד: תשעה עלים מתוך 46 קלפים שלא נראו זה בערך 20%. קול של 9bb כדי לזכות ב-31.5bb צריך בערך 29%. 20% זה פחות מ-29%, ולכן הפלאש דרו עושה פולד. אותו דרו, מחיר אחר."
   }
  ]
 }

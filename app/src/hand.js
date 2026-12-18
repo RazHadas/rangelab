@@ -11,7 +11,11 @@ var hand = null;
 const cardStr = c => RANKS[c >> 2] + "shdc"[c & 3];
 const handKey = c => { const [a, b] = comboCards(c); return a < b ? a + "," + b : b + "," + a; };
 const RIVER_SIZES = [0.66], RIVER_ITERS = 150;
-const STREET_NAME = { pre: "Preflop", flop: "Flop", turn: "Turn", river: "River" };
+const STREET_NAME = { pre: "פריפלופ", flop: "פלופ", turn: "טרן", river: "ריבר" };
+// what the seat label under a player shows; the keys stay English because the code tests them (/Raised|bet/, "Folded")
+const ACT_HE = { Folded: "פולד", Limped: "לימפ", Raised: "רייז", Called: "קול", Checked: "צ'ק", "3-bet": "3-בט", "4-bet": "4-בט", "5-bet": "5-בט" };
+// a row of cards always reads left to right
+const cardsLtr = (list, sep = "") => `<span dir="ltr">${list.map(cardInline).join(sep)}</span>`;
 
 // random numbers for dealing and for the opponent's choices; today's hand uses a fixed seed, so everyone
 // who makes the same plays gets the same hand
@@ -33,7 +37,7 @@ function fhInit() {
     if (document.querySelector('.view[data-view="train"]').classList.contains("picking")) renderPicker();
     if (S.mode === "hand" && !(spot && spot.daily)) { renderTop(); nextSpot(); }
   }).catch(() => {
-    FH.failed = "Full hands aren’t available right now.";
+    FH.failed = "ידיים מלאות לא זמינות כרגע.";
     if (S.mode === "hand") { S.mode = HAS_POST ? "post" : "rfi"; S.drill = ""; save(); showPicker(); }
   });
 }
@@ -135,7 +139,7 @@ function handLoading(text) {
 function handNew(opts = {}) {
   const daily = !!opts.daily;
   spot = { hand: true, daily }; answered = false; hand = null;
-  if (!FH || !FH.index) { handLoading((FH && FH.failed) || "Loading full hands…"); renderTop(); return; }
+  if (!FH || !FH.index) { handLoading((FH && FH.failed) || "טוען ידיים מלאות…"); renderTop(); return; }
   handRng = daily ? seededRng(+dayStr().replace(/-/g, "") * 31 + 7) : Math.random;
   const spots = daily ? [...new Set(FH.index.map(x => x.s))] : S.handSpots;
   const lines = [...new Set(spots.map(lineOfSpot).filter(Boolean))].filter(k => hasFlops(PRE_LINES[k].flat) || hasFlops(PRE_LINES[k].three));
@@ -149,16 +153,16 @@ function handNew(opts = {}) {
   SEATS.forEach((s, i) => { if (i < oi) hand.acted[s] = "Folded"; });
   if (heroSeat === L.opener) {
     hand.stage = "open";
-    hand.preLog.push(hi === 0 ? `You are first to act, in the ${seatWord(heroSeat)}.` : `Everyone folded to you in the ${seatWord(heroSeat)}.`);
+    hand.preLog.push(hi === 0 ? `אתה הראשון לפעול, ב${seatWord(heroSeat)}.` : `כולם עשו פולד, ואתה ב${seatWord(heroSeat)}.`);
   } else if (L.limp && LIMP() && hasFlops(L.limp) && rangeAction(() => 1, k => { const f = openFreq(L.opener, k); return [f[0], f[1], 0]; }) === 1) {
     hand.pc[L.opener] = 1; hand.acted[L.opener] = "Limped";
     hand.stage = "vsLimp";
-    hand.preLog.push(`You are in the Big Blind. The ${seatWord(L.opener)} limped (called 1bb).`);
+    hand.preLog.push(`אתה בביג בליינד. ה${seatWord(L.opener)} עשה לימפ (קול על 1bb).`);
   } else {
     hand.pc[L.opener] = openTo(L.opener); hand.acted[L.opener] = "Raised";
     SEATS.forEach((s, i) => { if (i > oi && s !== "BB") hand.acted[s] = "Folded"; });
     hand.stage = "vsOpen";
-    hand.preLog.push(`You are in the Big Blind. The ${seatWord(L.opener)} raised to ${openTo(L.opener)}bb${L.opener === "SB" ? "" : " and everyone else folded"}.`);
+    hand.preLog.push(`אתה בביג בליינד. ה${seatWord(L.opener)} עשה רייז ל-${openTo(L.opener)}bb${L.opener === "SB" ? "" : " וכל השאר עשו פולד"}.`);
   }
   renderTop();
   preShow();
@@ -168,139 +172,139 @@ function preOptions() {
   const h = hand, L = h.L, k = h.key, opn = openTo(L.opener);
   if (h.stage === "open") {
     const f = openFreq(h.heroSeat, k);
-    return [{ id: "F", name: "Fold", color: "--fold", f: f[2] }]
-      .concat(limpsFrom(h.heroSeat) ? [{ id: "L", name: "Limp", sub: "1bb", color: "--call", f: f[1] }] : [])
-      .concat([{ id: "R", name: "Raise", sub: `to ${opn}bb`, color: "--raise", f: f[0] }]);
+    return [{ id: "F", name: "פולד", color: "--fold", f: f[2] }]
+      .concat(limpsFrom(h.heroSeat) ? [{ id: "L", name: "לימפ", sub: "1bb", color: "--call", f: f[1] }] : [])
+      .concat([{ id: "R", name: "רייז", sub: `ל-${opn}bb`, color: "--raise", f: f[0] }]);
   }
   if (h.stage === "vsLimp") {
     const f = limpFreq("BB", k);
-    return [{ id: "K", name: "Check", sub: "see the flop", color: "--call", f: f[1] }, { id: "3", name: "Raise", sub: `to ${limpTo("BB")}bb`, color: "--raise", f: f[0] }];
+    return [{ id: "K", name: "צ'ק", sub: "לראות פלופ", color: "--call", f: f[1] }, { id: "3", name: "רייז", sub: `ל-${limpTo("BB")}bb`, color: "--raise", f: f[0] }];
   }
   if (h.stage === "limpR" || h.stage === "limpRR") {
     const t = h.stage === "limpR" ? "SB_vs_R" : "BB_vs_RR", f = limpFreq(t, k), facing = LIMP()[t].facing;
-    return [{ id: "F", name: "Fold", color: "--fold", f: f[2] },
-      { id: "C", name: "Call", sub: `${+(facing - h.pc[h.heroSeat]).toFixed(2)}bb more`, color: "--call", f: f[1] },
-      { id: "3", name: "Raise", sub: `to ${limpTo(t)}bb`, color: "--raise", f: f[0] }];
+    return [{ id: "F", name: "פולד", color: "--fold", f: f[2] },
+      { id: "C", name: "קול", sub: `עוד ${+(facing - h.pc[h.heroSeat]).toFixed(2)}bb`, color: "--call", f: f[1] },
+      { id: "3", name: "רייז", sub: `ל-${limpTo(t)}bb`, color: "--raise", f: f[0] }];
   }
   const id = h.stage === "vsOpen" ? L.open : h.stage === "vs3" ? L.re : L.re4, f = vsFreq(id, k), sp = VS[id];
   const mine = h.pc[h.heroSeat], facing = h.stage === "vsOpen" ? opn : sp.facing;
-  const up = h.stage === "vsOpen" ? "3-bet" : h.stage === "vs3" ? "4-bet" : "5-bet";
+  const up = h.stage === "vsOpen" ? "3-בט" : h.stage === "vs3" ? "4-בט" : "5-בט";
   const raiseTo = h.stage === "vsOpen" ? sp.threeTo : sp.threeTo;
-  return [{ id: "F", name: "Fold", color: "--fold", f: f[2] },
-    { id: "C", name: "Call", sub: `${+(facing - mine).toFixed(2)}bb more`, color: "--call", f: f[1] },
-    { id: "3", name: raiseTo >= 99 ? "All-in" : up, sub: `to ${raiseTo}bb`, color: "--raise", f: f[0] }];
+  return [{ id: "F", name: "פולד", color: "--fold", f: f[2] },
+    { id: "C", name: "קול", sub: `עוד ${+(facing - mine).toFixed(2)}bb`, color: "--call", f: f[1] },
+    { id: "3", name: raiseTo >= 99 ? "אול-אין" : up, sub: `ל-${raiseTo}bb`, color: "--raise", f: f[0] }];
 }
 function preShow() {
   const h = hand, opts = preOptions();
   h.opts = opts; h.ord = opts.map((_, i) => i); h.node = null; answered = false;
   $("#table").innerHTML = handPreTableHTML();
   $("#tip").innerHTML = handStoryHTML(); $("#tip").hidden = false; $("#reviewTag").hidden = true;
-  setSituation("Before the flop. Your turn.");
+  setSituation("לפני הפלופ. התור שלך.");
   $("#actions").className = "actions" + (opts.length === 3 ? " three" : "");
   $("#actions").innerHTML = opts.map((o, i) => {
     const cls = o.color === "--fold" ? "fold" : o.color === "--call" ? "call" : "raise";
     return `<button class="act ${cls}" data-a="${i}">${o.name}${o.sub ? `<small>${o.sub}</small>` : ""}</button>`;
   }).join("");
-  $("#keysHint").textContent = "Keys: " + opts.map((o, i) => `${i + 1} ${o.name.toLowerCase()}`).join(", ");
+  $("#keysHint").textContent = "מקשים: " + opts.map((o, i) => `${i + 1} ${o.name}`).join(", ");
   $("#result").hidden = true; $("#actionsWrap").hidden = false;
 }
 function preWhy(o, opts) {
   const h = hand, top = opts.reduce((a, b) => (b.f > a.f ? b : a)), mix = opts.filter(x => x.f >= PRE_MIX);
-  const k = h.key, where = `the ${seatWord(h.heroSeat)}`;
+  const k = h.key, where = `מ${seatWord(h.heroSeat)}`;
   if (h.stage === "open") {
     const st = rangeStats(h.heroSeat), pct = Math.round(st.pct);
-    if (mix.length > 1) return `${k} is on the edge from ${where}: perfect play mixes ${mix.map(x => `${x.name.toLowerCase()} ${x.f}%`).join(" and ")}. From there it raises about ${pct}% of hands.`;
-    return top.id === "R" ? `From ${where} perfect play raises about ${pct}% of hands, and ${k} is one of them.`
-      : top.id === "L" ? `${k} is a limp from ${where}: it wants a cheap flop against the Big Blind.`
-      : `From ${where} perfect play raises only about ${pct}% of hands, and ${k} isn’t strong enough to be one of them.`;
+    if (mix.length > 1) return `היד ${k} על הגבול ${where}: משחק מושלם מערבב ${mix.map(x => `${x.name} ${x.f}%`).join(" ו")}. משם עושים רייז בערך ב-${pct}% מהידיים.`;
+    return top.id === "R" ? `${where} משחק מושלם עושה רייז בערך ב-${pct}% מהידיים, והיד ${k} אחת מהן.`
+      : top.id === "L" ? `היד ${k} היא לימפ ${where}: היא רוצה פלופ זול מול הביג בליינד.`
+      : `${where} משחק מושלם עושה רייז רק בערך ב-${pct}% מהידיים, והיד ${k} לא חזקה מספיק כדי להיות אחת מהן.`;
   }
-  if (h.stage === "vsLimp" && mix.length < 2 && top.id === "K") return `${k} isn’t strong enough to raise after the limp: perfect play checks and sees the flop for free.`;
-  const what = h.stage === "vsLimp" ? "after the Small Blind’s limp" : h.stage === "limpR" ? "against the Big Blind’s raise after your limp"
-    : h.stage === "limpRR" ? "against the Small Blind’s re-raise" : h.stage === "vsOpen" ? `against the ${seatWord(h.L.opener)}’s raise` : h.stage === "vs3" ? "against the 3-bet" : "against the 4-bet";
-  if (mix.length > 1) return `${k} is on the edge ${what}: perfect play mixes ${mix.map(x => `${x.name.toLowerCase()} ${x.f}%`).join(" and ")}.`;
-  return top.id === "F" ? `${k} is too weak to continue ${what}.`
-    : top.id === "C" ? `${k} is good enough to continue ${what}, but not to raise again: perfect play calls.`
-    : `${k} is strong enough to raise again ${what}: perfect play ${top.name.toLowerCase()}s.`;
+  if (h.stage === "vsLimp" && mix.length < 2 && top.id === "K") return `היד ${k} לא חזקה מספיק לרייז אחרי הלימפ: משחק מושלם עושה צ'ק ורואה פלופ בחינם.`;
+  const what = h.stage === "vsLimp" ? "אחרי הלימפ של הסמול בליינד" : h.stage === "limpR" ? "מול הרייז של הביג בליינד אחרי הלימפ שלך"
+    : h.stage === "limpRR" ? "מול הרי-רייז של הסמול בליינד" : h.stage === "vsOpen" ? `מול הרייז של ה${seatWord(h.L.opener)}` : h.stage === "vs3" ? "מול ה-3-בט" : "מול ה-4-בט";
+  if (mix.length > 1) return `היד ${k} על הגבול ${what}: משחק מושלם מערבב ${mix.map(x => `${x.name} ${x.f}%`).join(" ו")}.`;
+  return top.id === "F" ? `היד ${k} חלשה מדי כדי להמשיך ${what}.`
+    : top.id === "C" ? `היד ${k} מספיק טובה כדי להמשיך ${what}, אבל לא כדי לעשות רייז שוב: משחק מושלם עושה קול.`
+    : `היד ${k} חזקה מספיק כדי לעשות רייז שוב ${what}: משחק מושלם עושה ${top.name}.`;
 }
 function preAnswer(i) {
   const h = hand, opts = h.opts, o = opts[i], f = opts.map(x => x.f), top = opts.reduce((a, b) => (b.f > a.f ? b : a));
   const grade = o.f >= PRE_MIX || o.f === top.f ? "good" : "bad";
   const mix = opts.filter(x => x.f >= PRE_MIX);
   record({ street: "pre", play: o.name, grade, rows: opts.map(x => [x.name, x.f, x.color]), chosen: i, top: `${top.name} (${top.f}%)`,
-    best: top.name, facts: mix.length > 1 ? `<b>Mixed:</b> ${mix.map(x => `${x.name} ${x.f}%`).join(" / ")}` : "",
+    best: top.name, facts: mix.length > 1 ? `<b>מעורב:</b> ${mix.map(x => `${x.name} ${x.f}%`).join(" / ")}` : "",
     line: preWhy(o, opts), why: "", loss: null });
   const L = h.L, hero = h.heroSeat, vil = h.vilSeat;
-  const fold = () => { h.acted[hero] = "Folded"; h.preLog.push("You folded."); preEnd("fold"); };
+  const fold = () => { h.acted[hero] = "Folded"; h.preLog.push("עשית פולד."); preEnd("fold"); };
   if (o.id === "F") return fold();
   if (h.stage === "open") {
     if (o.id === "L") {
-      h.pc[hero] = 1; h.acted[hero] = "Limped"; h.preLog.push("You limped.");
+      h.pc[hero] = 1; h.acted[hero] = "Limped"; h.preLog.push("עשית לימפ.");
       SEATS.forEach(s => { if (!h.acted[s] && s !== hero && s !== "BB") h.acted[s] = "Folded"; });
-      if (!L.limp || !LIMP() || !hasFlops(L.limp)) return preEnd("nodata", "Limped pots aren’t in the hand data yet.");
-      if (rangeAction(() => 1, k => limpFreq("BB", k)) === 1) { h.acted.BB = "Checked"; h.preLog.push("The Big Blind checked."); return goFlop(L.limp); }
-      h.pc.BB = limpTo("BB"); h.acted.BB = "Raised"; h.preLog.push(`The Big Blind raised to ${limpTo("BB")}bb.`);
+      if (!L.limp || !LIMP() || !hasFlops(L.limp)) return preEnd("nodata", "קופות עם לימפ עדיין לא בנתוני היד.");
+      if (rangeAction(() => 1, k => limpFreq("BB", k)) === 1) { h.acted.BB = "Checked"; h.preLog.push("הביג בליינד עשה צ'ק."); return goFlop(L.limp); }
+      h.pc.BB = limpTo("BB"); h.acted.BB = "Raised"; h.preLog.push(`הביג בליינד עשה רייז ל-${limpTo("BB")}bb.`);
       h.stage = "limpR"; return preShow();
     }
-    h.pc[hero] = openTo(hero); h.acted[hero] = "Raised"; h.preLog.push(`You raised to ${openTo(hero)}bb.`);
+    h.pc[hero] = openTo(hero); h.acted[hero] = "Raised"; h.preLog.push(`עשית רייז ל-${openTo(hero)}bb.`);
     SEATS.forEach(s => { if (!h.acted[s] && s !== hero && s !== "BB") h.acted[s] = "Folded"; });
     const a = rangeAction(() => 1, k => vsFreq(L.open, k));
-    if (a === 2) { h.acted.BB = "Folded"; h.preLog.push("The Big Blind folded."); return preEnd("won"); }
-    if (a === 1) { h.pc.BB = openTo(hero); h.acted.BB = "Called"; h.preLog.push("The Big Blind called."); return goFlop(L.flat); }
-    if (!VS[L.re]) { h.pc.BB = VS[L.open].threeTo; h.acted.BB = "3-bet"; h.preLog.push(`The Big Blind 3-bet to ${VS[L.open].threeTo}bb.`); return preEnd("nodata", "There is no chart for facing this 3-bet yet."); }
-    h.pc.BB = VS[L.re].facing; h.acted.BB = "3-bet"; h.preLog.push(`The Big Blind 3-bet to ${VS[L.re].facing}bb.`);
+    if (a === 2) { h.acted.BB = "Folded"; h.preLog.push("הביג בליינד עשה פולד."); return preEnd("won"); }
+    if (a === 1) { h.pc.BB = openTo(hero); h.acted.BB = "Called"; h.preLog.push("הביג בליינד עשה קול."); return goFlop(L.flat); }
+    if (!VS[L.re]) { h.pc.BB = VS[L.open].threeTo; h.acted.BB = "3-bet"; h.preLog.push(`הביג בליינד עשה 3-בט ל-${VS[L.open].threeTo}bb.`); return preEnd("nodata", "עדיין אין טבלה למצב של מול ה-3-בט הזה."); }
+    h.pc.BB = VS[L.re].facing; h.acted.BB = "3-bet"; h.preLog.push(`הביג בליינד עשה 3-בט ל-${VS[L.re].facing}bb.`);
     h.stage = "vs3"; return preShow();
   }
   if (h.stage === "vsOpen") {
-    if (o.id === "C") { h.pc.BB = openTo(vil); h.acted.BB = "Called"; h.preLog.push("You called."); return goFlop(L.flat); }
-    const to = VS[L.open].threeTo; h.pc.BB = to; h.acted.BB = "3-bet"; h.preLog.push(`You 3-bet to ${to}bb.`);
-    if (!VS[L.re]) return preEnd("nodata", "There is no chart for the opener facing a 3-bet here yet.");
+    if (o.id === "C") { h.pc.BB = openTo(vil); h.acted.BB = "Called"; h.preLog.push("עשית קול."); return goFlop(L.flat); }
+    const to = VS[L.open].threeTo; h.pc.BB = to; h.acted.BB = "3-bet"; h.preLog.push(`עשית 3-בט ל-${to}bb.`);
+    if (!VS[L.re]) return preEnd("nodata", "עדיין אין כאן טבלה לפותח שעומד מול 3-בט.");
     const a = rangeAction(k => openFreq(vil, k)[0] / 100, k => vsFreq(L.re, k));
-    if (a === 2) { h.acted[vil] = "Folded"; h.preLog.push(`The ${seatWord(vil)} folded.`); return preEnd("won"); }
+    if (a === 2) { h.acted[vil] = "Folded"; h.preLog.push(`ה${seatWord(vil)} עשה פולד.`); return preEnd("won"); }
     if (a === 1) {
-      h.pc[vil] = to; h.acted[vil] = "Called"; h.preLog.push(`The ${seatWord(vil)} called.`);
-      return hasFlops(L.three) ? goFlop(L.three) : preEnd("nodata", `3-bet pots against the ${seatWord(vil)} aren’t in the hand data yet.`);
+      h.pc[vil] = to; h.acted[vil] = "Called"; h.preLog.push(`ה${seatWord(vil)} עשה קול.`);
+      return hasFlops(L.three) ? goFlop(L.three) : preEnd("nodata", `קופות 3-בט מול ה${seatWord(vil)} עדיין לא בנתוני היד.`);
     }
-    const four = VS[L.re].threeTo; h.pc[vil] = four; h.acted[vil] = "4-bet"; h.preLog.push(`The ${seatWord(vil)} 4-bet to ${four}bb.`);
-    if (!VS[L.re4]) return preEnd("nodata", "4-bet pots aren’t in the hand data yet.");
+    const four = VS[L.re].threeTo; h.pc[vil] = four; h.acted[vil] = "4-bet"; h.preLog.push(`ה${seatWord(vil)} עשה 4-בט ל-${four}bb.`);
+    if (!VS[L.re4]) return preEnd("nodata", "קופות 4-בט עדיין לא בנתוני היד.");
     h.stage = "vs4"; return preShow();
   }
   if (h.stage === "vsLimp") {                           // you are the Big Blind, the Small Blind limped
-    if (o.id === "K") { h.acted.BB = "Checked"; h.preLog.push("You checked."); return goFlop(L.limp); }
-    h.pc.BB = limpTo("BB"); h.acted.BB = "Raised"; h.preLog.push(`You raised to ${limpTo("BB")}bb.`);
+    if (o.id === "K") { h.acted.BB = "Checked"; h.preLog.push("עשית צ'ק."); return goFlop(L.limp); }
+    h.pc.BB = limpTo("BB"); h.acted.BB = "Raised"; h.preLog.push(`עשית רייז ל-${limpTo("BB")}bb.`);
     const a = rangeAction(k => openFreq(vil, k)[1] / 100, k => limpFreq("SB_vs_R", k));
-    if (a === 2) { h.acted[vil] = "Folded"; h.preLog.push(`The ${seatWord(vil)} folded.`); return preEnd("won"); }
-    if (a === 1) { h.pc[vil] = LIMP().SB_vs_R.facing; h.acted[vil] = "Called"; h.preLog.push(`The ${seatWord(vil)} called.`); return limpRaisedFlop(); }
-    h.pc[vil] = limpTo("SB_vs_R"); h.acted[vil] = "Raised"; h.preLog.push(`The ${seatWord(vil)} re-raised to ${limpTo("SB_vs_R")}bb.`);
+    if (a === 2) { h.acted[vil] = "Folded"; h.preLog.push(`ה${seatWord(vil)} עשה פולד.`); return preEnd("won"); }
+    if (a === 1) { h.pc[vil] = LIMP().SB_vs_R.facing; h.acted[vil] = "Called"; h.preLog.push(`ה${seatWord(vil)} עשה קול.`); return limpRaisedFlop(); }
+    h.pc[vil] = limpTo("SB_vs_R"); h.acted[vil] = "Raised"; h.preLog.push(`ה${seatWord(vil)} עשה רי-רייז ל-${limpTo("SB_vs_R")}bb.`);
     h.stage = "limpRR"; return preShow();
   }
   if (h.stage === "limpR") {                            // you limped from the Small Blind and the Big Blind raised
-    if (o.id === "C") { h.pc[hero] = LIMP().SB_vs_R.facing; h.acted[hero] = "Called"; h.preLog.push("You called."); return limpRaisedFlop(); }
-    h.pc[hero] = limpTo("SB_vs_R"); h.acted[hero] = "Raised"; h.preLog.push(`You re-raised to ${limpTo("SB_vs_R")}bb.`);
+    if (o.id === "C") { h.pc[hero] = LIMP().SB_vs_R.facing; h.acted[hero] = "Called"; h.preLog.push("עשית קול."); return limpRaisedFlop(); }
+    h.pc[hero] = limpTo("SB_vs_R"); h.acted[hero] = "Raised"; h.preLog.push(`עשית רי-רייז ל-${limpTo("SB_vs_R")}bb.`);
     const a = rangeAction(k => limpFreq("BB", k)[0] / 100, k => limpFreq("BB_vs_RR", k));
-    if (a === 2) { h.acted.BB = "Folded"; h.preLog.push("The Big Blind folded."); return preEnd("won"); }
-    if (a === 1) { h.pc.BB = LIMP().BB_vs_RR.facing; h.acted.BB = "Called"; h.preLog.push("The Big Blind called."); }
-    else { h.pc.BB = limpTo("BB_vs_RR"); h.acted.BB = "Raised"; h.preLog.push(`The Big Blind raised again, to ${limpTo("BB_vs_RR")}bb.`); }
-    return preEnd("nodata", "Re-raised pots after a limp aren’t in the hand data yet.");
+    if (a === 2) { h.acted.BB = "Folded"; h.preLog.push("הביג בליינד עשה פולד."); return preEnd("won"); }
+    if (a === 1) { h.pc.BB = LIMP().BB_vs_RR.facing; h.acted.BB = "Called"; h.preLog.push("הביג בליינד עשה קול."); }
+    else { h.pc.BB = limpTo("BB_vs_RR"); h.acted.BB = "Raised"; h.preLog.push(`הביג בליינד עשה רייז שוב, ל-${limpTo("BB_vs_RR")}bb.`); }
+    return preEnd("nodata", "קופות עם רי-רייז אחרי לימפ עדיין לא בנתוני היד.");
   }
   if (h.stage === "limpRR") {                           // you raised the limp and the Small Blind re-raised
     h.acted[hero] = o.id === "C" ? "Called" : "Raised";
-    h.preLog.push(o.id === "C" ? "You called." : `You raised again, to ${limpTo("BB_vs_RR")}bb.`);
-    return preEnd("nodata", "Re-raised pots after a limp aren’t in the hand data yet.");
+    h.preLog.push(o.id === "C" ? "עשית קול." : `עשית רייז שוב, ל-${limpTo("BB_vs_RR")}bb.`);
+    return preEnd("nodata", "קופות עם רי-רייז אחרי לימפ עדיין לא בנתוני היד.");
   }
   if (h.stage === "vs3") {
     if (o.id === "C") {
-      h.pc[hero] = VS[L.re].facing; h.acted[hero] = "Called"; h.preLog.push("You called.");
-      return hasFlops(L.three) ? goFlop(L.three) : preEnd("nodata", `3-bet pots from the ${seatWord(hero)} aren’t in the hand data yet.`);
+      h.pc[hero] = VS[L.re].facing; h.acted[hero] = "Called"; h.preLog.push("עשית קול.");
+      return hasFlops(L.three) ? goFlop(L.three) : preEnd("nodata", `קופות 3-בט מ${seatWord(hero)} עדיין לא בנתוני היד.`);
     }
-    h.pc[hero] = VS[L.re].threeTo; h.acted[hero] = "4-bet"; h.preLog.push(`You 4-bet to ${VS[L.re].threeTo}bb.`);
-    return preEnd("nodata", "4-bet pots aren’t in the hand data yet.");
+    h.pc[hero] = VS[L.re].threeTo; h.acted[hero] = "4-bet"; h.preLog.push(`עשית 4-בט ל-${VS[L.re].threeTo}bb.`);
+    return preEnd("nodata", "קופות 4-בט עדיין לא בנתוני היד.");
   }
   // facing a 4-bet
-  h.preLog.push(o.id === "C" ? "You called." : `You went to ${VS[L.re4].threeTo}bb.`);
+  h.preLog.push(o.id === "C" ? "עשית קול." : `עלית ל-${VS[L.re4].threeTo}bb.`);
   h.acted[hero] = o.id === "C" ? "Called" : "5-bet";
-  return preEnd("nodata", "4-bet pots aren’t in the hand data yet.");
+  return preEnd("nodata", "קופות 4-בט עדיין לא בנתוני היד.");
 }
-const limpRaisedFlop = () => hasFlops(hand.L.limpR) ? goFlop(hand.L.limpR) : preEnd("nodata", "Pots where the Big Blind raised a limp aren’t in the hand data yet.");
+const limpRaisedFlop = () => hasFlops(hand.L.limpR) ? goFlop(hand.L.limpR) : preEnd("nodata", "קופות שבהן הביג בליינד עושה רייז אחרי לימפ עדיין לא בנתוני היד.");
 function preEnd(how, note) {
   const h = hand; h.preResult = how; h.preNote = note || ""; h.over = true;
   handEnd();
@@ -308,7 +312,7 @@ function preEnd(how, note) {
 // a line reached a solved flop: pick a board that fits the cards, deal the opponent a hand from its range there
 async function goFlop(s) {
   const h = hand, me = h;
-  handLoading("Dealing the flop…");
+  handLoading("מחלקים את הפלופ…");
   $("#table").innerHTML = handPreTableHTML();
   const fits = FH.index.filter(x => x.s === s && !boardCards(x.b).some(c => h.used.has(c)));
   // offline: only the flops already on the phone (played before, or saved on the Progress tab)
@@ -323,17 +327,17 @@ async function goFlop(s) {
     try { f = await fhLoad(x.s, x.b); break; } catch (e) { f = null; }
   }
   if (hand !== me || !spot || !spot.hand) return;      // you moved on while it loaded
-  if (!f) { h.broken = true; return preEnd("nodata", "Couldn’t load the flop data. Check your connection and try again."); }
+  if (!f) { h.broken = true; return preEnd("nodata", "לא הצלחנו לטעון את נתוני הפלופ. בדקו את החיבור ונסו שוב."); }
   setTimeout(fhWarm, 3000);
   const rangeOf = p => { const nd = Object.values(f.n).find(n => n.p === p); return nd ? Object.keys(nd.s) : []; };
   const W = [0, 1].map(p => Object.fromEntries(rangeOf(p).map(c => [c, f.R && f.R[p][comboKey(c)] !== undefined ? f.R[p][comboKey(c)] : 1])));
   const m = spotMeta(f), hero = m.ip === h.heroSeat ? 0 : 1, board = boardCards(f.b);
   board.forEach(c => h.used.add(c));
   const mine = [cardStr(h.hc[0]) + cardStr(h.hc[1]), cardStr(h.hc[1]) + cardStr(h.hc[0])].find(c => W[hero][c] > 0);
-  if (!mine) return preEnd("nodata", `Perfect play never gets to this flop with ${h.key} this way, so there is no flop data for it.`);
+  if (!mine) return preEnd("nodata", `משחק מושלם אף פעם לא מגיע לפלופ הזה עם ${h.key} בדרך הזו, ולכן אין נתוני פלופ ליד הזו.`);
   let tot = 0; const list = [];
   for (const c in W[1 - hero]) { if (W[1 - hero][c] <= 0 || comboCards(c).some(x => h.used.has(x))) continue; tot += W[1 - hero][c]; list.push([c, tot]); }
-  if (!list.length) return preEnd("nodata", "This flop has no hands left for the opponent.");
+  if (!list.length) return preEnd("nodata", "בפלופ הזה לא נשארו ליריב ידיים אפשריות.");
   const x = hr() * tot, vil = (list.find(l => l[1] >= x) || list[0])[0];
   comboCards(vil).forEach(c => h.used.add(c));
   const combos = []; combos[hero] = mine; combos[1 - hero] = vil;
@@ -407,16 +411,16 @@ function handApply(p, a, node, ai) {
 function streetStory(h) {
   const m = spotMeta(h.f), seats = [m.ip, m.oop], out = []; let actor = 1;
   for (const a of pathActs(h.path)) {
-    const w = a.split(" ")[0], who = actor === h.hero ? "You" : seats[actor];
-    out.push(w === "CHECK" ? `${who} checked` : w === "BET" ? `${who} bet ${amtOf(a)}bb` : w === "RAISE" ? `${who} raised to ${amtOf(a)}bb`
-      : w === "CALL" ? `${who} called` : `${who} folded`);
+    const w = a.split(" ")[0], you = actor === h.hero, who = you ? "" : `ה${seatWord(seats[actor])} `, did = you ? "עשית" : "עשה";
+    out.push(w === "CHECK" ? `${who}${did} צ'ק` : w === "BET" ? `${who}${did} בט של ${amtOf(a)}bb` : w === "RAISE" ? `${who}${did} רייז ל-${amtOf(a)}bb`
+      : w === "CALL" ? `${who}${did} קול` : `${who}${did} פולד`);
     actor = 1 - actor;
   }
   return out.join(", ");
 }
 function handEndStreet() {
   const h = hand, c = streetCommits(h.path);
-  h.story.push(`<b>${STREET_NAME[h.street]}</b> ${streetCards(h).map(cardInline).join("")}: ${streetStory(h)}.`);
+  h.story.push(`<b>${STREET_NAME[h.street]}</b> ${cardsLtr(streetCards(h))}: ${streetStory(h)}.`);
   h.streetPot += c[0] + c[1]; h.streetStack -= Math.max(c[0], c[1]);
   if (h.street === "flop") { h.line = h.path; h.turnCard = cardStr(dealCard()); h.street = "turn"; }
   else if (h.street === "turn") { dealCard(); h.street = "river"; h.riv = null; }
@@ -435,7 +439,7 @@ function solveRiver() {
   const h = hand;
   h.solving = true;
   handRender();
-  setSituation("River dealt. Working out perfect play…");
+  setSituation("הריבר חולק. מחשבים משחק מושלם…");
   $("#actionsWrap").hidden = true; $("#result").hidden = true;
   const blocked = new Set(h.board);
   const players = [1, 0].map(p => {                     // solver order: out of position first
@@ -487,23 +491,23 @@ function postWhy(node, fr, top, ctx, mine) {
   const full = postWhyFull(node, fr, top, ctx), h = hand, river = h.street === "river";
   const words = full.words, eq = full.eq, w = node.a[top].split(" ")[0], u = node.a[mine].split(" ")[0];
   const c = streetCommits(h.path), call = Math.max(0, c[1 - node.p] - c[node.p]), pot = h.streetPot + c[0] + c[1];
-  const need = call > 0 ? Math.round(call / (pot + call) * 100) : null, draw = /draw/.test(words) && !river;
+  const need = call > 0 ? Math.round(call / (pot + call) * 100) : null, draw = /draw|דרו|אופן-אנדד|גאטשוט/.test(words) && !river;
   const out = { facts: `<b>${words[0].toUpperCase() + words.slice(1)}</b>`, line: "", yours: "", full: full.text };
   if (eq === null) return out;
-  out.facts += need !== null ? ` · need <b>${need}%</b>, you win <b>${eq}%</b>` : ` · you win <b>${eq}%</b>`;
+  out.facts += need !== null ? ` · צריך <b>${need}%</b>, הסיכוי שלך <b>${eq}%</b>` : ` · הסיכוי שלך <b>${eq}%</b>`;
   const bet = x => x === "BET" || x === "RAISE";
   out.line = need !== null
-    ? (w === "FOLD" ? (eq < need ? "Not enough to call." : river ? "Close, and perfect play folds." : "Close: more bets come later, and this hand loses the big pots.")
-      : w === "CALL" ? (eq >= need ? "Enough to call." : river ? "Close, and perfect play calls." : "The next cards can improve your hand and win more later.")
-      : eq >= 60 ? "You are ahead: raise for value." : "Raise as a bluff: better hands fold.")
-    : (bet(w) ? (eq >= 60 ? "You are ahead: bet so worse hands pay." : draw ? "Bet the draw: win now, or hit if they call." : eq >= 35 ? "A bet gets called by worse hands and folds some better ones." : "Bluff: you want better hands to fold.")
-      : eq >= 65 ? "Strong, but checking keeps weaker hands in." : eq >= 35 ? "Check to keep the pot small: a bet gets called mostly by better hands." : "Weak, and a bet would rarely fold better hands.");
+    ? (w === "FOLD" ? (eq < need ? "לא מספיק לקול." : river ? "קרוב, ומשחק מושלם עושה פולד." : "קרוב: יהיו עוד הימורים בהמשך, והיד הזו מפסידה את הקופות הגדולות.")
+      : w === "CALL" ? (eq >= need ? "מספיק לקול." : river ? "קרוב, ומשחק מושלם עושה קול." : "הקלפים הבאים יכולים לשפר את היד ולהרוויח יותר בהמשך.")
+      : eq >= 60 ? "היד מובילה: רייז בשביל ערך." : "רייז כבלוף: ידיים טובות יותר יעשו פולד.")
+    : (bet(w) ? (eq >= 60 ? "היד מובילה: בט כדי שידיים חלשות יותר ישלמו." : draw ? "בט עם הדרו: אפשר לנצח עכשיו, או לקלוע אם יש קול." : eq >= 35 ? "ידיים חלשות יותר יעשו קול על בט, וחלק מהידיים הטובות יותר יעשו פולד." : "בלוף: רוצים שידיים טובות יותר יעשו פולד.")
+      : eq >= 65 ? "יד חזקה, אבל צ'ק משאיר בקופה ידיים חלשות יותר." : eq >= 35 ? "צ'ק כדי לשמור על קופה קטנה: על בט משלמות בעיקר ידיים טובות יותר." : "יד חלשה, ובט כמעט לא יגרום לידיים טובות יותר לעשות פולד.");
   if (u !== w && !(bet(u) && bet(w))) {
-    const y = u === "FOLD" ? (need !== null && eq >= need ? `Folding gives up a pot you win ${eq}% of the time.` : "")
-      : u === "CALL" ? (need !== null && eq < need ? `Calling pays ${need}% for a ${eq}% chance.` : "Calling is fine on the odds, but raising wins more.")
-      : bet(u) ? (eq >= 60 ? "A bet here makes the weaker hands fold." : eq < 35 ? "Better hands call it, and worse ones fold." : "It gets called mostly by better hands.")
-      : bet(w) ? (eq >= 60 ? "Checking lets worse hands see a free card." : "Checking gives up the pot a bet often wins.") : "";
-    if (y) out.yours = `<em>Your play:</em> ${y}`;
+    const y = u === "FOLD" ? (need !== null && eq >= need ? `פולד מוותר על קופה שמנצחים בה ב-${eq}% מהמקרים.` : "")
+      : u === "CALL" ? (need !== null && eq < need ? `קול עולה ${need}% בשביל סיכוי של ${eq}%.` : "קול בסדר לפי הסיכויים, אבל רייז מרוויח יותר.")
+      : bet(u) ? (eq >= 60 ? "בט כאן גורם לידיים חלשות יותר לעשות פולד." : eq < 35 ? "ידיים טובות יותר עושות קול, וידיים חלשות יותר עושות פולד." : "עושות עליו קול בעיקר ידיים טובות יותר.")
+      : bet(w) ? (eq >= 60 ? "צ'ק נותן לידיים חלשות יותר לראות קלף בחינם." : "צ'ק מוותר על קופה שבט לרוב מנצח.") : "";
+    if (y) out.yours = `<em>המהלך שלך:</em> ${y}`;
   }
   return out;
 }
@@ -511,41 +515,41 @@ function postWhy(node, fr, top, ctx, mine) {
 // (shared by full hands and the After the flop drill)
 function whyFromEq({ words, eq, w, call, pot, river }) {
   const draw = /draw/.test(words) && !river;
-  const vs = call > 0 ? "against the hands that bet like this" : "against the hands they can have here";
-  const win = eq === null ? "" : `you win about ${eq}% ${vs}`, Win = win && win[0].toUpperCase() + win.slice(1);
-  let r = `You have ${words}. `;
+  const vs = call > 0 ? "מול הידיים שמהמרות ככה" : "מול הידיים שיכולות להיות ליריב כאן";
+  const win = eq === null ? "" : `הסיכוי שלך לנצח הוא כ-${eq}% ${vs}`, Win = win;
+  let r = `יש לך ${words}. `;
   if (eq === null) return { text: r, words, eq };
   // "you win X%" is the chance if all the cards came out now with no more betting; before the river,
   // the bets still to come explain why perfect play sometimes folds a hand that wins often enough, or calls one that doesn't
   if (call > 0) {
     const need = Math.round(call / (pot + call) * 100);
     r += w === "FOLD"
-      ? (eq < need ? `A call needs ${need}% to pay off, and ${win}. Fold.`
-        : river ? `A call needs ${need}% to pay off, and ${win}: it’s close, and perfect play folds.`
-        : `${Win} if no more chips went in, above the ${need}% a call needs. But more bets come on the next cards, and this hand loses most of the big pots: perfect play folds.`)
+      ? (eq < need ? `קול צריך ${need}% כדי להשתלם, ו${win}. פולד.`
+        : river ? `קול צריך ${need}% כדי להשתלם, ו${win}: זה קרוב, ומשחק מושלם עושה פולד.`
+        : `${Win}, אם לא נכנסים עוד צ'יפים, וזה מעל ${need}% שקול צריך. אבל יהיו עוד הימורים בקלפים הבאים, והיד הזו מפסידה את רוב הקופות הגדולות: משחק מושלם עושה פולד.`)
       : w === "CALL"
-      ? (eq >= need ? `A call needs ${need}% to pay off, and ${win}. Call.`
-        : river ? `A call needs ${need}% to pay off, and ${win}: it’s close, and perfect play calls.`
-        : `${Win} right now, less than the ${need}% a call needs, but the next cards can improve your hand and win you more later: perfect play calls.`)
-      : eq >= 60 ? `${Win}: raise to get more chips in while you are ahead.`
-      : `A raise works as a bluff here: ${win} if called, but it makes better hands fold${draw ? ", and your draw can still hit" : ""}.`;
+      ? (eq >= need ? `קול צריך ${need}% כדי להשתלם, ו${win}. קול.`
+        : river ? `קול צריך ${need}% כדי להשתלם, ו${win}: זה קרוב, ומשחק מושלם עושה קול.`
+        : `${Win} כרגע, פחות מ-${need}% שקול צריך, אבל הקלפים הבאים יכולים לשפר את היד ולהרוויח יותר בהמשך: משחק מושלם עושה קול.`)
+      : eq >= 60 ? `${Win}: רייז כדי להכניס יותר צ'יפים כל עוד מובילים.`
+      : `רייז כאן עובד כבלוף: ${win} אם יש קול, אבל הוא גורם לידיים טובות יותר לעשות פולד${draw ? ", והדרו עדיין יכול לקלוע" : ""}.`;
   } else {
     r += w === "BET" || w === "RAISE"
-      ? (eq >= 60 ? `${Win}: bet so worse hands pay you.`
-        : draw ? `Bet with the draw: you can win the pot now, and you can still hit if they call (${win}).`
-        : eq >= 35 ? `Medium strength (${win}): a bet gets called by some worse hands and makes some better ones fold.`
-        : `A bet works as a bluff: ${win} if it goes to showdown, so you want better hands to fold.`)
-      : eq >= 65 ? `Strong (${win}), but perfect play checks here to keep weaker hands in the pot.`
-      : eq >= 35 ? `Middling (${win}): check to keep the pot small. A bet gets called mostly by better hands.`
-      : `Weak (${win}), and a bet would rarely make better hands fold: check.`;
+      ? (eq >= 60 ? `${Win}: בט כדי שידיים חלשות יותר ישלמו.`
+        : draw ? `בט עם הדרו: אפשר לנצח בקופה עכשיו, ועדיין לקלוע אם יש קול (${win}).`
+        : eq >= 35 ? `יד בינונית (${win}): על בט יעשו קול חלק מהידיים החלשות יותר, וחלק מהידיים הטובות יותר יעשו פולד.`
+        : `בט כאן עובד כבלוף: ${win} אם מגיעים לשואודאון, ולכן רוצים שידיים טובות יותר יעשו פולד.`)
+      : eq >= 65 ? `יד חזקה (${win}), אבל משחק מושלם עושה כאן צ'ק כדי להשאיר בקופה ידיים חלשות יותר.`
+      : eq >= 35 ? `יד בינונית (${win}): צ'ק כדי לשמור על קופה קטנה. על בט עושות קול בעיקר ידיים טובות יותר.`
+      : `יד חלשה (${win}), ובט כמעט לא יגרום לידיים טובות יותר לעשות פולד: צ'ק.`;
   }
   return { text: r, words, eq };
 }
 function postWhyFull(node, fr, top, ctx) {
   const h = hand, hc = comboCards(h.combos[h.hero]), river = h.street === "river";
   // on the river there is nothing left to draw to
-  const words = river ? (describeHand(hc, h.board).replace(/(^| with )(a flush draw|an open-ended straight draw|a gutshot straight draw).*$/, "")
-    || `${RANK_NAME[RANKS[Math.max(...hc.map(x => x >> 2))]]} high, nothing`) : describeHand(hc, h.board);
+  const words = river ? (describeHand(hc, h.board, true)
+    || `קלף גבוה ${RANK_NAME[RANKS[Math.max(...hc.map(x => x >> 2))]]}, עדיין כלום`) : describeHand(hc, h.board);
   const eq = equityVsRange(hc, h.board, h.W[1 - h.hero]), w = node.a[top].split(" ")[0];
   const c = streetCommits(h.path), call = Math.max(0, c[1 - node.p] - c[node.p]), pot = h.streetPot + c[0] + c[1];
   return whyFromEq({ words, eq, w, call, pot, river });
@@ -563,12 +567,12 @@ function handPreTableHTML() {
     const slot = SLOTS[(i - hi + 6) % 6], isHero = s === h.heroSeat, lab = h.acted[s] || "", bet = h.pc[s] || 0;
     const aggr = /Raised|bet/.test(lab), folded = lab === "Folded";
     const state = isHero ? "hero" : folded ? "folded" : aggr ? "opener" : "";
-    html += `<div class="seat ${state}" style="left:${slot[0]}%;top:${slot[1]}%"><div class="disc"><b>${s}</b><small>${+(100 - bet).toFixed(2)}bb</small></div><span class="st">${isHero ? "You" : lab}</span></div>`;
+    html += `<div class="seat ${state}" style="left:${slot[0]}%;top:${slot[1]}%"><div class="disc"><b>${s}</b><small>${+(100 - bet).toFixed(2)}bb</small></div><span class="st">${isHero ? "אתה" : ACT_HE[lab] || lab}</span></div>`;
     if (bet) { pot += bet; const p = chipPos(slot); html += `<div class="bet ${aggr ? "raise" : ""}" style="left:${p[0]}%;top:${p[1]}%"><i></i>${bet}</div>`; }
     if (s === "BTN") html += dealerHTML(slot);
   });
-  html += `<div class="pot">Pot<b>${+pot.toFixed(2)}bb</b></div>`;
-  html += `<div class="herocards">${h.hc.map(cardHTML).join("")}</div>`;
+  html += `<div class="pot">קופה<b>${+pot.toFixed(2)}bb</b></div>`;
+  html += `<div class="herocards" dir="ltr">${h.hc.map(cardHTML).join("")}</div>`;
   return html;
 }
 function handTableHTML() {
@@ -581,23 +585,23 @@ function handTableHTML() {
     const w = active ? last[pl] : null, aggr = w === "BET" || w === "RAISE";
     const folded = !active || (h.over && h.foldBy === pl);
     const state = isHero ? "hero" : folded ? "folded" : aggr ? "opener" : "";
-    const label = isHero ? "You" : !active ? "Folded" : h.foldBy === pl ? "Folded" : w === "CHECK" ? "Checked" : w === "BET" ? "Bet" : w === "RAISE" ? "Raised" : w === "CALL" ? "Called" : "";
+    const label = isHero ? "אתה" : !active ? "פולד" : h.foldBy === pl ? "פולד" : w === "CHECK" ? "צ'ק" : w === "BET" ? "בט" : w === "RAISE" ? "רייז" : w === "CALL" ? "קול" : "";
     const stack = active ? +(h.streetStack - c[pl]).toFixed(2) : 100;
     // at showdown the opponent's cards go face up under its seat, in place of its last action
     const shown = h.over && h.showdown && !isHero && pl === 1 - h.hero;
-    const under = shown ? `<span class="vcards">${comboCards(h.combos[pl]).map(cardHTML).join("")}</span>` : `<span class="st">${label}</span>`;
+    const under = shown ? `<span class="vcards" dir="ltr">${comboCards(h.combos[pl]).map(cardHTML).join("")}</span>` : `<span class="st">${label}</span>`;
     html += `<div class="seat ${state}" style="left:${slot[0]}%;top:${slot[1]}%"><div class="disc"><b>${s}</b><small>${stack}bb</small></div>${under}</div>`;
     if (s === "BTN") html += dealerHTML(slot);
     if (active && c[pl] > 0) { const p = chipPos(slot); html += `<div class="bet ${aggr ? "raise" : ""}" style="left:${p[0]}%;top:${p[1]}%"><i></i>${+c[pl].toFixed(2)}</div>`; }
   });
-  html += `<div class="pot post">Pot<b>${+h.streetPot.toFixed(2)}bb</b></div>`;
-  html += `<div class="board${h.board.length > 3 ? " wide" : ""}">${h.board.map(cardHTML).join("")}</div>`;
-  html += `<div class="herocards post-hero">${comboCards(h.combos[h.hero]).map(cardHTML).join("")}</div>`;
+  html += `<div class="pot post">קופה<b>${+h.streetPot.toFixed(2)}bb</b></div>`;
+  html += `<div class="board${h.board.length > 3 ? " wide" : ""}" dir="ltr">${h.board.map(cardHTML).join("")}</div>`;
+  html += `<div class="herocards post-hero" dir="ltr">${comboCards(h.combos[h.hero]).map(cardHTML).join("")}</div>`;
   return html;
 }
 function handStoryHTML() {
   const h = hand;
-  return [`<b>Before the flop</b>: ${h.preLog.join(" ")}`].concat(h.story).map(l => `<p>${l}</p>`).join("");
+  return [`<b>לפני הפלופ</b>: ${h.preLog.join(" ")}`].concat(h.story).map(l => `<p>${l}</p>`).join("");
 }
 function handRender() {
   $("#table").innerHTML = hand.pre ? handPreTableHTML() : handTableHTML();
@@ -609,7 +613,7 @@ function handShowDecision(node) {
   h.node = node; h.ord = ord; answered = false;
   handRender();
   const t = streetStory(h);
-  setSituation(`${STREET_NAME[h.street]}: ${t ? t + ". " : ""}Your turn.`);
+  setSituation(`${STREET_NAME[h.street]}: ${t ? t + ". " : ""}התור שלך.`);
   $("#actions").className = "actions" + (node.a.length === 3 ? " three" : node.a.length >= 4 ? " four" : "");
   $("#actions").innerHTML = ord.map(i => {
     const [label, sub, color] = actLabel(node.a[i], ctx, h.path, node.p);
@@ -618,19 +622,19 @@ function handShowDecision(node) {
   }).join("");
   // flop and turn data come from the simple tree (no raises), so facing a bet you can only call or fold: say why
   const noRaise = h.street !== "river" && node.a.some(a => a.startsWith("CALL")) && !node.a.some(a => a.startsWith("RAISE"));
-  $("#keysHint").innerHTML = (noRaise ? `<span class="noraise">No raise option here: the flop and turn data has no raises yet (the river does).</span>` : "")
-    + "Keys: " + ord.map((i, n) => `${n + 1} ${actLabel(node.a[i], ctx, h.path, node.p)[0].toLowerCase()}`).join(", ");
+  $("#keysHint").innerHTML = (noRaise ? `<span class="noraise">אין כאן אפשרות לרייז: בנתוני הפלופ והטרן עדיין אין רייזים (בריבר יש).</span>` : "")
+    + "מקשים: " + ord.map((i, n) => `${n + 1} ${actLabel(node.a[i], ctx, h.path, node.p)[0]}`).join(", ");
   $("#result").hidden = true; $("#actionsWrap").hidden = false;
   renderTop();
 }
-const GRADE_WORD = { good: "Correct", close: "Okay", bad: "Mistake" }, GRADE_ICON = { good: "✓", close: "≈", bad: "✕" };
+const GRADE_WORD = { good: "נכון", close: "בסדר", bad: "טעות" }, GRADE_ICON = { good: "✓", close: "≈", bad: "✕" };
 // one graded decision: counted in the stats, shown as a short line while the hand goes on, explained at the end
 function record(d) {
   const h = hand, ok = d.grade !== "bad";
   h.decisions.push(d);
   const hs = S.stats.handStreet = S.stats.handStreet || {};
   bump(session, ok); bump(S.stats.pre, ok); bump(S.stats.hand, ok); bump(hs[d.street] = hs[d.street] || { n: 0, c: 0 }, ok); save();
-  h.mark = `<span class="hmark g-${d.grade}">${GRADE_ICON[d.grade]} ${STREET_NAME[d.street]}: ${d.play}, ${GRADE_WORD[d.grade].toLowerCase()}${costTxt(d)}${d.grade === "good" ? "" : `. Best: ${d.top}`}</span>`;
+  h.mark = `<span class="hmark g-${d.grade}">${GRADE_ICON[d.grade]} ${STREET_NAME[d.street]}: ${d.play}, ${GRADE_WORD[d.grade].toLowerCase()}${costTxt(d)}${d.grade === "good" ? "" : `. הכי טוב: ${d.top}`}</span>`;
 }
 function handAnswer(i) {
   const h = hand;
@@ -648,15 +652,15 @@ function handAnswer(i) {
   handAdvance();
 }
 // what a play cost on average, when the solver knows it: " · −1.26bb"
-const costTxt = d => d.loss !== null && d.loss !== undefined && d.grade !== "good" ? ` · −${d.loss < 0.005 ? "0.00" : d.loss.toFixed(2)}bb` : "";
+const costTxt = d => d.loss !== null && d.loss !== undefined && d.grade !== "good" ? ` · <span dir="ltr">−${d.loss < 0.005 ? "0.00" : d.loss.toFixed(2)}bb</span>` : "";
 // one decision: a correct one is a single line (details behind "Why"); a worse one leads with the best play,
 // the numbers that decide it, one sentence, and what was wrong with yours
 function reviewHTML(d) {
   const rows = d.rows.map(([name, f, color], j) => `<div class="srow ${j === d.chosen ? "you" : ""}"><span>${name}</span><div class="sbar"><i style="width:${f}%;background:var(${color})"></i></div><em>${f}%</em></div>`).join("");
   const head = `<div class="drev-h"><b>${STREET_NAME[d.street]}: ${d.play}</b><em class="g-${d.grade}">${GRADE_ICON[d.grade]} ${GRADE_WORD[d.grade]}${costTxt(d)}</em></div>`;
-  const more = (txt, extra) => txt || extra ? `<details class="dwhy"><summary>Why</summary>${txt ? `<p>${txt}</p>` : ""}${extra || ""}</details>` : "";
+  const more = (txt, extra) => txt || extra ? `<details class="dwhy"><summary>למה</summary>${txt ? `<p>${txt}</p>` : ""}${extra || ""}</details>` : "";
   if (d.grade === "good") return `<div class="drev ok">${head}<p class="dsum">${d.facts || d.line}</p>${more(d.why || (d.facts ? d.line : ""), rows)}</div>`;
-  return `<div class="drev">${head}<p class="dbest"><b>Best: ${d.best}</b></p>${d.facts ? `<p class="dfacts">${d.facts}</p>` : ""}`
+  return `<div class="drev">${head}<p class="dbest"><b>הכי טוב: ${d.best}</b></p>${d.facts ? `<p class="dfacts">${d.facts}</p>` : ""}`
     + `${d.line ? `<p>${d.line}</p>` : ""}${d.yours ? `<p>${d.yours}</p>` : ""}${rows}${more(d.why)}</div>`;
 }
 function handEnd() {
@@ -664,26 +668,26 @@ function handEnd() {
   let title, sub, cls;
   if (h.pre) {
     const pot = +Object.values(h.pc).reduce((a, b) => a + b, 0).toFixed(2);
-    if (h.preResult === "fold") { title = "You folded"; sub = "Before the flop."; cls = "close"; }
-    else if (h.preResult === "won") { title = `You won the ${pot}bb pot`; sub = `${h.preLog[h.preLog.length - 1]} Nobody called your raise, so the pot is yours without a flop.`; cls = "good"; }
-    else { title = "Hand ends early"; sub = `${h.preNote} The trainer stops where its data ends. Your decision still counts.`; cls = "close"; }
+    if (h.preResult === "fold") { title = "עשית פולד"; sub = "לפני הפלופ."; cls = "close"; }
+    else if (h.preResult === "won") { title = `זכית בקופה של ${pot}bb`; sub = `${h.preLog[h.preLog.length - 1]} אף אחד לא עשה קול על הרייז שלך, אז הקופה שלך בלי פלופ.`; cls = "good"; }
+    else { title = "היד נגמרת מוקדם"; sub = `${h.preNote} המאמן עוצר איפה שהנתונים נגמרים. ההחלטה שלך עדיין נספרת.`; cls = "close"; }
     $("#table").innerHTML = handPreTableHTML();
   } else {
-    if (h.path && !h.showdown) h.story.push(`<b>${STREET_NAME[h.street]}</b> ${streetCards(h).map(cardInline).join("")}: ${streetStory(h)}.`);
+    if (h.path && !h.showdown) h.story.push(`<b>${STREET_NAME[h.street]}</b> ${cardsLtr(streetCards(h))}: ${streetStory(h)}.`);
     const c = streetCommits(h.path), pot = +(h.streetPot + (h.showdown ? 0 : 2 * Math.min(c[0], c[1]))).toFixed(2);
     const vil = 1 - h.hero, vc = comboCards(h.combos[vil]), hc = comboCards(h.combos[h.hero]);
-    if (h.broken) { title = "Hand ends early"; sub = (h.riverError ? "The river solver failed on this device." : "This line isn’t in the trainer’s data yet.") + " Your decisions so far still count."; cls = "close"; }
-    else if (!h.showdown) { const won = h.winner === h.hero; title = won ? `You won the ${pot}bb pot` : "You folded"; sub = won ? `The ${seatWord(spotMeta(h.f)[vil === 0 ? "ip" : "oop"])} folded, so the pot is yours without a showdown.` : `The pot was ${pot}bb.`; cls = won ? "good" : "close"; }
+    if (h.broken) { title = "היד נגמרת מוקדם"; sub = (h.riverError ? "סולבר הריבר נכשל במכשיר הזה." : "המסלול הזה עדיין לא בנתוני המאמן.") + " ההחלטות שלך עד כאן עדיין נספרות."; cls = "close"; }
+    else if (!h.showdown) { const won = h.winner === h.hero; title = won ? `זכית בקופה של ${pot}bb` : "עשית פולד"; sub = won ? `ה${seatWord(spotMeta(h.f)[vil === 0 ? "ip" : "oop"])} עשה פולד, אז הקופה שלך בלי שואודאון.` : `הקופה הייתה ${pot}bb.`; cls = won ? "good" : "close"; }
     else {
       while (h.board.length < 5) dealCard();
       const a = eval7([...hc, ...h.board]), b = eval7([...vc, ...h.board]);
-      title = a > b ? `You won the ${pot}bb pot` : a < b ? `You lost the ${pot}bb pot` : `Split pot (${pot}bb)`;
-      sub = `Showdown: they had ${vc.map(cardInline).join("")}.`; cls = a > b ? "good" : a < b ? "bad" : "close";
+      title = a > b ? `זכית בקופה של ${pot}bb` : a < b ? `הפסדת בקופה של ${pot}bb` : `קופה מתחלקת (${pot}bb)`;
+      sub = `שואודאון: ליריב היו ${cardsLtr(vc)}.`; cls = a > b ? "good" : a < b ? "bad" : "close";
     }
     handRender();
   }
   $("#tip").hidden = true;
-  $("#situation").textContent = "Hand over.";
+  $("#situation").textContent = "היד נגמרה.";
   const good = h.decisions.filter(d => d.grade !== "bad").length, n = h.decisions.length;
   // the card's color grades your decisions, not the pot: a correct fold is green, a lucky win after a mistake is red
   if (n) cls = h.decisions.some(d => d.grade === "bad") ? "bad" : h.decisions.some(d => d.grade === "close") ? "close" : "good";
@@ -692,11 +696,11 @@ function handEnd() {
   $("#vTitle").textContent = title;
   $("#vSub").innerHTML = sub; kstats([]);
   const bad = h.decisions.filter(d => d.grade === "bad"), lost = bad.reduce((t, d) => t + (d.loss || 0), 0);
-  $("#reason").innerHTML = n ? `<b>${good}/${n} correct</b>${bad.length ? ` · ${bad.length} mistake${bad.length > 1 ? "s" : ""} (${bad.map(d => STREET_NAME[d.street].toLowerCase()).join(", ")}${lost ? `, −${lost.toFixed(2)}bb` : ""})` : ""}. Winning the pot is luck; the decisions count.` : "You had no decisions this hand.";
+  $("#reason").innerHTML = n ? `<b>${good}/${n} נכון</b>${bad.length ? ` · ${bad.length} ${bad.length > 1 ? "טעויות" : "טעות"} (${bad.map(d => STREET_NAME[d.street]).join(", ")}${lost ? `, <span dir="ltr">−${lost.toFixed(2)}bb</span>` : ""})` : ""}. הניצחון בקופה הוא מזל; מה שנספר הן ההחלטות.` : "לא היו לך החלטות ביד הזו.";
   $("#strat").innerHTML = h.decisions.map(reviewHTML).join("");
   $("#evline").hidden = false; $("#evline").innerHTML = `<div class="story">${handStoryHTML()}</div>`;
   $("#chartToggle").hidden = true; $("#fbChart").hidden = true;
-  $("#nextBtn").textContent = "Next hand";
+  $("#nextBtn").textContent = "היד הבאה";
   $("#actionsWrap").hidden = true; $("#result").hidden = false;
   const handOk = n > 0 && h.decisions.every(d => d.grade !== "bad");
   if (n) { S.stats.hands = S.stats.hands || { n: 0, c: 0 }; bump(S.stats.hands, handOk); drillTick(handOk); }   // a hand counts once, right if no mistakes

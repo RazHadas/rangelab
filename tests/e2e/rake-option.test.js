@@ -7,7 +7,7 @@ const ok = (n, c, d = "") => { console.log(`${c ? "PASS" : "FAIL"} ${n}${d ? " �
   await p.goto(base); await p.evaluate(() => localStorage.setItem("rangelab.v1", JSON.stringify({ welcomed: true, mode: "rfi", drill: "rfi" }))); await p.reload(); await p.waitForTimeout(500);
   await p.click("#optsBtn");
   const chips = await p.evaluate(() => [...document.querySelectorAll('#filter [data-g="rake"]')].map(c => c.textContent + ":" + c.getAttribute("aria-pressed")));
-  ok("rake_chips_in_options", chips.join() === "5% rake:true,No rake:false", chips.join());
+  ok("rake_chips_in_options", chips.join() === "רייק 5%:true,בלי רייק:false", chips.join());
   const before = await p.evaluate(() => RFI_FREQ.UTG["A9o"].join());
   await p.click('#filter [data-g="rake"][data-p="0"]'); await p.waitForTimeout(300);
   const after = await p.evaluate(() => [RFI_FREQ.UTG["A9o"].join(), PREFLOP_NORAKE.rfi.UTG.hands["A9o"].join(), limpsFrom("UTG")]);
@@ -15,8 +15,8 @@ const ok = (n, c, d = "") => { console.log(`${c ? "PASS" : "FAIL"} ${n}${d ? " �
   await p.reload(); await p.waitForTimeout(500);
   ok("choice_survives_reload", await p.evaluate(() => S.rake === "0" && RFI_FREQ.UTG["A9o"].join() === PREFLOP_NORAKE.rfi.UTG.hands["A9o"].join()));
   await p.goto(base + "#charts"); await p.waitForTimeout(300);
-  ok("charts_say_no_rake", /no rake/.test(await p.evaluate(() => document.querySelector("#chartSource").textContent)));
+  ok("charts_say_no_rake", /בלי רייק/.test(await p.evaluate(() => document.querySelector("#chartSource").textContent)));
   await p.goto(base + "#learn/raise-first"); await p.waitForTimeout(500);
-  ok("lesson_text_matches_no_rake", !/solver never limps/.test(await p.evaluate(() => document.querySelector(".lesson").textContent)));
+  ok("lesson_text_matches_no_rake", !/הסולבר אף פעם לא עושה לימפ/.test(await p.evaluate(() => document.querySelector(".lesson").textContent)));
   ok("no_errors", !errs.length, errs.join(" | "));
   await b.close(); process.exit(fail ? 1 : 0); })();

@@ -27,15 +27,15 @@ function pathStageNow(mode) {
 const starStr = k => "★".repeat(k) + "☆".repeat(3 - k);
 function stageLine(st) {
   const pr = stageProgress(S.path, st), nx = nextStar(st, pr);
-  if (!pr.passed) return pr.n < st.window ? `${pr.n}/${st.window}` : `${pr.pct}% right`;
+  if (!pr.passed) return pr.n < st.window ? `${pr.n}/${st.window}` : `${pr.pct}% נכון`;
   if (pr.n < st.window) return (pr.stars ? starStr(pr.stars) + " · " : "") + `${pr.n}/${st.window}`;
-  return `${starStr(pr.stars)} · ${pr.pct}%` + (nx ? ` · ${Math.max(1, nx.need - pr.pct)}% more for ${starStr(nx.stars)}` : "");
+  return `${starStr(pr.stars)} · ${pr.pct}%` + (nx ? ` · עוד ${Math.max(1, nx.need - pr.pct)}% ל-${starStr(nx.stars)}` : "");
 }
 // the buttons under a star message: back to the path card (the app's start) or keep going
-const HOME_BTNS = `<span class="sbtns"><button class="primary" data-home>Back to the path</button><button class="ghost" data-keep>Keep practising</button></span>`;
+const HOME_BTNS = `<span class="sbtns"><button class="primary" data-home>חזרה למסלול</button><button class="ghost" data-keep>להמשיך לתרגל</button></span>`;
 // all three stars on a stage: its own, bigger message (the stage is mastered)
 function starsAllHTML(st, passed) {
-  return `<div class="star3" role="status"><span class="s3">★★★</span><b>Stage ${pathNum(st)} ${passed ? "passed and " : ""}mastered!</b><small>${st.name}: ${starNeed(st, 3)}% or better on the last ${st.window}.</small></div>`
+  return `<div class="star3" role="status"><span class="s3">★★★</span><b>שלב ${pathNum(st)} ${passed ? "עבר ו" : ""}נשלט!</b><small>${st.name}: ${starNeed(st, 3)}% או יותר ב-${st.window} האחרונות.</small></div>`
     + (passed ? "" : HOME_BTNS);
 }
 // record one graded answer; returns the message to show (stage passed, warm-up over, done for today) or ""
@@ -46,27 +46,27 @@ function pathRecord(mode, ok) {
   const t = skipTestAnswer(P, id, ok, pathToday());
   if (t) {
     const tg = pathStage(t.target);
-    msg = t.passed ? `<b>Skip test passed: ${t.c} of ${t.n}.</b>Stage ${pathNum(tg)}, ${tg.name}, is open.<span class="sbtns"><button class="primary" data-path="${tg.id}">Go to Stage ${pathNum(tg)} ›</button><button class="ghost" data-keep>Keep practising</button></span>`
-      : `<b>Skip test: ${t.c} of ${t.n}.</b>You need ${SKIP_PASS} of ${SKIP_TEST}. Practise this stage a bit more, then try again from the map.`;
+    msg = t.passed ? `<b>מבחן הדילוג עבר: ${t.c} מתוך ${t.n}.</b>שלב ${pathNum(tg)}, ${tg.name}, פתוח.<span class="sbtns"><button class="primary" data-path="${tg.id}">לשלב ${pathNum(tg)} ›</button><button class="ghost" data-keep>להמשיך לתרגל</button></span>`
+      : `<b>מבחן דילוג: ${t.c} מתוך ${t.n}.</b>צריך ${SKIP_PASS} מתוך ${SKIP_TEST}. כדאי לתרגל את השלב עוד קצת ואז לנסות שוב מהמפה.`;
   }
   if (P.warm.left > 0 && P.warm.day === pathToday() && id === P.warm.stage) {
     P.warm.left--;
-    if (!P.warm.left) { const st = currentStage(P, pathStages()); msg = `<b>Warm-up done.</b>${st ? `Now: Stage ${pathNum(st)}, ${st.name}.<span class="sbtns"><button class="primary" data-path="${st.id}">Continue ›</button></span>` : ""}`; }
+    if (!P.warm.left) { const st = currentStage(P, pathStages()); msg = `<b>החימום נגמר.</b>${st ? `עכשיו: שלב ${pathNum(st)}, ${st.name}.<span class="sbtns"><button class="primary" data-path="${st.id}">להמשיך ›</button></span>` : ""}`; }
   }
   if (r.starsNow && !r.passedNow && !t) {
     const st = pathStage(id);
     msg = r.starsNow === 3 ? starsAllHTML(st)
-      : `<b>${starStr(r.starsNow)} on Stage ${pathNum(st)}!</b>Keep going for ${starStr(r.starsNow + 1)}: ${starNeed(st, r.starsNow + 1)}% on the last ${st.window}.${HOME_BTNS}`;
+      : `<b>${starStr(r.starsNow)} בשלב ${pathNum(st)}!</b>ממשיכים ל-${starStr(r.starsNow + 1)}: ${starNeed(st, r.starsNow + 1)}% ב-${st.window} האחרונות.${HOME_BTNS}`;
   }
   if (r.passedNow && !t) {
     const st = pathStage(id), next = currentStage(P, pathStages());
-    msg = (r.starsNow === 3 ? starsAllHTML(st, true) : `<b>Stage ${pathNum(st)} passed: ${starStr(r.starsNow)}</b><span class="pmore">Come back any time from the map for more stars.</span>`)
-      + (next ? `Next: Stage ${pathNum(next)}, ${next.name}.<span class="sbtns"><button class="primary" data-path="${next.id}">Start ›</button><button class="ghost" data-home>Back to the path</button><button class="ghost" data-keep>Keep practising</button></span>`
-        : `That was the last stage. The path card now picks your weakest stage for practice.${HOME_BTNS}`);
+    msg = (r.starsNow === 3 ? starsAllHTML(st, true) : `<b>שלב ${pathNum(st)} עבר: ${starStr(r.starsNow)}</b><span class="pmore">אפשר לחזור בכל זמן מהמפה כדי לצבור עוד כוכבים.</span>`)
+      + (next ? `הבא: שלב ${pathNum(next)}, ${next.name}.<span class="sbtns"><button class="primary" data-path="${next.id}">להתחיל ›</button><button class="ghost" data-home>חזרה למסלול</button><button class="ghost" data-keep>להמשיך לתרגל</button></span>`
+        : `זה היה השלב האחרון. מעכשיו כרטיס המסלול בוחר לתרגול את השלב החלש שלך.${HOME_BTNS}`);
   }
   if (P.today >= PATH_DAILY && P.dailyShown !== pathToday()) {   // once a day, alongside any other message
     P.dailyShown = pathToday();
-    msg += `<p class="pdaily"><b>Done for today: ${PATH_DAILY} hands.</b> Come back tomorrow, or keep going.</p>`;
+    msg += `<p class="pdaily"><b>סיימת להיום: ${PATH_DAILY} ידיים.</b> אפשר לחזור מחר, או להמשיך.</p>`;
   }
   save();
   return { msg, stage: id };
@@ -75,9 +75,9 @@ function pathRecord(mode, ok) {
 function pathDrillLabel() {
   const id = pathStageNow(S.mode) || (S.mode === "post" ? (S.postKinds.every(k => ["first", "vsCheck"].includes(k)) ? "cbet" : S.postKinds.every(k => k === "vsBet") ? "defend" : null) : null);
   const st = id && pathStage(id); if (!st || !pathStages().includes(st)) return "";
-  if (S.path.test && S.path.test.stage === id) return `Skip test · ${S.path.test.n}/${SKIP_TEST} · need ${SKIP_PASS}`;
+  if (S.path.test && S.path.test.stage === id) return `מבחן דילוג · ${S.path.test.n}/${SKIP_TEST} · צריך ${SKIP_PASS}`;
   const pr = stageProgress(S.path, st);
-  return `Stage ${pathNum(st)} · ${stageLine(st)}`;
+  return `שלב ${pathNum(st)} · ${stageLine(st)}`;
 }
 function pathWeakest() {
   const list = pathStages().filter(s => s.drill !== "hand");
@@ -124,14 +124,14 @@ function pathContinue() {
 const MARK = { done: "✓", current: "▶", locked: "🔒" };
 // every other drill sits in the stage it practises, as extra practice (it doesn't count toward the stars)
 const PATH_EXTRA = {
-  open: [["Build the chart: no raise yet", { tab: "build", buildMode: "rfi" }]],
-  "vs-raise": [["Build the chart: facing a raise", { tab: "build", buildMode: "vs" }]],
-  odds: [["Who wins? (all-in guesses)", { tab: "math", mathMode: "eq" }], ["Pot odds and outs quiz", { tab: "math", mathMode: "odds" }]],
-  "vs-3bet": [["Facing a 4-bet", { mode: "vs4" }]],
+  open: [["לבנות את הטבלה: עוד אין רייז", { tab: "build", buildMode: "rfi" }]],
+  "vs-raise": [["לבנות את הטבלה: מול רייז", { tab: "build", buildMode: "vs" }]],
+  odds: [["מי מנצח? (ניחושים באול-אין)", { tab: "math", mathMode: "eq" }], ["חידון סיכויי קופה ואאוטים", { tab: "math", mathMode: "odds" }]],
+  "vs-3bet": [["מול 4-בט", { mode: "vs4" }]],
 };
 function extraHTML(id, locked) {
   return (PATH_EXTRA[id] || []).filter(([, set]) => !set.mode || drillAvailable(set.mode))
-    .map(([l, set]) => `<li class="nd extra"><button data-extra='${JSON.stringify(set)}'${locked ? " disabled" : ""}><span class="nm">+</span><span>Extra practice: ${l}</span></button></li>`).join("");
+    .map(([l, set]) => `<li class="nd extra"><button data-extra='${JSON.stringify(set)}'${locked ? " disabled" : ""}><span class="nm">+</span><span>תרגול נוסף: ${l}</span></button></li>`).join("");
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-extra]"); if (!b) return;
@@ -145,16 +145,16 @@ function mapHTML() {
   const P = S.path;
   return `<ol class="amap">` + pathMap().chapters.map((c, i) => {
     const st = PATH[i], pr = stageProgress(P, st), nDone = c.lessons.filter(l => l.state === "done").length;
-    const sub = c.state === "done" ? (c.boss ? `Done · ${starStr(pr.stars)}` : "Done") : c.state === "locked" ? `Locked · ${c.lessons.length} lesson${c.lessons.length > 1 ? "s" : ""}`
-      : c.bossState === "current" ? (pr.n ? `Practice: ${pr.pct}% right on ${pr.n}` : "Lessons done. Practice next.") : `${nDone} of ${c.lessons.length} lessons done`;
+    const sub = c.state === "done" ? (c.boss ? `סיום · ${starStr(pr.stars)}` : "סיום") : c.state === "locked" ? `נעול · ${c.lessons.length > 1 ? c.lessons.length + " שיעורים" : "שיעור אחד"}`
+      : c.bossState === "current" ? (pr.n ? `תרגול: ${pr.pct}% נכון מתוך ${pr.n}` : "השיעורים הושלמו. הבא: תרגול.") : `${nDone} מתוך ${c.lessons.length} שיעורים הושלמו`;
     const nodes = c.lessons.map(l => {
       const t = `<span class="nm">${MARK[l.state]}</span><span>${lessonTitle(l.id)}</span>`;
       return `<li class="nd ${l.state}">${c.state === "locked" ? `<span class="ndi">${t}</span>` : `<a href="#learn/${l.id}">${t}</a>`}</li>`;
-    }).join("") + (c.boss ? `<li class="nd boss ${c.bossState}"><button data-boss="${c.id}"${c.state === "locked" ? " disabled" : ""}><span class="nm">${MARK[c.bossState]}</span><span>Practice: ${st.window} ${st.drill === "math" ? "questions" : "hands"}${pr.passed ? ` · ★ ${starNeed(st, 1)}% · ★★ ${starNeed(st, 2)}% · ★★★ ${starNeed(st, 3)}%` : ""}</span></button></li>` : "")
+    }).join("") + (c.boss ? `<li class="nd boss ${c.bossState}"><button data-boss="${c.id}"${c.state === "locked" ? " disabled" : ""}><span class="nm">${MARK[c.bossState]}</span><span>תרגול: ${st.window} ${st.drill === "math" ? "שאלות" : "ידיים"}${pr.passed ? ` · ★ ${starNeed(st, 1)}% · ★★ ${starNeed(st, 2)}% · ★★★ ${starNeed(st, 3)}%` : ""}</span></button></li>` : "")
       + extraHTML(c.id, c.state === "locked");
     const skip = c.state === "locked" && skipTestFor(c.id, pathAvail)
-      ? `<button class="linkbtn skipbtn" data-skiptest="${c.id}">Know this already? Skip test: ${SKIP_PASS} of ${SKIP_TEST} right opens it ›</button>` : "";
-    return `<li class="ch ${c.state}"><details${c.state === "current" ? " open" : ""}><summary><span class="cn">${MARK[c.state]}</span><span><b>Stage ${i + 1} · ${st.name}</b><small>${sub}</small></span></summary><ol class="nodes">${nodes}</ol>${skip}</details></li>`;
+      ? `<button class="linkbtn skipbtn" data-skiptest="${c.id}">כבר יודעים את זה? מבחן דילוג: ${SKIP_PASS} מתוך ${SKIP_TEST} נכונות פותחות אותו ›</button>` : "";
+    return `<li class="ch ${c.state}"><details${c.state === "current" ? " open" : ""}><summary><span class="cn">${MARK[c.state]}</span><span><b>שלב ${i + 1} · ${st.name}</b><small>${sub}</small></span></summary><ol class="nodes">${nodes}</ol>${skip}</details></li>`;
   }).join("") + `</ol>`;
 }
 function renderPathCard() {
@@ -164,17 +164,17 @@ function renderPathCard() {
   let head, bar = "", sub;
   if (cur) {
     const pr = stageProgress(P, cur), need = starNeed(cur, 1);
-    head = `Stage ${pathNum(cur)} of ${PATH.length} · ${cur.name}`;
+    head = `שלב ${pathNum(cur)} מתוך ${PATH.length} · ${cur.name}`;
     const fill = pr.n < cur.window ? pr.n / cur.window * 100 : Math.min(100, pr.pct / need * 100);
     bar = `<div class="pbar"><i style="width:${fill}%"></i></div>`;
-    sub = nx.kind === "lesson" ? `Next: the lesson “${lessonTitle(nx.id)}”` : pr.n < cur.window ? `${pr.n} of ${cur.window} hands played${pr.n ? ` · ${pr.pct}% right` : ""}` : `${pr.pct}% right on the last ${cur.window}`;
-  } else { head = "All stages passed"; sub = "Continue practises your weakest stage."; }
-  const label = warmDue ? `Warm-up: ${PATH_WARMUP} hands ›` : nx && nx.kind === "lesson" ? "Start the lesson ›" : "Continue ›";
-  box.innerHTML = `<div class="ph"><b>${head}</b>${bar}<small>${sub}</small><small class="ptoday">Today: ${Math.min(today, PATH_DAILY)}/${PATH_DAILY} hands${today >= PATH_DAILY ? " ✓" : ""}</small></div>`
+    sub = nx.kind === "lesson" ? `הבא: השיעור “${lessonTitle(nx.id)}”` : pr.n < cur.window ? `שוחקו ${pr.n} מתוך ${cur.window} ידיים${pr.n ? ` · ${pr.pct}% נכון` : ""}` : `${pr.pct}% נכון ב-${cur.window} האחרונות`;
+  } else { head = "כל השלבים עברו"; sub = "״להמשיך״ מתרגל את השלב החלש שלך."; }
+  const label = warmDue ? `חימום: ${PATH_WARMUP} ידיים ›` : nx && nx.kind === "lesson" ? "להתחיל את השיעור ›" : "להמשיך ›";
+  box.innerHTML = `<div class="ph"><b>${head}</b>${bar}<small>${sub}</small><small class="ptoday">היום: ${Math.min(today, PATH_DAILY)}/${PATH_DAILY} ידיים${today >= PATH_DAILY ? " ✓" : ""}</small></div>`
     + `<button class="primary pgo" id="pathGo">${label}</button>`
-    + (warmDue ? `<button class="linkbtn" id="pathSkipWarm">Skip the warm-up</button>` : "")
+    + (warmDue ? `<button class="linkbtn" id="pathSkipWarm">לדלג על החימום</button>` : "")
     + `<div class="pmap">${mapHTML()}</div>`
-    + `<button class="linkbtn" id="pathAllDrills" aria-expanded="false">All drills</button>`;
+    + `<button class="linkbtn" id="pathAllDrills" aria-expanded="false">כל התרגילים</button>`;
 }
 document.addEventListener("click", e => {
   if (e.target.closest("#pathGo")) { pathContinue(); return; }
@@ -205,15 +205,15 @@ renderLearn = function () {
   if (!st || !$("#learnBody .lesson")) return;
   const boss = pathStages().includes(st);
   document.querySelectorAll("#learnBody .nextlesson").forEach(b => b.remove());   // the stage decides what comes next
-  const back = $("#learnBody .back"); if (back) back.textContent = "‹ The map";
+  const back = $("#learnBody .back"); if (back) back.textContent = "‹ המפה";
   // one way to practise: the stage button replaces the lesson's own practice buttons
   document.querySelectorAll("#learnBody .lesson .practice").forEach(b => b.remove());
-  const more = st.hand && HANDS.some(h => h.id === st.hand) ? [`<a class="chip" href="#learn/hands/${st.hand}">Example hand: ${HANDS.find(h => h.id === st.hand).title}</a>`] : [];
+  const more = st.hand && HANDS.some(h => h.id === st.hand) ? [`<a class="chip" href="#learn/hands/${st.hand}">יד לדוגמה: ${HANDS.find(h => h.id === st.hand).title}</a>`] : [];
   // a stage with two lessons: the first one leads on to the second, the last one to practice
   const nextId = st.lessons[st.lessons.indexOf(id) + 1], next = nextId && LESSONS.find(l => l.id === nextId);
-  const main = next ? `<a class="primary" href="#learn/${next.id}">Next: ${next.title} ›</a>` + (boss ? `<button class="linkbtn" data-pathstart="${st.id}">Skip to practice</button>` : "")
-    : boss ? `<button class="primary" data-pathstart="${st.id}">Start practising: Stage ${pathNum(st)} ›</button>`
-    : `<a class="primary" href="#learn">Back to the map</a>`;
+  const main = next ? `<a class="primary" href="#learn/${next.id}">הבא: ${next.title} ›</a>` + (boss ? `<button class="linkbtn" data-pathstart="${st.id}">לדלג לתרגול</button>` : "")
+    : boss ? `<button class="primary" data-pathstart="${st.id}">להתחיל לתרגל: שלב ${pathNum(st)} ›</button>`
+    : `<a class="primary" href="#learn">חזרה למפה</a>`;
   const done = !!S.path.done[id] || !!S.path.passed[st.id];
   $("#learnBody .lesson").insertAdjacentHTML("afterend", checkHTML(id, done) + `<div class="pathend">${main}${more.length ? `<div class="pmore">${more.join("")}</div>` : ""}</div>`);
   const was = S.lastLesson && S.lastLesson.id === id ? S.lastLesson.step : 0;
@@ -221,7 +221,7 @@ renderLearn = function () {
   lessonSteps(done, was);
 };
 // Leaving a lesson half way (to Charts, Train...) and tapping Learn or Lessons again opens it where you stopped.
-// "‹ The map" forgets it, so the map stays one tap away.
+// "‹ המפה" forgets it, so the map stays one tap away.
 function learnTarget() {
   const l = S.lastLesson;
   return l && window.LESSONS && LESSONS.some(x => x.id === l.id) ? "#learn/" + l.id : "#learn";
@@ -249,8 +249,8 @@ function lessonSteps(done, upTo = 0) {
   // each step goes into its own box, so an example that loads later (and replaces its placeholder) stays in its step
   steps.forEach((g, i) => { const sec = document.createElement("section"); sec.className = "lstep"; sec.dataset.step = i; sec.hidden = i > 0; g[0].before(sec); g.forEach(k => sec.append(k)); });
   after.forEach(el => el.hidden = true);
-  art.insertAdjacentHTML("afterbegin", `<div class="lsteps" aria-live="polite"><span class="lsdots">${steps.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</span><small>Step <b>1</b> of ${steps.length}</small></div>`);
-  art.insertAdjacentHTML("beforeend", `<button class="primary lnext" data-steps="${steps.length}">Next step ›</button>`);
+  art.insertAdjacentHTML("afterbegin", `<div class="lsteps" aria-live="polite"><span class="lsdots">${steps.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</span><small>שלב <b>1</b> מתוך ${steps.length}</small></div>`);
+  art.insertAdjacentHTML("beforeend", `<button class="primary lnext" data-steps="${steps.length}">השלב הבא ›</button>`);
   for (let i = 0; i < Math.min(upTo, steps.length - 1); i++) nextStep(true);   // back where you stopped
 }
 document.addEventListener("click", e => { if (e.target.closest(".lnext")) nextStep(false); });
@@ -270,8 +270,8 @@ function nextStep(quiet) {
 function checkHTML(id, done) {
   const c = window.LESSON_CHECKS && LESSON_CHECKS[id]; if (!c) return "";
   const [q, opts] = c;
-  return `<div class="lcheck" data-lesson="${id}"><b>Check: ${q}</b><div class="lcopts">${opts.map((o, i) => `<button class="opt" data-ci="${i}">${o}</button>`).join("")}</div>`
-    + `<p class="lcres" ${done ? "" : "hidden"}>${done ? "✓ Lesson done." : ""}</p></div>`;
+  return `<div class="lcheck" data-lesson="${id}"><b>בדיקה: ${q}</b><div class="lcopts">${opts.map((o, i) => `<button class="opt" data-ci="${i}">${o}</button>`).join("")}</div>`
+    + `<p class="lcres" ${done ? "" : "hidden"}>${done ? "✓ השיעור הושלם." : ""}</p></div>`;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest(".lcheck [data-ci]"); if (!b) return;
@@ -279,7 +279,7 @@ document.addEventListener("click", e => {
   box.querySelectorAll("[data-ci]").forEach(x => x.classList.remove("right", "wrong"));
   b.classList.add(ok ? "right" : "wrong");
   const res = box.querySelector(".lcres"); res.hidden = false;
-  res.innerHTML = ok ? `✓ Right. ${why} <b>Lesson done.</b>` : `Not quite. Try another answer.`;
+  res.innerHTML = ok ? `✓ נכון. ${why} <b>השיעור הושלם.</b>` : `לא בדיוק. אפשר לנסות תשובה אחרת.`;
   if (ok) { box.querySelectorAll("[data-ci]").forEach(x => x.disabled = true); S.path.done[id] = S.path.done[id] || pathToday(); S.lastLesson = null; save(); }
 });
 // the Math tab: progress for stage 3 above the question, messages under the answer
@@ -291,8 +291,8 @@ function pathMathLine() {
   const on = S.mathMode === "dec" && pathStages().includes(st);   // the stage counts call-or-fold answers only
   el.hidden = !on; if (!on) return;
   const pr = stageProgress(S.path, st);
-  if (S.path.test && S.path.test.stage === "odds") { el.innerHTML = `Skip test · ${S.path.test.n}/${SKIP_TEST} · need ${SKIP_PASS}`; return; }
-  el.innerHTML = `Stage ${pathNum(st)} · ${st.name} · ${stageLine(st)}`;
+  if (S.path.test && S.path.test.stage === "odds") { el.innerHTML = `מבחן דילוג · ${S.path.test.n}/${SKIP_TEST} · צריך ${SKIP_PASS}`; return; }
+  el.innerHTML = `שלב ${pathNum(st)} · ${st.name} · ${stageLine(st)}`;
 }
 function pathMathAnswer(ok) {
   const r = pathRecord("math", ok), box = $("#pathMathMsg");

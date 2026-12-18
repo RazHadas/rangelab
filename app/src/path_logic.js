@@ -4,14 +4,14 @@
 // (a short run of the stage before) opens them, and every drill stays open under "All drills".
 // A passed stage is never un-passed.
 var PATH = [
-  { id: "open", name: "Opening when everyone folded", lessons: ["basics", "raise-first", "position"], drill: "rfi", window: 30, bar: 0.85 },
-  { id: "vs-raise", name: "Facing a raise", lessons: ["three-or-fold", "mixing"], drill: "vs", window: 30, bar: 0.8 },
-  { id: "odds", name: "Math: pot odds", lessons: ["pot-odds", "quick-math", "ev"], drill: "math", window: 20, bar: 0.8 },
-  { id: "vs-3bet", name: "Facing a 3-bet", lessons: ["facing-3bet"], drill: "vs3", window: 30, bar: 0.8 },
-  { id: "cbet", name: "After the flop: betting first", lessons: ["cbet", "bet-size", "value-sizing", "which-hands", "textures"], hand: "cbet-k73", drill: "post", kinds: ["first", "vsCheck"], window: 30, bar: 0.75 },
-  { id: "defend", name: "After the flop: facing a bet", lessons: ["defend", "check-raise", "three-bet-pots"], hand: "defend-k73", drill: "post", kinds: ["vsBet"], window: 30, bar: 0.75 },
-  { id: "full", name: "A whole hand", lessons: ["turn-cards", "full-hand", "slowplay", "weak-players"], drill: "hand", window: 10, bar: 0.6 },
-  { id: "short", name: "Short stacks (tournaments)", lessons: ["push-fold"], drill: "pf", window: 30, bar: 0.85 },
+  { id: "open", name: "פתיחה כשכולם עשו פולד", lessons: ["basics", "raise-first", "position"], drill: "rfi", window: 30, bar: 0.85 },
+  { id: "vs-raise", name: "מול רייז", lessons: ["three-or-fold", "mixing"], drill: "vs", window: 30, bar: 0.8 },
+  { id: "odds", name: "חישוב: סיכויי קופה", lessons: ["pot-odds", "quick-math", "ev"], drill: "math", window: 20, bar: 0.8 },
+  { id: "vs-3bet", name: "מול 3-בט", lessons: ["facing-3bet"], drill: "vs3", window: 30, bar: 0.8 },
+  { id: "cbet", name: "אחרי הפלופ: להמר ראשון", lessons: ["cbet", "bet-size", "value-sizing", "which-hands", "textures"], hand: "cbet-k73", drill: "post", kinds: ["first", "vsCheck"], window: 30, bar: 0.75 },
+  { id: "defend", name: "אחרי הפלופ: מול הימור", lessons: ["defend", "check-raise", "three-bet-pots"], hand: "defend-k73", drill: "post", kinds: ["vsBet"], window: 30, bar: 0.75 },
+  { id: "full", name: "יד שלמה", lessons: ["turn-cards", "full-hand", "slowplay", "weak-players"], drill: "hand", window: 10, bar: 0.6 },
+  { id: "short", name: "סטאקים קצרים (טורנירים)", lessons: ["push-fold"], drill: "pf", window: 30, bar: 0.85 },
 ];
 const PATH_DAILY = 30, PATH_WARMUP = 5;
 

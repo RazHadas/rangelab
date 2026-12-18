@@ -1,25 +1,25 @@
 <!doctype html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>How Rake Changes Preflop Ranges: Two Solves Compared</title>
-<meta name="description" content="Two 6-max 100bb preflop solves, with 5% rake and without: opening and defending ranges side by side, and the hands whose play changes most.">
+<title>איך הרייק משנה טווחי פריפלופ: שני פתרונות בהשוואה</title>
+<meta name="description" content="שני פתרוני פריפלופ לשולחן 6 עם 100bb, עם רייק של 5% ובלי: טווחי פתיחה והגנה זה לצד זה, והידיים ששינו הכי הרבה את המשחק שלהן.">
 <link rel="canonical" href="https://rlpoker.org/preflop-charts/rake-vs-no-rake/">
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
-<meta name="author" content="Raz Hadas">
+<meta name="author" content="רז הדס">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="RangeLab">
-<meta property="og:locale" content="en_US">
-<meta property="og:title" content="How Rake Changes Preflop Ranges: Two Solves Compared">
-<meta property="og:description" content="Two 6-max 100bb preflop solves, with 5% rake and without: opening and defending ranges side by side, and the hands whose play changes most.">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="איך הרייק משנה טווחי פריפלופ: שני פתרונות בהשוואה">
+<meta property="og:description" content="שני פתרוני פריפלופ לשולחן 6 עם 100bb, עם רייק של 5% ובלי: טווחי פתיחה והגנה זה לצד זה, והידיים ששינו הכי הרבה את המשחק שלהן.">
 <meta property="og:url" content="https://rlpoker.org/preflop-charts/rake-vs-no-rake/">
 <meta property="og:image" content="https://rlpoker.org/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="How Rake Changes Preflop Ranges: Two Solves Compared">
-<meta name="twitter:description" content="Two 6-max 100bb preflop solves, with 5% rake and without: opening and defending ranges side by side, and the hands whose play changes most.">
+<meta name="twitter:title" content="איך הרייק משנה טווחי פריפלופ: שני פתרונות בהשוואה">
+<meta name="twitter:description" content="שני פתרוני פריפלופ לשולחן 6 עם 100bb, עם רייק של 5% ובלי: טווחי פתיחה והגנה זה לצד זה, והידיים ששינו הכי הרבה את המשחק שלהן.">
 <meta name="twitter:image" content="https://rlpoker.org/og-image.jpg">
 <meta name="theme-color" content="#0f4a42">
 <link rel="icon" href="../../icon-192.png">
@@ -44,7 +44,8 @@
   {
    "@type": "Person",
    "@id": "https://rlpoker.org/about/#raz",
-   "name": "Raz Hadas",
+   "name": "רז הדס",
+   "alternateName": "Raz Hadas",
    "url": "https://rlpoker.org/about/",
    "sameAs": [
     "https://github.com/RazHadas"
@@ -54,9 +55,9 @@
    "@type": "WebPage",
    "@id": "https://rlpoker.org/preflop-charts/rake-vs-no-rake/#page",
    "url": "https://rlpoker.org/preflop-charts/rake-vs-no-rake/",
-   "name": "How Rake Changes Preflop Ranges: Two Solves Compared",
-   "description": "Two 6-max 100bb preflop solves, with 5% rake and without: opening and defending ranges side by side, and the hands whose play changes most.",
-   "inLanguage": "en",
+   "name": "איך הרייק משנה טווחי פריפלופ: שני פתרונות בהשוואה",
+   "description": "שני פתרוני פריפלופ לשולחן 6 עם 100bb, עם רייק של 5% ובלי: טווחי פתיחה והגנה זה לצד זה, והידיים ששינו הכי הרבה את המשחק שלהן.",
+   "inLanguage": "he",
    "isPartOf": {
     "@type": "WebSite",
     "@id": "https://rlpoker.org/#site",
@@ -69,7 +70,7 @@
    "author": {
     "@id": "https://rlpoker.org/about/#raz"
    },
-   "dateModified": "2026-12-13",
+   "dateModified": "2026-12-18",
    "primaryImageOfPage": "https://rlpoker.org/og-image.jpg"
   },
   {
@@ -84,13 +85,13 @@
     {
      "@type": "ListItem",
      "position": 2,
-     "name": "Preflop charts",
+     "name": "טבלאות פריפלופ",
      "item": "https://rlpoker.org/preflop-charts/"
     },
     {
      "@type": "ListItem",
      "position": 3,
-     "name": "Rake vs no rake",
+     "name": "רייק מול בלי רייק",
      "item": "https://rlpoker.org/preflop-charts/rake-vs-no-rake/"
     }
    ]
@@ -101,18 +102,18 @@
    "mainEntity": [
     {
      "@type": "Question",
-     "name": "Does rake change preflop strategy?",
+     "name": "האם רייק משנה את האסטרטגיה בפריפלופ?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Yes. Rake makes small-edge calls lose money, so solves with rake call less and fold more borderline hands, especially in the blinds."
+      "text": "כן. הרייק גורם לקולים עם יתרון קטן להפסיד כסף, ולכן בפתרונות עם רייק עושים פחות קולים ויותר פולדים עם ידיים גבוליות, במיוחד בבליינדים."
      }
     },
     {
      "@type": "Question",
-     "name": "How much rake does RangeLab use?",
+     "name": "כמה רייק RangeLab משתמש?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "The default solve uses 5% of the pot capped at 3bb, a common online level. A second solve without rake is available in the trainer's settings."
+      "text": "פתרון ברירת המחדל משתמש ב-5% מהקופה עם תקרה של 3bb, רמה נפוצה באונליין. פתרון שני בלי רייק זמין בהגדרות של האימון."
      }
     }
    ]
@@ -142,9 +143,9 @@ function gtag(){ dataLayer.push(arguments); }
   function show() {
     if (c) return;
     var b = document.createElement("div");
-    b.id = "rl-consent"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Cookie consent");
-    b.innerHTML = '<span>RangeLab uses Google Analytics cookies to learn which lessons help.</span>'
-      + '<button type="button" data-v="granted">Accept</button><button type="button" data-v="denied">No thanks</button>';
+    b.id = "rl-consent"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "הסכמה לעוגיות");
+    b.innerHTML = '<span>RangeLab משתמש בעוגיות של Google Analytics כדי להבין אילו שיעורים עוזרים.</span>'
+      + '<button type="button" data-v="granted">אישור</button><button type="button" data-v="denied">לא, תודה</button>';
     b.addEventListener("click", function (e) { var v = e.target && e.target.getAttribute("data-v"); if (v) window.rlConsent(v); });
     document.body.appendChild(b);
   }
@@ -152,13 +153,17 @@ function gtag(){ dataLayer.push(arguments); }
 })();
 </script>
 <style>
-#rl-consent{position:fixed;left:12px;right:12px;bottom:88px;z-index:9999;max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px 14px;border-radius:12px;background:#1b2330;color:#e9eef5;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#rl-consent{direction:rtl;position:fixed;left:12px;right:12px;bottom:88px;z-index:9999;max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px 14px;border-radius:12px;background:#1b2330;color:#e9eef5;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 #rl-consent button{border:0;border-radius:8px;padding:7px 14px;font:600 13px system-ui,sans-serif;cursor:pointer}
 #rl-consent [data-v=granted]{background:#2e9d6a;color:#fff}
 #rl-consent [data-v=denied]{background:transparent;color:#c9d2de;text-decoration:underline}
 </style>
 <style>
 /* Barlow and Barlow Condensed, hosted with the app (SIL OFL 1.1, see fonts/OFL.txt) */
+/* Barlow has no Hebrew glyphs: Hebrew text falls back to a system Hebrew font (no network fonts) */
+@font-face{font-family:"Barlow";font-style:normal;font-weight:100 500;src:local("Heebo"),local("Rubik"),local("Assistant"),local("Segoe UI"),local("Arial Hebrew"),local("Noto Sans Hebrew"),local("Arial");unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:600 900;src:local("Heebo Bold"),local("Rubik Bold"),local("Assistant Bold"),local("Segoe UI Bold"),local("Arial Hebrew Bold"),local("Noto Sans Hebrew Bold"),local("Arial Bold");unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:100 900;src:local("Heebo Bold"),local("Rubik Bold"),local("Assistant Bold"),local("Segoe UI Bold"),local("Arial Hebrew Bold"),local("Noto Sans Hebrew Bold"),local("Arial Bold");unicode-range:U+0590-05FF,U+FB1D-FB4F}
 @font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url(../../fonts/barlow-400.woff2) format("woff2")}
 @font-face{font-family:"Barlow";font-style:normal;font-weight:500;font-display:swap;src:url(../../fonts/barlow-500.woff2) format("woff2")}
 @font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(../../fonts/barlow-600.woff2) format("woff2")}
@@ -202,12 +207,12 @@ function gtag(){ dataLayer.push(arguments); }
 
 :root{padding:0}
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Barlow",system-ui,-apple-system,"Segoe UI","Arial Hebrew",Arial,sans-serif}
 a{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:3px}
 a:hover{text-decoration-thickness:2px}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .bar{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5;flex-wrap:wrap}
-.bar .brand{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:24px;text-decoration:none}
+.bar .brand{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:24px;text-decoration:none;direction:ltr;unicode-bidi:isolate}
 .bar .brand i{font-style:normal;color:var(--accent)}
 .bar nav{margin-inline-start:auto;display:flex;gap:14px;font-weight:600;font-size:15px;flex-wrap:wrap}
 .bar nav a{text-decoration:none}.bar nav a:hover{text-decoration:underline}
@@ -224,14 +229,16 @@ table.t th,table.t td{padding:7px 10px;border-bottom:1px solid var(--line);text-
 table.t thead th{background:var(--surface2);font-weight:700;font-size:14.5px}
 table.t caption{caption-side:top;text-align:start;font-weight:600;padding:0 0 6px;color:var(--muted);font-size:14.5px}
 table.t td.n,table.t th.n{text-align:end;white-space:nowrap}
-table.rg{border-collapse:separate;border-spacing:2px;width:100%;max-width:560px;table-layout:fixed;font:600 clamp(8.5px,2.3vw,12.5px)/1 "Barlow Condensed","Barlow",sans-serif;margin:8px 0}
-table.rg caption{caption-side:top;text-align:start;font:600 14.5px "Barlow",sans-serif;color:var(--muted);padding:0 0 6px}
+table.t td.n{direction:ltr}
+table.rg{direction:ltr;border-collapse:separate;border-spacing:2px;width:100%;max-width:560px;table-layout:fixed;font:600 clamp(8.5px,2.3vw,12.5px)/1 "Barlow Condensed","Barlow",sans-serif;margin:8px 0}
+table.rg caption{direction:rtl;caption-side:top;text-align:start;font:600 14.5px "Barlow","Arial Hebrew",Arial,sans-serif;color:var(--muted);padding:0 0 6px}
 table.rg td{background:var(--fold-cell);color:var(--fold-cell-ink);text-align:center;padding:0;height:clamp(22px,6.3vw,38px);border-radius:3px;overflow:hidden}
 table.rg td.r{background:var(--raise);color:var(--on-color)}
 table.rg td.c{background:var(--call);color:var(--on-color)}
 table.rg td.m{background:linear-gradient(135deg,var(--raise) 50%,var(--fold-cell) 50%);color:var(--ink)}
 table.rg td.rc{background:linear-gradient(135deg,var(--raise) 50%,var(--call) 50%);color:var(--on-color)}
 table.rg td.cf{background:linear-gradient(135deg,var(--call) 50%,var(--fold-cell) 50%);color:var(--ink)}
+bdi[dir=ltr],.ltr{direction:ltr;unicode-bidi:isolate}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14.5px;color:var(--muted);margin:4px 0 10px;padding:0;list-style:none}
 .legend li::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;background:var(--k)}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
@@ -247,7 +254,7 @@ details summary{cursor:pointer;font-weight:600}
 .cards b{display:block;font-size:17.5px}.cards span{display:block;color:var(--muted);font-size:15px;margin-top:3px}
 .q{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 16px 10px;margin:12px 0}
 .q ol{margin:6px 0;padding-inline-start:22px}
-dl.gl dt{font-weight:700;margin-top:14px;scroll-margin-top:70px}dl.gl dd{margin:2px 0 0}
+dl.gl dt{font-weight:700;margin-top:14px;scroll-margin-top:70px}dl.gl dd{margin:2px 0 0;margin-inline-start:0}
 dl.gl dt a{color:var(--muted);text-decoration:none;font-weight:400;margin-inline-start:6px}
 .lesson .thumb{background:color-mix(in srgb,var(--accent) 16%,var(--surface));border-inline-start:4px solid var(--accent);border-radius:10px;padding:10px 12px}
 .lesson .ex{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 14px 10px;margin:14px 0}
@@ -258,71 +265,71 @@ ul.hl{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;padding:0;margin:
 </style>
 </head>
 <body>
-<header class="bar"><a class="brand" href="../../">Range<i>Lab</i></a><nav aria-label="Site"><a href="../../preflop-charts/">Charts</a><a href="../../pot-odds-chart/">Poker math</a><a href="../../learn-poker/">Learn</a><a href="../../#train">Trainer</a></nav></header>
+<header class="bar"><a class="brand" href="../../">Range<i>Lab</i></a><nav aria-label="אתר"><a href="../../preflop-charts/">טבלאות</a><a href="../../pot-odds-chart/">מתמטיקת פוקר</a><a href="../../learn-poker/">ללמוד</a><a href="../../#train">המאמן</a></nav></header>
 <main>
-<p class="crumb"><a href="../../">RangeLab</a> &rsaquo; <a href="../../preflop-charts/">Preflop charts</a> &rsaquo; Rake vs no rake</p>
-<h1>How rake changes preflop ranges</h1>
-<p class="answer">Comparing two 6-max 100bb solves, one with 5% rake capped at 3bb and one without: the Button opens 36.4% with rake and 35.8% without (-0.6 points). Rake cuts calling the most: the Big Blind calls a Button open 38.0% with rake and 40.5% without.</p>
-<div class="cta"><a class="btn" href="../../#train">Drill preflop free</a><a class="btn alt" href="../../#charts">Open the interactive charts</a></div>
-<h2>Opening ranges with and without rake</h2>
-<div class="tw"><table class="t"><caption>Share of all hands opened when everyone folded to you</caption><thead><tr><th scope="col">Seat</th><th scope="col" class=n>5% rake (cap 3bb)</th><th scope="col" class=n>No rake</th><th scope="col" class=n>Change (points)</th></tr></thead><tbody>
-<tr><th scope="row">Under the Gun (UTG)</th><td class=n>16.6%</td><td class=n>14.6%</td><td class=n>-2.0</td></tr>
-<tr><th scope="row">Hijack (HJ)</th><td class=n>20.2%</td><td class=n>17.9%</td><td class=n>-2.3</td></tr>
-<tr><th scope="row">Cutoff (CO)</th><td class=n>25.7%</td><td class=n>23.8%</td><td class=n>-1.9</td></tr>
-<tr><th scope="row">Button (BTN)</th><td class=n>36.4%</td><td class=n>35.8%</td><td class=n>-0.6</td></tr>
-<tr><th scope="row">Small Blind (SB)</th><td class=n>32.1%</td><td class=n>28.8%</td><td class=n>-3.3</td></tr>
+<p class="crumb"><a href="../../">RangeLab</a> &rsaquo; <a href="../../preflop-charts/">טבלאות פריפלופ</a> &rsaquo; רייק מול בלי רייק</p>
+<h1>איך הרייק משנה טווחי פריפלופ</h1>
+<p class="answer">השוואה בין שני פתרונות לשולחן 6 עם 100bb, אחד עם רייק של 5% (תקרה 3bb) ואחד בלי: הבאטון פותח 36.4% עם רייק ו-35.8% בלי (-0.6 נקודות). הרייק פוגע הכי הרבה בקולים: הביג בליינד עושה קול מול פתיחה של באטון ב-38.0% עם רייק וב-40.5% בלי.</p>
+<div class="cta"><a class="btn" href="../../#train">לתרגל פריפלופ בחינם</a><a class="btn alt" href="../../#charts">לפתוח את הטבלאות האינטראקטיביות</a></div>
+<h2>טווחי פתיחה עם רייק ובלי רייק</h2>
+<div class="tw"><table class="t"><caption>אחוז הידיים שנפתחות כשכולם עושים פולד עד אליך</caption><thead><tr><th scope="col">מושב</th><th scope="col" class=n>רייק 5% (תקרה 3bb)</th><th scope="col" class=n>בלי רייק</th><th scope="col" class=n>שינוי (נקודות)</th></tr></thead><tbody>
+<tr><th scope="row">אנדר דה גאן (<bdi dir="ltr">UTG</bdi>)</th><td class=n>16.6%</td><td class=n>14.6%</td><td class=n><bdi dir="ltr">-2.0</bdi></td></tr>
+<tr><th scope="row">הייג'ק (<bdi dir="ltr">HJ</bdi>)</th><td class=n>20.2%</td><td class=n>17.9%</td><td class=n><bdi dir="ltr">-2.3</bdi></td></tr>
+<tr><th scope="row">קאטאוף (<bdi dir="ltr">CO</bdi>)</th><td class=n>25.7%</td><td class=n>23.8%</td><td class=n><bdi dir="ltr">-1.9</bdi></td></tr>
+<tr><th scope="row">באטון (<bdi dir="ltr">BTN</bdi>)</th><td class=n>36.4%</td><td class=n>35.8%</td><td class=n><bdi dir="ltr">-0.6</bdi></td></tr>
+<tr><th scope="row">סמול בליינד (<bdi dir="ltr">SB</bdi>)</th><td class=n>32.1%</td><td class=n>28.8%</td><td class=n><bdi dir="ltr">-3.3</bdi></td></tr>
 </tbody></table></div>
-<h2>Defending against an open</h2>
-<div class="tw"><table class="t"><caption>Share of all hands that 3-bet or call</caption><thead><tr><th scope="col">Spot</th><th scope="col" class=n>Defend, rake</th><th scope="col" class=n>Defend, no rake</th><th scope="col" class=n>Change</th><th scope="col" class=n>Call, rake</th><th scope="col" class=n>Call, no rake</th></tr></thead><tbody>
-<tr><th scope="row">HJ vs UTG</th><td class=n>6.7%</td><td class=n>7.9%</td><td class=n>+1.1</td><td class=n>0.1%</td><td class=n>1.7%</td></tr>
-<tr><th scope="row">CO vs UTG</th><td class=n>7.5%</td><td class=n>8.3%</td><td class=n>+0.8</td><td class=n>0.7%</td><td class=n>1.8%</td></tr>
-<tr><th scope="row">CO vs HJ</th><td class=n>8.1%</td><td class=n>9.1%</td><td class=n>+1.1</td><td class=n>0.2%</td><td class=n>1.6%</td></tr>
-<tr><th scope="row">BTN vs UTG</th><td class=n>8.1%</td><td class=n>9.8%</td><td class=n>+1.6</td><td class=n>1.0%</td><td class=n>3.0%</td></tr>
-<tr><th scope="row">BTN vs HJ</th><td class=n>9.2%</td><td class=n>11.8%</td><td class=n>+2.6</td><td class=n>0.7%</td><td class=n>3.5%</td></tr>
-<tr><th scope="row">BTN vs CO</th><td class=n>10.8%</td><td class=n>13.2%</td><td class=n>+2.5</td><td class=n>0.0%</td><td class=n>2.7%</td></tr>
-<tr><th scope="row">SB vs UTG</th><td class=n>14.7%</td><td class=n>22.0%</td><td class=n>+7.3</td><td class=n>9.4%</td><td class=n>17.5%</td></tr>
-<tr><th scope="row">SB vs HJ</th><td class=n>17.7%</td><td class=n>25.5%</td><td class=n>+7.9</td><td class=n>10.8%</td><td class=n>19.5%</td></tr>
-<tr><th scope="row">SB vs CO</th><td class=n>22.2%</td><td class=n>30.3%</td><td class=n>+8.0</td><td class=n>14.0%</td><td class=n>22.8%</td></tr>
-<tr><th scope="row">SB vs BTN</th><td class=n>26.1%</td><td class=n>32.7%</td><td class=n>+6.6</td><td class=n>14.8%</td><td class=n>22.1%</td></tr>
-<tr><th scope="row">BB vs UTG</th><td class=n>35.0%</td><td class=n>38.2%</td><td class=n>+3.2</td><td class=n>29.2%</td><td class=n>32.8%</td></tr>
-<tr><th scope="row">BB vs HJ</th><td class=n>39.2%</td><td class=n>42.1%</td><td class=n>+2.9</td><td class=n>32.2%</td><td class=n>35.8%</td></tr>
-<tr><th scope="row">BB vs CO</th><td class=n>43.6%</td><td class=n>47.0%</td><td class=n>+3.4</td><td class=n>35.1%</td><td class=n>39.3%</td></tr>
-<tr><th scope="row">BB vs BTN</th><td class=n>49.7%</td><td class=n>52.5%</td><td class=n>+2.8</td><td class=n>38.0%</td><td class=n>40.5%</td></tr>
-<tr><th scope="row">BB vs SB</th><td class=n>65.9%</td><td class=n>73.3%</td><td class=n>+7.4</td><td class=n>46.7%</td><td class=n>55.0%</td></tr>
+<h2>הגנה מול פתיחה</h2>
+<div class="tw"><table class="t"><caption>אחוז מכלל הידיים שעושות 3-בט או קול</caption><thead><tr><th scope="col">מצב</th><th scope="col" class=n>הגנה, עם רייק</th><th scope="col" class=n>הגנה, בלי רייק</th><th scope="col" class=n>שינוי</th><th scope="col" class=n>קול, עם רייק</th><th scope="col" class=n>קול, בלי רייק</th></tr></thead><tbody>
+<tr><th scope="row"><bdi dir="ltr">HJ</bdi> מול <bdi dir="ltr">UTG</bdi></th><td class=n>6.7%</td><td class=n>7.9%</td><td class=n><bdi dir="ltr">+1.1</bdi></td><td class=n>0.1%</td><td class=n>1.7%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">CO</bdi> מול <bdi dir="ltr">UTG</bdi></th><td class=n>7.5%</td><td class=n>8.3%</td><td class=n><bdi dir="ltr">+0.8</bdi></td><td class=n>0.7%</td><td class=n>1.8%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">CO</bdi> מול <bdi dir="ltr">HJ</bdi></th><td class=n>8.1%</td><td class=n>9.1%</td><td class=n><bdi dir="ltr">+1.1</bdi></td><td class=n>0.2%</td><td class=n>1.6%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">BTN</bdi> מול <bdi dir="ltr">UTG</bdi></th><td class=n>8.1%</td><td class=n>9.8%</td><td class=n><bdi dir="ltr">+1.6</bdi></td><td class=n>1.0%</td><td class=n>3.0%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">BTN</bdi> מול <bdi dir="ltr">HJ</bdi></th><td class=n>9.2%</td><td class=n>11.8%</td><td class=n><bdi dir="ltr">+2.6</bdi></td><td class=n>0.7%</td><td class=n>3.5%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">BTN</bdi> מול <bdi dir="ltr">CO</bdi></th><td class=n>10.8%</td><td class=n>13.2%</td><td class=n><bdi dir="ltr">+2.5</bdi></td><td class=n>0.0%</td><td class=n>2.7%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">SB</bdi> מול <bdi dir="ltr">UTG</bdi></th><td class=n>14.7%</td><td class=n>22.0%</td><td class=n><bdi dir="ltr">+7.3</bdi></td><td class=n>9.4%</td><td class=n>17.5%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">SB</bdi> מול <bdi dir="ltr">HJ</bdi></th><td class=n>17.7%</td><td class=n>25.5%</td><td class=n><bdi dir="ltr">+7.9</bdi></td><td class=n>10.8%</td><td class=n>19.5%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">SB</bdi> מול <bdi dir="ltr">CO</bdi></th><td class=n>22.2%</td><td class=n>30.3%</td><td class=n><bdi dir="ltr">+8.0</bdi></td><td class=n>14.0%</td><td class=n>22.8%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">SB</bdi> מול <bdi dir="ltr">BTN</bdi></th><td class=n>26.1%</td><td class=n>32.7%</td><td class=n><bdi dir="ltr">+6.6</bdi></td><td class=n>14.8%</td><td class=n>22.1%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">BB</bdi> מול <bdi dir="ltr">UTG</bdi></th><td class=n>35.0%</td><td class=n>38.2%</td><td class=n><bdi dir="ltr">+3.2</bdi></td><td class=n>29.2%</td><td class=n>32.8%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">BB</bdi> מול <bdi dir="ltr">HJ</bdi></th><td class=n>39.2%</td><td class=n>42.1%</td><td class=n><bdi dir="ltr">+2.9</bdi></td><td class=n>32.2%</td><td class=n>35.8%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">BB</bdi> מול <bdi dir="ltr">CO</bdi></th><td class=n>43.6%</td><td class=n>47.0%</td><td class=n><bdi dir="ltr">+3.4</bdi></td><td class=n>35.1%</td><td class=n>39.3%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">BB</bdi> מול <bdi dir="ltr">BTN</bdi></th><td class=n>49.7%</td><td class=n>52.5%</td><td class=n><bdi dir="ltr">+2.8</bdi></td><td class=n>38.0%</td><td class=n>40.5%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">BB</bdi> מול <bdi dir="ltr">SB</bdi></th><td class=n>65.9%</td><td class=n>73.3%</td><td class=n><bdi dir="ltr">+7.4</bdi></td><td class=n>46.7%</td><td class=n>55.0%</td></tr>
 </tbody></table></div>
-<h2>Why rake matters</h2>
-<p>Rake is taken from pots that see a flop. It hurts close, small-edge calls most: a call that wins a little before rake loses a little after it. So with rake the solver calls less, folds more of its borderline hands, and leans on 3-bets, which often win the pot before the flop, where no rake is taken.</p>
-<h2>Hands whose play changes most</h2>
-<div class="tw"><table class="t"><caption>Largest changes in raise frequency between the two solves</caption><thead><tr><th scope="col">Hand</th><th scope="col" class=n>Raise with rake</th><th scope="col" class=n>Raise, no rake</th></tr></thead><tbody>
-<tr><th scope="row">K5s from SB</th><td class=n>2%</td><td class=n>99%</td></tr>
-<tr><th scope="row">QJo from CO</th><td class=n>98%</td><td class=n>1%</td></tr>
-<tr><th scope="row">Q9s from HJ</th><td class=n>97%</td><td class=n>4%</td></tr>
-<tr><th scope="row">KQo from HJ</th><td class=n>100%</td><td class=n>7%</td></tr>
-<tr><th scope="row">KQo from UTG</th><td class=n>100%</td><td class=n>11%</td></tr>
-<tr><th scope="row">K9s from UTG</th><td class=n>92%</td><td class=n>3%</td></tr>
-<tr><th scope="row">J3s from SB</th><td class=n>89%</td><td class=n>0%</td></tr>
-<tr><th scope="row">QTo from BTN</th><td class=n>100%</td><td class=n>11%</td></tr>
-<tr><th scope="row">ATs from SB</th><td class=n>99%</td><td class=n>11%</td></tr>
-<tr><th scope="row">K9s from HJ</th><td class=n>100%</td><td class=n>12%</td></tr>
-<tr><th scope="row">55 from HJ</th><td class=n>100%</td><td class=n>15%</td></tr>
-<tr><th scope="row">97s from SB</th><td class=n>15%</td><td class=n>99%</td></tr>
-<tr><th scope="row">Q8s from CO</th><td class=n>85%</td><td class=n>2%</td></tr>
-<tr><th scope="row">55 from UTG</th><td class=n>100%</td><td class=n>19%</td></tr>
+<h2>למה הרייק משנה</h2>
+<p>הרייק נלקח מקופות שמגיעות לפלופ. הוא פוגע הכי הרבה בקולים קרובים עם יתרון קטן: קול שמרוויח קצת לפני הרייק מפסיד קצת אחריו. לכן עם רייק הסולבר עושה פחות קולים, מקפל יותר ידיים גבוליות ונשען על 3-בטים, שלעיתים קרובות לוקחים את הקופה עוד לפני הפלופ, שם לא נלקח רייק.</p>
+<h2>הידיים ששינו הכי הרבה את המשחק שלהן</h2>
+<div class="tw"><table class="t"><caption>השינויים הגדולים ביותר בתדירות הרייז בין שני הפתרונות</caption><thead><tr><th scope="col">יד</th><th scope="col" class=n>רייז, עם רייק</th><th scope="col" class=n>רייז, בלי רייק</th></tr></thead><tbody>
+<tr><th scope="row"><bdi dir="ltr">K5s</bdi> מהסמול בליינד</th><td class=n>2%</td><td class=n>99%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">QJo</bdi> מהקאטאוף</th><td class=n>98%</td><td class=n>1%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">Q9s</bdi> מהייג'ק</th><td class=n>97%</td><td class=n>4%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">KQo</bdi> מהייג'ק</th><td class=n>100%</td><td class=n>7%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">KQo</bdi> מאנדר דה גאן</th><td class=n>100%</td><td class=n>11%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">K9s</bdi> מאנדר דה גאן</th><td class=n>92%</td><td class=n>3%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">J3s</bdi> מהסמול בליינד</th><td class=n>89%</td><td class=n>0%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">QTo</bdi> מהבאטון</th><td class=n>100%</td><td class=n>11%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">ATs</bdi> מהסמול בליינד</th><td class=n>99%</td><td class=n>11%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">K9s</bdi> מהייג'ק</th><td class=n>100%</td><td class=n>12%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">55</bdi> מהייג'ק</th><td class=n>100%</td><td class=n>15%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">97s</bdi> מהסמול בליינד</th><td class=n>15%</td><td class=n>99%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">Q8s</bdi> מהקאטאוף</th><td class=n>85%</td><td class=n>2%</td></tr>
+<tr><th scope="row"><bdi dir="ltr">55</bdi> מאנדר דה גאן</th><td class=n>100%</td><td class=n>19%</td></tr>
 </tbody></table></div>
-<p>The trainer lets you switch between the two solves (Settings → rake). Charts: <a href="../">preflop charts</a> &middot; <a href="../../3-bet-chart/">3-bet charts</a>.</p>
+<p>באימון אפשר לעבור בין שני הפתרונות (הגדרות ← רייק). טבלאות: <a href="../">טבלאות פריפלופ</a> &middot; <a href="../../3-bet-chart/">טבלאות 3-בט</a>.</p>
 
-<section class="faq" id="faq"><h2>Frequently asked questions</h2>
-<h3>Does rake change preflop strategy?</h3>
-<p>Yes. Rake makes small-edge calls lose money, so solves with rake call less and fold more borderline hands, especially in the blinds.</p>
-<h3>How much rake does RangeLab use?</h3>
-<p>The default solve uses 5% of the pot capped at 3bb, a common online level. A second solve without rake is available in the trainer&#x27;s settings.</p>
+<section class="faq" id="faq"><h2>שאלות נפוצות</h2>
+<h3>האם רייק משנה את האסטרטגיה בפריפלופ?</h3>
+<p>כן. הרייק גורם לקולים עם יתרון קטן להפסיד כסף, ולכן בפתרונות עם רייק עושים פחות קולים ויותר פולדים עם ידיים גבוליות, במיוחד בבליינדים.</p>
+<h3>כמה רייק RangeLab משתמש?</h3>
+<p>פתרון ברירת המחדל משתמש ב-5% מהקופה עם תקרה של 3bb, רמה נפוצה באונליין. פתרון שני בלי רייק זמין בהגדרות של האימון.</p>
 </section>
-<h2>Practice it in the free trainer</h2>
-<p>RangeLab is a free poker trainer: no sign-up, no ads, works on your phone and offline. Every number on this page comes from the same data the trainer grades you with.</p>
-<div class="cta"><a class="btn" href="../../#train">Drill preflop free</a><a class="btn alt" href="../../#charts">Open the interactive charts</a></div>
-<p class="meta">By <a href="../../about/">Raz Hadas</a> &middot; Updated 2026-12-13 &middot; <a href="../../about/#method">How these numbers were made</a></p>
+<h2>לתרגל במאמן החינמי</h2>
+<p>RangeLab הוא מאמן פוקר חינמי: בלי הרשמה, בלי פרסומות, עובד בטלפון וגם בלי חיבור לאינטרנט. כל מספר בעמוד הזה בא מאותם נתונים שלפיהם המאמן בודק את התשובות שלך.</p>
+<div class="cta"><a class="btn" href="../../#train">לתרגל פריפלופ בחינם</a><a class="btn alt" href="../../#charts">לפתוח את הטבלאות האינטראקטיביות</a></div>
+<p class="meta">מאת <a href="../../about/">רז הדס</a> &middot; עודכן <bdi dir="ltr">2026-12-18</bdi> &middot; <a href="../../about/#method">איך המספרים האלה נוצרו</a></p>
 </main>
-<footer class="foot"><nav aria-label="Topics"><ul><li><a href="../../preflop-charts/">Preflop charts</a></li><li><a href="../../3-bet-chart/">3-bet charts</a></li><li><a href="../../pot-odds-chart/">Pot odds chart</a></li><li><a href="../../poker-outs/">Outs chart</a></li><li><a href="../../rule-of-2-and-4/">Rule of 2 and 4</a></li><li><a href="../../hand-rankings/">Hand rankings</a></li><li><a href="../../poker-positions/">Positions</a></li><li><a href="../../push-fold-chart/">Push/fold charts</a></li><li><a href="../../glossary/">Glossary</a></li><li><a href="../../poker-quiz/">Poker quiz</a></li><li><a href="../../hands/">Starting hands</a></li><li><a href="../../bb-defense-chart/">BB defense chart</a></li><li><a href="../../c-bet-chart/">C-bet chart</a></li><li><a href="../../poker-odds-chart/">Poker odds chart</a></li><li><a href="../../learn-poker/">Learn poker</a></li><li><a href="../../about/">About</a></li><li><a href="../../videos/">Video lessons</a></li></ul></nav>
-<p>RangeLab is a free, open-source poker trainer for 6-max No-Limit Hold&rsquo;em. <a href="../../">Open the trainer</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker">YouTube</a> &middot; <a href="https://github.com/RazHadas/rangelab">GitHub</a></p></footer>
+<footer class="foot"><nav aria-label="נושאים"><ul><li><a href="../../preflop-charts/">טבלאות פריפלופ</a></li><li><a href="../../3-bet-chart/">טבלאות 3-בט</a></li><li><a href="../../pot-odds-chart/">סיכויי קופה</a></li><li><a href="../../poker-outs/">טבלת אאוטים</a></li><li><a href="../../rule-of-2-and-4/">כלל 4 ו-2</a></li><li><a href="../../hand-rankings/">דירוג ידיים</a></li><li><a href="../../poker-positions/">פוזישנים</a></li><li><a href="../../push-fold-chart/">אול-אין או פולד</a></li><li><a href="../../glossary/">מילון מונחים</a></li><li><a href="../../poker-quiz/">חידון פוקר</a></li><li><a href="../../hands/">ידי פתיחה</a></li><li><a href="../../bb-defense-chart/">טבלת הגנה בביג בליינד</a></li><li><a href="../../c-bet-chart/">טבלת סי-בט</a></li><li><a href="../../poker-odds-chart/">טבלת סיכויי פוקר</a></li><li><a href="../../learn-poker/">ללמוד פוקר</a></li><li><a href="../../about/">אודות</a></li><li><a href="../../videos/">שיעורי וידאו</a></li></ul></nav>
+<p>RangeLab הוא מאמן פוקר חינמי בקוד פתוח לטקסס הולדם נו-לימיט בשולחן 6 (6-max). <a href="../../">לפתוח את המאמן</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker">YouTube</a> &middot; <a href="https://github.com/RazHadas/rangelab">GitHub</a></p></footer>
 </body>
 </html>

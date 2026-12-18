@@ -1,8 +1,8 @@
 {
  "id": "ev-k73",
  "kind": "teaching",
- "title": "Fold and lose nothing more",
- "level": "Intermediate",
+ "title": "פולד ולא מפסידים יותר",
+ "level": "בינוני",
  "lesson": "ev",
  "drill": "post",
  "spot": "BTN_BB",
@@ -28,49 +28,49 @@
    "street": "pre",
    "actor": "BTN",
    "action": "raise 2.5",
-   "text": "The Button opens Q-8 suited."
+   "text": "הבאטון פותח עם Q-8 סוטד."
   },
   {
    "street": "pre",
    "actor": "BB",
    "action": "call",
-   "text": "The Big Blind defends A-T offsuit."
+   "text": "הביג בליינד מגן עם A-T אופסוט."
   },
   {
    "street": "flop",
    "actor": "BB",
    "action": "check",
-   "text": "Check to the raiser."
+   "text": "צ'ק למי שעשה רייז."
   },
   {
    "street": "flop",
    "actor": "BTN",
    "action": "bet 2",
-   "text": "A small c-bet with a flush draw."
+   "text": "סי-בט קטן עם פלאש דרו."
   },
   {
    "street": "flop",
    "actor": "BB",
    "action": "call",
-   "text": "Ace high with the ace of spades (it blocks the nut flush) is good enough to call one small bet."
+   "text": "אס גבוה עם אס עלה (הוא חוסם את הפלאש הכי גבוה) מספיק טוב כדי לעשות קול על בט קטן אחד."
   },
   {
    "street": "turn",
    "actor": "BB",
    "action": "check",
-   "text": "Check."
+   "text": "צ'ק."
   },
   {
    "street": "turn",
    "actor": "BTN",
    "action": "bet 6",
-   "text": "The Button bets again, now bigger."
+   "text": "הבאטון מהמר שוב, הפעם יותר."
   },
   {
    "street": "turn",
    "actor": "BB",
    "action": "fold",
-   "text": "Look at the bars: ace high is ahead of Q-8 right now. The Big Blind can't see that. Against all the hands the Button bets twice with, A-T wins about 36%, and a call needs 28%. So why does the solver fold nine times in ten? Out of position, the Big Blind will face another bet on many rivers and rarely gets to showdown with ace high, so calling now loses chips on average. Folding is worth exactly 0: the chips already in the pot are gone either way."
+   "text": "תסתכלו על העמודות: אס גבוה לפני ה-Q-8 כרגע. הביג בליינד לא רואה את זה. מול כל הידיים שהבאטון מהמר איתן פעמיים, ל-A-T יש בערך 36% והקול צריך 28%. אז למה הסולבר עושה פולד תשע פעמים מתוך עשר? בלי פוזישן, הביג בליינד יעמוד מול עוד בט בהרבה ריברים וכמעט לא מגיע לשואודאון עם אס גבוה, ולכן קול עכשיו מפסיד צ'יפים בממוצע. לפולד יש ערך של בדיוק 0: הצ'יפים שכבר בקופה הלכו בכל מקרה."
   }
  ]
 }

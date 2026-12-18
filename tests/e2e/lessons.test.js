@@ -21,7 +21,7 @@ const { chromium } = require("./pw");
       // every dotted (glossary) word in the lesson has a glossary entry
       for (const tid of await p.evaluate(() => [...document.querySelectorAll(".lesson button.term[data-t]")].map(b => b.dataset.t))) {
         termsSeen.add(tid);
-        if (!(await p.evaluate(t => GLOSSARY.some(g => g[0] === t && g[1]), tid))) termsMissing.add(id + ":" + tid);
+        if (!(await p.evaluate(t => GLOSSARY.some(g => g[2] === t && g[1]), tid))) termsMissing.add(id + ":" + tid);
       }
       if (["raise-first", "cbet", "defend"].includes(id)) await p.screenshot({ path: `${(process.argv[3] || require('os').tmpdir())}/learn_${id}_${w}.png`, fullPage: true });
     }

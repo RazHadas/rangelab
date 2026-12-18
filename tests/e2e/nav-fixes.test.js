@@ -28,7 +28,7 @@ const ok = (n, c, d = "") => { console.log(`${c ? "PASS" : "FAIL"} ${n}${d ? " �
   // a star message has a way back to the path card
   await p.goto(base + "#train"); await p.waitForTimeout(400);
   const msg = await p.evaluate(() => { const st = PATH[0]; return starsAllHTML(st, false); });
-  ok("three_stars_message", /★★★/.test(msg) && /mastered/.test(msg) && /data-home/.test(msg));
+  ok("three_stars_message", /★★★/.test(msg) && /נשלט/.test(msg) && /data-home/.test(msg));
   await p.evaluate(() => { startDrill("rfi"); const s = document.querySelector("#suggest"); s.innerHTML = HOME_BTNS; s.hidden = false; });
   await p.evaluate(() => document.querySelector("#suggest [data-home]").click()); await p.waitForTimeout(400);   // #suggest sits in the answer panel
   ok("back_to_the_path_button", await p.evaluate(() => document.querySelector('.view[data-view="train"]').classList.contains("picking") && !!document.querySelector("#pathGo") && document.querySelector("#suggest").hidden));
@@ -38,9 +38,9 @@ const ok = (n, c, d = "") => { console.log(`${c ? "PASS" : "FAIL"} ${n}${d ? " �
     await p.evaluate(() => startDrill("post")); await p.waitForTimeout(1500);
     await p.locator("#actions button").first().click(); await p.waitForTimeout(800);
     const r = await p.evaluate(() => ({ reason: document.querySelector("#reason").textContent, ev: document.querySelector("#evline").textContent, k: document.querySelector("#result").textContent }));
-    ok("post_answer_says_why", /You have .+\. .{20,}/.test(r.reason), r.reason);
-    ok("no_more_details", !/More details/.test(r.ev + r.k));
-    ok("cost_label", !/what your play cost/.test(r.k), r.k.slice(0, 200));
+    ok("post_answer_says_why", /יש לך .+\. .{20,}/.test(r.reason), r.reason);
+    ok("no_more_details", !/פרטים נוספים/.test(r.ev + r.k));
+    ok("cost_label", !/כמה עלה לך המהלך/.test(r.k), r.k.slice(0, 200));
   } else console.log("SKIP post: no flop data");
   ok("no_page_errors", !errors.length, errors.join(" | "));
   await b.close(); process.exit(fail ? 1 : 0);

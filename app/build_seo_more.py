@@ -8,6 +8,9 @@
   data/                the charts as JSON and CSV, free to reuse (MIT)
 Numbers come from D (app/seo_data.js) and X (app/seo_extra.json, made by app/seo_extra.js and cached because it takes
 about two minutes). Delete app/seo_extra.json to compute it again.
+
+All visible text is Hebrew (docs/hebrew-glossary.md). The English strings in seo_extra.json (flop group names, matchup
+names) are data keys: they stay as they are and are translated for display with the maps below (KH, mname).
 """
 import csv
 import io
@@ -18,13 +21,36 @@ import subprocess
 import sys
 
 import build_seo as B
-from build_seo import E, pct, table, legend, grid, rfi_grid, vs_grid, order_keys, hand_list, cards, SEAT_LONG, THE, POS, SITE, LEG_RFI, LEG_SB, LEG_VS
+from build_seo import E, pct, table, legend, grid, rfi_grid, vs_grid, order_keys, hand_list, cards, POS, SITE, LEG_RFI, LEG_SB, LEG_VS
 
 here = B.here
 SUIT = {"s": "♠", "h": "♥", "d": "♦", "c": "♣"}
-RANK_NAME = {"A": "Ace", "K": "King", "Q": "Queen", "J": "Jack", "T": "Ten", "9": "Nine", "8": "Eight", "7": "Seven", "6": "Six", "5": "Five", "4": "Four", "3": "Three", "2": "Two"}
-PAIR_NAME = {"A": "aces", "K": "kings", "Q": "queens", "J": "jacks", "T": "tens", "9": "nines", "8": "eights", "7": "sevens", "6": "sixes", "5": "fives", "4": "fours", "3": "threes", "2": "deuces"}
+# Hebrew seat names (glossary); the codes UTG HJ CO BTN SB BB stay in Latin letters
+SEAT_HE = {"UTG": "אנדר דה גאן", "HJ": "הייג'ק", "CO": "קאטאוף", "BTN": "באטון", "SB": "סמול בליינד", "BB": "ביג בליינד"}
+FROM_HE = {"UTG": "מאנדר דה גאן", "HJ": "מהייג'ק", "CO": "מהקאטאוף", "BTN": "מהבאטון", "SB": "מהסמול בליינד", "BB": "מהביג בליינד"}
+RANK_NAME = {"A": "אס", "K": "מלך", "Q": "מלכה", "J": "נסיך", "T": "עשר", "9": "תשע", "8": "שמונה", "7": "שבע", "6": "שש", "5": "חמש", "4": "ארבע", "3": "שלוש", "2": "שתיים"}
+PAIR_NAME = {"A": "אסים", "K": "מלכים", "Q": "מלכות", "J": "נסיכים", "T": "עשרות", "9": "תשיעיות", "8": "שמיניות", "7": "שביעיות", "6": "שישיות", "5": "חמישיות", "4": "רביעיות", "3": "שלישיות", "2": "שניות"}
 HANDS = ["AA", "KK", "QQ", "JJ", "TT", "77", "AKs", "AKo", "AQs", "AQo", "AJo", "KQo", "A5s", "KJs", "QJs", "T9s", "76s", "K9o"]
+ACTION_HE = {"3-bet": "3-בט", "Call": "קול", "Fold": "פולד", "All-in": "אול-אין"}
+# flop group names in seo_extra.json (English data keys) -> Hebrew display text
+KH = {"Ace-high": "אס גבוה", "King-high": "מלך גבוה", "Queen-high": "מלכה גבוהה", "Jack-high": "נסיך גבוה", "Ten-high": "עשר גבוה",
+      "Nine-high or lower": "תשע גבוה או נמוך יותר",
+      "Three suits (rainbow)": "שלושה צבעים שונים", "Two suits (flush draw possible)": "שני צבעים (אפשר פלאש דרו)", "One suit (monotone)": "צבע אחד (מונוטון)",
+      "Paired": "בורד עם זוג", "Connected (straight draws)": "מחוברים (סטרייט דרו)", "Unconnected": "לא מחוברים"}
+
+
+def L(x):
+    """Latin notation, numbers and seat codes inside Hebrew text always read left to right."""
+    return f'<bdi dir="ltr">{x}</bdi>'
+
+
+def seat(p):
+    return f"{SEAT_HE[p]} ({L(p)})"
+
+
+def mname(n):
+    """'AA vs KK' (data key) -> display text."""
+    return " נגד ".join(L(x) for x in n.split(" vs "))
 
 
 def extra():
@@ -55,8 +81,8 @@ def board(b):
 
 def hand_name(k):
     if k[0] == k[1]:
-        return f"Pocket {PAIR_NAME[k[0]].capitalize()}"
-    return f"{RANK_NAME[k[0]]}-{RANK_NAME[k[1]]} {'suited' if k[2] == 's' else 'offsuit'}"
+        return f"זוג {PAIR_NAME[k[0]]}"
+    return f"{RANK_NAME[k[0]]}-{RANK_NAME[k[1]]} {'סוטד' if k[2] == 's' else 'אופסוט'}"
 
 
 # ---------------------------------------------------------------- lessons
@@ -64,31 +90,32 @@ def lesson_pages(P):
     p = os.path.join(here, "lessons_static.json")
     if not os.path.isfile(p):
         return []
-    L = json.load(open(p, encoding="utf-8"))
-    for i, l in enumerate(L):
-        thumbs = re.findall(r'<p class="thumb"><b>Rule of thumb:</b>(.*?)</p>', l["html"], re.S)
-        answer = E(l["blurb"]) + (" <b>Rule of thumb:</b> " + E(plain(thumbs[0])) if thumbs else "")
+    L_ = json.load(open(p, encoding="utf-8"))
+    for i, l in enumerate(L_):
+        # the "rule of thumb" box: match it whatever language its label is in
+        thumbs = re.findall(r'<p class="thumb"><b>(.*?)</b>(.*?)</p>', l["html"], re.S)
+        answer = E(l["blurb"]) + (f" <b>{E(plain(thumbs[0][0]))}</b> " + E(plain(thumbs[0][1])) if thumbs else "")
         body = '<article class="lesson">\n' + l["html"] + "\n</article>\n"
         faqs = []
         if l.get("check"):
             q, opts, ai, why = l["check"]
-            body += (f'<div class="q"><h2>Check yourself</h2><h3>{E(q)}</h3><ol type="A">' + "".join(f"<li>{E(o)}</li>" for o in opts)
-                     + f'</ol><details><summary>Show the answer</summary><p><b>{E(opts[ai])}.</b> {E(why)}</p></details></div>\n')
+            body += (f'<div class="q"><h2>בדקו את עצמכם</h2><h3>{E(q)}</h3><ol type="A">' + "".join(f"<li>{E(o)}</li>" for o in opts)
+                     + f'</ol><details><summary>להציג את התשובה</summary><p><b>{E(opts[ai])}.</b> {E(why)}</p></details></div>\n')
             faqs = [(q, f"{opts[ai]}. {why}")]
         nav = []
         if i:
-            nav.append(f'<a href="../{L[i - 1]["id"]}/">‹ {E(L[i - 1]["title"])}</a>')
-        nav.append('<a href="../../learn-poker/">All lessons</a>')
-        if i + 1 < len(L):
-            nav.append(f'<a href="../{L[i + 1]["id"]}/">{E(L[i + 1]["title"])} ›</a>')
-        body += f'<h2>Lesson {i + 1} of {len(L)}</h2>\n<p>{" &middot; ".join(nav)}</p>\n'
+            nav.append(f'<a href="../{L_[i - 1]["id"]}/">‹ {E(L_[i - 1]["title"])}</a>')
+        nav.append('<a href="../../learn-poker/">כל השיעורים</a>')
+        if i + 1 < len(L_):
+            nav.append(f'<a href="../{L_[i + 1]["id"]}/">{E(L_[i + 1]["title"])} ›</a>')
+        body += f'<h2>שיעור {i + 1} מתוך {len(L_)}</h2>\n<p>{" &middot; ".join(nav)}</p>\n'
         t = l["title"].replace("’", "'")
-        P(slug="learn/" + l["id"], crumb=t, nav=t, trail=[("Learn poker", SITE + "learn-poker/")],
-          title=fit(f"{t} | Free Poker Lesson", f"{t} | Poker Lesson", t),
-          desc=trim(f"{l['blurb']} A free poker lesson with real hands and solver numbers" + (f": {plain(thumbs[0])}" if thumbs else "."), 160),
+        P(slug="learn/" + l["id"], crumb=t, nav=t, trail=[("ללמוד פוקר", SITE + "learn-poker/")],
+          title=fit(f"{t} | שיעור פוקר חינם", f"{t} | שיעור פוקר", t),
+          desc=trim(f"{l['blurb']} שיעור פוקר חינם עם ידיים אמיתיות ומספרים מסולבר" + (f": {plain(thumbs[0][1])}" if thumbs else "."), 160),
           h1=t, answer=answer, body=body, faqs=faqs, kind="Article",
-          cta=[("Open the interactive lesson", f"#learn/{l['id']}"), ("Practise it free", "#train")])
-    return L
+          cta=[("לפתוח את השיעור האינטראקטיבי", f"#learn/{l['id']}"), ("לתרגל בחינם", "#train")])
+    return L_
 
 
 # ---------------------------------------------------------------- hands
@@ -100,57 +127,57 @@ def hand_pages(D, X, P):
         rrows, first = [], None
         for p in POS:
             r, l, f = R[p]["hands"][k]["f"]
-            rrows.append([f"{SEAT_LONG[p]} ({p})", f"{r}%"] + [f"{l}%" if p == "SB" else "—"] + [f"{f}%"])
+            rrows.append([seat(p), f"{r}%"] + [f"{l}%" if p == "SB" else "—"] + [f"{f}%"])
             if first is None and r >= 50:
                 first = p
         vrows = []
         for s in D["vs"]:
             t, c, f = s["hands"][k]["f"]
             best = max([("3-bet", t), ("Call", c), ("Fold", f)], key=lambda x: x[1])[0]
-            vrows.append([f'{s["hero"]} vs {s["opener"]} open', f"{t}%", f"{c}%", f"{f}%", best])
-        prows = [[f"{st}bb", f'{N[str(st)]["push"]["ev"][k]:+.2f}bb', "All-in" if N[str(st)]["push"]["ev"][k] > 0 else "Fold",
-                  f'{N[str(st)]["call"]["ev"][k]:+.2f}bb', "Call" if N[str(st)]["call"]["ev"][k] > 0 else "Fold"] for st in D["stacks"]]
+            vrows.append([f'{L(s["hero"])} מול פתיחה של {L(s["opener"])}', f"{t}%", f"{c}%", f"{f}%", ACTION_HE[best]])
+        prows = [[f"{st}bb", L(f'{N[str(st)]["push"]["ev"][k]:+.2f}bb'), ACTION_HE["All-in"] if N[str(st)]["push"]["ev"][k] > 0 else ACTION_HE["Fold"],
+                  L(f'{N[str(st)]["call"]["ev"][k]:+.2f}bb'), ACTION_HE["Call"] if N[str(st)]["call"]["ev"][k] > 0 else ACTION_HE["Fold"]] for st in D["stacks"]]
         bb = next(s for s in D["vs"] if s["id"] == "BB_vs_BTN")["hands"][k]["f"]
         btn3 = next(s for s in D["vs"] if s["id"] == "BTN_vs_CO")["hands"][k]["f"]
-        opens = "opens it from every seat" if first == "UTG" else (f"opens it from {THE[first]} onward" if first else "folds it from every seat except some Small Blind spots")
+        opens = "פותח אותה מכל מושב" if first == "UTG" else (f"פותח אותה {FROM_HE[first]} ואילך" if first else "עושה איתה פולד מכל מושב, חוץ ממצבים מסוימים בסמול בליינד")
         push_from = next((st for st in sorted(D["stacks"], reverse=True) if N[str(st)]["push"]["ev"][k] > 0), None)
-        ans = (f"{name} ({k}): in 6-max at 100bb a solver {opens}. Facing a Cutoff open on the Button it 3-bets {btn3[0]}% and calls {btn3[1]}%; "
-               f"in the Big Blind against a Button open it 3-bets {bb[0]}%, calls {bb[1]}% and folds {bb[2]}%."
-               + (f" With {push_from}bb or less from the Small Blind it is an all-in." if push_from else ""))
-        body = f"<h2>Opening {k} when everyone folds to you</h2>\n" + table(["Seat", "Raise", "Limp", "Fold"], rrows, f"{k}: how often the solver opens it from each seat (6-max, 100bb)", (1, 2, 3))
-        body += f"<h2>Facing an open: 3-bet, call or fold {k}</h2>\n" + table(["Spot", "3-bet", "Call", "Fold", "Most often"], vrows, f"{k} against an open raise to 2.5bb, every seat", (1, 2, 3))
-        body += f"<h2>{k} with a short stack (push/fold)</h2>\n" + table(["Stack", "Small Blind all-in EV", "Play", "Big Blind call EV", "Play"], prows,
-                                                                       "Heads-up Nash, Small Blind vs Big Blind, no antes. EV against folding.", (1, 3))
+        ans = (f"{name} ({k}) בשולחן 6 (6-max) עם 100bb: הסולבר {opens}. מהבאטון מול פתיחה של קאטאוף הוא עושה 3-בט ב-{btn3[0]}% וקול ב-{btn3[1]}%; "
+               f"בביג בליינד מול פתיחה של באטון: 3-בט ב-{bb[0]}%, קול ב-{bb[1]}% ופולד ב-{bb[2]}%."
+               + (f" עם {push_from}bb או פחות מהסמול בליינד זה אול-אין." if push_from else ""))
+        body = f"<h2>פתיחה עם {L(k)} כשכולם עושים פולד עד אליך</h2>\n" + table(["מושב", "רייז", "לימפ", "פולד"], rrows, f"{L(k)}: באיזו תדירות הסולבר פותח אותה מכל מושב (שולחן 6, 100bb)", (1, 2, 3))
+        body += f"<h2>מול פתיחה: 3-בט, קול או פולד עם {L(k)}</h2>\n" + table(["מצב", "3-בט", "קול", "פולד", "הכי תדיר"], vrows, f"{L(k)} מול רייז פתיחה ל-2.5bb, מכל מושב", (1, 2, 3))
+        body += f"<h2>{L(k)} עם סטאק קצר (אול-אין או פולד)</h2>\n" + table(["סטאק", "EV של אול-אין מהסמול בליינד", "משחק", "EV של קול בביג בליינד", "משחק"], prows,
+                                                                       "נאש בשניים בלבד (heads-up), סמול בליינד מול ביג בליינד, בלי אנטה. EV בהשוואה לפולד.", (1, 3))
         mm = [m for m in X["matchups"] if k in (m["name"].split(" vs ")[0], m["name"].split(" vs ")[1])]
         if mm:
-            body += f"<h2>{k} all-in against other hands</h2>\n" + table(["Matchup", "Equity, first hand", "Equity, second hand"],
-                                                                         [[m["name"], pct(m["ea"], 1), pct(m["eb"], 1)] for m in mm], "Exact preflop all-in equity, every board dealt", (1, 2))
+            body += f"<h2>{L(k)} באול-אין מול ידיים אחרות</h2>\n" + table(["מפגש", "אקוויטי, היד הראשונה", "אקוויטי, היד השנייה"],
+                                                                         [[mname(m["name"]), pct(m["ea"], 1), pct(m["eb"], 1)] for m in mm], "אקוויטי מדויק באול-אין פריפלופ, על כל הבורדים האפשריים", (1, 2))
         others = " &middot; ".join(f'<a href="../{o.lower()}/">{o}</a>' for o in HANDS if o != k)
-        body += f"<h2>Other hands</h2>\n<p>{others} &middot; <a href=\"../\">All hands</a> &middot; <a href=\"../../preflop-charts/\">Preflop charts</a></p>\n"
-        P(slug="hands/" + k.lower(), crumb=k, nav=k, trail=[("Starting hands", SITE + "hands/")],
-          title=fit(f"How to Play {name} ({k}) Preflop", f"How to Play {k} Preflop", f"{k} Preflop Strategy"),
-          desc=trim(f"How to play {name} ({k}) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data."),
-          h1=f"How to play {name} ({k}) preflop", answer=ans, body=body,
-          cta=[("Drill preflop hands free", "#train"), ("Open the interactive charts", "#charts")],
-          faqs=[(f"Should you open {k} from under the gun?", f"The solve raises {k} from UTG {R['UTG']['hands'][k]['f'][0]}% of the time and folds {R['UTG']['hands'][k]['f'][2]}%."),
-                (f"Should you 3-bet or call with {k} in the Big Blind?", f"Against a Button open: 3-bet {bb[0]}%, call {bb[1]}%, fold {bb[2]}%, per RangeLab's 100bb 6-max solve.")])
-        rows_hub.append([f'<a href="{k.lower()}/">{k}</a>', E(name), (THE[first][0].upper() + THE[first][1:]) if first else "Small Blind only", f"{bb[0]}% / {bb[1]}%"])
-    body = "<h2>Popular starting hands</h2>\n" + table(["Hand", "Name", "Opened from", "BB vs BTN: 3-bet / call"], rows_hub, "Earliest seat that opens the hand at least half the time", (3,))
-    body += '<p>For all 169 hands at once, see the <a href="../preflop-charts/">preflop charts</a> and the <a href="../hand-rankings/">starting-hand tiers</a>.</p>\n'
-    P(slug="hands", crumb="Starting hands", nav="Starting hands",
-      title="How to Play Poker Starting Hands Preflop (6-Max)",
-      desc=f"How to play {len(HANDS)} popular starting hands preflop, from pocket aces to 76s: opening seats, 3-bet or call, and push/fold, from solver data.",
-      h1="How to play popular starting hands",
-      answer=("Each page shows one starting hand the way a 6-max solver plays it at 100bb: how often to open it from every seat, whether to 3-bet, call or fold it against an open, "
-              "and when it becomes an all-in with a short stack. Pocket aces open from every seat; hands like 76s and K9o open only from later seats."),
-      body=body, cta=[("Drill preflop hands free", "#train"), ("Open the interactive charts", "#charts")])
+        body += f"<h2>ידיים נוספות</h2>\n<p>{others} &middot; <a href=\"../\">כל הידיים</a> &middot; <a href=\"../../preflop-charts/\">טבלאות פריפלופ</a></p>\n"
+        P(slug="hands/" + k.lower(), crumb=k, nav=k, trail=[("ידי פתיחה", SITE + "hands/")],
+          title=fit(f"איך לשחק {name} ({k}) פריפלופ", f"איך לשחק {k} פריפלופ", f"אסטרטגיית פריפלופ ל-{k}"),
+          desc=trim(f"איך לשחק {name} ({k}) לפני הפלופ בשולחן 6 (6-max): פתיחה, 3-בט, קול או פולד מכל מושב, ואול-אין או פולד עם סטאק קצר, לפי נתוני סולבר."),
+          h1=f"איך לשחק {name} ({k}) פריפלופ", answer=ans, body=body,
+          cta=[("לתרגל ידי פתיחה בחינם", "#train"), ("לפתוח את הטבלאות האינטראקטיביות", "#charts")],
+          faqs=[(f"האם לפתוח עם {k} מאנדר דה גאן?", f"בפתרון הסולבר עושים רייז עם {k} מ-UTG ב-{R['UTG']['hands'][k]['f'][0]}% מהמקרים ופולד ב-{R['UTG']['hands'][k]['f'][2]}%."),
+                (f"האם לעשות 3-בט או קול עם {k} בביג בליינד?", f"מול פתיחה של באטון: 3-בט ב-{bb[0]}%, קול ב-{bb[1]}%, פולד ב-{bb[2]}%, לפי הפתרון של RangeLab לשולחן 6 עם 100bb.")])
+        rows_hub.append([f'<a href="{k.lower()}/">{k}</a>', E(name), SEAT_HE[first] if first else "סמול בליינד בלבד", L(f"{bb[0]}% / {bb[1]}%")])
+    body = "<h2>ידי פתיחה פופולריות</h2>\n" + table(["יד", "שם", "פותחים מ", "ביג בליינד מול באטון: 3-בט / קול"], rows_hub, "המושב המוקדם ביותר שפותח את היד לפחות בחצי מהמקרים", (3,))
+    body += '<p>לכל 169 הידיים בבת אחת, ראו את <a href="../preflop-charts/">טבלאות הפריפלופ</a> ואת <a href="../hand-rankings/">דירוג ידי הפתיחה</a>.</p>\n'
+    P(slug="hands", crumb="ידי פתיחה", nav="ידי פתיחה",
+      title="איך לשחק ידי פתיחה בפוקר פריפלופ (שולחן 6)",
+      desc=f"איך לשחק {len(HANDS)} ידי פתיחה פופולריות פריפלופ, מזוג אסים ועד 76s: מאילו מושבים פותחים, 3-בט או קול, ואול-אין או פולד, לפי נתוני סולבר.",
+      h1="איך לשחק ידי פתיחה פופולריות",
+      answer=("כל עמוד מראה יד פתיחה אחת כפי שסולבר לשולחן 6 משחק אותה ב-100bb: באיזו תדירות לפתוח אותה מכל מושב, אם לעשות 3-בט, קול או פולד מול פתיחה, "
+              "ומתי היא הופכת לאול-אין עם סטאק קצר. זוג אסים נפתח מכל מושב; ידיים כמו 76s ו-K9o נפתחות רק ממושבים מאוחרים."),
+      body=body, cta=[("לתרגל ידי פתיחה בחינם", "#train"), ("לפתוח את הטבלאות האינטראקטיביות", "#charts")])
 
 
 # ---------------------------------------------------------------- rake vs no rake
 def rake_page(D, X, P):
     R, NR = D["rfi"], X["norake"]
-    rows = [[f"{SEAT_LONG[p]} ({p})", pct(R[p]["pct"], 1), pct(NR["rfi"][p]["pct"], 1), f"{NR['rfi'][p]['pct'] - R[p]['pct']:+.1f}"] for p in POS]
-    vrows = [[f'{s["hero"]} vs {s["opener"]}', pct(s["defend"], 1), pct(NR["vs"][s["id"]]["defend"], 1), f"{NR['vs'][s['id']]['defend'] - s['defend']:+.1f}",
+    rows = [[seat(p), pct(R[p]["pct"], 1), pct(NR["rfi"][p]["pct"], 1), L(f"{NR['rfi'][p]['pct'] - R[p]['pct']:+.1f}")] for p in POS]
+    vrows = [[f'{L(s["hero"])} מול {L(s["opener"])}', pct(s["defend"], 1), pct(NR["vs"][s["id"]]["defend"], 1), L(f"{NR['vs'][s['id']]['defend'] - s['defend']:+.1f}"),
               pct(s["call"], 1), pct(NR["vs"][s["id"]]["call"], 1)] for s in D["vs"] if s["id"] in NR["vs"]]
     changed = []
     for p in POS:
@@ -159,111 +186,111 @@ def rake_page(D, X, P):
             if abs(d) >= 30:
                 changed.append((abs(d), p, k, v["f"][0], NR["hands"][p][k][0]))
     changed.sort(reverse=True)
-    crows = [[f"{k} from {p}", f"{a}%", f"{b}%"] for _, p, k, a, b in changed[:14]]
+    crows = [[f"{L(k)} {FROM_HE[p]}", f"{a}%", f"{b}%"] for _, p, k, a, b in changed[:14]]
     btn_d = NR["rfi"]["BTN"]["pct"] - R["BTN"]["pct"]
     bbv = next(s for s in D["vs"] if s["id"] == "BB_vs_BTN")
-    body = "<h2>Opening ranges with and without rake</h2>\n" + table(["Seat", "5% rake (cap 3bb)", "No rake", "Change (points)"], rows, "Share of all hands opened when everyone folded to you", (1, 2, 3))
-    body += "<h2>Defending against an open</h2>\n" + table(["Spot", "Defend, rake", "Defend, no rake", "Change", "Call, rake", "Call, no rake"], vrows, "Share of all hands that 3-bet or call", (1, 2, 3, 4, 5))
-    body += "<h2>Why rake matters</h2>\n<p>Rake is taken from pots that see a flop. It hurts close, small-edge calls most: a call that wins a little before rake loses a little after it. So with rake the solver calls less, folds more of its borderline hands, and leans on 3-bets, which often win the pot before the flop, where no rake is taken.</p>\n"
+    body = "<h2>טווחי פתיחה עם רייק ובלי רייק</h2>\n" + table(["מושב", "רייק 5% (תקרה 3bb)", "בלי רייק", "שינוי (נקודות)"], rows, "אחוז הידיים שנפתחות כשכולם עושים פולד עד אליך", (1, 2, 3))
+    body += "<h2>הגנה מול פתיחה</h2>\n" + table(["מצב", "הגנה, עם רייק", "הגנה, בלי רייק", "שינוי", "קול, עם רייק", "קול, בלי רייק"], vrows, "אחוז מכלל הידיים שעושות 3-בט או קול", (1, 2, 3, 4, 5))
+    body += "<h2>למה הרייק משנה</h2>\n<p>הרייק נלקח מקופות שמגיעות לפלופ. הוא פוגע הכי הרבה בקולים קרובים עם יתרון קטן: קול שמרוויח קצת לפני הרייק מפסיד קצת אחריו. לכן עם רייק הסולבר עושה פחות קולים, מקפל יותר ידיים גבוליות ונשען על 3-בטים, שלעיתים קרובות לוקחים את הקופה עוד לפני הפלופ, שם לא נלקח רייק.</p>\n"
     if crows:
-        body += "<h2>Hands whose play changes most</h2>\n" + table(["Hand", "Raise with rake", "Raise, no rake"], crows, "Largest changes in raise frequency between the two solves", (1, 2))
-    body += '<p>The trainer lets you switch between the two solves (Settings → rake). Charts: <a href="../">preflop charts</a> &middot; <a href="../../3-bet-chart/">3-bet charts</a>.</p>\n'
-    P(slug="preflop-charts/rake-vs-no-rake", crumb="Rake vs no rake", nav="Rake vs no rake", trail=[("Preflop charts", SITE + "preflop-charts/")],
-      title="How Rake Changes Preflop Ranges: Two Solves Compared",
-      desc=trim(f"Two 6-max 100bb preflop solves, with 5% rake and without: opening and defending ranges side by side, and the hands whose play changes most."),
-      h1="How rake changes preflop ranges",
-      answer=(f"Comparing two 6-max 100bb solves, one with 5% rake capped at 3bb and one without: the Button opens {pct(R['BTN']['pct'], 1)} with rake and {pct(NR['rfi']['BTN']['pct'], 1)} without ({btn_d:+.1f} points). "
-              f"Rake cuts calling the most: the Big Blind calls a Button open {pct(bbv['call'], 1)} with rake and {pct(NR['vs']['BB_vs_BTN']['call'], 1)} without."),
-      body=body, cta=[("Drill preflop free", "#train"), ("Open the interactive charts", "#charts")],
-      faqs=[("Does rake change preflop strategy?", "Yes. Rake makes small-edge calls lose money, so solves with rake call less and fold more borderline hands, especially in the blinds."),
-            ("How much rake does RangeLab use?", "The default solve uses 5% of the pot capped at 3bb, a common online level. A second solve without rake is available in the trainer's settings.")])
+        body += "<h2>הידיים ששינו הכי הרבה את המשחק שלהן</h2>\n" + table(["יד", "רייז, עם רייק", "רייז, בלי רייק"], crows, "השינויים הגדולים ביותר בתדירות הרייז בין שני הפתרונות", (1, 2))
+    body += '<p>באימון אפשר לעבור בין שני הפתרונות (הגדרות ← רייק). טבלאות: <a href="../">טבלאות פריפלופ</a> &middot; <a href="../../3-bet-chart/">טבלאות 3-בט</a>.</p>\n'
+    P(slug="preflop-charts/rake-vs-no-rake", crumb="רייק מול בלי רייק", nav="רייק מול בלי רייק", trail=[("טבלאות פריפלופ", SITE + "preflop-charts/")],
+      title="איך הרייק משנה טווחי פריפלופ: שני פתרונות בהשוואה",
+      desc=trim("שני פתרוני פריפלופ לשולחן 6 עם 100bb, עם רייק של 5% ובלי: טווחי פתיחה והגנה זה לצד זה, והידיים ששינו הכי הרבה את המשחק שלהן."),
+      h1="איך הרייק משנה טווחי פריפלופ",
+      answer=(f"השוואה בין שני פתרונות לשולחן 6 עם 100bb, אחד עם רייק של 5% (תקרה 3bb) ואחד בלי: הבאטון פותח {pct(R['BTN']['pct'], 1)} עם רייק ו-{pct(NR['rfi']['BTN']['pct'], 1)} בלי ({btn_d:+.1f} נקודות). "
+              f"הרייק פוגע הכי הרבה בקולים: הביג בליינד עושה קול מול פתיחה של באטון ב-{pct(bbv['call'], 1)} עם רייק וב-{pct(NR['vs']['BB_vs_BTN']['call'], 1)} בלי."),
+      body=body, cta=[("לתרגל פריפלופ בחינם", "#train"), ("לפתוח את הטבלאות האינטראקטיביות", "#charts")],
+      faqs=[("האם רייק משנה את האסטרטגיה בפריפלופ?", "כן. הרייק גורם לקולים עם יתרון קטן להפסיד כסף, ולכן בפתרונות עם רייק עושים פחות קולים ויותר פולדים עם ידיים גבוליות, במיוחד בבליינדים."),
+            ("כמה רייק RangeLab משתמש?", "פתרון ברירת המחדל משתמש ב-5% מהקופה עם תקרה של 3bb, רמה נפוצה באונליין. פתרון שני בלי רייק זמין בהגדרות של האימון.")])
 
 
 # ---------------------------------------------------------------- BB defense
 def bb_page(D, P):
     S = [s for s in D["vs"] if s["hero"] == "BB"]
-    rows = [[f'{SEAT_LONG[s["opener"]]} ({s["opener"]})', pct(s["three"], 1), pct(s["call"], 1), pct(s["defend"], 1), pct(100 - s["defend"], 1)] for s in S]
-    body = "<h2>Big Blind defense by opener</h2>\n" + table(["Opener", "3-bet", "Call", "Defend", "Fold"], rows, "Share of all hands, Big Blind against an open to 2.5bb (6-max, 100bb)", (1, 2, 3, 4))
-    body += "<h2>Why the Big Blind defends so wide</h2>\n<p>The Big Blind already has 1bb in and acts last before the flop. Against an open to 2.5bb the pot is 4bb after the Small Blind folds, and a call costs 1.5bb more, so the Big Blind needs to win only 1.5 ÷ 5.5 = 27% of the time. "
-    body += 'Against a late open, most hands have that much equity. It still folds the weakest ones, because acting first after the flop it wins less than its raw equity. See the <a href="../pot-odds-chart/">pot odds chart</a>.</p>\n'
+    rows = [[seat(s["opener"]), pct(s["three"], 1), pct(s["call"], 1), pct(s["defend"], 1), pct(100 - s["defend"], 1)] for s in S]
+    body = "<h2>הגנה בביג בליינד לפי הפותח</h2>\n" + table(["פותח", "3-בט", "קול", "הגנה", "פולד"], rows, "אחוז מכלל הידיים, ביג בליינד מול פתיחה ל-2.5bb (שולחן 6, 100bb)", (1, 2, 3, 4))
+    body += f"<h2>למה הביג בליינד מגן כל כך רחב</h2>\n<p>לביג בליינד כבר יש 1bb בקופה והוא פועל אחרון לפני הפלופ. מול פתיחה ל-2.5bb הקופה היא 4bb אחרי שהסמול בליינד עושה פולד, וקול עולה עוד 1.5bb, כך שהביג בליינד צריך לנצח רק {L('1.5 ÷ 5.5 = 27%')} מהמקרים. "
+    body += 'מול פתיחה ממושב מאוחר, לרוב הידיים יש מספיק אקוויטי בשביל זה. הוא עדיין מקפל את הידיים החלשות ביותר, כי אחרי הפלופ הוא פועל ראשון ולכן מרוויח פחות מהאקוויטי הגולמי שלו. ראו את <a href="../pot-odds-chart/">טבלת סיכויי הקופה</a>.</p>\n'
     for s in S:
-        body += f'<h2 id="{s["id"].lower()}">Big Blind vs {SEAT_LONG[s["opener"]]} open</h2>\n' + vs_grid(D, s) + legend(LEG_VS)
-        body += f'<p>3-bet about {pct(s["three"])}, call about {pct(s["call"])}, fold the rest.</p>\n'
+        body += f'<h2 id="{s["id"].lower()}">ביג בליינד מול פתיחה של {SEAT_HE[s["opener"]]}</h2>\n<div dir="ltr">' + vs_grid(D, s) + "</div>" + legend(LEG_VS)
+        body += f'<p>3-בט בערך ב-{pct(s["three"])}, קול בערך ב-{pct(s["call"])}, ופולד עם השאר.</p>\n'
     btn = next(s for s in S if s["opener"] == "BTN")
     utg = next(s for s in S if s["opener"] == "UTG")
-    P(slug="bb-defense-chart", crumb="Big Blind defense", nav="BB defense chart",
-      title="Big Blind Defense Chart: How Wide to Defend (6-Max)",
-      desc=trim(f"Big Blind defense charts for 6-max 100bb: defend {pct(btn['defend'])} against a Button open and {pct(utg['defend'])} against UTG, with 3-bet and call grids from a solver."),
-      h1="Big Blind defense chart (6-max, 100bb)",
-      answer=(f"The Big Blind defends wider the later the open: about {pct(btn['defend'])} of hands against a Button open ({pct(btn['call'])} calls, {pct(btn['three'])} 3-bets) "
-              f"but only about {pct(utg['defend'])} against an Under the Gun open. It needs only 27% equity to call a 2.5bb open, which is why it calls so often."),
-      body=body, cta=[("Drill Big Blind defense free", "#train"), ("Open the interactive charts", "#charts")],
-      faqs=[("How often should the Big Blind defend?", f"Against a Button open about {pct(btn['defend'])} of hands; against an Under the Gun open about {pct(utg['defend'])}, per a 6-max 100bb solve."),
-            ("Should the Big Blind 3-bet or call?", f"Mostly call: against a Button open the solve calls {pct(btn['call'])} and 3-bets {pct(btn['three'])}. The 3-bets are strong hands plus some suited hands that play well as bluffs.")])
+    P(slug="bb-defense-chart", crumb="הגנה בביג בליינד", nav="טבלת הגנה בביג בליינד",
+      title="טבלת הגנה בביג בליינד: כמה רחב להגן (שולחן 6)",
+      desc=trim(f"טבלאות הגנה בביג בליינד לשולחן 6 עם 100bb: הגנה ב-{pct(btn['defend'])} מול פתיחה של באטון וב-{pct(utg['defend'])} מול UTG, עם גרידים של 3-בט וקול מסולבר."),
+      h1="טבלת הגנה בביג בליינד (שולחן 6, 100bb)",
+      answer=(f"ככל שהפתיחה מאוחרת יותר, הביג בליינד מגן רחב יותר: בערך {pct(btn['defend'])} מהידיים מול פתיחה של באטון ({pct(btn['call'])} קולים, {pct(btn['three'])} 3-בטים), "
+              f"אבל רק בערך {pct(utg['defend'])} מול פתיחה מאנדר דה גאן. מספיק לו 27% אקוויטי כדי לעשות קול מול פתיחה ל-2.5bb, ולכן הוא עושה קול כל כך הרבה."),
+      body=body, cta=[("לתרגל הגנה בביג בליינד בחינם", "#train"), ("לפתוח את הטבלאות האינטראקטיביות", "#charts")],
+      faqs=[("באיזו תדירות הביג בליינד צריך להגן?", f"מול פתיחה של באטון בערך {pct(btn['defend'])} מהידיים; מול פתיחה מאנדר דה גאן בערך {pct(utg['defend'])}, לפי פתרון לשולחן 6 עם 100bb."),
+            ("האם הביג בליינד צריך לעשות 3-בט או קול?", f"בעיקר קול: מול פתיחה של באטון הפתרון עושה קול ב-{pct(btn['call'])} ו-3-בט ב-{pct(btn['three'])}. ה-3-בטים הם ידים חזקות ועוד כמה ידים סוטד שמתאימות לבלוף.")])
 
 
 # ---------------------------------------------------------------- c-bet chart
 def cbet_page(X, P):
     C = X["cbet"]
-    body = "<h2>C-bet frequency by flop texture</h2>\n"
-    labels = {"high": "Highest card on the flop", "suits": "Suits on the flop", "shape": "Pairs and straights"}
+    body = "<h2>תדירות סי-בט לפי מרקם הפלופ</h2>\n"
+    labels = {"high": "הקלף הגבוה ביותר בפלופ", "suits": "הצבעים בפלופ", "shape": "זוגות וסטרייטים"}
     order = {"high": ["Ace-high", "King-high", "Queen-high", "Jack-high", "Ten-high", "Nine-high or lower"]}
     for g in ["high", "suits", "shape"]:
         items = C["groups"][g]
         keys = order.get(g, sorted(items, key=lambda k: -items[k]["share"]))
-        rows = [[k, pct(items[k]["bet"], 1), pct(items[k]["small"], 1), pct(items[k]["big"], 1), pct(items[k]["share"], 1)] for k in keys if k in items]
-        body += table(["Flop", "C-bet", "Small (33% pot)", "Big (75% pot)", "Share of flops"], rows, labels[g] + ": Button c-bet after the Big Blind checks", (1, 2, 3, 4))
-    body += "<h2>Example flops</h2>\n" + table(["Flop", "C-bet", "Small", "Big"], [[board(e["b"]), pct(e["bet"]), pct(e["small"]), pct(e["big"])] for e in C["pick"]], "Share of the Button's range that bets", (1, 2, 3))
-    body += "<h2>Flops with the most and fewest c-bets</h2>\n" + table(["Most c-bets", "C-bet", "Fewest c-bets", "C-bet"],
-                                                                      [[board(a["b"]), pct(a["bet"]), board(b["b"]), pct(b["bet"])] for a, b in zip(C["most"], C["least"])], "", (1, 3))
-    body += ("<h2>How to use it</h2>\n<ul><li><b>Dry boards with one high card</b> (K-7-2): bet often and small. The raiser has many more big cards than the Big Blind.</li><li><b>Low paired boards</b> (6-2-2): bet almost every hand, small.</li>"
-             "<li><b>Connected middle boards</b> (9-8-7): check more; when you bet, bet big with strong hands and good draws.</li>"
-             "<li><b>Paired and one-suit boards</b>: small bets, and more checks on monotone flops.</li></ul>\n")
-    body += "<p>How it was made: TexasSolver solved every one of the 1,755 strategically different flops for a Button open called by the Big Blind (100bb, two bet sizes), each to about 0.5% of the pot. Each flop is weighted by how many of the 22,100 possible flops it stands for. The numbers are the share of the Button's whole range that bets.</p>\n"
-    body += '<p>Practise it: <a href="../learn/cbet/">the c-bet lesson</a> &middot; <a href="../learn/bet-size/">bet sizing</a>.</p>\n'
+        rows = [[KH[k], pct(items[k]["bet"], 1), pct(items[k]["small"], 1), pct(items[k]["big"], 1), pct(items[k]["share"], 1)] for k in keys if k in items]
+        body += table(["פלופ", "סי-בט", "קטן (33% מהקופה)", "גדול (75% מהקופה)", "חלק מהפלופים"], rows, labels[g] + ": סי-בט של הבאטון אחרי שהביג בליינד עושה צ'ק", (1, 2, 3, 4))
+    body += "<h2>דוגמאות לפלופים</h2>\n" + table(["פלופ", "סי-בט", "קטן", "גדול"], [[L(board(e["b"])), pct(e["bet"]), pct(e["small"]), pct(e["big"])] for e in C["pick"]], "אחוז הטווח של הבאטון שמהמר", (1, 2, 3))
+    body += "<h2>הפלופים עם הכי הרבה והכי מעט סי-בטים</h2>\n" + table(["הכי הרבה סי-בטים", "סי-בט", "הכי מעט סי-בטים", "סי-בט"],
+                                                                      [[L(board(a["b"])), pct(a["bet"]), L(board(b["b"])), pct(b["bet"])] for a, b in zip(C["most"], C["least"])], "", (1, 3))
+    body += (f"<h2>איך להשתמש בזה</h2>\n<ul><li><b>בורדים יבשים עם קלף גבוה אחד</b> ({L('K-7-2')}): להמר הרבה ובסכום קטן. למי שעשה רייז יש הרבה יותר קלפים גבוהים מאשר לביג בליינד.</li><li><b>בורדים נמוכים עם זוג</b> ({L('6-2-2')}): להמר כמעט בכל יד, בסכום קטן.</li>"
+             f"<li><b>בורדים מחוברים באמצע</b> ({L('9-8-7')}): יותר צ'קים; כשמהמרים, להמר גדול עם ידים חזקות ודרואים טובים.</li>"
+             "<li><b>בורדים עם זוג או עם צבע אחד</b>: הימורים קטנים, ויותר צ'קים בפלופ מונוטון.</li></ul>\n")
+    body += "<p>איך זה נעשה: TexasSolver פתר כל אחד מ-1,755 הפלופים השונים מבחינה אסטרטגית, עבור פתיחה של באטון שהביג בליינד עושה לה קול (100bb, שני גדלי הימור), כל אחד עד דיוק של כ-0.5% מהקופה. כל פלופ נשקל לפי מספר הפלופים האפשריים (מתוך 22,100) שהוא מייצג. המספרים הם אחוז הטווח כולו של הבאטון שמהמר.</p>\n"
+    body += '<p>לתרגול: <a href="../learn/cbet/">שיעור הסי-בט</a> &middot; <a href="../learn/bet-size/">גדלי הימור</a>.</p>\n'
     a = C["all"]
     ms = C["groups"]["suits"]["One suit (monotone)"]
     hi = C["groups"]["high"]
     hi_top, hi_low = max(hi, key=lambda k: hi[k]["bet"]), min(hi, key=lambda k: hi[k]["bet"])
-    P(slug="c-bet-chart", crumb="C-bet chart", nav="C-bet chart",
-      title="C-Bet Chart: How Often to C-Bet by Flop (Solver)",
-      desc=trim(f"How often to c-bet on every flop texture, from 1,755 solved flops: the Button c-bets {pct(a['bet'])} overall vs the Big Blind, with small and big sizes by board."),
-      h1="C-bet chart: how often to c-bet on each flop",
-      answer=(f"Across all 1,755 solved flops, the Button c-bets {pct(a['bet'])} of its range after the Big Blind checks: {pct(a['small'])} with a small bet (a third of the pot) and {pct(a['big'])} with a big one. "
-              f"By high card it bets most on {hi_top.lower()} flops ({pct(C['groups']['high'][hi_top]['bet'])}) and least on {hi_low.lower()} flops ({pct(C['groups']['high'][hi_low]['bet'])}); monotone flops get only {pct(ms['bet'])}."),
-      body=body, cta=[("Drill flop c-bets free", "#train"), ("Read the c-bet lesson", "learn/cbet/")],
-      faqs=[("How often should you c-bet?", f"In this Button vs Big Blind solve, about {pct(a['bet'])} of the time on average, but it ranges from about {pct(C['least'][0]['bet'])} to {pct(C['most'][0]['bet'])} depending on the flop."),
-            ("Should a c-bet be small or big?", f"Small more often: {pct(a['small'])} of the range bets a third of the pot and {pct(a['big'])} bets three quarters. Big bets come on connected boards where the range is polarized."),
-            ("What is a c-bet?", "A continuation bet: the player who raised before the flop bets again on the flop.")])
+    P(slug="c-bet-chart", crumb="טבלת סי-בט", nav="טבלת סי-בט",
+      title="טבלת סי-בט: באיזו תדירות לעשות סי-בט לפי הפלופ (סולבר)",
+      desc=trim(f"באיזו תדירות לעשות סי-בט בכל מרקם פלופ, מתוך 1,755 פלופים שנפתרו: הבאטון עושה סי-בט ב-{pct(a['bet'])} מול הביג בליינד, עם הימור קטן וגדול לפי הבורד."),
+      h1="טבלת סי-בט: באיזו תדירות לעשות סי-בט בכל פלופ",
+      answer=(f"בכל 1,755 הפלופים שנפתרו, הבאטון עושה סי-בט עם {pct(a['bet'])} מהטווח שלו אחרי שהביג בליינד עושה צ'ק: {pct(a['small'])} בהימור קטן (שליש מהקופה) ו-{pct(a['big'])} בהימור גדול. "
+              f"לפי הקלף הגבוה, הוא מהמר הכי הרבה בפלופים של {KH[hi_top]} ({pct(C['groups']['high'][hi_top]['bet'])}) והכי מעט בפלופים של {KH[hi_low]} ({pct(C['groups']['high'][hi_low]['bet'])}); בפלופ מונוטון רק {pct(ms['bet'])}."),
+      body=body, cta=[("לתרגל סי-בט בפלופ בחינם", "#train"), ("לקרוא את שיעור הסי-בט", "learn/cbet/")],
+      faqs=[("באיזו תדירות כדאי לעשות סי-בט?", f"בפתרון הזה של באטון מול ביג בליינד, בממוצע בערך {pct(a['bet'])} מהמקרים, אבל זה נע בין כ-{pct(C['least'][0]['bet'])} ל-{pct(C['most'][0]['bet'])} לפי הפלופ."),
+            ("סי-בט קטן או גדול?", f"בדרך כלל קטן: {pct(a['small'])} מהטווח מהמר שליש מהקופה ו-{pct(a['big'])} מהמר שלושה רבעים. הימורים גדולים מופיעים בבורדים מחוברים, שם הטווח מקוטב."),
+            ("מה זה סי-בט?", "סי-בט (הימור המשך): השחקן שעשה רייז לפני הפלופ מהמר שוב בפלופ.")])
 
 
 # ---------------------------------------------------------------- odds chart
 def odds_page(X, P):
     from math import comb
     F = X["flopOdds"]
-    pre = [("Any pocket pair", 78 / 1326), ("Pocket aces (or any one pair)", 6 / 1326), ("Ace-King (suited or offsuit)", 16 / 1326), ("Two suited cards", 312 / 1326), ("Two cards ten or higher", (20 * 19 / 2) / 1326)]
-    body = "<h2>Preflop all-in matchups</h2>\n" + table(["Matchup", "First hand", "Second hand"], [[m["name"], pct(m["ea"], 1), pct(m["eb"], 1)] for m in X["matchups"]],
-                                                      "Exact equity with every possible board dealt (ties split)", (1, 2))
-    body += "<p>Rules of thumb: a pair against two higher cards is a slight favourite (about 55%), an overpair against an underpair is about 80%, and a hand that shares a card with a better hand (AQ against AK) wins only about 25%.</p>\n"
-    body += "<h2>Odds on the flop</h2>\n" + table(["What you hold", "What you flop", "Chance"], [
-        ["A pocket pair", "A set or better", pct(F["setOrBetterWithPair"], 1)],
-        ["Two different cards", "At least a pair with one of them", pct(F["pairOrBetterUnpaired"], 1)],
-        ["Two suited cards", "A flush", pct(F["flushWithSuited"], 2)],
-        ["Two suited cards", "A flush draw (two more of the suit)", pct(F["flushDrawWithSuited"], 1)],
-        ["Two suited cards", "A backdoor flush draw (one more)", pct(F["backdoorWithSuited"], 1)]], "Exact, from your two cards (19,600 possible flops)", (2,))
-    body += "<h2>Odds of being dealt</h2>\n" + table(["Starting hand", "Chance", "About 1 in"], [[n, pct(p * 100, 2), f"{1 / p:.0f}"] for n, p in pre], "Out of 1,326 two-card combinations", (1, 2))
-    body += '<p>More: <a href="../poker-outs/">outs chart</a> &middot; <a href="../rule-of-2-and-4/">rule of 2 and 4</a> &middot; <a href="../pot-odds-chart/">pot odds chart</a> &middot; <a href="../hand-rankings/">hand rankings with odds</a>.</p>\n'
+    pre = [("זוג ביד כלשהו", 78 / 1326), ("זוג אסים (או כל זוג מסוים)", 6 / 1326), ("אס-מלך (סוטד או אופסוט)", 16 / 1326), ("שני קלפים מאותו צבע", 312 / 1326), ("שני קלפים של עשר ומעלה", (20 * 19 / 2) / 1326)]
+    body = "<h2>מפגשי אול-אין פריפלופ</h2>\n" + table(["מפגש", "היד הראשונה", "היד השנייה"], [[mname(m["name"]), pct(m["ea"], 1), pct(m["eb"], 1)] for m in X["matchups"]],
+                                                      "אקוויטי מדויק עם כל הבורדים האפשריים (תיקו מתחלק)", (1, 2))
+    body += f"<p>כללי אצבע: זוג מול שני קלפים גבוהים יותר הוא פייבוריט קל (בערך 55%), אוברפייר מול זוג נמוך יותר הוא בערך 80%, ויד שחולקת קלף עם יד טובה ממנה ({L('AQ')} מול {L('AK')}) מנצחת רק בערך 25%.</p>\n"
+    body += "<h2>סיכויים בפלופ</h2>\n" + table(["מה יש לך ביד", "מה יוצא בפלופ", "סיכוי"], [
+        ["זוג ביד", "סט או יותר", pct(F["setOrBetterWithPair"], 1)],
+        ["שני קלפים שונים", "לפחות זוג עם אחד מהם", pct(F["pairOrBetterUnpaired"], 1)],
+        ["שני קלפים מאותו צבע", "פלאש", pct(F["flushWithSuited"], 2)],
+        ["שני קלפים מאותו צבע", "פלאש דרו (עוד שני קלפים מאותו צבע)", pct(F["flushDrawWithSuited"], 1)],
+        ["שני קלפים מאותו צבע", "בקדור פלאש דרו (עוד קלף אחד מאותו צבע)", pct(F["backdoorWithSuited"], 1)]], "מדויק, לפי שני הקלפים שלך (19,600 פלופים אפשריים)", (2,))
+    body += "<h2>הסיכוי לקבל</h2>\n" + table(["יד פתיחה", "סיכוי", "בערך 1 מתוך"], [[n, pct(p * 100, 2), f"{1 / p:.0f}"] for n, p in pre], "מתוך 1,326 צירופים של שני קלפים", (1, 2))
+    body += '<p>עוד: <a href="../poker-outs/">טבלת אאוטים</a> &middot; <a href="../rule-of-2-and-4/">כלל 4 ו-2</a> &middot; <a href="../pot-odds-chart/">טבלת סיכויי קופה</a> &middot; <a href="../hand-rankings/">דירוג ידים עם סיכויים</a>.</p>\n'
     m = {x["name"]: x for x in X["matchups"]}
-    P(slug="poker-odds-chart", crumb="Poker odds chart", nav="Poker odds chart",
-      title="Poker Odds Chart: Preflop Matchups and Flop Odds",
-      desc=trim(f"Exact poker odds: AA vs KK {pct(m['AA vs KK']['ea'])}, QQ vs AK {pct(m['QQ vs AKo']['ea'])}, flopping a set {pct(F['setOrBetterWithPair'], 1)}, a flush draw {pct(F['flushDrawWithSuited'], 1)}, and more."),
-      h1="Poker odds chart: matchups and flop odds",
-      answer=(f"Exact odds: pocket aces beat kings {pct(m['AA vs KK']['ea'], 1)} of the time all-in preflop, queens beat Ace-King offsuit {pct(m['QQ vs AKo']['ea'], 1)}, and 22 beats AKo {pct(m['22 vs AKo']['ea'], 1)}. "
-              f"A pocket pair flops a set or better {pct(F['setOrBetterWithPair'], 1)} of the time (about 1 in 8.5), and suited cards flop a flush draw {pct(F['flushDrawWithSuited'], 1)}."),
-      body=body, cta=[("Practise who wins free", "#math"), ("Open the trainer", "#train")],
-      faqs=[("What are the odds of flopping a set?", f"{pct(F['setOrBetterWithPair'], 1)} with a pocket pair, about 1 in 8.5 flops."),
-            ("Is AK a favourite against QQ?", f"No. Queens win {pct(m['QQ vs AKo']['ea'], 1)} against Ace-King offsuit and {pct(m['QQ vs AKs']['ea'], 1)} against Ace-King suited."),
-            ("How often do pocket aces beat kings?", f"About {pct(m['AA vs KK']['ea'], 1)} of the time when all the money goes in before the flop.")])
+    P(slug="poker-odds-chart", crumb="טבלת סיכויי פוקר", nav="טבלת סיכויי פוקר",
+      title="טבלת סיכויי פוקר: מפגשי פריפלופ וסיכויים בפלופ",
+      desc=trim(f"סיכויי פוקר מדויקים: AA מול KK {pct(m['AA vs KK']['ea'])}, QQ מול AK {pct(m['QQ vs AKo']['ea'])}, סט בפלופ {pct(F['setOrBetterWithPair'], 1)}, פלאש דרו {pct(F['flushDrawWithSuited'], 1)} ועוד."),
+      h1="טבלת סיכויי פוקר: מפגשים וסיכויים בפלופ",
+      answer=(f"סיכויים מדויקים: זוג אסים מנצח זוג מלכים ב-{pct(m['AA vs KK']['ea'], 1)} מהמקרים באול-אין פריפלופ, זוג מלכות מנצח אס-מלך אופסוט ב-{pct(m['QQ vs AKo']['ea'], 1)}, ו-22 מנצח AKo ב-{pct(m['22 vs AKo']['ea'], 1)}. "
+              f"זוג ביד מקבל סט או יותר בפלופ ב-{pct(F['setOrBetterWithPair'], 1)} מהמקרים (בערך 1 מתוך 8.5), ושני קלפים מאותו צבע מקבלים פלאש דרו ב-{pct(F['flushDrawWithSuited'], 1)}."),
+      body=body, cta=[("לתרגל בחינם מי מנצח", "#math"), ("לפתוח את האימון", "#train")],
+      faqs=[("מה הסיכוי לקבל סט בפלופ?", f"{pct(F['setOrBetterWithPair'], 1)} עם זוג ביד, בערך 1 מתוך 8.5 פלופים."),
+            ("האם AK פייבוריט מול QQ?", f"לא. זוג מלכות מנצח {pct(m['QQ vs AKo']['ea'], 1)} מול אס-מלך אופסוט ו-{pct(m['QQ vs AKs']['ea'], 1)} מול אס-מלך סוטד."),
+            ("באיזו תדירות זוג אסים מנצח זוג מלכים?", f"בערך {pct(m['AA vs KK']['ea'], 1)} מהמקרים כשכל הכסף נכנס לפני הפלופ.")])
 
 
 # ---------------------------------------------------------------- data downloads
@@ -297,16 +324,16 @@ def data_files(D):
 
 
 def dataset_ld(files):
-    return {"@type": "Dataset", "@id": SITE + "about/#data", "name": "RangeLab poker charts: 6-max preflop solve and push/fold Nash",
-            "description": "Preflop opening and facing-an-open frequencies for every hand from a 6-max 100bb GTOpen solve with 5% rake, and heads-up push/fold Nash EVs for 5-20bb.",
-            "license": "https://opensource.org/licenses/MIT", "creator": {"@id": SITE + "about/#raz"}, "isAccessibleForFree": True,
-            "keywords": ["poker", "preflop ranges", "GTO", "push fold", "Nash equilibrium"],
+    return {"@type": "Dataset", "@id": SITE + "about/#data", "name": "טבלאות הפוקר של RangeLab: פתרון פריפלופ לשולחן 6 ואול-אין או פולד לפי נאש",
+            "description": "תדירויות פתיחה ותדירויות מול פתיחה לכל יד, מפתרון GTOpen לשולחן 6 עם 100bb ורייק של 5%, ו-EV של אול-אין או פולד לפי נאש בשניים בלבד (heads-up) ל-5 עד 20bb.",
+            "inLanguage": "he", "license": "https://opensource.org/licenses/MIT", "creator": {"@id": SITE + "about/#raz"}, "isAccessibleForFree": True,
+            "keywords": ["פוקר", "טווחי פריפלופ", "GTO", "אול-אין או פולד", "שיווי משקל נאש"],
             "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv" if f.endswith(".csv") else "application/json", "contentUrl": SITE + f} for f in files]}
 
 
 def data_html(files):
-    return "<h2 id=\"data\">Download the data</h2>\n<p>The charts are free to reuse under the MIT licence; please link to RangeLab.</p>\n<ul>" + "".join(
-        f'<li><a href="../{f}">{f.split("/")[-1]}</a></li>' for f in files) + "</ul>\n"
+    return "<h2 id=\"data\">הורדת הנתונים</h2>\n<p>אפשר להשתמש בטבלאות בחינם, ברישיון MIT; נא לקשר ל-RangeLab.</p>\n<ul>" + "".join(
+        f'<li><a href="../{f}" dir="ltr">{f.split("/")[-1]}</a></li>' for f in files) + "</ul>\n"
 
 
 def more_pages(D, P):

@@ -1,4 +1,4 @@
-# RangeLab: everything here is free to crawl, index and use for AI answers.
+# RangeLab: מותר לסרוק, לאנדקס ולהשתמש בכל מה שכאן לתשובות של בינה מלאכותית.
 User-agent: *
 Allow: /
 

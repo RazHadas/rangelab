@@ -48,10 +48,10 @@ const base = process.argv[2];
     // build mode keyboard + check
     await page.goto(base + "#build");
     await page.focus('#paintGrid [data-k="AA"]'); await page.keyboard.press("Space"); await page.click("#bCheck");
-    ok(`${w}px build check gives a score`, await page.evaluate(() => /% right/.test(document.querySelector("#bTitle").textContent)));
+    ok(`${w}px build check gives a score`, await page.evaluate(() => /% נכון/.test(document.querySelector("#bTitle").textContent)));
     // math
     await page.goto(base + "#math"); await page.click("#eqCheck");
-    ok(`${w}px equity drill`, await page.evaluate(() => /You win \d+%/.test(document.querySelector("#eqTitle").textContent)));
+    ok(`${w}px equity drill`, await page.evaluate(() => /ב-\d+%/.test(document.querySelector("#eqTitle").textContent)));
     ok(`${w}px ${scheme} no page errors`, errors.length === 0, errors.slice(0, 2).join(" | "));
     await ctx.close();
   }

@@ -12,12 +12,12 @@ function offShown() {
 function offPacks() {
   const packs = [];
   // about 72 KB per flop file, 420 KB per full-hand flop (sizes of the files as stored)
-  if (HAS_POST) packs.push({ id: "post", name: "After the flop drills", kb: 72, urls: POST_LIST.map(x => `post/${x.s}/${x.b}.json`) });
+  if (HAS_POST) packs.push({ id: "post", name: "תרגילי אחרי הפלופ", kb: 72, urls: POST_LIST.map(x => `post/${x.s}/${x.b}.json`) });
   if (FH.index) [...new Set(FH.index.map(x => x.s))].forEach(s => packs.push({
-    id: "fh-" + s, name: "Full hands: " + ((POST_SPOTS[s] || {}).name || s), kb: 420,
+    id: "fh-" + s, name: "ידיים מלאות: " + ((POST_SPOTS[s] || {}).name || s), kb: 420,
     urls: FH.index.filter(x => x.s === s).map(x => `fh/${s}/${x.b}.json.gz`), extra: ["fh/index.json"] }));
   // lesson audio: about 40 KB per paragraph; the list of recorded paragraphs is loaded when the Listen code first runs
-  if (window.listenManifest && listenAudioList) packs.push({ id: "audio", name: "Lesson audio", kb: 40, urls: listenAudioList.map(h => `audio/lessons/${h}.mp3`), extra: ["audio/lessons/index.json"] });
+  if (window.listenManifest && listenAudioList) packs.push({ id: "audio", name: "אודיו לשיעורים", kb: 40, urls: listenAudioList.map(h => `audio/lessons/${h}.mp3`), extra: ["audio/lessons/index.json"] });
   return packs;
 }
 const offHref = u => new URL(u, location.href).href;
@@ -30,15 +30,15 @@ async function renderOffline() {
   const c = await caches.open("rangelab-data"), have = new Set((await c.keys()).map(r => r.url));
   $("#offPacks").innerHTML = offPacks().map(p => {
     const n = p.urls.filter(u => have.has(offHref(u))).length, all = n === p.urls.length, busy = offBusy === p.id;
-    const state = busy ? `Downloading… ${n} of ${p.urls.length}` : all ? "Saved on this device" : n ? `${n} of ${p.urls.length} saved` : "Not saved";
-    return `<div class="offrow" data-id="${p.id}"><div><b>${p.name}</b><small>About ${offMB(p.urls.length * p.kb)} · ${state}</small></div>
-      <div class="offbtns">${busy ? `<button class="ghost" data-off="stop">Stop</button>`
-        : `${all ? "" : `<button class="ghost" data-off="get"${offBusy ? " disabled" : ""}>${n ? "Finish" : "Download"}</button>`}${n ? `<button class="ghost" data-off="del"${offBusy ? " disabled" : ""}>Delete</button>` : ""}`}</div></div>`;
+    const state = busy ? `מוריד… ${n} מתוך ${p.urls.length}` : all ? "נשמר במכשיר הזה" : n ? `${n} מתוך ${p.urls.length} נשמרו` : "לא נשמר";
+    return `<div class="offrow" data-id="${p.id}"><div><b>${p.name}</b><small>בערך ${offMB(p.urls.length * p.kb)} · ${state}</small></div>
+      <div class="offbtns">${busy ? `<button class="ghost" data-off="stop">עצירה</button>`
+        : `${all ? "" : `<button class="ghost" data-off="get"${offBusy ? " disabled" : ""}>${n ? "להשלים" : "הורדה"}</button>`}${n ? `<button class="ghost" data-off="del"${offBusy ? " disabled" : ""}>מחיקה</button>` : ""}`}</div></div>`;
   }).join("");
   let info = offMsg;
   try {
     const e = await navigator.storage.estimate();
-    if (e && e.quota) info += (info ? " " : "") + `RangeLab uses ${offMB(e.usage / 1024)} on this device; this browser allows about ${offMB(e.quota / 1024)}.`;
+    if (e && e.quota) info += (info ? " " : "") + `RangeLab תופסת ${offMB(e.usage / 1024)} במכשיר הזה; הדפדפן הזה מאפשר בערך ${offMB(e.quota / 1024)}.`;
   } catch (e) {}
   $("#offInfo").textContent = info;
 }
@@ -65,7 +65,7 @@ async function offDownload(p) {
   };
   await Promise.all([1, 2, 3, 4, 5, 6].map(worker));
   offBusy = "";
-  if (failed) offMsg = `${failed} files didn’t download. Check the connection and tap Finish.`;
+  if (failed) offMsg = `${failed} קבצים לא ירדו. בדקו את החיבור ולחצו על "להשלים".`;
   renderOffline();
 }
 

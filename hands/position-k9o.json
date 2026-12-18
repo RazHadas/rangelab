@@ -1,8 +1,8 @@
 {
  "id": "position-k9o",
  "kind": "teaching",
- "title": "Why the Button opens K9",
- "level": "Beginner",
+ "title": "למה הבאטון פותח עם K9",
+ "level": "מתחילים",
  "lesson": "position",
  "drill": "rfi",
  "spot": "BTN_BB",
@@ -28,13 +28,13 @@
    "street": "pre",
    "actor": "BTN",
    "action": "raise 2.5",
-   "text": "Everyone before the Button folded. From the first seat K9 offsuit is a fold, but on the Button only the two blinds are left to act, and after the flop the Button acts last. That is why the Button opens almost half of all hands, K9 included."
+   "text": "כולם לפני הבאטון עשו פולד. מהמושב הראשון K9 אופסוט היא פולד, אבל על הבאטון נשארו לפעול רק שני הבליינדים, ואחרי הפלופ הבאטון פועל אחרון. בגלל זה הבאטון פותח כמעט חצי מכל הידיים, כולל K9."
   },
   {
    "street": "pre",
    "actor": "BB",
    "action": "fold",
-   "text": "7-2 offsuit is the weakest hand there is. Even with a discount in the Big Blind it can't call. The Button wins the blinds without a fight, which is the other reason to open late: often everyone folds."
+   "text": "7-2 אופסוט היא היד הכי חלשה שיש. גם עם הנחה בביג בליינד היא לא יכולה לעשות קול. הבאטון לוקח את הבליינדים בלי קרב, וזו הסיבה השנייה לפתוח מאוחר: לעיתים קרובות כולם עושים פולד."
   }
  ]
 }

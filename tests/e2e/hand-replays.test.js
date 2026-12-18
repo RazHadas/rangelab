@@ -36,8 +36,8 @@ const overlaps = () => {
     await p.goto(base.replace(/#.*$/, "") + "#learn"); await p.reload(); await p.waitForTimeout(500);
     ok(`${scheme} learn_has_example_hands_card`, await p.locator('#learnBody a[href="#learn/hands"]').count() === 1);
     await p.click('#learnBody a[href="#learn/hands"]'); await p.waitForTimeout(200);
-    ok(`${scheme} list_shows_teaching_group`, /Teaching hands/.test(await p.textContent("#learnBody")));
-    if (await p.evaluate(() => HANDS.some(h => h.kind === "famous"))) ok(`${scheme} list_shows_famous_group`, /Famous hands/.test(await p.textContent("#learnBody")));
+    ok(`${scheme} list_shows_teaching_group`, /ידיים ללימוד/.test(await p.textContent("#learnBody")));
+    if (await p.evaluate(() => HANDS.some(h => h.kind === "famous"))) ok(`${scheme} list_shows_famous_group`, /ידיים מפורסמות/.test(await p.textContent("#learnBody")));
     // a heads-up famous hand: two seats, dealer chip on the small blind, all-in run-out steps render
     const hu = await p.evaluate(() => (HANDS.find(h => h.headsUp && h.steps.some(s => s.action === "deal")) || {}).id);
     if (hu) {
@@ -46,7 +46,7 @@ const overlaps = () => {
       const n = await p.evaluate(id => HANDS.find(h => h.id === id).steps.length, hu);
       for (let i = 1; i < n; i++) await p.click("#rpNext");
       ok(`${scheme} heads_up_no_overlap_with_board`, (await p.evaluate(overlaps)).length === 0, JSON.stringify(await p.evaluate(overlaps)));
-      ok(`${scheme} deal_step_renders`, /All in/.test(await p.textContent(".rp-act")) && await p.locator("#learnBody .table .board .card").count() === 5);
+      ok(`${scheme} deal_step_renders`, /אול-אין/.test(await p.textContent(".rp-act")) && await p.locator("#learnBody .table .board .card").count() === 5);
       await p.evaluate(() => { location.hash = "#learn/hands"; }); await p.waitForTimeout(200);
     }
     const first = await p.evaluate(() => HANDS[0].id);
@@ -62,7 +62,7 @@ const overlaps = () => {
     // the crowded table
     await p.evaluate(six => { HANDS.push(six); location.hash = "#learn/hands/" + six.id; }, SIX); await p.waitForTimeout(250);
     ok(`${scheme} six_seats_live`, await p.locator("#learnBody .table .seat.live").count() === 6);
-    ok(`${scheme} famous_note_shown`, /no solver comparison/.test(await p.textContent("#learnBody")));
+    ok(`${scheme} famous_note_shown`, /אין השוואה לסולבר/.test(await p.textContent("#learnBody")));
     await p.click("#rpNext");
     ok(`${scheme} folded_seat_greyed`, await p.evaluate(() => { const s = [...document.querySelectorAll("#learnBody .table .seat")].find(x => x.querySelector("b").textContent === "HJ"); return s.classList.contains("folded") && !s.querySelector(".eqbar"); }));
     await p.click("#rpNext");
@@ -75,7 +75,7 @@ const overlaps = () => {
     ok(`${scheme} no_horizontal_scroll`, await p.evaluate(() => document.documentElement.scrollWidth <= 390));
     if (process.argv[3]) await p.screenshot({ path: `${process.argv[3]}/replay-six-${scheme}.png`, fullPage: true });
     await p.evaluate(() => { location.hash = "#learn/hands/nope"; }); await p.waitForTimeout(200);
-    ok(`${scheme} bad_id_falls_back`, /Teaching hands/.test(await p.textContent("#learnBody")));
+    ok(`${scheme} bad_id_falls_back`, /ידיים ללימוד/.test(await p.textContent("#learnBody")));
     ok(`${scheme} no_page_errors`, !errs.length, errs.join(" | "));
     await p.close();
   }

@@ -11,29 +11,30 @@ function setRake(r) {
 }
 const limpsFrom = pos => !!RFI_FREQ[pos] && ALL_KEYS.some(k => RFI_FREQ[pos][k][1] >= PRE_MIX);
 // the spot in words, no numbers (the bars show the shares; handWhy says why for this hand)
-const vsContext = id => { const sp = VS[id], who = SEAT_NAME[sp.opener].replace(/ (.*)/, "");
+const seatWho = pos => `השחקן ב-${pos}`;
+const vsContext = id => { const sp = VS[id], who = seatWho(sp.opener);
   if (VS_REASON[id]) return VS_REASON[id];
-  if (sp.re4) return `You 3-bet and the ${who} 4-bet. Only very strong hands keep playing now.`;
-  if (sp.re) return `You opened and the ${who} re-raised. Keep your best hands and the ones that play well after the flop; fold the rest.`;
-  return sp.hero === "BB" ? `The ${who} opened. In the Big Blind you already have 1bb in and close the action, so you defend many hands.`
-    : `The ${who} opened. Players behind you can still raise, so calls are rare: most hands re-raise or fold.`; };
+  if (sp.re4) return `עשית 3-בט, ו${who} ענה ב-4-בט. עכשיו רק ידיים חזקות מאוד ממשיכות.`;
+  if (sp.re) return `פתחת, ו${who} עשה רי-רייז. שומרים את הידיים הכי חזקות ואת אלה שמשחקות טוב אחרי הפלופ, ומקפלים את השאר.`;
+  return sp.hero === "BB" ? `${who} פתח. בביג בליינד כבר יש לך 1bb בקופה ואתה סוגר את הפעולה, ולכן מגנים על הרבה ידיים.`
+    : `${who} פתח. מאחוריך יש עוד שחקנים שיכולים לעשות רייז, ולכן קול נדיר: רוב הידיים עושות רי-רייז או פולד.`; };
 // spot texts for facing-a-raise spots without a hand-written explanation
 const vsReason = id => VS_REASON[id] || (() => { const sp = VS[id], st = vsStats(id);
-  const who = SEAT_NAME[sp.opener];
+  const who = seatWho(sp.opener);
   if (sp.re4) {                                         // shares of the hands the hero 3-bet
     const b3 = VS_FREQ[sp.hero + "_vs_" + sp.opener] || {};
     let o = 0, five = 0, call = 0;
     ALL_KEYS.forEach(k => { const w = combosOf(k) * ((b3[k] || [0])[0]) / 100, f = VS_FREQ[id][k]; o += w; five += w * f[0] / 100; call += w * f[1] / 100; });
     const pc = x => Math.round(o ? x / o * 100 : 0);
-    return `The ${who.replace(/ \(.*\)/, "")} opened to ${sp.openTo}bb, you 3-bet to ${sp.heroTo}bb, and it 4-bet to ${sp.facing}bb. Of the hands you 3-bet here, perfect play 5-bets about ${pc(five)}% and calls about ${pc(call)}%; the rest fold.`;
+    return `${who} פתח ל-${sp.openTo}bb, עשית 3-בט ל-${sp.heroTo}bb, והוא עשה 4-בט ל-${sp.facing}bb. מבין הידיים שעשית איתן 3-בט כאן, משחק מושלם עושה 5-בט בערך ב-${pc(five)}% וקול בערך ב-${pc(call)}%; את השאר מקפלים.`;
   }
   if (sp.re) {                                          // shares of the hands the opener actually opened
     let o = 0, four = 0, call = 0;
     ALL_KEYS.forEach(k => { const w = combosOf(k) * ((RFI_FREQ[sp.hero] || {})[k] || [100])[0] / 100, f = VS_FREQ[id][k]; o += w; four += w * f[0] / 100; call += w * f[1] / 100; });
     const pc = x => Math.round(o ? x / o * 100 : 0);
-    return `You opened to ${sp.openTo}bb and the ${who.replace(/ \(.*\)/, "")} 3-bet to ${sp.facing}bb. Of the hands you open here, perfect play 4-bets about ${pc(four)}% and calls about ${pc(call)}%; the rest fold.`;
+    return `פתחת ל-${sp.openTo}bb, ו${who} עשה 3-בט ל-${sp.facing}bb. מבין הידיים שאתה פותח כאן, משחק מושלם עושה 4-בט בערך ב-${pc(four)}% וקול בערך ב-${pc(call)}%; את השאר מקפלים.`;
   }
-  return `${who[0].toUpperCase() + who.slice(1)} opened. You defend about ${Math.round(st.defend)}% of hands: 3-bet about ${Math.round(st.three)}%, call about ${Math.round(st.call)}%.`; })();
+  return `${who} פתח. אתה מגן על בערך ${Math.round(st.defend)}% מהידיים: 3-בט בערך ב-${Math.round(st.three)}%, קול בערך ב-${Math.round(st.call)}%.`; })();
 
 // ===== Short-stack data (heads-up Nash, SB vs BB, no antes) =====
 const PF_STACKS = [5, 8, 10, 12, 15, 20];
@@ -41,11 +42,11 @@ const PF_CLOSE = 0.08; // bb; closer than this, both plays count as fine
 const pfEV = (role, st, key) => NASH[st][role][ALL_KEYS.indexOf(key)];
 // where a borderline hand stops being borderline: "65o is right on the edge at 8bb: a clear fold at 12bb or more."
 function pfEdge(role, st, key) {
-  const act = role === "push" ? "all-in" : "call", evs = PF_STACKS.map(x => [x, pfEV(role, x, key)]);
+  const act = role === "push" ? "אול-אין" : "קול", evs = PF_STACKS.map(x => [x, pfEV(role, x, key)]);
   const yes = evs.filter(([, e]) => e >= PF_CLOSE).map(([x]) => x), no = evs.filter(([, e]) => e <= -PF_CLOSE).map(([x]) => x), parts = []; // same line as grading: within PF_CLOSE is "either"
-  if (yes.length) parts.push(`a clear ${act} at ${Math.max(...yes)}bb or less`);
-  if (no.length) parts.push(`a clear fold at ${Math.min(...no)}bb or more`);
-  return `${key} is right on the edge at ${st}bb` + (parts.length ? `: ${parts.join(", ")}.` : ".");
+  if (yes.length) parts.push(`${act} ברור ב-${Math.max(...yes)}bb או פחות`);
+  if (no.length) parts.push(`פולד ברור ב-${Math.min(...no)}bb ומעלה`);
+  return `${key} ממש על הגבול ב-${st}bb` + (parts.length ? `: ${parts.join(", ")}.` : ".");
 }
 function pfPct(role, st) { let c = 0; ALL_KEYS.forEach(k => { if (pfEV(role, st, k) > 0) c += combosOf(k); }); return c / 1326 * 100; }
 function samplePf(roles, stacks) {
@@ -154,112 +155,115 @@ const $ = s => document.querySelector(s);
 const SUIT_CH = ["♠", "♥", "♦", "♣"], SUIT_CLS = ["sp", "he", "di", "cl"];
 function cardHTML(c) {
   const r = RANKS[c >> 2], s = c & 3;
-  return `<div class="card ${SUIT_CLS[s]}"><span class="cr">${r === "T" ? "10" : r}</span><span class="cs">${SUIT_CH[s]}</span></div>`;
+  return `<div class="card ${SUIT_CLS[s]}" dir="ltr"><span class="cr">${r === "T" ? "10" : r}</span><span class="cs">${SUIT_CH[s]}</span></div>`;
 }
-const T = (id, label) => `<button class="term" data-t="${id}">${label || id}</button>`;
+// the button shows the glossary heading without its English in brackets: "סי-בט (c-bet)" -> "סי-בט"
+const termLabel = id => { const g = GLOSSARY.find(x => x[2] === id); return g ? g[0].replace(/\s*\(.*\)\s*$/, "") : id; };
+const T = (id, label) => `<button class="term" data-t="${id}">${label || termLabel(id)}</button>`;
 
 // ===== Plain words =====
-const RANK_NAME = { A: "Ace", K: "King", Q: "Queen", J: "Jack", T: "Ten", 9: "Nine", 8: "Eight", 7: "Seven", 6: "Six", 5: "Five", 4: "Four", 3: "Three", 2: "Two" };
-const RANK_PLURAL = { A: "Aces", K: "Kings", Q: "Queens", J: "Jacks", T: "Tens", 9: "Nines", 8: "Eights", 7: "Sevens", 6: "Sixes", 5: "Fives", 4: "Fours", 3: "Threes", 2: "Twos" };
+const RANK_NAME = { A: "אס", K: "מלך", Q: "מלכה", J: "נסיך", T: "עשר", 9: "תשע", 8: "שמונה", 7: "שבע", 6: "שש", 5: "חמש", 4: "ארבע", 3: "שלוש", 2: "שתיים" };
+const RANK_PLURAL = { A: "אסים", K: "מלכים", Q: "מלכות", J: "נסיכים", T: "עשיריות", 9: "תשיעיות", 8: "שמיניות", 7: "שביעיות", 6: "שישיות", 5: "חמישיות", 4: "רביעיות", 3: "שלישיות", 2: "שניות" };
 function handWords(key) {
-  if (key.length === 2) return `a pair of ${RANK_PLURAL[key[0]]}`;
-  return `${RANK_NAME[key[0]]} and ${RANK_NAME[key[1]]}, ${key[2] === "s" ? "same suit" : "different suits"}`;
+  if (key.length === 2) return `זוג ${RANK_PLURAL[key[0]]}`;
+  return `${RANK_NAME[key[0]]} ו${RANK_NAME[key[1]]}, ${key[2] === "s" ? "סוטד (אותו צבע)" : "אופסוט (צבעים שונים)"}`;
 }
-const SEAT_NAME = { UTG: "first seat (UTG)", HJ: "Hijack (HJ)", CO: "Cutoff (CO)", BTN: "Button (BTN)", SB: "Small Blind (SB)", BB: "Big Blind (BB)" };
+const SEAT_NAME = { UTG: "אנדר דה גאן (UTG)", HJ: "הייג'ק (HJ)", CO: "קאטאוף (CO)", BTN: "באטון (BTN)", SB: "סמול בליינד (SB)", BB: "ביג בליינד (BB)" };
 const SEAT_TIP = {
-  UTG: "first to act. 5 players after you, so play only strong hands.",
-  HJ: "4 players after you. Still play fairly tight.",
-  CO: "3 players after you. You can open more hands.",
-  BTN: "the dealer seat. You act last after the flop. Open the most hands here.",
-  SB: "you already put in 0.5bb. After the flop you act first, which is a disadvantage.",
-  BB: "you already put in 1bb, so calling is cheap."
+  UTG: "הראשון לפעול. אחריך 5 שחקנים, ולכן משחקים רק ידיים חזקות.",
+  HJ: "אחריך 4 שחקנים. עדיין משחקים די הדוק.",
+  CO: "אחריך 3 שחקנים. אפשר לפתוח יותר ידיים.",
+  BTN: "מושב הדילר. אחרי הפלופ אתה פועל אחרון. כאן פותחים הכי הרבה ידיים.",
+  SB: "כבר שמת 0.5bb. אחרי הפלופ אתה פועל ראשון, וזה חיסרון.",
+  BB: "כבר שמת 1bb, ולכן קול זול."
 };
 const VS_REASON = {
-  BTN_vs_UTG: "UTG plays only strong hands, and the blinds can still squeeze behind you. Perfect play almost never calls here: it re-raises its best hands and a few bluffs, and folds the rest.",
-  BTN_vs_CO: "Calling would let the blinds squeeze you, and a re-raise often wins the pot right away. So perfect play almost never calls here: it re-raises or folds.",
-  SB_vs_BTN: "You’ll act first after the flop, and the Big Blind can still raise behind you. So perfect play mostly re-raises or folds, and calls with only some hands.",
-  BB_vs_UTG: "Calling is cheap, but UTG plays only strong hands. Defend only good hands.",
-  BB_vs_BTN: "A call costs only 1.5bb more, and the Button raises with many weak hands. So you defend a lot."
+  BTN_vs_UTG: "UTG משחק רק ידיים חזקות, והבליינדים עדיין יכולים לעשות סקוויז מאחוריך. משחק מושלם כמעט אף פעם לא עושה קול כאן: הוא עושה רי-רייז עם הידיים הכי חזקות ועם כמה בלופים, ומקפל את השאר.",
+  BTN_vs_CO: "קול היה נותן לבליינדים לעשות סקוויז, ורי-רייז לרוב לוקח את הקופה מיד. לכן משחק מושלם כמעט אף פעם לא עושה קול כאן: הוא עושה רי-רייז או פולד.",
+  SB_vs_BTN: "אחרי הפלופ תפעל ראשון, והביג בליינד עדיין יכול לעשות רייז מאחוריך. לכן משחק מושלם ברוב המקרים עושה רי-רייז או פולד, ועושה קול רק עם חלק מהידיים.",
+  BB_vs_UTG: "קול זול, אבל UTG משחק רק ידיים חזקות. מגנים רק עם ידיים טובות.",
+  BB_vs_BTN: "קול עולה רק 1.5bb נוספים, והבאטון עושה רייז עם הרבה ידיים חלשות. לכן מגנים על הרבה ידיים."
 };
-const spotLabel = id => id.endsWith("_4B") ? `${VS[id] ? VS[id].hero : id.split("_")[0]} vs ${VS[id] ? VS[id].opener : ""} 4-bet` : id.endsWith("_3B") ? `${VS[id] ? VS[id].hero : id.split("_")[0]} vs ${VS[id] ? VS[id].opener : ""} 3-bet` : id.replace("_vs_", " vs ");
-const reName = id => VS[id] && VS[id].re4 ? "5-bet" : VS[id] && VS[id].re ? "4-bet" : "3-bet";   // the re-raise in a facing-a-raise spot
+const spotLabel = id => id.endsWith("_4B") ? `${VS[id] ? VS[id].hero : id.split("_")[0]} מול 4-בט של ${VS[id] ? VS[id].opener : ""}` : id.endsWith("_3B") ? `${VS[id] ? VS[id].hero : id.split("_")[0]} מול 3-בט של ${VS[id] ? VS[id].opener : ""}` : id.replace("_vs_", " מול ");
+const reName = id => VS[id] && VS[id].re4 ? "5-בט" : VS[id] && VS[id].re ? "4-בט" : "3-בט";   // the re-raise in a facing-a-raise spot
 const isRe = id => !!(VS[id] && VS[id].re);
 const isRe4 = id => !!(VS[id] && VS[id].re4);
 const openIds = () => VS_SPOTS.filter(x => !x.re && !x.re4).map(x => x.id), reIds = () => VS_SPOTS.filter(x => x.re).map(x => x.id), re4Ids = () => VS_SPOTS.filter(x => x.re4).map(x => x.id);
 
 // ===== Word list =====
+// [heading shown, definition, English key]: the key is what data-t buttons (T("call")) and openGlossary() look up
 const GLOSSARY = [
-  ["Seats", null],
-  ["UTG", "“Under the Gun.” First to act before the flop. Play your tightest here."],
-  ["HJ", "Hijack. The second seat to act."],
-  ["CO", "Cutoff. The seat just before the Button."],
-  ["BTN", "Button, the dealer seat. Acts last after the flop. The best seat."],
-  ["SB", "Small Blind. Must put in 0.5bb before the cards come. Acts first after the flop."],
-  ["BB", "Big Blind. Must put in 1bb before the cards come. Acts last before the flop."],
-  ["Basics", null],
-  ["bb", "Big blind. The unit for bets and stacks. In a $1/$2 game, 1bb is $2."],
-  ["100bb", "Each player has 100 big blinds in chips. The normal online starting stack."],
-  ["stack", "The chips a player has left in front of them. “89bb behind” means 89bb still in the stack, not yet in the pot."],
-  ["street", "One round of betting. The four streets are preflop, flop, turn and river."],
-  ["6-max", "A table with up to six players."],
-  ["preflop", "The first round of betting, before any cards are on the table. Then come the flop (3 cards), turn (1 card) and river (1 card)."],
-  ["open", "Making the first raise when everyone before you folded."],
-  ["call", "Putting in the same amount as the bet, without raising."],
-  ["fold", "Giving up the hand. You lose only what you already put in."],
-  ["3-bet", "A re-raise before the flop, after someone already raised."],
-  ["4-bet", "A raise after a 3-bet: the third raise before the flop."],
-  ["closes the action", "Acting last in a betting round, so nobody can raise after you. The Big Blind closes the action before the flop."],
-  ["showdown", "The end of the hand, when the players still in show their cards and the best hand wins the pot."],
-  ["rake", "The small cut the cardroom or site takes from each pot. Here 5% of the pot, at most 3bb."],
-  ["limp", "Just calling the big blind when nobody raised. Good players almost never do this."],
-  ["squeeze", "A 3-bet after someone opened and someone else called. The two players in front are squeezed: the caller usually can't continue."],
-  ["position", "Acting after your opponent. You see what they do before you decide, which is a big edge."],
-  ["all-in", "Betting all your chips. Also called a push or a shove."],
-  ["push/fold", "With a short stack (about 20bb or less), the best play is often to go all-in or fold, with nothing in between."],
-  ["Nash", "A strategy pair where neither player can win more by changing their play. The short-stack charts here are exact Nash charts."],
-  ["EV", "Expected value: how much a play wins or loses on average, in bb. Chance × amount, for every outcome, added up. A call that wins 24bb 36% of the time and loses 8bb the rest has EV 0.36 × 24 − 0.64 × 8 = +3.5bb."],
-  ["Hand names", null],
-  ["suited", "Same suit, marked with s. AKs is Ace and King of the same suit."],
-  ["offsuit", "Different suits, marked with o. AKo is Ace and King of different suits."],
-  ["T", "Ten. Written as T so every hand name stays short."],
-  ["suited connectors", "Two cards of the same suit next to each other in rank, like 76s or 98s. They can make straights and flushes."],
-  ["dominated", "When a better hand shares one of your cards, like AJ against AK. You hit the same Ace, but the other hand still wins."],
-  ["kicker", "Your second card, used to break a tie when two players have the same pair. With K♦Q♦ on K♠7♥2♦ you have top pair with a Queen kicker."],
-  ["combos", "How many exact card pairs make a hand. A pair has 6, a same-suit hand 4, a different-suit hand 12."],
-  ["Strategy", null],
-  ["GTO", "“Game Theory Optimal.” A way of playing that no opponent can beat in the long run, worked out by a solver. RangeLab calls it perfect play."],
-  ["solver", "A computer program that plays a poker spot against itself millions of times, until neither side can win more by changing its play. The result is the GTO strategy. Every answer in RangeLab comes from one."],
-  ["range", "All the hands a player could have in a spot, given what they did so far. A Button raise means roughly 4 hands in 10: AA, KQo, 76s, A5s and so on. You play against that whole list, not one hand."],
-  ["mixed", "A hand the solver plays two ways, like raise 65% and fold 35%. Both plays earn about the same, so both count as correct."],
-  ["Math", null],
-  ["equity", "Your chance to win if all the cards were dealt now, with no more betting. AKo against 22 has about 47%."],
-  ["implied odds", "Extra chips you expect to win on later streets when you hit. They can make a call worth it even when the pot odds alone are short."],
-  ["pot odds", "How often you must win for a call to pay off: your call ÷ the pot after you call. Calling 5 into a pot that becomes 20 needs 25%."],
-  ["outs", "Cards still in the deck that would make your hand."],
-  ["rule of 4 and 2", "Quick math for your chance to hit: outs × 2 for one card to come, outs × 4 for two cards (only when you surely see both, e.g. against an all-in)."],
-  ["After the flop", null],
-  ["c-bet", "“Continuation bet.” The player who raised before the flop bets again on the flop."],
-  ["flop texture", "What the three flop cards look like together. Dry: unconnected, different suits (K♠7♦2♣). Wet: connected or same suit, with many draws (9♥8♥6♣)."],
-  ["top pair", "One of your cards pairs the highest card on the board."],
-  ["overcard", "A card in your hand higher than every card on the board, like A or Q on a board of J-7-2."],
-  ["set", "Three of a kind made with a pocket pair, like 7♠7♦ on a board with a 7."],
-  ["overpair", "A pocket pair higher than every card on the board, like QQ on J♠7♦2♣."],
-  ["draw", "A hand that isn’t strong yet but can become strong on the next card, like four cards to a flush."],
-  ["gutshot", "A straight draw that needs one card in the middle, like 9-8-6-5 needing a 7. 4 outs."],
-  ["open-ended", "A straight draw open at both ends, like 9-8-7-6 needing a T or a 5. 8 outs."],
-  ["backdoor draw", "A draw that needs both the turn and the river, like three cards to a flush on the flop. Weak alone, but it adds to a hand."],
-  ["check-raise", "Checking, then raising after the opponent bets. It shows strength: a strong hand or a big draw."],
-  ["value bet", "A bet with a strong hand that wants a call from worse hands. Top pair betting into weaker pairs."],
-  ["bluff", "A bet with a weak hand that wants better hands to fold."],
-  ["semi-bluff", "A bluff with a draw. If the opponent folds you win now; if they call you can still hit, like a flush draw betting."],
-  ["polarized", "A betting range made of very strong hands and bluffs, with the medium hands checking. Big bets usually come from a polarized range."],
-  ["minimum defense", "How much of your range must keep playing so the opponent can't profit by bluffing every hand. Against half the pot, about 67%; against the full pot, 50%."],
-  ["slowplay", "Playing a strong hand weakly, by checking or calling, to let the opponent catch up or bluff. Usually less profitable than betting."],
-  ["calling station", "A player who calls too much and rarely folds. Don't bluff them; bet your good hands bigger."]
+  ["מושבים", null],
+  ["UTG", "“אנדר דה גאן” (Under the Gun). הראשון לפעול לפני הפלופ. כאן משחקים הכי הדוק.", "UTG"],
+  ["HJ", "הייג'ק (Hijack). המושב השני בתור לפעול.", "HJ"],
+  ["CO", "קאטאוף (Cutoff). המושב ממש לפני הבאטון.", "CO"],
+  ["BTN", "באטון (Button), מושב הדילר. פועל אחרון אחרי הפלופ. המושב הכי טוב.", "BTN"],
+  ["SB", "סמול בליינד (Small Blind). חייב לשים 0.5bb לפני שהקלפים מחולקים. פועל ראשון אחרי הפלופ.", "SB"],
+  ["BB", "ביג בליינד (Big Blind). חייב לשים 1bb לפני שהקלפים מחולקים. פועל אחרון לפני הפלופ.", "BB"],
+  ["יסודות", null],
+  ["bb", "ביג בליינד. יחידת המידה להימורים ולסטאקים. במשחק של $1/$2, 1bb הוא $2.", "bb"],
+  ["100bb", "לכל שחקן יש 100 ביג בליינדים בצ'יפים. סטאק ההתחלה הרגיל באונליין.", "100bb"],
+  ["סטאק (stack)", "הצ'יפים שנשארו לשחקן מולו. “89bb מאחור” אומר ש-89bb עדיין אצלו ועוד לא בקופה.", "stack"],
+  ["סבב (street)", "סבב הימורים אחד. ארבעת הסבבים: פריפלופ, פלופ, טרן וריבר.", "street"],
+  ["שולחן 6 (6-max)", "שולחן עם עד שישה שחקנים.", "6-max"],
+  ["פריפלופ (preflop)", "סבב ההימורים הראשון, לפני שיש קלפים על השולחן. אחריו באים הפלופ (3 קלפים), הטרן (קלף אחד) והריבר (קלף אחד).", "preflop"],
+  ["פתיחה (open)", "הרייז הראשון, כשכולם לפניך עשו פולד.", "open"],
+  ["קול (call)", "לשים את אותו סכום כמו ההימור, בלי להעלות.", "call"],
+  ["פולד (fold)", "לוותר על היד. מפסידים רק מה ששמת כבר.", "fold"],
+  ["3-בט (3-bet)", "רי-רייז לפני הפלופ, אחרי שמישהו כבר עשה רייז.", "3-bet"],
+  ["4-בט (4-bet)", "רייז אחרי 3-בט: הרייז השלישי לפני הפלופ.", "4-bet"],
+  ["סוגר את הפעולה (closes the action)", "לפעול אחרון בסבב הימורים, כך שאף אחד לא יכול להעלות אחריך. הביג בליינד סוגר את הפעולה לפני הפלופ.", "closes the action"],
+  ["שואודאון (showdown)", "סוף היד, כשהשחקנים שנשארו מראים קלפים והיד הכי טובה לוקחת את הקופה.", "showdown"],
+  ["רייק (rake)", "החלק הקטן שהקזינו או האתר לוקחים מכל קופה. כאן 5% מהקופה, עד 3bb.", "rake"],
+  ["לימפ (limp)", "רק לעשות קול על הביג בליינד כשאף אחד לא העלה. שחקנים טובים כמעט אף פעם לא עושים את זה.", "limp"],
+  ["סקוויז (squeeze)", "3-בט אחרי ששחקן אחד פתח ועוד אחד עשה קול. השניים שלפניך נלחצים: מי שעשה קול בדרך כלל לא יכול להמשיך.", "squeeze"],
+  ["פוזישן (position)", "לפעול אחרי היריב. אתה רואה מה הוא עושה לפני שאתה מחליט, וזה יתרון גדול.", "position"],
+  ["אול-אין (all-in)", "להמר את כל הצ'יפים. באנגלית נקרא גם push או shove.", "all-in"],
+  ["אול-אין או פולד (push/fold)", "עם סטאק קצר (בערך 20bb או פחות), המהלך הכי טוב הוא לרוב אול-אין או פולד, בלי שום דבר באמצע.", "push/fold"],
+  ["נאש (Nash)", "זוג אסטרטגיות שבהן אף שחקן לא יכול להרוויח יותר אם ישנה את המשחק שלו. טבלאות הסטאק הקצר כאן הן טבלאות נאש מדויקות.", "Nash"],
+  ["EV", "תוחלת (expected value): כמה מהלך מרוויח או מפסיד בממוצע, ב-bb. הסיכוי כפול הסכום, לכל תוצאה, ומחברים הכול. קול שמרוויח 24bb ב-36% מהמקרים ומפסיד 8bb בשאר שווה <span dir=\"ltr\">EV = 0.36 × 24 − 0.64 × 8 = +3.5bb</span>.", "EV"],
+  ["שמות ידיים", null],
+  ["סוטד (suited)", "אותו צבע, מסומן ב-s. AKs הוא אס ומלך מאותו צבע.", "suited"],
+  ["אופסוט (offsuit)", "צבעים שונים, מסומן ב-o. AKo הוא אס ומלך מצבעים שונים.", "offsuit"],
+  ["T", "עשר. נכתב T כדי ששמות הידיים יישארו קצרים.", "T"],
+  ["מחוברים סוטד (suited connectors)", "שני קלפים מאותו צבע שהדרגות שלהם צמודות, כמו 76s או 98s. הם יכולים להגיע לסטרייט ולפלאש.", "suited connectors"],
+  ["נשלטת (dominated)", "כשיד טובה יותר חולקת איתך אחד מהקלפים, כמו AJ מול AK. אתה פוגע באותו אס, אבל היד השנייה עדיין מנצחת.", "dominated"],
+  ["קיקר (kicker)", "הקלף השני שלך, שמכריע כששני שחקנים מחזיקים באותו זוג. עם <span dir=\"ltr\">K♦Q♦</span> על <span dir=\"ltr\">K♠7♥2♦</span> יש לך טופ פייר עם קיקר של מלכה.", "kicker"],
+  ["קומבינציות (combos)", "כמה זוגות קלפים מדויקים יוצרים יד. לזוג ביד יש 6, ליד מאותו צבע 4, וליד מצבעים שונים 12.", "combos"],
+  ["אסטרטגיה", null],
+  ["GTO", "“Game Theory Optimal”. דרך משחק שאף יריב לא יכול לנצח לאורך זמן, שחושבה בעזרת סולבר. ב-RangeLab קוראים לזה משחק מושלם.", "GTO"],
+  ["סולבר (solver)", "תוכנת מחשב ששיחקה מצב בפוקר נגד עצמה מיליוני פעמים, עד שאף צד לא יכול להרוויח יותר אם ישנה את המשחק שלו. התוצאה היא אסטרטגיית GTO. כל תשובה ב-RangeLab באה מסולבר.", "solver"],
+  ["ריינג' (range)", "כל הידיים ששחקן יכול להחזיק במצב מסוים, לפי מה שעשה עד עכשיו. רייז מהבאטון אומר בערך 4 ידיים מכל 10: AA, KQo, 76s, A5s וכן הלאה. אתה משחק נגד כל הרשימה, לא נגד יד אחת.", "range"],
+  ["מעורב (mixed)", "יד שהסולבר משחק בשתי דרכים, למשל רייז ב-65% ופולד ב-35%. שתי הדרכים מרוויחות בערך אותו דבר, ולכן שתיהן נחשבות נכונות.", "mixed"],
+  ["חישובים", null],
+  ["אקוויטי (equity)", "הסיכוי שלך לנצח אם כל הקלפים היו מחולקים עכשיו, בלי עוד הימורים. ל-AKo מול 22 יש בערך 47%.", "equity"],
+  ["סיכויים עתידיים (implied odds)", "צ'יפים נוספים שאתה מצפה לקחת בסבבים הבאים כשאתה פוגע. הם יכולים להפוך קול למשתלם גם כשסיכויי הקופה לבדם לא מספיקים.", "implied odds"],
+  ["סיכויי קופה (pot odds)", "באיזה אחוז מהמקרים חייבים לנצח כדי שקול ישתלם: הקול שלך ÷ הקופה אחרי הקול. קול של 5 לתוך קופה שנהיית 20 דורש 25%.", "pot odds"],
+  ["אאוטים (outs)", "קלפים שנשארו בחפיסה ויהפכו את היד שלך לטובה.", "outs"],
+  ["כלל 4 ו-2 (rule of 4 and 2)", "חישוב מהיר של הסיכוי לפגוע: אאוטים × 2 לקלף אחד שיבוא, אאוטים × 4 לשני קלפים (רק כשבטוח שתראה את שניהם, למשל מול אול-אין).", "rule of 4 and 2"],
+  ["אחרי הפלופ", null],
+  ["סי-בט (c-bet)", "“Continuation bet” (הימור המשך). השחקן שעשה רייז לפני הפלופ מהמר שוב על הפלופ.", "c-bet"],
+  ["מרקם הפלופ (flop texture)", "איך שלושת קלפי הפלופ נראים ביחד. יבש: לא מחוברים, צבעים שונים (<span dir=\"ltr\">K♠7♦2♣</span>). רטוב: מחוברים או מאותו צבע, עם הרבה דרו (<span dir=\"ltr\">9♥8♥6♣</span>).", "flop texture"],
+  ["טופ פייר (top pair)", "אחד הקלפים שלך עושה זוג עם הקלף הגבוה ביותר בבורד.", "top pair"],
+  ["אוברקארד (overcard)", "קלף ביד שלך שגבוה מכל קלפי הבורד, כמו A או Q על בורד J-7-2.", "overcard"],
+  ["סט (set)", "שלישייה שנוצרת מזוג ביד, כמו <span dir=\"ltr\">7♠7♦</span> על בורד עם 7.", "set"],
+  ["אוברפייר (overpair)", "זוג ביד שגבוה מכל קלפי הבורד, כמו QQ על <span dir=\"ltr\">J♠7♦2♣</span>.", "overpair"],
+  ["דרו (draw)", "יד שעדיין לא חזקה אבל יכולה להפוך לחזקה בקלף הבא, כמו ארבעה קלפים לפלאש.", "draw"],
+  ["גאטשוט (gutshot)", "דרו לסטרייט שצריך קלף אחד באמצע, כמו 9-8-6-5 שצריך 7. 4 אאוטים.", "gutshot"],
+  ["אופן-אנדד (open-ended)", "דרו לסטרייט שפתוח בשני הקצוות, כמו 9-8-7-6 שצריך T או 5. 8 אאוטים.", "open-ended"],
+  ["בקדור (backdoor draw)", "דרו שצריך גם את הטרן וגם את הריבר, כמו שלושה קלפים לפלאש על הפלופ. חלש לבד, אבל מוסיף ליד.", "backdoor draw"],
+  ["צ'ק-רייז (check-raise)", "לעשות צ'ק, ואז רייז אחרי שהיריב מהמר. זה מראה כוח: יד חזקה או דרו גדול.", "check-raise"],
+  ["ואליו בט (value bet)", "הימור עם יד חזקה שרוצה שידיים חלשות יותר יעשו קול. למשל טופ פייר שמהמר לתוך זוגות חלשים יותר.", "value bet"],
+  ["בלוף (bluff)", "הימור עם יד חלשה שרוצה שידיים טובות יותר יעשו פולד.", "bluff"],
+  ["סמי-בלוף (semi-bluff)", "בלוף עם דרו. אם היריב מקפל, אתה לוקח את הקופה עכשיו; אם הוא עושה קול, אתה עדיין יכול לפגוע, כמו הימור עם פלאש דרו.", "semi-bluff"],
+  ["פולריזד (polarized)", "ריינג' הימורים שמורכב מידיים חזקות מאוד ומבלופים, כשהידיים הבינוניות עושות צ'ק. הימורים גדולים באים בדרך כלל מריינג' כזה.", "polarized"],
+  ["הגנה מינימלית (minimum defense)", "כמה מהריינג' שלך חייב להמשיך לשחק כדי שהיריב לא ירוויח מבלוף בכל יד. מול חצי קופה, בערך 67%; מול קופה שלמה, 50%.", "minimum defense"],
+  ["סלואו פליי (slowplay)", "לשחק יד חזקה בחולשה, עם צ'ק או קול, כדי לתת ליריב להתקרב או לבלף. בדרך כלל פחות משתלם מהימור.", "slowplay"],
+  ["קולינג סטיישן (calling station)", "שחקן שעושה יותר מדי קול ורק לעתים רחוקות מקפל. אל תבלף אותו; תהמר בגדול עם הידיים הטובות שלך.", "calling station"]
 ];
 function renderGlossary() {
-  $("#glossList").innerHTML = GLOSSARY.map(([t, d]) => d === null ? `<h3>${t}</h3>`
-    : `<div class="gterm" id="g-${t.replace(/\W/g, "_")}"><b>${t}</b><p>${d}</p></div>`).join("");
+  $("#glossList").innerHTML = GLOSSARY.map(([t, d, k]) => d === null ? `<h3>${t}</h3>`
+    : `<div class="gterm" id="g-${k.replace(/\W/g, "_")}"><b>${t}</b><p>${d}</p></div>`).join("");
 }
 function openGlossary(term) {
   const dlg = $("#gloss"); if (!dlg.open) dlg.showModal();
@@ -280,29 +284,29 @@ const isVs = () => S.mode === "vs" || S.mode === "vs3" || S.mode === "vs4";
 const TIPK = { rfi: ["tips", "tipCount"], vs: ["vsTips", "vsTipCount"], pf: ["pfTips", "pfTipCount"], vs3: ["vsTips", "vsTipCount"], vs4: ["vsTips", "vsTipCount"], post: ["postTips", "postTipCount"], hand: ["postTips", "postTipCount"] };
 const tipsOn = () => S[TIPK[S.mode][0]];
 function renderTop() {
-  $("#scorePill").innerHTML = session.n ? `<b>${session.c}</b>/${session.n} right` : "0 hands";
+  $("#scorePill").innerHTML = session.n ? `<b>${session.c}</b>/${session.n} נכון` : "0 ידיים";
   $("#tipsBtn").setAttribute("aria-pressed", tipsOn());
-  $("#drillName").textContent = spot && spot.daily ? "Today’s hand" : ((window.DRILLS || []).find(d => d.id === S.mode) || { name: "" }).name;   // DRILLS is defined later in the script
+  $("#drillName").textContent = spot && spot.daily ? "היד של היום" : ((window.DRILLS || []).find(d => d.id === S.mode) || { name: "" }).name;   // DRILLS is defined later in the script
   const pathLabel = window.PATH_READY && !(spot && spot.daily) ? pathDrillLabel() : "";   // path.js, later in the script
   if (pathLabel) $("#drillName").textContent = pathLabel;
   const chip = (group, val, label, on) => `<button class="chip ${on ? "on" : ""}" data-g="${group}" data-p="${val}" aria-pressed="${on}">${label}</button>`;
-  let h = `<span>Practice:</span>`;
+  let h = `<span>תרגול:</span>`;
   if (S.mode === "hand") {
     // FH is set later in the script (hand.js); limped pots come with "SB vs BB", so they get no chip of their own
     const spots = FH && FH.index ? [...new Set(FH.index.map(x => x.s))].filter(sp => !/_LR?$/.test(sp)) : [];
     h += spots.map(sp => chip("handSpots", sp, (POST_SPOTS[sp] || { name: sp }).name, S.handSpots.includes(sp))).join("");
   } else if (S.mode === "post") {
-    h += POST_KINDS_PRESENT.map(k => chip("postKinds", k, KIND_NAME[k][0].toUpperCase() + KIND_NAME[k].slice(1), S.postKinds.includes(k))).join("");
+    h += POST_KINDS_PRESENT.map(k => chip("postKinds", k, KIND_NAME[k], S.postKinds.includes(k))).join("");
     if (POST_SPOTS_PRESENT.length > 1) h += POST_SPOTS_PRESENT.map(sp => chip("postSpots", sp, (POST_SPOTS[sp] || { name: sp }).name, S.postSpots.includes(sp))).join("");
   } else if (S.mode === "pf") {
-    h += chip("pfRoles", "push", "SB all-in", S.pfRoles.includes("push")) + chip("pfRoles", "call", "BB call", S.pfRoles.includes("call"));
+    h += chip("pfRoles", "push", "SB אול-אין", S.pfRoles.includes("push")) + chip("pfRoles", "call", "BB קול", S.pfRoles.includes("call"));
     h += PF_STACKS.map(x => chip("pfStacks", x, x + "bb", S.pfStacks.includes(x))).join("");
   } else if (S.mode === "vs3") h += reIds().map(id => chip("vs3Spots", id, spotLabel(id), S.vs3Spots.includes(id))).join("");
   else if (S.mode === "vs4") h += re4Ids().map(id => chip("vs4Spots", id, spotLabel(id), S.vs4Spots.includes(id))).join("");
   else if (isVs()) h += openIds().map(id => chip("vsSpots", id, spotLabel(id), S.vsSpots.includes(id))).join("");
   else h += POSITIONS.map(p => chip("positions", p, p, S.positions.includes(p))).join("");
   if (PRE_SETS["0"] && PRE_SETS["5"] && ["rfi", "vs", "vs3"].includes(S.mode))
-    h += `<span>Rake:</span>` + chip("rake", "5", "5% rake", PRE_DATA === PRE_SETS["5"]) + chip("rake", "0", "No rake", PRE_DATA === PRE_SETS["0"]);
+    h += `<span>רייק:</span>` + chip("rake", "5", "רייק 5%", PRE_DATA === PRE_SETS["5"]) + chip("rake", "0", "בלי רייק", PRE_DATA === PRE_SETS["0"]);
   $("#filter").innerHTML = h;
   renderDailyCard();
 }
@@ -339,7 +343,7 @@ function renderTable() {
     const isHero = i === hi, isOp = s === op;
     const re = spot.vs && (isRe(spot.vs) || isRe4(spot.vs)), re4 = spot.vs && isRe4(spot.vs), out = re ? !isHero && !isOp : i < hi;
     const state = isHero ? "hero" : isOp ? "opener" : out ? "folded" : "";
-    const label = isHero ? (re4 ? "You 3-bet" : re ? "You raised" : "You") : isOp ? (spot.pf ? "All-in" : re4 ? "4-bet" : re ? "3-bet" : "Raised") : out ? "Folded" : "";
+    const label = isHero ? (re4 ? "עשית 3-בט" : re ? "עשית רייז" : "אתה") : isOp ? (spot.pf ? "אול-אין" : re4 ? "4-בט" : re ? "3-בט" : "רייז") : out ? "פולד" : "";
     html += `<div class="seat ${state}" style="left:${slot[0]}%;top:${slot[1]}%"><div class="disc"><b>${s}</b><small>${stack}bb</small></div><span class="st">${label}</span></div>`;
     let bet = isOp ? (spot.pf ? stack : re ? VS[spot.vs].facing : 2.5) : isHero && re ? (re4 ? VS[spot.vs].heroTo : VS[spot.vs].openTo) : s === "SB" ? 0.5 : s === "BB" ? 1 : 0;
     if (bet) {
@@ -349,8 +353,8 @@ function renderTable() {
     }
     if (s === "BTN") { html += dealerHTML(slot); }
   });
-  html += `<div class="pot">Pot<b>${pot}bb</b></div>`;
-  html += `<div class="herocards">${spot.cards.map(cardHTML).join("")}</div>`;
+  html += `<div class="pot">קופה<b>${pot}bb</b></div>`;
+  html += `<div class="herocards" dir="ltr">${spot.cards.map(cardHTML).join("")}</div>`;
   $("#table").innerHTML = html;
 }
 function renderTip() {
@@ -362,9 +366,9 @@ function renderTip() {
     return;
   }
   let h = `<p><b>${spot.pos}</b>: ${SEAT_TIP[spot.pos]}</p><p><b>${spot.key}</b>: ${handWords(spot.key)}.</p>`;
-  if (spot.vs) h += isRe4(spot.vs) ? `<p>${T("call", "Call")} = match the 4-bet. 5-bet = raise again; it usually means all the chips go in soon.</p>` : isRe(spot.vs) ? `<p>${T("call", "Call")} = match the 3-bet. 4-bet = raise again.</p>` : `<p>${T("call", "Call")} = match the raise. ${T("3-bet")} = raise again.</p>`;
-  if (spot.pf) h = `<p><b>Short stack</b>: you have only ${spot.stack}bb. With so few chips, the best play is ${T("all-in")} or fold.</p><p><b>${spot.key}</b>: ${handWords(spot.key)}.</p>`
-    + (spot.role === "call" ? `<p>The Small Blind went all-in. Calling risks your whole stack.</p>` : "");
+  if (spot.vs) h += isRe4(spot.vs) ? `<p>${T("call", "קול")} = להשוות ל-4-בט. 5-בט = להעלות שוב; בדרך כלל זה אומר שכל הצ'יפים ייכנסו בקרוב.</p>` : isRe(spot.vs) ? `<p>${T("call", "קול")} = להשוות ל-3-בט. 4-בט = להעלות שוב.</p>` : `<p>${T("call", "קול")} = להשוות לרייז. ${T("3-bet")} = להעלות שוב.</p>`;
+  if (spot.pf) h = `<p><b>סטאק קצר</b>: יש לך רק ${spot.stack}bb. עם כל כך מעט צ'יפים, המהלך הכי טוב הוא ${T("all-in")} או פולד.</p><p><b>${spot.key}</b>: ${handWords(spot.key)}.</p>`
+    + (spot.role === "call" ? `<p>הסמול בליינד הלך אול-אין. קול מסכן את כל הסטאק שלך.</p>` : "");
   box.innerHTML = h;
 }
 // Buttons and rows always run passive to aggressive: Fold, Check/Call, then bets and raises by size
@@ -379,26 +383,26 @@ function renderActions() {
     h = ord.map(i => { const a = node.a[i], [name, sub, color] = lab(a);
       const cls = color === "--fold" ? "fold" : color === "--call" ? "call" : color === "--close" ? "small" : "raise";
       return `<button class="act ${cls}" data-a="${i}">${name}${sub ? `<small>${sub}</small>` : ""}</button>`; }).join("");
-    $("#keysHint").textContent = "Keys: " + ord.map((i, n) => `${n + 1} ${lab(node.a[i])[0].toLowerCase()}`).join(", ");
+    $("#keysHint").textContent = "מקשים: " + ord.map((i, n) => `${n + 1} ${lab(node.a[i])[0]}`).join(", ");
     $("#actions").className = "actions" + (node.a.length === 3 ? " three" : node.a.length >= 4 ? " four" : "");
     $("#actions").innerHTML = h;
     return;
   }
   if (spot.pf) {
     h = spot.role === "push"
-      ? `<button class="act fold" data-a="F">Fold</button><button class="act raise" data-a="A">All-in<small>${spot.stack}bb</small></button>`
-      : `<button class="act fold" data-a="F">Fold</button><button class="act call" data-a="A">Call<small>${spot.stack - 1}bb more</small></button>`;
-    $("#keysHint").textContent = spot.role === "push" ? "Keys: F fold, A all-in" : "Keys: F fold, C call";
+      ? `<button class="act fold" data-a="F">פולד</button><button class="act raise" data-a="A">אול-אין<small>${spot.stack}bb</small></button>`
+      : `<button class="act fold" data-a="F">פולד</button><button class="act call" data-a="A">קול<small>עוד ${spot.stack - 1}bb</small></button>`;
+    $("#keysHint").textContent = spot.role === "push" ? "מקשים: F פולד, A אול-אין" : "מקשים: F פולד, C קול";
   } else if (spot.vs) {
     const sp = VS[spot.vs], cost = sp.re4 ? +(sp.facing - sp.heroTo).toFixed(2) : sp.re ? +(sp.facing - sp.openTo).toFixed(2) : sp.hero === "BB" ? 1.5 : sp.hero === "SB" ? 2 : 2.5;
-    h = `<button class="act fold" data-a="F">Fold</button><button class="act call" data-a="C">Call<small>${cost}bb more</small></button><button class="act raise" data-a="3">${reName(spot.vs)}<small>to ${sp.threeTo}bb</small></button>`;
-    $("#keysHint").textContent = `Keys: F fold, C call, R ${reName(spot.vs)}`;
+    h = `<button class="act fold" data-a="F">פולד</button><button class="act call" data-a="C">קול<small>עוד ${cost}bb</small></button><button class="act raise" data-a="3">${reName(spot.vs)}<small>ל-${sp.threeTo}bb</small></button>`;
+    $("#keysHint").textContent = `מקשים: F פולד, C קול, R ${reName(spot.vs)}`;
   } else {
     const openTo = PRE_SOLVED && PRE_DATA.rfi[spot.pos] && PRE_DATA.rfi[spot.pos].open || (spot.pos === "SB" ? 3 : 2.5);
     const limp = limpsFrom(spot.pos);
-    h = `<button class="act fold" data-a="F">Fold</button>` + (limp ? `<button class="act call" data-a="L">Limp<small>complete to 1bb</small></button>` : "")
-      + `<button class="act raise" data-a="R">Raise<small>to ${openTo}bb</small></button>`;
-    $("#keysHint").textContent = limp ? "Keys: F fold, L limp, R raise" : "Keys: F fold, R raise";
+    h = `<button class="act fold" data-a="F">פולד</button>` + (limp ? `<button class="act call" data-a="L">לימפ<small>משלימים ל-1bb</small></button>` : "")
+      + `<button class="act raise" data-a="R">רייז<small>ל-${openTo}bb</small></button>`;
+    $("#keysHint").textContent = limp ? "מקשים: F פולד, L לימפ, R רייז" : "מקשים: F פולד, R רייז";
   }
   $("#actions").className = "actions" + ((spot.vs && !spot.pf) || (!spot.vs && !spot.pf && limpsFrom(spot.pos)) ? " three" : "");
   $("#actions").innerHTML = h;
@@ -444,19 +448,19 @@ function dailySpot() {
 function renderDailyCard() {
   const done = S.daily.last === dayStr(), c = $("#dailyCard");
   c.className = "daily" + (done ? " done" : "");
-  c.innerHTML = `<span class="dicon">${done ? "✓" : "★"}</span><span><b>Today’s hand</b><small>${S.daily.streak ? `Streak: ${S.daily.streak} day${S.daily.streak > 1 ? "s" : ""}` : "One hand a day builds a streak"}</small></span><span class="go">${done ? "Done" : "Play"}</span>`;
+  c.innerHTML = `<span class="dicon">${done ? "✓" : "★"}</span><span><b>היד של היום</b><small>${S.daily.streak ? `רצף: ${S.daily.streak} ${S.daily.streak > 1 ? "ימים" : "יום"}` : "יד אחת ביום בונה רצף"}</small></span><span class="go">${done ? "הושלם" : "לשחק"}</span>`;
 }
 // Today's hand: a full hand from before the flop to the river, the same cards for everyone that day
 // (one decision from the preflop charts when the full-hand data isn't available)
 $("#dailyCard").onclick = () => {
   if (location.hash !== "#train" && location.hash !== "") location.hash = "#train";
   leavePicker(); $("#suggest").hidden = true;
-  if (window.FH && FH.index) handNew({ daily: true }); else showSpot(dailySpot(), "Today’s hand");
+  if (window.FH && FH.index) handNew({ daily: true }); else showSpot(dailySpot(), "היד של היום");
 };
 function nextSpot() {
   if (!S.drill) return;                                  // the picker is showing: nothing to deal yet
   handNo++;
-  $("#chartToggle").hidden = false; $("#nextBtn").textContent = "Next hand";
+  $("#chartToggle").hidden = false; $("#nextBtn").textContent = "היד הבאה";
   if (S.mode === "hand") { handNew(); return; }
   if (tipsOn()) {
     const [a, b] = TIPK[S.mode];
@@ -465,7 +469,7 @@ function nextSpot() {
   }
   const fits = q => S.mode === "post" ? q.post && q.path !== undefined && POST[q.flop] && S.postKinds.includes(nodeKind(q.path)) && S.postSpots.includes(POST_LIST[q.flop].s) : q.post ? false : S.mode === "vs" ? q.vs && !isRe(q.vs) && !isRe4(q.vs) && S.vsSpots.includes(q.vs) : S.mode === "vs3" ? q.vs && isRe(q.vs) && S.vs3Spots.includes(q.vs) : S.mode === "vs4" ? q.vs && isRe4(q.vs) && S.vs4Spots.includes(q.vs) : S.mode === "pf" ? q.pf && S.pfRoles.includes(q.role) && S.pfStacks.includes(q.stack) : !q.vs && !q.pf && S.positions.includes(q.pos);
   const di = reviewQ.findIndex(q => q.due <= handNo && fits(q));
-  if (di >= 0) { const q = reviewQ.splice(di, 1)[0]; const sp = Object.assign({}, q); sp.cards = cardsForKey(sp.key); showSpot(sp, "Second try at a past mistake"); return; }
+  if (di >= 0) { const q = reviewQ.splice(di, 1)[0]; const sp = Object.assign({}, q); sp.cards = cardsForKey(sp.key); showSpot(sp, "ניסיון שני אחרי טעות קודמת"); return; }
   const sp = makeSpot(S.mode);
   if (!sp) { spot = null; showPostLoading(); return; }
   if (sp.post) topUpPool(1);
@@ -476,10 +480,10 @@ function showSpot(sp, tag) {
   renderTop(); renderTable();
   $("#reviewTag").hidden = !tag; $("#reviewTag").textContent = tag;
   $("#situation").textContent = spot.post
-    ? (() => { const f = POST[spot.flop], t = narrate(f, spot.path, f.n[spot.path].p); return t ? t + " Your turn." : "You act first."; })()
+    ? (() => { const f = POST[spot.flop], t = narrate(f, spot.path, f.n[spot.path].p); return t ? t + " תורך." : "אתה פועל ראשון."; })()
     : spot.pf
-    ? (spot.role === "push" ? `You have ${spot.stack}bb. Everyone folded to you.` : `The SB went all-in for ${spot.stack}bb.`)
-    : spot.vs ? (isRe4(spot.vs) ? `${VS[spot.vs].opener} raised to ${VS[spot.vs].openTo}bb. You 3-bet to ${VS[spot.vs].heroTo}bb. ${VS[spot.vs].opener} 4-bet to ${VS[spot.vs].facing}bb. Your turn.` : isRe(spot.vs) ? `You raised to ${VS[spot.vs].openTo}bb. ${VS[spot.vs].opener} 3-bet to ${VS[spot.vs].facing}bb. Your turn.` : `${VS[spot.vs].opener} raised to 2.5bb. Your turn.`) : SEATS.indexOf(spot.pos) === 0 ? "You’re first. What do you do?" : "Everyone folded to you.";
+    ? (spot.role === "push" ? `יש לך ${spot.stack}bb. כולם עשו פולד אליך.` : `ה-SB הלך אול-אין ב-${spot.stack}bb.`)
+    : spot.vs ? (isRe4(spot.vs) ? `${VS[spot.vs].opener} עשה רייז ל-${VS[spot.vs].openTo}bb. עשית 3-בט ל-${VS[spot.vs].heroTo}bb. ${VS[spot.vs].opener} עשה 4-בט ל-${VS[spot.vs].facing}bb. תורך.` : isRe(spot.vs) ? `עשית רייז ל-${VS[spot.vs].openTo}bb. ${VS[spot.vs].opener} עשה 3-בט ל-${VS[spot.vs].facing}bb. תורך.` : `${VS[spot.vs].opener} עשה רייז ל-2.5bb. תורך.`) : SEATS.indexOf(spot.pos) === 0 ? "אתה ראשון. מה עושים?" : "כולם עשו פולד אליך.";
   renderTip(); renderActions();
   $("#result").hidden = true; $("#actionsWrap").hidden = false;
 }
@@ -490,7 +494,7 @@ function kstats(tiles) {
 }
 function stratRows(rows, chosen) {
   return rows.map(([id, name, color, share]) => {
-    const word = PRE_SOLVED && spot && !spot.pf ? Math.round(share * 100) + "%" : share === 1 ? "Always" : share === 0 ? "Never" : "Sometimes";
+    const word = PRE_SOLVED && spot && !spot.pf ? Math.round(share * 100) + "%" : share === 1 ? "תמיד" : share === 0 ? "אף פעם" : "לפעמים";
     return `<div class="srow ${id === chosen ? "you" : ""}"><span>${name}</span><div class="sbar"><i style="width:${share * 100}%;background:var(${color})"></i></div><em>${word}</em></div>`;
   }).join("");
 }
@@ -501,49 +505,49 @@ function answer(choice) {
   const vs = spot.vs;
   let allowed, rows, best, reason, evText = "";
   if (spot.pf) {
-    const ev = pfEV(spot.role, spot.stack, spot.key), act = spot.role === "push" ? "All-in" : "Call";
+    const ev = pfEV(spot.role, spot.stack, spot.key), act = spot.role === "push" ? "אול-אין" : "קול";
     allowed = Math.abs(ev) < PF_CLOSE ? ["A", "F"] : ev > 0 ? ["A"] : ["F"];
     const on = ev > 0 ? 1 : 0, mix = allowed.length > 1;
-    rows = [["A", act, spot.role === "push" ? "--raise" : "--call", mix ? 0.5 : on], ["F", "Fold", "--fold", mix ? 0.5 : 1 - on]];
-    best = mix ? `${act} or fold` : ev > 0 ? act : "Fold";
+    rows = [["A", act, spot.role === "push" ? "--raise" : "--call", mix ? 0.5 : on], ["F", "פולד", "--fold", mix ? 0.5 : 1 - on]];
+    best = mix ? `${act} או פולד` : ev > 0 ? act : "פולד";
     const pctR = Math.round(pfPct(spot.role, spot.stack));
     reason = spot.role === "push"
-      ? `With ${spot.stack}bb in the Small Blind, the math says go all-in with about ${pctR}% of hands.`
-      : `With ${spot.stack}bb in the Big Blind, the math says call an all-in with about ${pctR}% of hands.`;
+      ? `עם ${spot.stack}bb בסמול בליינד, החישוב אומר ללכת אול-אין עם בערך ${pctR}% מהידיים.`
+      : `עם ${spot.stack}bb בביג בליינד, החישוב אומר לעשות קול לאול-אין עם בערך ${pctR}% מהידיים.`;
     const diff = Math.abs(ev).toFixed(2);
-    evText = mix ? `Both plays win about the same: the difference is only ${diff}bb.`
-      : `${ev > 0 ? act : "Folding"} earns <span class="pos">${diff}bb more</span> than ${ev > 0 ? "folding" : act.toLowerCase() === "all-in" ? "going all-in" : "calling"}, on average.`;
+    evText = mix ? `שני המהלכים מרוויחים בערך אותו דבר: ההפרש הוא רק ${diff}bb.`
+      : `${ev > 0 ? act : "פולד"} מרוויח <span class="pos">${diff}bb יותר</span> מ${ev > 0 ? "פולד" : spot.role === "push" ? "אול-אין" : "קול"}, בממוצע.`;
   } else if (vs) {
     const a = vsAction(vs, spot.key), fq = VS_FREQ[vs] && VS_FREQ[vs][spot.key];
     allowed = a.split("");
     const share = x => fq ? fq["3CF".indexOf(x)] / 100 : a.includes(x) ? 1 / a.length : 0;
-    rows = [["3", reName(vs), "--raise", share("3")], ["C", "Call", "--call", share("C")], ["F", "Fold", "--fold", share("F")]];
-    best = allowed.map(x => ({ "3": reName(vs), C: "Call", F: "Fold" })[x]).join(" or ");
+    rows = [["3", reName(vs), "--raise", share("3")], ["C", "קול", "--call", share("C")], ["F", "פולד", "--fold", share("F")]];
+    best = allowed.map(x => ({ "3": reName(vs), C: "קול", F: "פולד" })[x]).join(" או ");
     // why this hand plays this way first; the spot in words after it, numbers only in the bars
     reason = (fq ? `<b>${spot.key}:</b> ${handWhy(spot.key, fq)} ` : "") + `<span class="spotwhy">${vsContext(vs)}</span>`;
   } else if (RFI_FREQ[spot.pos]) {
     const fq = RFI_FREQ[spot.pos][spot.key], L = mixLetters(fq, ["R", "L", "F"]);
     allowed = L.split("");
-    const name = { R: "Raise", L: "Limp", F: "Fold" };
-    rows = [["R", "Raise", "--raise", fq[0] / 100]].concat(limpsFrom(spot.pos) ? [["L", "Limp", "--call", fq[1] / 100]] : []).concat([["F", "Fold", "--fold", fq[2] / 100]]);
-    best = allowed.map(x => name[x]).join(" or ");
+    const name = { R: "רייז", L: "לימפ", F: "פולד" };
+    rows = [["R", "רייז", "--raise", fq[0] / 100]].concat(limpsFrom(spot.pos) ? [["L", "לימפ", "--call", fq[1] / 100]] : []).concat([["F", "פולד", "--fold", fq[2] / 100]]);
+    best = allowed.map(x => name[x]).join(" או ");
     const st = rangeStats(spot.pos);
-    reason = (L === "R" ? `${spot.key} is strong enough to open from the ${SEAT_NAME[spot.pos]}.`
-      : L === "F" ? `${spot.key} is too weak to play from the ${SEAT_NAME[spot.pos]}.`
-      : L === "L" ? `${spot.key} is a limp from the ${SEAT_NAME[spot.pos]}: it wants to see a cheap flop against the Big Blind.`
-      : `${spot.key} is a close call from the ${SEAT_NAME[spot.pos]}: perfect play mixes it.`)
-      + ` From ${spot.pos}, perfect play raises about ${Math.round(st.pct)}% of hands` + (st.limpPct >= 1 ? ` and limps about ${Math.round(st.limpPct)}%.` : ".");
+    reason = (L === "R" ? `היד ${spot.key} חזקה מספיק כדי לפתוח מ${SEAT_NAME[spot.pos]}.`
+      : L === "F" ? `היד ${spot.key} חלשה מדי כדי לשחק מ${SEAT_NAME[spot.pos]}.`
+      : L === "L" ? `היד ${spot.key} היא לימפ מ${SEAT_NAME[spot.pos]}: היא רוצה לראות פלופ זול מול הביג בליינד.`
+      : `היד ${spot.key} היא מקרה גבולי מ${SEAT_NAME[spot.pos]}: משחק מושלם מערבב אותה.`)
+      + ` מ-${spot.pos}, משחק מושלם עושה רייז עם בערך ${Math.round(st.pct)}% מהידיים` + (st.limpPct >= 1 ? ` ולימפ עם בערך ${Math.round(st.limpPct)}%.` : ".");
   } else {
     const a = actionOf(spot.pos, spot.key);
     allowed = a === "M" ? ["R", "F"] : [a];
     const r = a === "R" ? 1 : a === "M" ? 0.5 : 0;
-    rows = [["R", "Raise", "--raise", r], ["F", "Fold", "--fold", 1 - r]];
-    best = a === "R" ? "Raise" : a === "F" ? "Fold" : "Raise or fold";
+    rows = [["R", "רייז", "--raise", r], ["F", "פולד", "--fold", 1 - r]];
+    best = a === "R" ? "רייז" : a === "F" ? "פולד" : "רייז או פולד";
     const pct = Math.round(rangeStats(spot.pos).pct);
-    reason = (a === "R" ? `${spot.key} is strong enough to open from the ${SEAT_NAME[spot.pos]}.`
-      : a === "F" ? `${spot.key} is too weak to open from the ${SEAT_NAME[spot.pos]}.`
-      : `${spot.key} is a close call from the ${SEAT_NAME[spot.pos]}. Good players raise it sometimes and fold it sometimes.`)
-      + ` From ${spot.pos} you open about ${pct}% of hands.`;
+    reason = (a === "R" ? `היד ${spot.key} חזקה מספיק כדי לפתוח מ${SEAT_NAME[spot.pos]}.`
+      : a === "F" ? `היד ${spot.key} חלשה מדי כדי לפתוח מ${SEAT_NAME[spot.pos]}.`
+      : `היד ${spot.key} היא מקרה גבולי מ${SEAT_NAME[spot.pos]}. שחקנים טובים עושים איתה רייז לפעמים ופולד לפעמים.`)
+      + ` מ-${spot.pos} אתה פותח בערך ${pct}% מהידיים.`;
   }
   const ok = allowed.includes(choice);
   bump(S.stats.pre, ok); bump(spot.pf ? S.stats.pf[spot.stack] : vs ? S.stats.vs[vs] : S.stats.pos[spot.pos], ok); bump(session, ok); drillTick(ok);
@@ -556,27 +560,27 @@ function answer(choice) {
   const chosenId = choice === "R" && vs ? "3" : choice, mine = rows.find(r => r[0] === chosenId), top = rows.reduce((a, r) => (r[3] > a[3] ? r : a), rows[0]);
   if (spot.pf) {
     const ev = pfEV(spot.role, spot.stack, spot.key), diff = Math.abs(ev).toFixed(2), mix = allowed.length > 1;
-    kstats([{ big: ok ? (mix ? `≈ ${diff}bb` : `+${diff}bb`) : `−${diff}bb`, label: mix ? "between the two plays: almost nothing" : ok ? "you won vs the other play" : "you gave up", tone: ok ? (mix ? "close" : "good") : "bad" },
-      { big: best, label: "perfect play" }]);
+    kstats([{ big: `<span dir="ltr">${ok ? (mix ? `≈ ${diff}bb` : `+${diff}bb`) : `−${diff}bb`}</span>`, label: mix ? "ההפרש בין שני המהלכים: כמעט כלום" : ok ? "הרווחת מול המהלך השני" : "ויתרת על", tone: ok ? (mix ? "close" : "good") : "bad" },
+      { big: best, label: "משחק מושלם" }]);
     evText = "";
   } else {
     const pc = Math.round(mine[3] * 100);
-    kstats([{ big: `${pc}%`, label: "how often perfect play does this", tone: ok ? "good" : "bad" },
-      { big: top[1], label: `perfect play's choice · ${Math.round(top[3] * 100)}%` }]);
+    kstats([{ big: `${pc}%`, label: "באיזו תדירות משחק מושלם עושה את זה", tone: ok ? "good" : "bad" },
+      { big: top[1], label: `הבחירה של משחק מושלם · ${Math.round(top[3] * 100)}%` }]);
   }
   $("#evline").hidden = !evText; $("#evline").innerHTML = evText;
   $("#result").className = "result " + (ok ? "good" : "bad");
   $("#vIcon").textContent = ok ? "✓" : "✕";
-  $("#vTitle").textContent = ok ? "Correct" : "Not the best play";
+  $("#vTitle").textContent = ok ? "נכון" : "לא המהלך הכי טוב";
   $("#vSub").textContent = !(allowed.length > 1) ? "" : spot.pf
-    ? `${spot.role === "push" ? "All-in" : "Call"} and fold earn almost the same here (${Math.abs(pfEV(spot.role, spot.stack, spot.key)).toFixed(2)}bb apart). Both count as correct.`
-    : "Both plays are fine here.";
-  $("#reason").innerHTML = reason + (ok ? "" : " You’ll see this hand again soon.");
+    ? `${spot.role === "push" ? "אול-אין" : "קול"} ופולד מרוויחים כמעט אותו דבר כאן (הפרש של ${Math.abs(pfEV(spot.role, spot.stack, spot.key)).toFixed(2)}bb). שניהם נחשבים נכונים.`
+    : "שני המהלכים בסדר כאן.";
+  $("#reason").innerHTML = reason + (ok ? "" : " תראה את היד הזאת שוב בקרוב.");
   if (spot.pf && allowed.length > 1) $("#reason").innerHTML += " " + pfEdge(spot.role, spot.stack, spot.key);
   $("#strat").innerHTML = stratRows(rows, choice === "R" && vs ? "3" : choice);
   $("#fbChart").innerHTML = spot.pf ? pfGridHTML(spot.role, spot.stack, spot.key) + legendHTML("pf", spot.role) : gridHTML(spot.pos, spot.key, vs) + legendHTML(vs ? "vs" : "rfi", vs ? vs : !vs && limpsFrom(spot.pos) ? "limp" : "");
   const showNow = !!spot.daily;
-  $("#fbChart").hidden = !showNow; $("#chartToggle").textContent = showNow ? "Hide the chart" : "Show the chart for this spot";
+  $("#fbChart").hidden = !showNow; $("#chartToggle").textContent = showNow ? "להסתיר את הטבלה" : "להציג את הטבלה למצב הזה";
   $("#actionsWrap").hidden = true; $("#tip").hidden = true; $("#result").hidden = false;
   if (spot.daily) markDailyDone();
   renderTop();
@@ -592,10 +596,10 @@ function markDailyDone() {
     S.daily.best = Math.max(S.daily.best, S.daily.streak); S.daily.last = dayStr(); save();
   }
   const n = S.daily.streak, box = $("#suggest");
-  box.innerHTML = `<b>${first ? "Today’s hand: done ✓" : "You already played today’s hand"}</b>Streak: ${n} day${n === 1 ? "" : "s"} (best ${S.daily.best}). A new hand comes tomorrow.`;
+  box.innerHTML = `<b>${first ? "היד של היום: הושלמה ✓" : "כבר שיחקת את היד של היום"}</b>רצף: ${n} ${n === 1 ? "יום" : "ימים"} (שיא ${S.daily.best}). יד חדשה תגיע מחר.`;
   box.hidden = false;
   const d = (window.DRILLS || []).find(x => x.id === S.drill);
-  $("#nextBtn").textContent = d ? `Back to ${d.name}` : "Back to the drills";
+  $("#nextBtn").textContent = d ? `חזרה אל ${d.name}` : "חזרה לתרגילים";
   renderDailyCard();
 }
 function leaveDaily() {
@@ -610,7 +614,7 @@ function showResult() {
 }
 $("#chartToggle").onclick = () => {
   const h = !$("#fbChart").hidden; $("#fbChart").hidden = h;
-  $("#chartToggle").textContent = h ? "Show the chart for this spot" : "Hide the chart";
+  $("#chartToggle").textContent = h ? "להציג את הטבלה למצב הזה" : "להסתיר את הטבלה";
 };
 $("#nextBtn").onclick = () => {
   if (spot && spot.hand && hand && !hand.finished) return;   // a full hand moves on by itself
@@ -619,7 +623,7 @@ $("#nextBtn").onclick = () => {
 };
 
 function gridHTML(pos, mark, vs) {
-  let h = '<div class="grid" role="img" aria-label="Chart of all starting hands">';
+  let h = '<div class="grid" dir="ltr" role="img" aria-label="טבלה של כל ידי ההתחלה">';
   for (let r = 0; r < 13; r++) for (let c = 0; c < 13; c++) {
     const k = cellKey(r, c), cls = vs ? "v" + vsAction(vs, k) : actionOf(pos, k);
     h += `<div class="cell ${cls}${k === mark ? " mark" : ""}">${k}</div>`;
@@ -627,7 +631,7 @@ function gridHTML(pos, mark, vs) {
   return h + "</div>";
 }
 function pfGridHTML(role, st, mark) {
-  let h = '<div class="grid" role="img" aria-label="Short-stack chart">';
+  let h = '<div class="grid" dir="ltr" role="img" aria-label="טבלת סטאק קצר">';
   for (let r = 0; r < 13; r++) for (let c = 0; c < 13; c++) {
     const k = cellKey(r, c), ev = pfEV(role, st, k);
     const cls = Math.abs(ev) < PF_CLOSE ? "pM" : ev > 0 ? "pR" : "F";
@@ -636,11 +640,11 @@ function pfGridHTML(role, st, mark) {
   return h + "</div>";
 }
 function legendHTML(kind, role) {
-  const either = `<span><i class="lg-m"></i>Two colors = either</span>`;
+  const either = `<span><i class="lg-m"></i>שני צבעים = שני המהלכים טובים</span>`;
   return `<div class="legend">` + (kind === "vs"
-    ? `<span><i class="lg-r"></i>${role ? reName(role) : "3-bet"}</span><span><i class="lg-c"></i>Call</span><span><i class="lg-f"></i>Fold</span>${either}`
-    : kind === "pf" ? `<span><i class="lg-r"></i>${role === "push" ? "All-in" : "Call"}</span><span><i class="lg-f"></i>Fold</span>${either}`
-    : `<span><i class="lg-r"></i>Raise</span>${role === "limp" ? `<span><i class="lg-c"></i>Limp</span>` : ""}<span><i class="lg-f"></i>Fold</span>${either}`) + `</div>`;
+    ? `<span><i class="lg-r"></i>${role ? reName(role) : "3-בט"}</span><span><i class="lg-c"></i>קול</span><span><i class="lg-f"></i>פולד</span>${either}`
+    : kind === "pf" ? `<span><i class="lg-r"></i>${role === "push" ? "אול-אין" : "קול"}</span><span><i class="lg-f"></i>פולד</span>${either}`
+    : `<span><i class="lg-r"></i>רייז</span>${role === "limp" ? `<span><i class="lg-c"></i>לימפ</span>` : ""}<span><i class="lg-f"></i>פולד</span>${either}`) + `</div>`;
 }
 
 // ===== After the flop (TexasSolver data in POST) =====
@@ -652,12 +656,12 @@ function legendHTML(kind, role) {
 // EVs come back as minus the loss against the best play, so differences between actions are exact.
 // pot and stacks come with each flop (from the solver input); "pre" describes the preflop action
 const POST_SPOTS = {
-  BTN_BB:    { name: "BTN vs BB", ip: "BTN", oop: "BB", pot: 5.5, stack: 97.5, pre: f => `The Button raised to ${(f.pot - 0.5) / 2}bb and the Big Blind called.` },
-  CO_BB:     { name: "CO vs BB", ip: "CO", oop: "BB", pot: 5.5, stack: 97.5, pre: f => `The Cutoff raised to ${(f.pot - 0.5) / 2}bb and the Big Blind called.` },
-  SB_BB:     { name: "SB vs BB", ip: "BB", oop: "SB", pot: 6, stack: 97, pre: f => `The Small Blind raised to ${f.pot / 2}bb and the Big Blind called.` },
-  SB_BB_L:   { name: "Limped pot", ip: "BB", oop: "SB", pot: 2, stack: 99, pre: () => "The Small Blind limped and the Big Blind checked." },
-  SB_BB_LR:  { name: "Limp, then raise", ip: "BB", oop: "SB", pot: 5, stack: 97.5, pre: f => `The Small Blind limped, the Big Blind raised to ${f.pot / 2}bb and the Small Blind called.` },
-  BTN_BB_3B: { name: "3-bet pot", ip: "BTN", oop: "BB", pot: 22.5, stack: 89, pre: f => `The Button raised, the Big Blind 3-bet to ${(f.pot - 0.5) / 2}bb and the Button called.` },
+  BTN_BB:    { name: "BTN מול BB", ip: "BTN", oop: "BB", pot: 5.5, stack: 97.5, pre: f => `הבאטון עשה רייז ל-${(f.pot - 0.5) / 2}bb והביג בליינד עשה קול.` },
+  CO_BB:     { name: "CO מול BB", ip: "CO", oop: "BB", pot: 5.5, stack: 97.5, pre: f => `הקאטאוף עשה רייז ל-${(f.pot - 0.5) / 2}bb והביג בליינד עשה קול.` },
+  SB_BB:     { name: "SB מול BB", ip: "BB", oop: "SB", pot: 6, stack: 97, pre: f => `הסמול בליינד עשה רייז ל-${f.pot / 2}bb והביג בליינד עשה קול.` },
+  SB_BB_L:   { name: "קופה עם לימפ", ip: "BB", oop: "SB", pot: 2, stack: 99, pre: () => "הסמול בליינד עשה לימפ והביג בליינד עשה צ'ק." },
+  SB_BB_LR:  { name: "לימפ ואז רייז", ip: "BB", oop: "SB", pot: 5, stack: 97.5, pre: f => `הסמול בליינד עשה לימפ, הביג בליינד עשה רייז ל-${f.pot / 2}bb והסמול בליינד עשה קול.` },
+  BTN_BB_3B: { name: "קופה עם 3-בט", ip: "BTN", oop: "BB", pot: 22.5, stack: 89, pre: f => `הבאטון עשה רייז, הביג בליינד עשה 3-בט ל-${(f.pot - 0.5) / 2}bb והבאטון עשה קול.` },
 };
 function expandPost(f) {
   let r;
@@ -716,8 +720,8 @@ function loadFlop(i) {
     .then(f => { POST[i] = expandPost(f); postLoadError = ""; return POST[i]; })
     .catch(() => {
       delete POST[i];
-      postLoadError = location.protocol === "file:" ? "Open RangeLab from its web address (not as a saved file) to load the flops."
-        : "Couldn’t load the flop data. Check your connection and try again.";
+      postLoadError = location.protocol === "file:" ? "יש לפתוח את RangeLab מהכתובת שלו באתר (ולא כקובץ שמור) כדי לטעון את הפלופים."
+        : "לא הצלחנו לטעון את נתוני הפלופ. בדקו את החיבור ונסו שוב.";
     })
     .finally(() => { postLoading--; postPending.delete(job); });
   postPending.add(job);
@@ -780,7 +784,7 @@ function nodeKind(path) {
   const w = acts[acts.length - 1].split(" ")[0];
   return w === "CHECK" ? "vsCheck" : w === "BET" ? "vsBet" : "vsRaise";
 }
-const KIND_NAME = { first: "first to act", vsCheck: "after a check", vsBet: "facing a bet", vsRaise: "facing a raise" };
+const KIND_NAME = { first: "הראשון לפעול", vsCheck: "אחרי צ'ק", vsBet: "מול הימור", vsRaise: "מול רייז" };
 const KINDS = ["first", "vsCheck", "vsBet", "vsRaise"];
 const postPaths = f => Object.keys(f.n).filter(k => f.n[k].a.length > 1);
 const POST_KINDS_PRESENT = KINDS.filter(k => POST_LIST.some(x => x.k.includes(k)));
@@ -792,26 +796,26 @@ if (HAS_POST) {
   if (!S.postSpots.length) S.postSpots = POST_SPOTS_PRESENT.slice();
 }
 const postStatKey = (f, path) => `${f.spot}:${nodeKind(path)}`;
-const postStatName = key => { const [s, k] = key.split(":"), name = KIND_NAME[k][0].toUpperCase() + KIND_NAME[k].slice(1);
+const postStatName = key => { const [s, k] = key.split(":"), name = KIND_NAME[k];
   return POST_SPOTS_PRESENT.length > 1 ? `${(POST_SPOTS[s] || { name: s }).name}: ${KIND_NAME[k]}` : name; };
 function actLabel(a, f, path, p) {
   const w = a.split(" ")[0], amt = amtOf(a);
-  if (w === "CHECK") return ["Check", "", "--call"];
-  if (w === "FOLD") return ["Fold", "", "--fold"];
-  if (w === "CALL") return ["Call", `${+toCallAt(path, p).toFixed(2)}bb more`, "--call"];
-  if (w === "BET" && amt >= f.stack - 0.01) return ["All-in", `${amt}bb`, "--raise"];
-  if (w === "BET") { const pot = potAt(f, path); return [`Bet ${amt}bb`, `${Math.round(amt / pot * 100)}% of pot`, amt / pot < 0.5 ? "--close" : "--raise"]; }
-  if (amt >= f.stack - 0.01) return ["All-in", `${amt}bb`, "--raise"];
-  return [`Raise to ${amt}bb`, "", "--raise"];
+  if (w === "CHECK") return ["צ'ק", "", "--call"];
+  if (w === "FOLD") return ["פולד", "", "--fold"];
+  if (w === "CALL") return ["קול", `עוד ${+toCallAt(path, p).toFixed(2)}bb`, "--call"];
+  if (w === "BET" && amt >= f.stack - 0.01) return ["אול-אין", `${amt}bb`, "--raise"];
+  if (w === "BET") { const pot = potAt(f, path); return [`בט ${amt}bb`, `${Math.round(amt / pot * 100)}% מהקופה`, amt / pot < 0.5 ? "--close" : "--raise"]; }
+  if (amt >= f.stack - 0.01) return ["אול-אין", `${amt}bb`, "--raise"];
+  return [`רייז ל-${amt}bb`, "", "--raise"];
 }
 // "The Big Blind checked. You bet 2bb. The Big Blind raised to 7bb."
 function narrate(f, path, p) {
   const m = spotMeta(f), seats = [m.ip, m.oop], out = []; let actor = 1;
   for (const a of pathActs(path)) {
-    const w = a.split(" ")[0], who = actor === p ? "You" : `The ${SEAT_NAME[seats[actor]].replace(/ \(.*\)/, "")}`;
-    if (w === "CHECK") out.push(`${who} checked.`);
-    else if (w === "BET") out.push(`${who} bet ${amtOf(a)}bb.`);
-    else if (w === "RAISE") out.push(`${who} raised to ${amtOf(a)}bb.`);
+    const w = a.split(" ")[0], me = actor === p, who = me ? "" : seatWho(seats[actor]) + " ";
+    if (w === "CHECK") out.push(`${who}${me ? "עשית" : "עשה"} צ'ק.`);
+    else if (w === "BET") out.push(`${who}${me ? "הימרת" : "הימר"} ${amtOf(a)}bb.`);
+    else if (w === "RAISE") out.push(`${who}${me ? "עשית" : "עשה"} רייז ל-${amtOf(a)}bb.`);
     actor = 1 - actor;
   }
   return out.join(" ");
@@ -840,7 +844,7 @@ function samplePost() {
 }
 function showPostLoading() {
   $("#table").innerHTML = `<div class="oval"></div>`;
-  $("#situation").textContent = postLoadError || "Loading flops…";
+  $("#situation").textContent = postLoadError || "טוען פלופים…";
   $("#actionsWrap").hidden = true; $("#result").hidden = true; $("#tip").hidden = true; $("#reviewTag").hidden = true;
   if (postLoadError && !postLoading) return;
   topUpPool().then(r => { if (r !== "idle" && S.mode === "post" && (!spot || !spot.post)) nextSpot(); });
@@ -872,7 +876,9 @@ function rangeShares(f, node) {
 }
 
 // plain-English name for two hole cards on a flop
-function describeHand(hole, board) {
+// noDraws: leave the draw words out (hand.js uses this on the river). DRAW_TAIL_RE matches the draw part of the result.
+const DRAW_TAIL_RE = /(^| עם )(פלאש דרו|סטרייט דרו אופן-אנדד|סטרייט דרו גאטשוט).*$/;
+function describeHand(hole, board, noDraws) {
   const all = [...hole, ...board], R = c => c >> 2, S = c => c & 3;
   const rc = new Array(13).fill(0); all.forEach(c => rc[R(c)]++);
   const br = board.map(R).sort((a, b) => b - a), [h1, h2] = hole.map(R).sort((a, b) => b - a);
@@ -884,35 +890,36 @@ function describeHand(hole, board) {
   const st = straightHigh(mask);
   const fl = sc.findIndex(n => n >= 5);
   const cnt = hole.map(c => rc[R(c)]);
-  if (fl >= 0) made = "a flush";
-  else if (st >= 0 && (straightHigh(board.reduce((m, c) => m | 1 << R(c), 0)) < 0)) made = "a straight";
+  if (fl >= 0) made = "פלאש";
+  else if (st >= 0 && (straightHigh(board.reduce((m, c) => m | 1 << R(c), 0)) < 0)) made = "סטרייט";
   if (!made) {
-    if (cnt.includes(4)) made = "four of a kind";
-    else if (rc.filter(n => n >= 3).length && rc.filter(n => n >= 2).length >= 2) made = "a full house";
-    else if (h1 === h2 && rc[h1] === 3) made = `a set of ${P(h1)}`;
-    else if (cnt.includes(3)) made = `three ${P(hole.map(R).find(r => rc[r] === 3))}`;
-    else if (h1 !== h2 && rc[h1] === 2 && rc[h2] === 2) made = "two pair";
-    else if (h1 === h2 && h1 > br[0]) made = `an overpair (${P(h1)})`;
-    else if (h1 === h2) made = `a pocket pair below the top card (${P(h1)})`;
+    if (cnt.includes(4)) made = "רביעייה";
+    else if (rc.filter(n => n >= 3).length && rc.filter(n => n >= 2).length >= 2) made = "פול האוס";
+    else if (h1 === h2 && rc[h1] === 3) made = `סט של ${P(h1)}`;
+    else if (cnt.includes(3)) made = `שלישייה של ${P(hole.map(R).find(r => rc[r] === 3))}`;
+    else if (h1 !== h2 && rc[h1] === 2 && rc[h2] === 2) made = "שני זוגות";
+    else if (h1 === h2 && h1 > br[0]) made = `אוברפייר (${P(h1)})`;
+    else if (h1 === h2) made = `זוג ביד מתחת לקלף הגבוה בבורד (${P(h1)})`;
     else {
       const pr = [h1, h2].find(r => rc[r] === 2);
       if (pr !== undefined) {
         const kick = pr === h1 ? h2 : h1;
-        made = pr === br[0] ? `top pair (${P(pr)}) with ${"AE".includes(N(kick)[0]) ? "an" : "a"} ${N(kick)} kicker` : pr === br[1] ? `second pair (${P(pr)})` : `bottom pair (${P(pr)})`;
+        made = pr === br[0] ? `טופ פייר (${P(pr)}) עם קיקר ${N(kick)}` : pr === br[1] ? `זוג שני (${P(pr)})` : `זוג תחתון (${P(pr)})`;
       }
     }
   }
   const draws = [];
-  if (fl < 0) { const s4 = sc.findIndex(n => n === 4); if (s4 >= 0 && heroSuit(s4)) draws.push("a flush draw"); }
+  if (fl < 0) { const s4 = sc.findIndex(n => n === 4); if (s4 >= 0 && heroSuit(s4)) draws.push("פלאש דרו"); }
   if (st < 0) {
     // ranks that would complete a straight; with 3 board cards any straight must use a hole card
     let outs = 0;
     for (let r = 0; r < 13; r++) if (!(mask & 1 << r) && straightHigh(mask | 1 << r) >= 0) outs++;
-    if (outs >= 2) draws.push("an open-ended straight draw"); else if (outs === 1) draws.push("a gutshot straight draw");
+    if (outs >= 2) draws.push("סטרייט דרו אופן-אנדד"); else if (outs === 1) draws.push("סטרייט דרו גאטשוט");
   }
-  if (!made && h1 > br[0] && h2 > br[0]) made = "two overcards";
-  if (!made) made = draws.length ? null : `${N(h1)} high, nothing yet`;
-  return [made, draws.join(" and ")].filter(Boolean).join(" with ");
+  if (!made && h1 > br[0] && h2 > br[0]) made = "שני אוברקארדים";
+  if (!made) made = draws.length ? null : `קלף גבוה ${N(h1)}, עדיין כלום`;
+  if (noDraws) return made || "";
+  return [made, draws.join(" ו")].filter(Boolean).join(" עם ");
 }
 function postTableHTML(f, path, combo) {
   const m = spotMeta(f), hero = f.n[path].p, hi = SEATS.indexOf(seatOf(f, hero)), c = streetCommits(path);
@@ -924,23 +931,23 @@ function postTableHTML(f, path, combo) {
     const slot = SLOTS[(i - hi + 6) % 6], isHero = i === hi, pl = s === m.ip ? 0 : s === m.oop ? 1 : -1, active = pl >= 0;
     const w = active ? last[pl] : null, aggr = w === "BET" || w === "RAISE";
     const state = isHero ? "hero" : active ? (aggr ? "opener" : "") : "folded";
-    const label = isHero ? "You" : !active ? "Folded" : w === "CHECK" ? "Checked" : w === "BET" ? "Bet" : w === "RAISE" ? (checked[pl] ? "Check-raised" : "Raised") : "";
+    const label = isHero ? "אתה" : !active ? "פולד" : w === "CHECK" ? "צ'ק" : w === "BET" ? "בט" : w === "RAISE" ? (checked[pl] ? "צ'ק-רייז" : "רייז") : "";
     html += `<div class="seat ${state}" style="left:${slot[0]}%;top:${slot[1]}%"><div class="disc"><b>${s}</b><small>${f.stack}bb</small></div><span class="st">${label}</span></div>`;
     if (s === "BTN") html += dealerHTML(slot);
     if (active && c[pl] > 0) { const p = chipPos(slot); html += `<div class="bet ${aggr ? "raise" : ""}" style="left:${p[0]}%;top:${p[1]}%"><i></i>${c[pl]}</div>`; }
   });
-  html += `<div class="pot post">Pot<b>${f.pot}bb</b></div>`;
-  html += `<div class="board">${boardCards(f.b).map(cardHTML).join("")}</div>`;
-  html += `<div class="herocards post-hero">${comboCards(combo).map(cardHTML).join("")}</div>`;
+  html += `<div class="pot post">קופה<b>${f.pot}bb</b></div>`;
+  html += `<div class="board" dir="ltr">${boardCards(f.b).map(cardHTML).join("")}</div>`;
+  html += `<div class="herocards post-hero" dir="ltr">${comboCards(combo).map(cardHTML).join("")}</div>`;
   return html;
 }
 function postTipHTML(f, path) {
   const m = spotMeta(f), p = f.n[path].p, kind = nodeKind(path), call = toCallAt(path, p), pot = potAt(f, path);
-  let h = `<p><b>After the flop</b>: ${m.pre ? m.pre(f) : ""} ${narrate(f, path, p)}</p>`;
-  if (kind === "first") h += `<p>You act first. You raised before the flop, so a bet now is a ${T("c-bet")}; checking keeps the pot small.</p>`;
-  else if (kind === "vsCheck") h += `<p>Betting now is a ${T("c-bet")}. Small bets work on dry boards, big bets with strong hands and good ${T("draw", "draws")}.</p>`;
-  else if (kind === "vsRaise" && pathActs(path).filter(a => a === "CHECK").length) h += `<p>A ${T("check-raise")} usually means a strong hand or a big ${T("draw")}. Calling costs ${+call.toFixed(2)}bb more.</p>`;
-  if (call > 0) h += `<p>${T("pot odds", "Pot odds")}: you need to win about ${Math.round(call / (pot + call) * 100)}% of the time for a call to pay off.</p>`;
+  let h = `<p><b>אחרי הפלופ</b>: ${m.pre ? m.pre(f) : ""} ${narrate(f, path, p)}</p>`;
+  if (kind === "first") h += `<p>אתה פועל ראשון. עשית רייז לפני הפלופ, ולכן בט עכשיו הוא ${T("c-bet")}; צ'ק שומר על קופה קטנה.</p>`;
+  else if (kind === "vsCheck") h += `<p>בט עכשיו הוא ${T("c-bet")}. הימורים קטנים עובדים על בורדים יבשים, והימורים גדולים עם ידיים חזקות ועם ${T("draw")} טוב.</p>`;
+  else if (kind === "vsRaise" && pathActs(path).filter(a => a === "CHECK").length) h += `<p>${T("check-raise")} אומר לרוב יד חזקה או ${T("draw")} גדול. קול עולה עוד ${+call.toFixed(2)}bb.</p>`;
+  if (call > 0) h += `<p>${T("pot odds")}: צריך לנצח בערך ב-${Math.round(call / (pot + call) * 100)}% מהמקרים כדי שקול ישתלם.</p>`;
   return h;
 }
 function postRows(f, node, path, fr, chosen, ev) {
@@ -955,7 +962,7 @@ function postGridHTML(f, node, path, markKey) {
   const per = {};
   for (const [c, fr] of Object.entries(node.s)) if (weightOf(f, node.p, c) > 0) { const k = comboKey(c); (per[k] = per[k] || []).push(fr); }
   const colors = node.a.map(a => actLabel(a, f, path, node.p)[2]);
-  let h = '<div class="grid postgrid" role="img" aria-label="Solver strategy for every starting hand">';
+  let h = '<div class="grid postgrid" dir="ltr" role="img" aria-label="האסטרטגיה של הסולבר לכל יד התחלתית">';
   for (let r = 0; r < 13; r++) for (let c = 0; c < 13; c++) {
     const k = cellKey(r, c), list = per[k];
     if (!list) { h += `<div class="cell F out${k === markKey ? " mark" : ""}">${k}</div>`; continue; }
@@ -998,17 +1005,17 @@ function postAnswer(i) {
   const top = fr.indexOf(Math.max(...fr)), topName = label(node.a[top]);
   $("#result").className = "result " + grade;
   $("#vIcon").textContent = grade === "good" ? "✓" : grade === "close" ? "≈" : "✕";
-  $("#vTitle").textContent = grade === "good" ? "Correct" : grade === "close" ? "Okay" : "Mistake";
+  $("#vTitle").textContent = grade === "good" ? "נכון" : grade === "close" ? "בסדר" : "טעות";
   const loss = hasEv ? Math.max(...ev) - ev[i] : null;
-  kstats([{ big: `${fr[i]}%`, label: "how often perfect play does this", tone: grade },
-    hasEv ? { big: loss < 0.005 ? "0bb" : `−${loss.toFixed(2)}bb`, label: loss < 0.005 ? "lost vs the best play: none" : "lost vs the best play (0 is perfect)", tone: loss <= EV_OK ? "good" : loss <= EV_CLOSE ? "close" : "bad" }
-      : { big: topName, label: `perfect play's choice · ${fr[top]}%` }]);
-  $("#vSub").textContent = grade === "good" && fr[i] < 90 ? "Perfect play mixes here." : "";
-  $("#reason").innerHTML = postWhyDrill(f, node, path, top) + (ok ? "" : " You’ll see this hand again soon.");
+  kstats([{ big: `${fr[i]}%`, label: "באיזו תדירות משחק מושלם עושה את זה", tone: grade },
+    hasEv ? { big: loss < 0.005 ? "0bb" : `<span dir="ltr">−${loss.toFixed(2)}bb</span>`, label: loss < 0.005 ? "הפסד מול המהלך הטוב ביותר: אין" : "הפסד מול המהלך הטוב ביותר (0 הוא מושלם)", tone: loss <= EV_OK ? "good" : loss <= EV_CLOSE ? "close" : "bad" }
+      : { big: topName, label: `הבחירה של משחק מושלם · ${fr[top]}%` }]);
+  $("#vSub").textContent = grade === "good" && fr[i] < 90 ? "משחק מושלם מערבב כאן." : "";
+  $("#reason").innerHTML = postWhyDrill(f, node, path, top) + (ok ? "" : " תראה את היד הזאת שוב בקרוב.");
   $("#strat").innerHTML = postRows(f, node, path, fr, i, hasEv ? ev : null);
   $("#evline").hidden = true; $("#evline").innerHTML = "";
   $("#fbChart").innerHTML = postGridHTML(f, node, path, spot.key);
-  $("#fbChart").hidden = true; $("#chartToggle").textContent = "Show the chart for this spot";
+  $("#fbChart").hidden = true; $("#chartToggle").textContent = "להציג את הטבלה למצב הזה";
   $("#actionsWrap").hidden = true; $("#tip").hidden = true; $("#result").hidden = false;
   renderTop();
   $("#nextBtn").focus({ preventScroll: true });
@@ -1020,9 +1027,9 @@ function renderMath() {
   document.querySelectorAll("#mathSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.mathMode));
   const m = S.mathMode;
   $("#mathEq").hidden = m !== "eq"; $("#mathOdds").hidden = m !== "odds"; $("#mathDec").hidden = m !== "dec";
-  $("#mathTitle").textContent = { eq: "Who wins?", odds: "Pot odds and outs", dec: "Call or fold?" }[m];
-  $("#mathSub").textContent = { eq: "Both players go all-in now. Guess how often your hand wins.", odds: "The numbers that tell you when a call is worth it.",
-    dec: "You have a draw and face a bet. Is the price right?" }[m];
+  $("#mathTitle").textContent = { eq: "מי מנצח?", odds: "סיכויי קופה ואאוטים", dec: "קול או פולד?" }[m];
+  $("#mathSub").textContent = { eq: "שני השחקנים הולכים אול-אין עכשיו. נחשו באיזה אחוז מהמקרים היד שלכם מנצחת.", odds: "המספרים שמראים מתי קול משתלם.",
+    dec: "יש לכם דרו ומולכם הימור. האם המחיר משתלם?" }[m];
 }
 $("#mathSeg").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; S.mathMode = b.dataset.m; save(); renderMath(); });
 
@@ -1034,6 +1041,7 @@ function newEquity() {
   do { h1 = cardsForKey(EQ_POOL[Math.floor(Math.random() * EQ_POOL.length)]); h2 = cardsForKey(EQ_POOL[Math.floor(Math.random() * EQ_POOL.length)]); }
   while (new Set([...h1, ...h2]).size < 4);
   eqSpot = { h1, h2 }; eqDone = false;
+  $("#eqHero").dir = $("#eqVil").dir = "ltr";
   $("#eqHero").innerHTML = h1.map(cardHTML).join(""); $("#eqVil").innerHTML = h2.map(cardHTML).join("");
   $("#eqSlider").value = 50; $("#eqVal").textContent = "50%"; $("#eqSlider").disabled = false;
   $("#eqResult").hidden = true; $("#eqCheck").hidden = false;
@@ -1046,35 +1054,36 @@ $("#eqCheck").onclick = () => {
   $("#eqSlider").disabled = true;
   $("#eqResult").className = "result " + (ok ? "good" : diff <= 8 ? "close" : "bad");
   $("#eqIcon").textContent = ok ? "✓" : diff <= 8 ? "≈" : "✕";
-  $("#eqTitle").textContent = `You win ${Math.round(real)}% of the time`;
-  $("#eqSub").textContent = ok ? `Your guess: ${guess}%. Spot on.` : `Your guess: ${guess}%. Off by ${Math.round(diff)}.`;
+  $("#eqTitle").textContent = `אתה מנצח ב-${Math.round(real)}% מהמקרים`;
+  $("#eqSub").textContent = ok ? `הניחוש שלך: ${guess}%. בול.` : `הניחוש שלך: ${guess}%. פספוס של ${Math.round(diff)}.`;
   $("#eqBar").style.width = real + "%"; $("#eqMark").style.left = guess + "%";
   $("#eqCheck").hidden = true; $("#eqResult").hidden = false; $("#eqNext").focus({ preventScroll: true });
 };
 $("#eqNext").onclick = newEquity;
 
 // ===== Math as pictures: the cards, the outs in the deck, the price as a bar =====
-const mathCards = ex => `<div class="mcards"><div><small>Your hand</small><div class="mrow">${ex.hand.map(cardHTML).join("")}</div></div><div><small>Board</small><div class="mrow">${ex.board.map(cardHTML).join("")}</div></div></div>`;
+const mathCards = ex => `<div class="mcards"><div><small>היד שלך</small><div class="mrow" dir="ltr">${ex.hand.map(cardHTML).join("")}</div></div><div><small>בורד</small><div class="mrow" dir="ltr">${ex.board.map(cardHTML).join("")}</div></div></div>`;
 // all 52 cards, one row per suit: outs lit, cards in sight crossed out
 function deckHTML(ex) {
   const out = new Set(ex.outs), seen = new Set([...ex.hand, ...ex.board]);
-  return `<div class="mdeck" aria-label="${ex.outs.length} outs">` + [0, 1, 2, 3].map(su => `<div class="mdr ${SUIT_CLS[su]}">` + [...RANKS].reverse().map(r => {
+  return `<div class="mdeck" aria-label="${ex.outs.length} אאוטים">` + [0, 1, 2, 3].map(su => `<div class="mdr ${SUIT_CLS[su]}" dir="ltr">` + [...RANKS].reverse().map(r => {
     const c = RANKS.indexOf(r) * 4 + su;
     return `<span class="${out.has(c) ? "out" : seen.has(c) ? "seen" : ""}">${r === "T" ? "10" : r}${SUIT_CH[su]}</span>`; }).join("") + "</div>").join("")
-    + `<small><i class="out"></i> ${ex.outs.length} outs <i class="seen"></i> already in sight</small></div>`;
+    + `<small><i class="out"></i> ${ex.outs.length} אאוטים <i class="seen"></i> כבר גלויים</small></div>`;
 }
 // the price: your call against everything you can win, as one bar; hit = your chance, as a marker
 function priceBar(bet, pot, hit) {
   const total = pot + 2 * bet, need = bet / total * 100;
   return `<div class="mprice"><div class="mpbar"><i class="you" style="width:${need}%"></i><i class="win" style="width:${100 - need}%"></i>${hit !== undefined ? `<b class="hit" style="left:${Math.min(hit, 100)}%"></b>` : ""}</div>`
-    + `<small><span><i class="you"></i> your call ${bet}bb</span><span><i class="win"></i> the pot + their bet ${Math.round((pot + bet) * 10) / 10}bb</span>${hit !== undefined ? `<span><b class="hit"></b> you hit ${Math.round(hit)}%</span>` : ""}</small></div>`;
+    + `<small><span><i class="you"></i> הקול שלך ${bet}bb</span><span><i class="win"></i> הקופה + ההימור שלו ${Math.round((pot + bet) * 10) / 10}bb</span>${hit !== undefined ? `<span><b class="hit"></b> הסיכוי לפגוע ${Math.round(hit)}%</span>` : ""}</small></div>`;
 }
 
-// a bet size as a number: "½ pot", "⅔ pot", "1× pot", "1.5× pot"
-const sizeTxt = f => ({ 0.25: "¼", 0.33: "⅓", 0.5: "½", 0.66: "⅔", 0.75: "¾" }[f] || f + "×") + " pot";
+// a bet size as a number: "½ קופה", "⅔ קופה", "קופה ×1", "קופה ×1.5"
+const SIZE_FRAC = { 0.25: "¼", 0.33: "⅓", 0.5: "½", 0.66: "⅔", 0.75: "¾" };
+const sizeTxt = f => SIZE_FRAC[f] ? SIZE_FRAC[f] + " קופה" : `קופה ×${f}`;
 // the price table: bet size → how often a call must win. "on" marks the row of this question.
 function priceTableHTML(on) {
-  return `<div class="ptable" aria-label="Price of a call by bet size">` + [[0.25, "¼ pot"], [0.33, "⅓"], [0.5, "½"], [0.66, "⅔"], [0.75, "¾"], [1, "1× pot"]]
+  return `<div class="ptable" aria-label="המחיר של קול לפי גודל ההימור">` + [[0.25, "¼ קופה"], [0.33, "⅓"], [0.5, "½"], [0.66, "⅔"], [0.75, "¾"], [1, "קופה ×1"]]
     .map(([f, l]) => `<span${f === on ? ' class="on"' : ""}><b>${l}</b>${PRICE(f)}%</span>`).join("") + `</div>`;
 }
 
@@ -1084,8 +1093,8 @@ function newOdds() {
   oq = freshQuestion(oddsQuestion, S.mathMem); oDone = false;
   if (oq.type === "outs") oq.ex = outsExample(oq.outs, oq.flop ? 2 : 1);
   $("#oQ").innerHTML = oq.type === "pot"
-    ? `Pot: <b>${oq.pot}bb</b><br>Opponent bets <b>${sizeTxt(oq.frac)}</b>: ${oq.bet}bb.<br>How often must you win for a call to pay off?`
-    : `${mathCards(oq.ex)}You have ${oq.label}: <b>${oq.outs} ${T("outs")}</b>.<br>${oq.flop ? "Two cards to come." : "One card to come."}<br>What’s your chance to hit?`;
+    ? `קופה: <b>${oq.pot}bb</b><br>היריב מהמר <b>${sizeTxt(oq.frac)}</b>: ${oq.bet}bb.<br>באיזה אחוז מהמקרים חייבים לנצח כדי שקול ישתלם?`
+    : `${mathCards(oq.ex)}יש לך ${oq.label}: <b>${oq.outs} ${T("outs")}</b>.<br>${oq.flop ? "עוד שני קלפים יבואו." : "עוד קלף אחד יבוא."}<br>מה הסיכוי שלך לפגוע?`;
   $("#oOpts").innerHTML = oq.options.map(o => `<button class="opt" data-v="${o}">${o}%</button>`).join("");
   $("#oResult").hidden = true;
 }
@@ -1095,15 +1104,15 @@ $("#oOpts").addEventListener("click", e => {
   [...$("#oOpts").children].forEach(x => { if (+x.dataset.v === oq.answer) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); x.disabled = true; });
   $("#oResult").className = "result " + (ok ? "good" : "bad");
   $("#oIcon").textContent = ok ? "✓" : "✕";
-  $("#oTitle").textContent = ok ? "Correct" : `It’s ${oq.answer}%`;
+  $("#oTitle").textContent = ok ? "נכון" : `זה ${oq.answer}%`;
   if (oq.type === "pot") {
     const total = Math.round((oq.pot + oq.bet * 2) * 10) / 10;
-    $("#oSub").textContent = "Remember it by bet size:";
+    $("#oSub").textContent = "כדאי לזכור לפי גודל ההימור:";
     $("#oWhy").innerHTML = priceBar(oq.bet, oq.pot) + priceTableHTML(oq.frac <= 1 ? oq.frac : null)
-      + `A bet of ${sizeTxt(oq.frac)} needs <b>${oq.answer}%</b> (${oq.bet} ÷ ${total}, whatever the pot). If you win more often than that, call.`;
+      + `הימור של ${sizeTxt(oq.frac)} דורש <b>${oq.answer}%</b> (<span dir="ltr">${oq.bet} ÷ ${total}</span>, בלי קשר לגודל הקופה). אם אתה מנצח בתדירות גבוהה מזה, עושים קול.`;
   } else {
-    $("#oSub").textContent = "Quick way to work it out:";
-    $("#oWhy").innerHTML = deckHTML(oq.ex) + `${oq.outs} outs × ${oq.flop ? 4 : 2} = ${oq.rule}%. The exact number is ${oq.answer}%. Close enough at the table.`;
+    $("#oSub").textContent = "דרך מהירה לחשב:";
+    $("#oWhy").innerHTML = deckHTML(oq.ex) + `${oq.outs} אאוטים: <span dir="ltr">${oq.outs} × ${oq.flop ? 4 : 2} = ${oq.rule}%</span>. המספר המדויק הוא ${oq.answer}%. קרוב מספיק לשולחן.`;
   }
   $("#oResult").hidden = false; $("#oNext").focus({ preventScroll: true });
 });
@@ -1114,9 +1123,9 @@ let dq = null, dDone = false;
 function newDecision() {
   dq = freshQuestion(decisionQuestion, S.mathMem); dDone = false;
   dq.ex = outsExample(dq.outs, dq.street === "turn" ? 1 : 2);
-  const when = dq.allin ? "Your opponent is <b>all-in</b>, so you see both the turn and the river."
-    : dq.street === "flop" ? "On the <b>flop</b>. You see one more card before the next bet." : "On the <b>turn</b>. One card to come.";
-  $("#dQ").innerHTML = `${mathCards(dq.ex)}Pot: <b>${dq.pot}bb</b><br>Opponent bets <b>${sizeTxt(dq.frac)}</b>: ${dq.bet}bb.<br>You have ${dq.label}: <b>${dq.outs} ${T("outs")}</b>.<br>${when}`;
+  const when = dq.allin ? "היריב הלך <b>אול-אין</b>, ולכן תראה גם את הטרן וגם את הריבר."
+    : dq.street === "flop" ? "על ה<b>פלופ</b>. תראה עוד קלף אחד לפני ההימור הבא." : "על ה<b>טרן</b>. עוד קלף אחד יבוא.";
+  $("#dQ").innerHTML = `${mathCards(dq.ex)}קופה: <b>${dq.pot}bb</b><br>היריב מהמר <b>${sizeTxt(dq.frac)}</b>: ${dq.bet}bb.<br>יש לך ${dq.label}: <b>${dq.outs} ${T("outs")}</b>.<br>${when}`;
   [...$("#dOpts").children].forEach(x => { x.classList.remove("right", "wrong"); x.disabled = false; });
   $("#dResult").hidden = true;
 }
@@ -1126,30 +1135,30 @@ $("#dOpts").addEventListener("click", e => {
   [...$("#dOpts").children].forEach(x => { if (x.dataset.v === dq.answer) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); x.disabled = true; });
   $("#dResult").className = "result " + (ok ? "good" : "bad");
   $("#dIcon").textContent = ok ? "✓" : "✕";
-  $("#dTitle").textContent = (ok ? "Correct: " : "Better: ") + (dq.answer === "call" ? "call" : "fold");
-  $("#dSub").textContent = "Chance to hit vs. the price:";
+  $("#dTitle").textContent = (ok ? "נכון: " : "עדיף: ") + (dq.answer === "call" ? "קול" : "פולד");
+  $("#dSub").textContent = "הסיכוי לפגוע מול המחיר:";
   const total = Math.round((dq.pot + dq.bet * 2) * 10) / 10;
-  $("#dWhy").innerHTML = priceBar(dq.bet, dq.pot, dq.rule) + priceTableHTML(dq.frac) + deckHTML(dq.ex) + `You need: a bet of ${sizeTxt(dq.frac)} → <b>${dq.need}%</b> (${dq.bet} ÷ ${total}).<br>`
-    + `You hit: ${dq.outs} outs × ${dq.allin ? 4 : 2} ≈ <b>${dq.rule}%</b> (exactly ${dq.hit}%).<br>`
-    + (dq.answer === "call" ? `You hit more often than you need, so the call pays off.` : `You hit less often than you need, so the call loses money.`)
-    + (!dq.allin && dq.street === "flop" ? `<br>Times 4 only counts when you surely see both cards. Here another bet can come on the turn, so use times 2.` : "");
+  $("#dWhy").innerHTML = priceBar(dq.bet, dq.pot, dq.rule) + priceTableHTML(dq.frac) + deckHTML(dq.ex) + `צריך: הימור של ${sizeTxt(dq.frac)} ← <b>${dq.need}%</b> (<span dir="ltr">${dq.bet} ÷ ${total}</span>).<br>`
+    + `פוגעים: ${dq.outs} אאוטים, <span dir="ltr">${dq.outs} × ${dq.allin ? 4 : 2} ≈ <b>${dq.rule}%</b></span> (בדיוק ${dq.hit}%).<br>`
+    + (dq.answer === "call" ? `אתה פוגע בתדירות גבוהה מהנדרש, ולכן הקול משתלם.` : `אתה פוגע בתדירות נמוכה מהנדרש, ולכן הקול מפסיד כסף.`)
+    + (!dq.allin && dq.street === "flop" ? `<br>הכפלה ב-4 נכונה רק כשבטוח שתראה את שני הקלפים. כאן עוד הימור יכול לבוא על הטרן, ולכן משתמשים בהכפלה ב-2.` : "");
   $("#dResult").hidden = false; $("#dNext").focus({ preventScroll: true });
 });
 $("#dNext").onclick = newDecision;
 
 // ===== Charts =====
 function renderCharts() {
-  if (PRE_SOLVED) $("#chartSource").textContent = `The first two chart types come from a preflop solve (GTOpen, ${PRE_DATA.meta.players}-max, ${PRE_DATA.meta.stack}bb, ${PRE_DATA.meta.rake_pct ? PRE_DATA.meta.rake_pct + "% rake" : "no rake"}). A cell with two colors is a hand the solver mixes, or one so close between two plays that either is fine.`;
+  if (PRE_SOLVED) $("#chartSource").textContent = `שני סוגי הטבלאות הראשונים מגיעים מפתרון פריפלופ (GTOpen, ${PRE_DATA.meta.players}-max, ${PRE_DATA.meta.stack}bb, ${PRE_DATA.meta.rake_pct ? "רייק " + PRE_DATA.meta.rake_pct + "%" : "בלי רייק"}). תא עם שני צבעים הוא יד שהסולבר מערבב, או כזו שההבדל בין שני מהלכים קטן כל כך ששניהם בסדר.`;
   document.querySelectorAll("#chartSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.chartMode));
   if (S.chartMode === "pf") {
     const c = (g, v, l, on) => `<button class="chip ${on ? "on" : ""}" data-g="${g}" data-p="${v}" aria-pressed="${on}">${l}</button>`;
-    $("#chartChips").innerHTML = c("chartPf", "push", "SB all-in", S.chartPf === "push") + c("chartPf", "call", "BB call", S.chartPf === "call")
+    $("#chartChips").innerHTML = c("chartPf", "push", "SB אול-אין", S.chartPf === "push") + c("chartPf", "call", "BB קול", S.chartPf === "call")
       + PF_STACKS.map(x => c("chartStack", x, x + "bb", S.chartStack === x)).join("");
     $("#chartGrid").innerHTML = pfGridHTML(S.chartPf, S.chartStack);
     $("#chartLegend").outerHTML = legendHTML("pf", S.chartPf).replace('<div class="legend">', '<div class="legend" id="chartLegend">');
     $("#chartInfo").textContent = S.chartPf === "push"
-      ? `Small Blind with ${S.chartStack}bb, everyone folded: go all-in with about ${Math.round(pfPct("push", S.chartStack))}% of hands.`
-      : `Big Blind with ${S.chartStack}bb, facing the Small Blind’s all-in: call with about ${Math.round(pfPct("call", S.chartStack))}% of hands.`;
+      ? `סמול בליינד עם ${S.chartStack}bb, כולם עשו פולד: הולכים אול-אין עם בערך ${Math.round(pfPct("push", S.chartStack))}% מהידיים.`
+      : `ביג בליינד עם ${S.chartStack}bb, מול אול-אין של הסמול בליינד: עושים קול עם בערך ${Math.round(pfPct("call", S.chartStack))}% מהידיים.`;
     return;
   }
   const vs = S.chartMode === "vs";
@@ -1157,8 +1166,8 @@ function renderCharts() {
   $("#chartChips").innerHTML = list.map(p => `<button class="chip ${cur === p ? "on" : ""}" data-p="${p}" aria-pressed="${cur === p}">${vs ? spotLabel(p) : p}</button>`).join("");
   $("#chartGrid").innerHTML = vs ? gridHTML(VS[cur].hero, null, cur) : gridHTML(cur);
   $("#chartLegend").outerHTML = legendHTML(vs ? "vs" : "rfi", vs ? cur : limpsFrom(cur) ? "limp" : "").replace('<div class="legend">', '<div class="legend" id="chartLegend">');
-  if (vs) { const st = vsStats(cur); $("#chartInfo").textContent = isRe(cur) || isRe4(cur) ? vsReason(cur) : VS_REASON[cur] ? `${VS_REASON[cur]} You 3-bet about ${Math.round(st.three)}% of hands and call about ${Math.round(st.call)}%.` : vsReason(cur); }
-  else { $("#chartInfo").textContent = `${cur}: ${SEAT_TIP[cur]} You open about ${Math.round(rangeStats(cur).pct)}% of hands.`; }
+  if (vs) { const st = vsStats(cur); $("#chartInfo").textContent = isRe(cur) || isRe4(cur) ? vsReason(cur) : VS_REASON[cur] ? `${VS_REASON[cur]} אתה עושה 3-בט בערך ב-${Math.round(st.three)}% מהידיים וקול בערך ב-${Math.round(st.call)}%.` : vsReason(cur); }
+  else { $("#chartInfo").textContent = `${cur}: ${SEAT_TIP[cur]} אתה פותח בערך ${Math.round(rangeStats(cur).pct)}% מהידיים.`; }
 }
 $("#chartChips").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (!b) return;
   if (b.dataset.g === "chartPf") { S.chartPf = b.dataset.p; save(); renderCharts(); return; }
@@ -1176,24 +1185,24 @@ function resetPaint() { paint = {}; ALL_KEYS.forEach(k => paint[k] = "F"); check
 function renderBuild() {
   document.querySelectorAll("#buildSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.buildMode));
   const vs = S.buildMode === "vs", cur = bId();
-  $("#buildChips").innerHTML = `<span>Spot:</span>` + (vs ? openIds() : POSITIONS).map(p =>
+  $("#buildChips").innerHTML = `<span>מצב:</span>` + (vs ? openIds() : POSITIONS).map(p =>
     `<button class="chip ${cur === p ? "on" : ""}" data-p="${p}" aria-pressed="${cur === p}">${vs ? spotLabel(p) : p}</button>`).join("");
-  const bs = vs ? [["3", "3-bet", "r"], ["C", "Call", "c"], ["F", "Fold", "f"]]
-    : [["R", "Raise", "r"]].concat(limpsFrom(S.buildPos) ? [["L", "Limp", "c"]] : []).concat([["F", "Fold", "f"]]);
+  const bs = vs ? [["3", "3-בט", "r"], ["C", "קול", "c"], ["F", "פולד", "f"]]
+    : [["R", "רייז", "r"]].concat(limpsFrom(S.buildPos) ? [["L", "לימפ", "c"]] : []).concat([["F", "פולד", "f"]]);
   if (!bs.some(b => b[0] === brush)) brush = bs[0][0];
-  $("#brushes").innerHTML = `<span class="note" style="margin:0">Brush:</span>` + bs.map(([a, l, c]) => `<button class="brush ${c}" data-b="${a}" aria-pressed="${brush === a}">${l}</button>`).join("");
+  $("#brushes").innerHTML = `<span class="note" style="margin:0">מברשת:</span>` + bs.map(([a, l, c]) => `<button class="brush ${c}" data-b="${a}" aria-pressed="${brush === a}">${l}</button>`).join("");
   drawBuildGrid();
   $("#buildLegend").innerHTML = legendHTML(vs ? "vs" : "rfi", !vs && limpsFrom(S.buildPos) ? "limp" : "");
 }
 function drawBuildGrid() {
-  let h = `<div class="grid paint" id="paintGrid" role="grid" aria-label="Tap or drag to paint hands. Keyboard: arrow keys move, Space paints with the current brush">`;
+  let h = `<div class="grid paint" id="paintGrid" dir="ltr" role="grid" aria-label="גע או גרור כדי לצבוע ידיים. במקלדת: החיצים מזיזים, רווח צובע במברשת הנוכחית">`;
   ALL_KEYS.forEach(k => {
     const truth = bTruth(k);
     const a = showingAnswer ? truth : paint[k];
     const cls = showingAnswer ? bCls(truth) : S.buildMode === "vs" ? "v" + a : a;
     const wrong = checked && !showingAnswer && !truth.includes(paint[k]);
-    const name = S.buildMode === "vs" ? ({ "3": "3-bet", C: "call", F: "fold" })[a] || "mixed" : ({ R: "raise", F: "fold", RF: "raise or fold" })[a];
-    h += `<div class="cell ${cls}${wrong ? " wrong" : ""}" data-k="${k}" role="gridcell" tabindex="${k === focusKey ? 0 : -1}" aria-label="${k}: ${name}${wrong ? ", wrong" : ""}">${k}</div>`;
+    const name = S.buildMode === "vs" ? ({ "3": "3-בט", C: "קול", F: "פולד" })[a] || "מעורב" : ({ R: "רייז", F: "פולד", L: "לימפ", RF: "רייז או פולד" })[a];
+    h += `<div class="cell ${cls}${wrong ? " wrong" : ""}" data-k="${k}" role="gridcell" tabindex="${k === focusKey ? 0 : -1}" aria-label="${k}: ${name}${wrong ? ", שגוי" : ""}">${k}</div>`;
   });
   const hadFocus = document.activeElement && document.activeElement.closest && document.activeElement.closest("#paintGrid");
   $("#buildGrid").innerHTML = h + "</div>";
@@ -1248,19 +1257,19 @@ $("#bCheck").onclick = () => {
   const id = bId(); S.buildBest[id] = Math.max(S.buildBest[id] || 0, score); save();
   $("#buildResult").className = "result " + (score >= 85 ? "good" : score >= 65 ? "close" : "bad");
   $("#bIcon").textContent = score >= 85 ? "✓" : score >= 65 ? "≈" : "✕";
-  $("#bTitle").textContent = `${score}% right`;
-  $("#bSub").textContent = `Best so far: ${S.buildBest[id]}%`;
+  $("#bTitle").textContent = `${score}% נכון`;
+  $("#bSub").textContent = `השיא שלך: ${S.buildBest[id]}%`;
   const parts = [];
-  if (missing) parts.push(`${missing} hand${missing > 1 ? "s" : ""} you should play are missing`);
-  if (extra) parts.push(`${extra} hand${extra > 1 ? "s are" : " is"} too weak to play`);
-  if (wrongAct) parts.push(`${wrongAct} hand${wrongAct > 1 ? "s have" : " has"} the wrong action`);
-  $("#bWhy").textContent = parts.length ? parts.join(", ") + ". Wrong cells are striped." : "Perfect. Every hand is right.";
-  $("#bAnswer").textContent = "Show the right answer";
+  if (missing) parts.push(missing > 1 ? `חסרות ${missing} ידיים שצריך לשחק` : "חסרה יד אחת שצריך לשחק");
+  if (extra) parts.push(extra > 1 ? `${extra} ידיים חלשות מדי לשחק` : "יד אחת חלשה מדי לשחק");
+  if (wrongAct) parts.push(wrongAct > 1 ? `${wrongAct} ידיים עם פעולה שגויה` : "יד אחת עם פעולה שגויה");
+  $("#bWhy").textContent = parts.length ? parts.join(", ") + ". תאים שגויים מסומנים בפסים." : "מושלם. כל הידיים נכונות.";
+  $("#bAnswer").textContent = "להציג את התשובה הנכונה";
   $("#buildResult").hidden = false;
 };
 $("#bAnswer").onclick = () => {
   showingAnswer = !showingAnswer; drawBuildGrid();
-  $("#bAnswer").textContent = showingAnswer ? "Back to my range" : "Show the right answer";
+  $("#bAnswer").textContent = showingAnswer ? "חזרה לריינג' שלי" : "להציג את התשובה הנכונה";
 };
 
 // ===== Progress =====
@@ -1271,19 +1280,19 @@ function bars(entries) {
 }
 function renderStats() {
   const st = S.stats;
-  const tile = (n, b) => `<div class="tile"><span>${n}</span><b>${pct(b) === null ? "–" : pct(b) + "%"}</b><small>${b.n} done</small></div>`;
-  $("#tiles").innerHTML = tile("Train", st.pre) + tile("Who wins", st.eq) + tile("Pot odds", st.odds) + tile("Call or fold", st.dec)
-    + `<div class="tile"><span>Daily streak</span><b>${S.daily.streak}</b><small>best ${S.daily.best}</small></div>`;
+  const tile = (n, b) => `<div class="tile"><span>${n}</span><b>${pct(b) === null ? "–" : pct(b) + "%"}</b><small>${b.n} בוצעו</small></div>`;
+  $("#tiles").innerHTML = tile("אימון", st.pre) + tile("מי מנצח", st.eq) + tile("סיכויי קופה", st.odds) + tile("קול או פולד", st.dec)
+    + `<div class="tile"><span>רצף יומי</span><b>${S.daily.streak}</b><small>שיא ${S.daily.best}</small></div>`;
   $("#pfBars").innerHTML = bars(PF_STACKS.map(x => [x + "bb", st.pf[x]]));
   $("#postStats").hidden = !HAS_POST;
   const postKeys = [...new Set(POST_LIST.flatMap(x => x.k.map(k => `${x.s}:${k}`)))].sort();
   $("#postBars").innerHTML = bars(postKeys.map(x => [postStatName(x), st.post[x] || { n: 0, c: 0 }]));
   const hs = st.handStreet || {};
   $("#handStats").hidden = !(st.hand && st.hand.n) && !(window.FH && FH.index);
-  $("#handBars").innerHTML = bars([["Flop", hs.flop], ["Turn", hs.turn], ["River", hs.river]].map(([n, b]) => [n, b || { n: 0, c: 0 }]));
+  $("#handBars").innerHTML = bars([["פלופ", hs.flop], ["טרן", hs.turn], ["ריבר", hs.river]].map(([n, b]) => [n, b || { n: 0, c: 0 }]));
   const bb = Object.entries(S.buildBest);
   $("#buildBars").innerHTML = bb.length ? bb.map(([id, v]) => `<div class="bar"><span>${id.includes("_vs_") ? spotLabel(id) : id}</span><div class="track"><div class="fill" style="width:${v}%"></div></div><b>${v}%</b></div>`).join("")
-    : `<p class="note" style="margin:0">Not tried yet. Go to Build.</p>`;
+    : `<p class="note" style="margin:0">עוד לא ניסית. אפשר להתחיל בלשונית הבנייה.</p>`;
   $("#posBars").innerHTML = bars(POSITIONS.map(p => [p, st.pos[p]]));
   $("#vsBars").innerHTML = bars(VS_SPOTS.map(x => [spotLabel(x.id), st.vs[x.id]]));
   const miss = Object.entries(st.miss).sort((a, b) => b[1] - a[1]).slice(0, 8);
@@ -1293,18 +1302,18 @@ function renderStats() {
       const ci = p.indexOf(":"), fi = +p.slice(4, ci), path = p.slice(ci + 1), x = POST_LIST[fi];
       if (!x) return "";
       const f = POST[fi], node = f && f.n[path], fr = node && node.s[h];
-      const best = fr ? ` <span>best: ${actLabel(node.a[fr.indexOf(Math.max(...fr))], f, path, node.p)[0].toLowerCase()}</span>` : "";
-      return `<li><b>${comboCards(h).map(c => RANKS[c >> 2] + SUIT_CH[c & 3]).join("")}</b> on ${x.b.replace(/(..)(?=.)/g, "$1 ")}, ${(POST_SPOTS[x.s] || { name: x.s }).name}, ${KIND_NAME[nodeKind(path)]}${best}<em>${n}×</em></li>`;
+      const best = fr ? ` <span>הכי טוב: ${actLabel(node.a[fr.indexOf(Math.max(...fr))], f, path, node.p)[0]}</span>` : "";
+      return `<li><b dir="ltr">${comboCards(h).map(c => RANKS[c >> 2] + SUIT_CH[c & 3]).join("")}</b> על <span dir="ltr">${x.b.replace(/(..)(?=.)/g, "$1 ")}</span>, ${(POST_SPOTS[x.s] || { name: x.s }).name}, ${KIND_NAME[nodeKind(path)]}${best}<em>${n}×</em></li>`;
     }
     if (p.startsWith("PF")) {
       const role = p.slice(2, 6), stk = +p.slice(6), ev = pfEV(role, stk, h);
-      return `<li><b>${h}</b> ${stk}bb ${role === "push" ? "SB" : "BB"} <span>best: ${Math.abs(ev) < PF_CLOSE ? "either" : ev > 0 ? (role === "push" ? "all-in" : "call") : "fold"}</span><em>${n}×</em></li>`;
+      return `<li><b>${h}</b> ${stk}bb ${role === "push" ? "SB" : "BB"} <span>הכי טוב: ${Math.abs(ev) < PF_CLOSE ? "שניהם" : ev > 0 ? (role === "push" ? "אול-אין" : "קול") : "פולד"}</span><em>${n}×</em></li>`;
     }
-    const best = vs ? vsAction(p, h).split("").map(x => ({ "3": reName(p), C: "call", F: "fold" })[x]).join(" or ") : ({ R: "raise", M: "raise or fold", F: "fold" })[actionOf(p, h)];
-    return `<li><b>${h}</b> ${vs ? spotLabel(p) : "from " + p} <span>best: ${best}</span><em>${n}×</em></li>`;
-  }).join("") : `<li class="empty">No mistakes yet. Go to Train to start.</li>`;
+    const best = vs ? vsAction(p, h).split("").map(x => ({ "3": reName(p), C: "קול", F: "פולד" })[x]).join(" או ") : ({ R: "רייז", M: "רייז או פולד", F: "פולד" })[actionOf(p, h)];
+    return `<li><b>${h}</b> ${vs ? spotLabel(p) : "מ-" + p} <span>הכי טוב: ${best}</span><em>${n}×</em></li>`;
+  }).join("") : `<li class="empty">אין טעויות עדיין. אפשר להתחיל בלשונית האימון.</li>`;
 }
-$("#resetBtn").onclick = () => { if (!confirm("Reset all progress?")) return; S.stats = freshStats(); save(); renderStats(); };
+$("#resetBtn").onclick = () => { if (!confirm("לאפס את כל ההתקדמות?")) return; S.stats = freshStats(); save(); renderStats(); };
 
 // ===== Routing, keys, theme =====
 const VIEWS = ["train", "build", "math", "learn", "charts", "stats"];

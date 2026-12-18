@@ -1,8 +1,8 @@
 {
  "id": "cbet-k73",
  "kind": "teaching",
- "title": "A small c-bet that loses",
- "level": "Beginner",
+ "title": "סי-בט קטן שמפסיד",
+ "level": "מתחילים",
  "lesson": "cbet",
  "drill": "post",
  "spot": "BTN_BB",
@@ -28,55 +28,55 @@
    "street": "pre",
    "actor": "BTN",
    "action": "raise 2.5",
-   "text": "The Button opens A-Q, a hand it always raises."
+   "text": "הבאטון פותח עם A-Q, יד שהוא תמיד עושה איתה רייז."
   },
   {
    "street": "pre",
    "actor": "BB",
    "action": "call",
-   "text": "7-6 suited is a good hand to defend from the Big Blind: it plays well after the flop."
+   "text": "7-6 סוטד היא יד טובה להגנה מהביג בליינד: היא משחקת טוב אחרי הפלופ."
   },
   {
    "street": "flop",
    "actor": "BB",
    "action": "check",
-   "text": "The Big Blind checks to the player who raised before the flop. In this solve it never bets first here."
+   "text": "הביג בליינד עושה צ'ק למי שעשה רייז לפני הפלופ. בפתרון הזה הוא אף פעם לא מהמר ראשון כאן."
   },
   {
    "street": "flop",
    "actor": "BTN",
    "action": "bet 2",
-   "text": "A-Q missed, but the King-high board hits the Button's range much more than the Big Blind's. So the solver bets small, a third of the pot, with almost every hand, A-Q included."
+   "text": "A-Q פספסה, אבל בורד עם מלך גבוה פוגע בריינג' של הבאטון הרבה יותר מזה של הביג בליינד. לכן הסולבר עושה בט קטן, שליש מהקופה, עם כמעט כל יד, כולל A-Q."
   },
   {
    "street": "flop",
    "actor": "BB",
    "action": "call",
-   "text": "Middle pair is too good to fold to a small bet. Calling 2bb to win 7.5bb needs only about 21%, and 7-6 has more than that against the Button's betting range."
+   "text": "זוג אמצעי טוב מדי כדי לעשות פולד על בט קטן. קול של 2bb כדי לזכות ב-7.5bb צריך רק בערך 21%, ול-7-6 יש יותר מזה מול ריינג' ההימורים של הבאטון."
   },
   {
    "street": "turn",
    "actor": "BB",
    "action": "check",
-   "text": "The 2 changes nothing. The Big Blind checks again."
+   "text": "2 לא משנה כלום. הביג בליינד עושה שוב צ'ק."
   },
   {
    "street": "turn",
    "actor": "BTN",
    "action": "check",
-   "text": "A second bet with ace high would mostly get called by better hands like the pair of sevens. The solver checks and takes a free look at the river."
+   "text": "בט שני עם אס גבוה היה זוכה לקול בעיקר מידיים טובות יותר כמו זוג שבעות. הסולבר עושה צ'ק ורואה את הריבר בחינם."
   },
   {
    "street": "river",
    "actor": "BB",
    "action": "check",
-   "text": "The Jack doesn't help either player."
+   "text": "הנסיך לא עוזר לאף אחד מהשחקנים."
   },
   {
    "street": "river",
    "actor": "BTN",
    "action": "check",
-   "text": "Showdown: the Big Blind's pair of sevens beats ace high. The Button lost the pot, but every play was right: the small c-bet makes money over all the hands it is used with, even when this one loses."
+   "text": "שואודאון: זוג השבעות של הביג בליינד מנצח אס גבוה. הבאטון הפסיד את הקופה, אבל כל מהלך היה נכון: הסי-בט הקטן מרוויח כסף על פני כל הידיים שבהן משתמשים בו, גם כשהיד הזו מפסידה."
   }
  ]
 }
