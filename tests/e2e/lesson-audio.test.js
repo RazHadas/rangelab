@@ -91,7 +91,7 @@ const base = process.argv[2];
     await p2.waitForSelector("#listenBtn", { timeout: 20000 });
     await p2.route(/audio\/lessons\/.*\.mp3/, r => r.abort());
     await p2.click("#listenBtn"); await p2.waitForTimeout(1500);
-    ok("missing audio: skipped with a note", await p2.evaluate(() => LA.on && LA.a.paused && !document.querySelector("#listenBar").hidden) && /saved for offline/.test(await p2.textContent("#lsNote")),
+    ok("missing audio: skipped with a note", await p2.evaluate(() => LA.on && LA.a.paused && !document.querySelector("#listenBar").hidden) && /לא שמור לשימוש בלי חיבור/.test(await p2.textContent("#lsNote")),
       await p2.evaluate(() => `i=${LA.i} on=${LA.on} note=${document.querySelector("#lsNote").textContent}`));
     await ctx2.close();
     // a text change hides Listen for that lesson

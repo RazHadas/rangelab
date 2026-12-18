@@ -4865,32 +4865,34 @@ if (sessionStorage.getItem("rangelab.synced")) { sessionStorage.removeItem("rang
 // here in the app and in the recording script (scripts/lesson_audio.py drives them through a browser), so the
 // two always agree. Design: docs/superpowers/specs/2026-12-07-lesson-audio-design.md
 
-// ---- what the voice says (pronunciation; the screen text is unchanged) ----
-const SAY_RANK = { A: "Ace", K: "King", Q: "Queen", J: "Jack", T: "Ten", "10": "Ten", 9: "nine", 8: "eight", 7: "seven", 6: "six", 5: "five", 4: "four", 3: "three", 2: "two" };
-const SAY_RANKS = { A: "Aces", K: "Kings", Q: "Queens", J: "Jacks", T: "Tens", 9: "nines", 8: "eights", 7: "sevens", 6: "sixes", 5: "fives", 4: "fours", 3: "threes", 2: "twos" };
-const SAY_SUIT = { "♠": "spades", "♥": "hearts", "♦": "diamonds", "♣": "clubs" };
-const SAY_SEAT = { UTG: "under the gun", HJ: "hijack", CO: "cutoff", BTN: "Button", SB: "Small Blind", BB: "Big Blind" };
+// ---- what the voice says (pronunciation; the screen text is unchanged). The voice speaks Hebrew. ----
+const SAY_RANK = { A: "אס", K: "מלך", Q: "מלכה", J: "נסיך", T: "עשר", "10": "עשר", 9: "תשע", 8: "שמונה", 7: "שבע", 6: "שש", 5: "חמש", 4: "ארבע", 3: "שלוש", 2: "שתיים" };
+const SAY_RANKS = { A: "אסים", K: "מלכים", Q: "מלכות", J: "נסיכים", T: "עשרות", 9: "תשיעיות", 8: "שמיניות", 7: "שביעיות", 6: "שישיות", 5: "חמישיות", 4: "רביעיות", 3: "שלישיות", 2: "שתיות" };
+const SAY_SUIT = { "♠": "עלה", "♥": "לב", "♦": "יהלום", "♣": "תלתן" };
+const SAY_SEAT = { UTG: "אנדר דה גאן", HJ: "הייג'ק", CO: "קאטאוף", BTN: "באטון", SB: "סמול בליינד", BB: "ביג בליינד" };
 
 function speakable(text) {
   let s = " " + text + " ";
-  // cards with a suit, alone or in a row: "K♠ 7♥ 2♦" -> "King of spades, seven of hearts, two of diamonds"
+  // cards with a suit, alone or in a row: "K♠ 7♥ 2♦" -> "מלך עלה, שבע לב, שתיים יהלום"
   s = s.replace(/(?:10|[AKQJT2-9])[♠♥♦♣](?:\s*(?:10|[AKQJT2-9])[♠♥♦♣])*/g,
-    run => run.match(/(?:10|[AKQJT2-9])[♠♥♦♣]/g).map(c => `${SAY_RANK[c.slice(0, -1)]} of ${SAY_SUIT[c.slice(-1)]}`).join(", "));
-  // boards written with dashes: "K-7-2" -> "King, seven, two"
-  s = s.replace(/\b[AKQJT2-9](?:-[AKQJT2-9]){2,}\b/g, b => b.split("-").map(r => SAY_RANK[r]).join(", "));
+    run => run.match(/(?:10|[AKQJT2-9])[♠♥♦♣]/g).map(c => `${SAY_RANK[c.slice(0, -1)]} ${SAY_SUIT[c.slice(-1)]}`).join(", "));
+  // boards written with dashes: "K-7-2" -> "מלך, שבע, שתיים"
+  s = s.replace(/(^|[^\w-])([AKQJT2-9](?:-[AKQJT2-9]){2,})(?![\w-])/g, (m, pre, b) => pre + b.split("-").map(r => SAY_RANK[r]).join(", "));
   // hand names: AKs, KTo, Q5s, AQ, 88, AA (two digits only as a pair, and not a number like 22bb or 33%)
   s = s.replace(/(^|[^\w.])([AKQJT2-9])([AKQJT2-9])([so])?(?![\w.%])/g, (m, pre, a, b, so) => {
     const digits = /\d/.test(a) && /\d/.test(b);
-    if (a === b) return `${pre}pocket ${SAY_RANKS[a]}`;
+    if (a === b) return `${pre}זוג ${SAY_RANKS[a]}`;
     if (!so && digits) return m;
-    return `${pre}${SAY_RANK[a]} ${SAY_RANK[b]}${so === "s" ? " suited" : so === "o" ? " offsuit" : ""}`;
+    return `${pre}${SAY_RANK[a]} ${SAY_RANK[b]}${so === "s" ? " סוטד" : so === "o" ? " אופסוט" : ""}`;
   });
-  s = s.replace(/\b(UTG|HJ|CO|BTN|SB|BB)\b/g, (m, p) => SAY_SEAT[p]);
-  s = s.replace(/(\d+(?:\.\d+)?)bb\b/g, (m, n) => `${n} big blind${n === "1" ? "" : "s"}`).replace(/\bbb\b/g, "b b");
-  s = s.replace(/\b3-bet/g, "three-bet").replace(/\b4-bet/g, "four-bet");
-  s = s.replace(/\bEV\b/g, "E V").replace(/\bvs\.?(?=\s)/g, "versus");
-  s = s.replace(/\+(?=\d)/g, " plus ").replace(/−/g, " minus ").replace(/×/g, " times ").replace(/÷/g, " divided by ").replace(/ = /g, " equals ");
-  s = s.replace(/%/g, " percent").replace(/\bpress \? /g, "press the question mark key ");
+  s = s.replace(/(^|[^A-Za-z])(UTG|HJ|CO|BTN|SB|BB)(?![A-Za-z])/g, (m, pre, p) => pre + SAY_SEAT[p]);
+  s = s.replace(/(\d+(?:\.\d+)?)bb\b/g, (m, n) => `${n} ביג בליינד`).replace(/(^|[^A-Za-z])bb(?![A-Za-z])/g, "$1בי בי");
+  s = s.replace(/\bEV\b/g, "אי וי").replace(/\bGTO\b/g, "ג'י טי או").replace(/RangeLab/g, "ריינג' לאב");
+  s = s.replace(/\+(?=\d)/g, " פלוס ").replace(/−/g, " מינוס ").replace(/×/g, " כפול ").replace(/÷/g, " חלקי ").replace(/ = /g, " שווה ");
+  s = s.replace(/%/g, " אחוז").replace(/ \? /g, " סימן שאלה ");
+  s = s.replace(/\b([345])-ב(ט|טים)/g, (m, n, t) => ({ 3: "תְרִי", 4: "פוֹר", 5: "פַייב" })[n] + " ב" + t);
+  s = s.replace(/(^|[\s(])([ושכלבמה]{1,3})-(?=[א-ת])/g, "$1$2");   // "ב-קאטאוף" -> "בקאטאוף", "שב-ריינג'" -> "שבריינג'"
+  s = s.replace(/\s*\([A-Za-z][A-Za-z\s'-]*\)/g, "");   // the English gloss after a term, "פלופ (flop)", is for the eye only
   return s.replace(/\s+/g, " ").replace(/ ([,.:;)])/g, "$1").trim();
 }
 
