@@ -1,836 +1,836 @@
 # RangeLab
 
-> RangeLab is a free, no-signup, open-source poker trainer for beginners (6-max No-Limit Hold'em). It drills preflop ranges from a 100bb GTOpen solve, exact heads-up push/fold Nash charts, TexasSolver flop spots, and pot-odds/outs math, and works on phones and offline.
+> RangeLab הוא מאמן פוקר חינמי בקוד פתוח למתחילים (טקסס הולדם נו-לימיט, שולחן 6), בלי הרשמה. הוא מתרגל ריינג'ים בפריפלופ מפתרון GTOpen ב-100bb, טבלאות נאש מדויקות לאול-אין או פולד ראש בראש, מצבי פלופ של TexasSolver ומתמטיקה של סיכויי קופה ואאוטים, ועובד בטלפון וגם בלי חיבור לאינטרנט. האתר כולו בעברית.
 
-- Trainer (web app): https://rlpoker.org/
-- Source code and data: https://github.com/RazHadas/rangelab
-- Video lessons: https://rlpoker.org/videos/
+- המאמן (אפליקציית אינטרנט): https://rlpoker.org/
+- קוד המקור והנתונים: https://github.com/RazHadas/rangelab
+- שיעורי וידאו: https://rlpoker.org/videos/
 - YouTube: https://www.youtube.com/@RangeLabPoker
 
-## Reference pages
-
-- [6-max preflop charts: opening ranges by position](https://rlpoker.org/preflop-charts/): Free 6-max preflop charts from a 100bb solver: what to open from UTG (17%), HJ, CO, Button (36%) and Small Blind, as 13x13 grids with exact percentages.
-- [Under the Gun (UTG) preflop chart: 6-max opening range](https://rlpoker.org/preflop-charts/utg/): Under the Gun (UTG) opening range for 6-max 100bb from a solver: about 17% of hands, with every mixed hand and exact raise/fold percentages.
-- [Hijack (HJ) preflop chart: 6-max opening range](https://rlpoker.org/preflop-charts/hj/): Hijack (HJ) opening range for 6-max 100bb from a solver: about 20% of hands, with every mixed hand and exact raise/fold percentages.
-- [Cutoff (CO) preflop chart: 6-max opening range](https://rlpoker.org/preflop-charts/co/): Cutoff (CO) opening range for 6-max 100bb from a solver: about 26% of hands, with every mixed hand and exact raise/fold percentages.
-- [Button (BTN) preflop chart: 6-max opening range](https://rlpoker.org/preflop-charts/btn/): Button (BTN) opening range for 6-max 100bb from a solver: about 36% of hands, with every mixed hand and exact raise/fold percentages.
-- [Small Blind (SB) preflop chart: 6-max opening range](https://rlpoker.org/preflop-charts/sb/): Small Blind (SB) opening range for 6-max 100bb from a solver: about 32% of hands, with every mixed hand and exact raise/fold percentages.
-- [3-bet range charts: facing an open in 6-max](https://rlpoker.org/3-bet-chart/): Free 6-max 3-bet charts for all 15 spots: when to 3-bet, call or fold against an open. Big Blind vs Button defends 50%. Solver data.
-- [Pot odds chart: how much equity you need to call](https://rlpoker.org/pot-odds-chart/): Pot odds cheat sheet: the equity you need to call every bet size, from ¼ pot (17%) to pot (33%) and overbets, with the formula, MDF and worked examples.
-- [Poker outs chart: outs to percentage](https://rlpoker.org/poker-outs/): Poker outs chart from 1 to 20 outs: exact chance to hit on the turn, the river or both, with odds against, common draws and how to count your outs.
-- [The rule of 2 and 4 in poker](https://rlpoker.org/rule-of-2-and-4/): The rule of 2 and 4 turns outs into odds: outs × 2 for one card, × 4 for two. See it checked against the exact math for 1-18 outs, and when ×4 misleads.
-- [Poker hand rankings, from best to worst](https://rlpoker.org/hand-rankings/): Poker hand rankings from royal flush to high card, with examples and exact odds, plus preflop starting-hand rankings in tiers from a 6-max solver.
-- [Poker positions explained (6-max)](https://rlpoker.org/poker-positions/): Poker positions at a 6-max table: UTG, Hijack, Cutoff, Button and the blinds, the order of action, and how many hands a solver opens from each (17% to 36%).
-- [Push/fold charts: Nash all-in and call ranges](https://rlpoker.org/push-fold-chart/): Free push/fold charts from an exact heads-up Nash calculation: Small Blind shoves 58% at 10bb, Big Blind calls 37%. Grids for 5, 8, 10, 12, 15 and 20bb.
-- [5bb push/fold chart (Small Blind vs Big Blind)](https://rlpoker.org/push-fold-chart/5bb/): 5bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 71.0% of hands, Big Blind calls 61.1%. EV per hand.
-- [8bb push/fold chart (Small Blind vs Big Blind)](https://rlpoker.org/push-fold-chart/8bb/): 8bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 61.7% of hands, Big Blind calls 44.5%. EV per hand.
-- [10bb push/fold chart (Small Blind vs Big Blind)](https://rlpoker.org/push-fold-chart/10bb/): 10bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 57.8% of hands, Big Blind calls 37.3%. EV per hand.
-- [12bb push/fold chart (Small Blind vs Big Blind)](https://rlpoker.org/push-fold-chart/12bb/): 12bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 53.2% of hands, Big Blind calls 33.0%. EV per hand.
-- [15bb push/fold chart (Small Blind vs Big Blind)](https://rlpoker.org/push-fold-chart/15bb/): 15bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 43.9% of hands, Big Blind calls 28.4%. EV per hand.
-- [20bb push/fold chart (Small Blind vs Big Blind)](https://rlpoker.org/push-fold-chart/20bb/): 20bb push/fold chart from an exact heads-up Nash solve: Small Blind shoves 39.1% of hands, Big Blind calls 21.7%. EV per hand.
-- [Poker glossary: the words you need](https://rlpoker.org/glossary/): 61 poker terms in plain words: positions (UTG, Button), bb, 3-bet, c-bet, pot odds, outs, equity, GTO, solver, ranges and more. Each term has its own link.
-- [Poker quiz: 15 questions with answers](https://rlpoker.org/poker-quiz/): Free poker quiz with answers: pot odds, outs, the rule of 2 and 4, preflop ranges and push/fold. Every answer checked against exact math or solver data.
-- [The words of poker](https://rlpoker.org/learn/basics/): Seats, blinds, hand names and what you can do. The first two minutes. A free poker lesson with real hands and solver numbers.
-- [Raise first, don't limp](https://rlpoker.org/learn/raise-first/): Why the solver opens with a raise from every seat but the Small Blind. A free poker lesson with real hands and solver numbers: Nobody raised yet? Raise or…
-- [Position: why the Button plays more hands](https://rlpoker.org/learn/position/): The later you act, the more hands you can play. A free poker lesson with real hands and solver numbers: The later your seat, the more hands you open. About…
-- [Facing a raise: 3-bet or fold](https://rlpoker.org/learn/three-or-fold/): Why the solver almost never just calls an open when it isn't in the blinds. A free poker lesson with real hands and solver numbers: Not in the blinds and…
-- [Pot odds: how much you need to win](https://rlpoker.org/learn/pot-odds/): The price of a call, and why the Big Blind defends so wide. A free poker lesson with real hands and solver numbers: Bigger bet, higher price. Against half the…
-- [Quick math: call or fold with a draw](https://rlpoker.org/learn/quick-math/): Count your outs, use the rule of 4 and 2, and compare with the price. A free poker lesson with real hands and solver numbers: Outs × 2 against the price. With…
-- [Expected value (EV)](https://rlpoker.org/learn/ev/): Chance times result, added up: is this call worth it on average? A free poker lesson with real hands and solver numbers: Judge the decision, not the result. A…
-- [When your open gets 3-bet](https://rlpoker.org/learn/facing-3bet/): 4-bet, call or fold after you open and someone re-raises. A free poker lesson with real hands and solver numbers: Facing a 3-bet: 4-bet the very best, call…
-- [Why the solver mixes](https://rlpoker.org/learn/mixing/): Some hands are played two ways. How RangeLab grades them. A free poker lesson with real hands and solver numbers: If perfect play uses it at least 15% of the…
-- [Short stacks: all-in or fold](https://rlpoker.org/learn/push-fold/): With 15bb or less, the best play is often all-in. A free poker lesson with real hands and solver numbers: From the Small Blind with 10bb, go all-in with about…
-- [The flop c-bet: when and how big](https://rlpoker.org/learn/cbet/): Small bets on dry boards, more checks and bigger bets on connected ones. A free poker lesson with real hands and solver numbers: High, dry board: bet small,…
-- [Facing a c-bet: how often to defend](https://rlpoker.org/learn/defend/): If you fold too much, any bet wins. Minimum defense, explained. A free poker lesson with real hands and solver numbers: Against half the pot, keep at least 2…
-- [Bet sizing: small or big?](https://rlpoker.org/learn/bet-size/): Why the solver bets a third of the pot on some boards and three quarters on others. A free poker lesson with real hands and solver numbers: Many hands…
-- [You have a strong hand: how much to bet?](https://rlpoker.org/learn/value-sizing/): Small on dry boards to keep worse hands in, big on connected boards to charge draws. A free poker lesson with real hands and solver numbers: Dry board: small…
-- [Which hands bet: value, bluffs and checks](https://rlpoker.org/learn/which-hands/): The same board, four hands, four different reasons. A free poker lesson with real hands and solver numbers: Bet hands that want a call, and hands that can…
-- [The Big Blind's check-raise](https://rlpoker.org/learn/check-raise/): How often the defender fights back, and on which boards. A free poker lesson with real hands and solver numbers: Check-raise on low, connected boards. On ace-…
-- [3-bet pots: the 3-bettor leads](https://rlpoker.org/learn/three-bet-pots/): When the Big Blind 3-bets and is called, it bets first and often. A free poker lesson with real hands and solver numbers: You made the last raise before the…
-- [Paired and one-suit boards](https://rlpoker.org/learn/textures/): Two board types that change the c-bet a lot. A free poker lesson with real hands and solver numbers: Paired board: bet small and often. Three of one suit:…
-- [Slowplay: when to hide a strong hand](https://rlpoker.org/learn/slowplay/): Should you just call with aces to let more players in? What perfect play does. A free poker lesson with real hands and solver numbers: Strong hand? Bet or…
-- [Against weaker players](https://rlpoker.org/learn/weak-players/): Perfect play is a safe default. How to adjust when the table plays badly. A free poker lesson with real hands and solver numbers: Start from perfect play.…
-- [The turn: which cards help whom](https://rlpoker.org/learn/turn-cards/): A new card changes who is ahead. How betting changes card by card. A free poker lesson with real hands and solver numbers: On every turn card, ask "who does…
-- [Turn and river: ranges get narrower](https://rlpoker.org/learn/full-hand/): How every action tells you something, and how the full-hand mode works. A free poker lesson with real hands and solver numbers: On the river with a medium…
-- [How to play Pocket Aces (AA) preflop](https://rlpoker.org/hands/aa/): How to play Pocket Aces (AA) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
-- [How to play Pocket Kings (KK) preflop](https://rlpoker.org/hands/kk/): How to play Pocket Kings (KK) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
-- [How to play Pocket Queens (QQ) preflop](https://rlpoker.org/hands/qq/): How to play Pocket Queens (QQ) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
-- [How to play Pocket Jacks (JJ) preflop](https://rlpoker.org/hands/jj/): How to play Pocket Jacks (JJ) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
-- [How to play Pocket Tens (TT) preflop](https://rlpoker.org/hands/tt/): How to play Pocket Tens (TT) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
-- [How to play Pocket Sevens (77) preflop](https://rlpoker.org/hands/77/): How to play Pocket Sevens (77) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
-- [How to play Ace-King suited (AKs) preflop](https://rlpoker.org/hands/aks/): How to play Ace-King suited (AKs) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
-- [How to play Ace-King offsuit (AKo) preflop](https://rlpoker.org/hands/ako/): How to play Ace-King offsuit (AKo) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
-- [How to play Ace-Queen suited (AQs) preflop](https://rlpoker.org/hands/aqs/): How to play Ace-Queen suited (AQs) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
-- [How to play Ace-Queen offsuit (AQo) preflop](https://rlpoker.org/hands/aqo/): How to play Ace-Queen offsuit (AQo) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
-- [How to play Ace-Jack offsuit (AJo) preflop](https://rlpoker.org/hands/ajo/): How to play Ace-Jack offsuit (AJo) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
-- [How to play King-Queen offsuit (KQo) preflop](https://rlpoker.org/hands/kqo/): How to play King-Queen offsuit (KQo) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
-- [How to play Ace-Five suited (A5s) preflop](https://rlpoker.org/hands/a5s/): How to play Ace-Five suited (A5s) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
-- [How to play King-Jack suited (KJs) preflop](https://rlpoker.org/hands/kjs/): How to play King-Jack suited (KJs) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
-- [How to play Queen-Jack suited (QJs) preflop](https://rlpoker.org/hands/qjs/): How to play Queen-Jack suited (QJs) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
-- [How to play Ten-Nine suited (T9s) preflop](https://rlpoker.org/hands/t9s/): How to play Ten-Nine suited (T9s) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
-- [How to play Seven-Six suited (76s) preflop](https://rlpoker.org/hands/76s/): How to play Seven-Six suited (76s) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
-- [How to play King-Nine offsuit (K9o) preflop](https://rlpoker.org/hands/k9o/): How to play King-Nine offsuit (K9o) before the flop in 6-max: open, 3-bet, call or fold from every seat, plus short-stack push/fold, from solver data.
-- [How to play popular starting hands](https://rlpoker.org/hands/): How to play 18 popular starting hands preflop, from pocket aces to 76s: opening seats, 3-bet or call, and push/fold, from solver data.
-- [How rake changes preflop ranges](https://rlpoker.org/preflop-charts/rake-vs-no-rake/): Two 6-max 100bb preflop solves, with 5% rake and without: opening and defending ranges side by side, and the hands whose play changes most.
-- [Big Blind defense chart (6-max, 100bb)](https://rlpoker.org/bb-defense-chart/): Big Blind defense charts for 6-max 100bb: defend 50% against a Button open and 35% against UTG, with 3-bet and call grids from a solver.
-- [C-bet chart: how often to c-bet on each flop](https://rlpoker.org/c-bet-chart/): How often to c-bet on every flop texture, from 1,755 solved flops: the Button c-bets 72% overall vs the Big Blind, with small and big sizes by board.
-- [Poker odds chart: matchups and flop odds](https://rlpoker.org/poker-odds-chart/): Exact poker odds: AA vs KK 83%, QQ vs AK 57%, flopping a set 11.8%, a flush draw 10.9%, and more.
-- [Learn poker online, free](https://rlpoker.org/learn-poker/): Learn poker online free, step by step: 21 short interactive lessons, video lessons, charts and quizzes, from the basics to solver strategy. No sign-up.
-- [About RangeLab](https://rlpoker.org/about/): Who makes RangeLab, a free open-source poker trainer, and how its numbers are made: GTOpen preflop solve, exact push/fold Nash, TexasSolver flops, exact math.
-
-## Key facts (from the app's data)
-
-### 6-max preflop charts: opening ranges by position
-URL: https://rlpoker.org/preflop-charts/
-
-In 6-max cash games at 100bb, open tighter the earlier you act. A solver opens about 17% of hands from UTG, 20% from the Hijack, 26% from the Cutoff and 36% from the Button. The Small Blind raises 32% and limps 36%. Never limp from the other seats.
-
-Q: What is a preflop chart?
-A: A preflop chart shows, for one seat and one situation, which of the 169 starting hands to raise, call or fold before the flop. It is drawn as a 13 by 13 grid: pairs on the diagonal, suited hands above it, offsuit hands below it.
-
-Q: Which hands should I open from each position in 6-max?
-A: Open about 17% of hands from UTG, 20% from the Hijack, 26% from the Cutoff and 36% from the Button, per a 100bb 6-max solve. The Small Blind raises 32% and limps 36%.
-
-Q: Are these preflop charts GTO?
-A: They come from a GTOpen solver run (6-max, 100bb, 2.5bb opens, 5% rake capped at 3bb). The solver prices the flop with an equity-realization estimate rather than solving every flop, so close mixes are approximate, but the ranges are solver output, not hand-picked.
-
-Q: Should I ever limp preflop?
-A: Only from the Small Blind. In this solve no other seat limps; the Small Blind limps about 36% of hands because it acts last-but-one and already has half a big blind in.
-
-Q: How do I memorize preflop charts?
-A: Learn one seat at a time, starting with the Button and UTG, then drill hands at the edge of each range until you answer without thinking. RangeLab's free drills deal mostly border hands and grade every answer against the chart.
-
-### Under the Gun (UTG) preflop chart: 6-max opening range
-URL: https://rlpoker.org/preflop-charts/utg/
-
-From Under the Gun (UTG) in 6-max at 100bb, open-raise about 17% of hands when everyone before you folds. 26 hand types are always raised, 24 are mixed, and everything else folds. First to act. 5 players after you, so play only strong hands.
-
-Q: What percentage of hands should you open from Under the Gun?
-A: About 17% of all starting hands in 6-max at 100bb, per RangeLab's GTOpen solve.
-
-Q: Should you limp from Under the Gun?
-A: No. The solver raises or folds from this seat; limping lets the blinds in cheaply and gives up the initiative.
+## עמודי מידע
+
+- [טבלאות פריפלופ לשולחן 6: ריינג' פתיחה לפי פוזישן](https://rlpoker.org/preflop-charts/): טבלאות פריפלופ חינמיות לשולחן 6 מסולבר ב-100bb: מה לפתוח מ-UTG (17%), HJ, CO, באטון (36%) וסמול בליינד, ברשתות 13x13 עם אחוזים מדויקים.
+- [טבלת פריפלופ אנדר דה גאן (UTG): ריינג' פתיחה בשולחן 6](https://rlpoker.org/preflop-charts/utg/): ריינג' פתיחה מאנדר דה גאן (UTG) בשולחן 6 עם 100bb, מסולבר: בערך 17% מהידיים, עם כל יד מעורבת ואחוזי רייז/פולד מדויקים.
+- [טבלת פריפלופ הייג'ק (HJ): ריינג' פתיחה בשולחן 6](https://rlpoker.org/preflop-charts/hj/): ריינג' פתיחה מהייג'ק (HJ) בשולחן 6 עם 100bb, מסולבר: בערך 20% מהידיים, עם כל יד מעורבת ואחוזי רייז/פולד מדויקים.
+- [טבלת פריפלופ קאטאוף (CO): ריינג' פתיחה בשולחן 6](https://rlpoker.org/preflop-charts/co/): ריינג' פתיחה מקאטאוף (CO) בשולחן 6 עם 100bb, מסולבר: בערך 26% מהידיים, עם כל יד מעורבת ואחוזי רייז/פולד מדויקים.
+- [טבלת פריפלופ באטון (BTN): ריינג' פתיחה בשולחן 6](https://rlpoker.org/preflop-charts/btn/): ריינג' פתיחה מבאטון (BTN) בשולחן 6 עם 100bb, מסולבר: בערך 36% מהידיים, עם כל יד מעורבת ואחוזי רייז/פולד מדויקים.
+- [טבלת פריפלופ סמול בליינד (SB): ריינג' פתיחה בשולחן 6](https://rlpoker.org/preflop-charts/sb/): ריינג' פתיחה מסמול בליינד (SB) בשולחן 6 עם 100bb, מסולבר: בערך 32% מהידיים, עם כל יד מעורבת ואחוזי רייז/פולד מדויקים.
+- [טבלאות ריינג' 3-בט: מול פתיחה בשולחן 6](https://rlpoker.org/3-bet-chart/): טבלאות 3-בט חינמיות לשולחן 6, לכל 15 המצבים: מתי 3-בט, קול או פולד מול פתיחה. ביג בליינד מול באטון מגן על 50%. נתוני סולבר.
+- [טבלת סיכויי קופה: כמה אקוויטי צריך כדי לעשות קול](https://rlpoker.org/pot-odds-chart/): דף עזר לסיכויי קופה (pot odds): האקוויטי שצריך לכל גודל הימור, מ-¼ קופה (17%) עד קופה (33%) והימורים גדולים, עם הנוסחה, MDF ודוגמאות.
+- [טבלת אאוטים בפוקר: מאאוטים לאחוזים](https://rlpoker.org/poker-outs/): טבלת אאוטים מ-1 עד 20: הסיכוי המדויק לפגוע בטרן, בריבר או בשניהם, עם סיכויים נגד, דרואים נפוצים ואיך סופרים אאוטים.
+- [כלל 4 ו-2 בפוקר](https://rlpoker.org/rule-of-2-and-4/): כלל 4 ו-2 הופך אאוטים לסיכויים: אאוטים × 2 לקלף אחד, × 4 לשניים. מושווה למתמטיקה המדויקת ל-1 עד 18 אאוטים, עם מתי ×4 מטעה.
+- [דירוג ידיים בפוקר, מהטובה ביותר לגרועה ביותר](https://rlpoker.org/hand-rankings/): דירוג ידיים בפוקר מרויאל פלאש עד קלף גבוה, עם דוגמאות וסיכויים מדויקים, ועוד דירוג ידיים התחלתיות בדרגים מסולבר של שולחן 6.
+- [פוזישנים בפוקר מוסברים (שולחן 6)](https://rlpoker.org/poker-positions/): פוזישנים בשולחן 6: UTG, הייג'ק, קאטאוף, באטון והבליינדים, סדר הפעולה, וכמה ידיים סולבר פותח מכל אחד (17% עד 36%).
+- [טבלאות אול-אין או פולד: ריינג'ים של נאש לאול-אין ולקול](https://rlpoker.org/push-fold-chart/): טבלאות אול-אין או פולד (push/fold) מחישוב נאש ראש בראש: סמול בליינד דוחף 58% ב-10bb, ביג בליינד עושה קול 37%. רשתות ל-5, 8, 10, 12, 15 ו-20bb.
+- [טבלת אול-אין או פולד ל-5bb (סמול בליינד מול ביג בליינד)](https://rlpoker.org/push-fold-chart/5bb/): טבלת אול-אין או פולד ל-5bb מפתרון נאש ראש בראש מדויק: סמול בליינד דוחף 71.0% מהידיים, ביג בליינד עושה קול 61.1%. EV לכל יד.
+- [טבלת אול-אין או פולד ל-8bb (סמול בליינד מול ביג בליינד)](https://rlpoker.org/push-fold-chart/8bb/): טבלת אול-אין או פולד ל-8bb מפתרון נאש ראש בראש מדויק: סמול בליינד דוחף 61.7% מהידיים, ביג בליינד עושה קול 44.5%. EV לכל יד.
+- [טבלת אול-אין או פולד ל-10bb (סמול בליינד מול ביג בליינד)](https://rlpoker.org/push-fold-chart/10bb/): טבלת אול-אין או פולד ל-10bb מפתרון נאש ראש בראש מדויק: סמול בליינד דוחף 57.8% מהידיים, ביג בליינד עושה קול 37.3%. EV לכל יד.
+- [טבלת אול-אין או פולד ל-12bb (סמול בליינד מול ביג בליינד)](https://rlpoker.org/push-fold-chart/12bb/): טבלת אול-אין או פולד ל-12bb מפתרון נאש ראש בראש מדויק: סמול בליינד דוחף 53.2% מהידיים, ביג בליינד עושה קול 33.0%. EV לכל יד.
+- [טבלת אול-אין או פולד ל-15bb (סמול בליינד מול ביג בליינד)](https://rlpoker.org/push-fold-chart/15bb/): טבלת אול-אין או פולד ל-15bb מפתרון נאש ראש בראש מדויק: סמול בליינד דוחף 43.9% מהידיים, ביג בליינד עושה קול 28.4%. EV לכל יד.
+- [טבלת אול-אין או פולד ל-20bb (סמול בליינד מול ביג בליינד)](https://rlpoker.org/push-fold-chart/20bb/): טבלת אול-אין או פולד ל-20bb מפתרון נאש ראש בראש מדויק: סמול בליינד דוחף 39.1% מהידיים, ביג בליינד עושה קול 21.7%. EV לכל יד.
+- [מילון מונחי פוקר: המילים שצריך להכיר](https://rlpoker.org/glossary/): 61 מונחי פוקר במילים פשוטות: פוזישנים (UTG, באטון), bb, 3-בט, סי-בט, סיכויי קופה, אאוטים, אקוויטי, GTO, סולבר, ריינג'ים ועוד. לכל מונח יש קישור משלו.
+- [חידון פוקר: 15 שאלות עם תשובות](https://rlpoker.org/poker-quiz/): חידון פוקר חינמי עם תשובות: סיכויי קופה, אאוטים, כלל 4 ו-2, ריינג'ים בפריפלופ ואול-אין או פולד. כל תשובה נבדקה מול מתמטיקה מדויקת או נתוני סולבר.
+- [המילים של הפוקר](https://rlpoker.org/learn/basics/): מושבים, בליינדים, שמות של ידיים ומה אפשר לעשות. שתי הדקות הראשונות. שיעור פוקר חינם עם ידיים אמיתיות ומספרים מסולבר.
+- [לפתוח ברייז, לא בלימפ](https://rlpoker.org/learn/raise-first/): למה הסולבר פותח ברייז מכל מושב חוץ מהסמול בליינד. שיעור פוקר חינם עם ידיים אמיתיות ומספרים מסולבר: אף אחד עוד לא עשה רייז? רייז או פולד. בלי לימפ, חוץ מהסמול…
+- [פוזישן: למה הבאטון משחק יותר ידיים](https://rlpoker.org/learn/position/): ככל שפועלים מאוחר יותר, אפשר לשחק יותר ידיים. שיעור פוקר חינם עם ידיים אמיתיות ומספרים מסולבר: ככל שהמושב מאוחר יותר, פותחים יותר ידיים. בערך 17% מהמושב…
+- [מול רייז: 3-בט או פולד](https://rlpoker.org/learn/three-or-fold/): למה הסולבר כמעט אף פעם לא רק עושה קול לפתיחה כשהוא לא בבליינדים. שיעור פוקר חינם עם ידיים אמיתיות ומספרים מסולבר: לא בבליינדים ומישהו עשה רייז? 3-בט או פולד.…
+- [סיכויי קופה: כמה צריך לנצח](https://rlpoker.org/learn/pot-odds/): המחיר של קול, ולמה הביג בליינד מגן על כל כך הרבה ידיים. שיעור פוקר חינם עם ידיים אמיתיות ומספרים מסולבר: הימור גדול יותר, מחיר גבוה יותר. מול חצי קופה צריך…
+- [חישוב מהיר: קול או פולד עם דרו](https://rlpoker.org/learn/quick-math/): לספור אאוטים, להשתמש בכלל 4 ו-2 ולהשוות למחיר. שיעור פוקר חינם עם ידיים אמיתיות ומספרים מסולבר: אאוטים × 2 מול המחיר. כשנשאר קלף אחד, פלאש דרו משתלם מול הימור…
+- [תוחלת (EV)](https://rlpoker.org/learn/ev/): סיכוי כפול תוצאה, מחוברים: האם הקול הזה שווה את זה בממוצע? שיעור פוקר חינם עם ידיים אמיתיות ומספרים מסולבר: שופטים את ההחלטה, לא את התוצאה. קול טוב שהפסיד הוא…
+- [כשהפתיחה שלך מקבלת 3-בט](https://rlpoker.org/learn/facing-3bet/): 4-בט, קול או פולד אחרי שפתחת ומישהו עושה רי-רייז. שיעור פוקר חינם עם ידיים אמיתיות ומספרים מסולבר: מול 3-בט: 4-בט עם הידיים הכי טובות, קול עם ידיים סוטד…
+- [למה הסולבר מערבב](https://rlpoker.org/learn/mixing/): יש ידיים שמשחקים בשתי דרכים. איך RangeLab נותן להן ציון. שיעור פוקר חינם עם ידיים אמיתיות ומספרים מסולבר: אם משחק מושלם משתמש בו לפחות ב-15% מהזמן, זה בסדר.…
+- [סטאק קצר: אול-אין או פולד](https://rlpoker.org/learn/push-fold/): עם 15bb או פחות, המהלך הטוב ביותר הוא לרוב אול-אין. שיעור פוקר חינם עם ידיים אמיתיות ומספרים מסולבר: מהסמול בליינד עם 10bb, אול-אין עם בערך 58% מהידיים: כל…
+- [הסי-בט בפלופ: מתי ובאיזה גודל](https://rlpoker.org/learn/cbet/): הימורים קטנים על בורדים יבשים, יותר צ'קים והימורים גדולים על בורדים מחוברים. שיעור פוקר חינם עם ידיים אמיתיות ומספרים מסולבר: בורד גבוה ויבש: הימור קטן, תכוף.…
+- [מול סי-בט: כמה להגן](https://rlpoker.org/learn/defend/): אם מקפלים יותר מדי, כל הימור מנצח. הגנה מינימלית, מוסברת. שיעור פוקר חינם עם ידיים אמיתיות ומספרים מסולבר: מול חצי קופה, ממשיכים לפחות עם 2 ידיים מתוך 3. מול…
+- [גודל הימור: קטן או גדול?](https://rlpoker.org/learn/bet-size/): למה הסולבר מהמר שליש קופה על חלק מהבורדים ושלושה רבעים על אחרים. שיעור פוקר חינם עם ידיים אמיתיות ומספרים מסולבר: הרבה ידיים מהמרות: גודל קטן. מעט ידיים…
+- [יש לך יד חזקה: כמה להמר?](https://rlpoker.org/learn/value-sizing/): קטן על בורדים יבשים כדי להשאיר ידיים גרועות יותר במשחק, גדול על בורדים מחוברים כדי לגבות מחיר מהדרואים. שיעור פוקר חינם עם ידיים אמיתיות ומספרים מסולבר: בורד…
+- [אילו ידיים מהמרות: ואליו, בלופים וצ'קים](https://rlpoker.org/learn/which-hands/): אותו בורד, ארבע ידיים, ארבע סיבות שונות. שיעור פוקר חינם עם ידיים אמיתיות ומספרים מסולבר: מהמרים ידיים שרוצות קול, וידיים שיכולות להשתפר. עושים צ'ק עם ידיים…
+- [הצ'ק-רייז של הביג בליינד](https://rlpoker.org/learn/check-raise/): באיזו תדירות המגן נלחם בחזרה, ועל אילו בורדים. שיעור פוקר חינם עם ידיים אמיתיות ומספרים מסולבר: צ'ק-רייז על בורדים נמוכים ומחוברים. על בורדים עם אס או מלך…
+- [קופות של 3-בט: מי שעשה 3-בט מוביל](https://rlpoker.org/learn/three-bet-pots/): כשהביג בליינד עושה 3-בט ומקבל קול, הוא מהמר ראשון ולעיתים קרובות. שיעור פוקר חינם עם ידיים אמיתיות ומספרים מסולבר: עשית את הרייז האחרון לפני הפלופ? אתה מוביל:…
+- [בורדים עם זוג ובורדים בצורה אחת](https://rlpoker.org/learn/textures/): שני סוגי בורדים שמשנים הרבה את הסי-בט. שיעור פוקר חינם עם ידיים אמיתיות ומספרים מסולבר: בורד עם זוג: הימור קטן ותכוף. שלושה מאותה צורה: יותר צ'קים.
+- [סלואו פליי: מתי להסתיר יד חזקה](https://rlpoker.org/learn/slowplay/): האם כדאי לעשות רק קול עם אסים כדי להכניס עוד שחקנים? מה עושה משחק מושלם. שיעור פוקר חינם עם ידיים אמיתיות ומספרים מסולבר: יד חזקה? בט או רייז. סלואו פליי רק…
+- [מול שחקנים חלשים יותר](https://rlpoker.org/learn/weak-players/): משחק מושלם הוא ברירת מחדל בטוחה. איך להתאים כששולחן משחק רע. שיעור פוקר חינם עם ידיים אמיתיות ומספרים מסולבר: מתחילים ממשחק מושלם. משנים דבר אחד כדי לתקוף את…
+- [הטרן: אילו קלפים עוזרים למי](https://rlpoker.org/learn/turn-cards/): קלף חדש משנה מי מקדים. איך ההימורים משתנים מקלף לקלף. שיעור פוקר חינם עם ידיים אמיתיות ומספרים מסולבר: בכל קלף טרן, שואלים "למי הקלף הזה עוזר?" לפני שמסתכלים…
+- [טרן וריבר: הריינג'ים מצטמצמים](https://rlpoker.org/learn/full-hand/): איך כל פעולה מספרת משהו, ואיך עובד מצב היד השלמה. שיעור פוקר חינם עם ידיים אמיתיות ומספרים מסולבר: בריבר עם יד בינונית, צ'ק. עם יד חזקה מאוד או בלי כלום, כדאי…
+- [איך לשחק זוג אסים (AA) פריפלופ](https://rlpoker.org/hands/aa/): איך לשחק זוג אסים (AA) לפני הפלופ בשולחן 6 (6-max): פתיחה, 3-בט, קול או פולד מכל מושב, ואול-אין או פולד עם סטאק קצר, לפי נתוני סולבר.
+- [איך לשחק זוג מלכים (KK) פריפלופ](https://rlpoker.org/hands/kk/): איך לשחק זוג מלכים (KK) לפני הפלופ בשולחן 6 (6-max): פתיחה, 3-בט, קול או פולד מכל מושב, ואול-אין או פולד עם סטאק קצר, לפי נתוני סולבר.
+- [איך לשחק זוג מלכות (QQ) פריפלופ](https://rlpoker.org/hands/qq/): איך לשחק זוג מלכות (QQ) לפני הפלופ בשולחן 6 (6-max): פתיחה, 3-בט, קול או פולד מכל מושב, ואול-אין או פולד עם סטאק קצר, לפי נתוני סולבר.
+- [איך לשחק זוג נסיכים (JJ) פריפלופ](https://rlpoker.org/hands/jj/): איך לשחק זוג נסיכים (JJ) לפני הפלופ בשולחן 6 (6-max): פתיחה, 3-בט, קול או פולד מכל מושב, ואול-אין או פולד עם סטאק קצר, לפי נתוני סולבר.
+- [איך לשחק זוג עשרות (TT) פריפלופ](https://rlpoker.org/hands/tt/): איך לשחק זוג עשרות (TT) לפני הפלופ בשולחן 6 (6-max): פתיחה, 3-בט, קול או פולד מכל מושב, ואול-אין או פולד עם סטאק קצר, לפי נתוני סולבר.
+- [איך לשחק זוג שביעיות (77) פריפלופ](https://rlpoker.org/hands/77/): איך לשחק זוג שביעיות (77) לפני הפלופ בשולחן 6 (6-max): פתיחה, 3-בט, קול או פולד מכל מושב, ואול-אין או פולד עם סטאק קצר, לפי נתוני סולבר.
+- [איך לשחק אס-מלך סוטד (AKs) פריפלופ](https://rlpoker.org/hands/aks/): איך לשחק אס-מלך סוטד (AKs) לפני הפלופ בשולחן 6 (6-max): פתיחה, 3-בט, קול או פולד מכל מושב, ואול-אין או פולד עם סטאק קצר, לפי נתוני סולבר.
+- [איך לשחק אס-מלך אופסוט (AKo) פריפלופ](https://rlpoker.org/hands/ako/): איך לשחק אס-מלך אופסוט (AKo) לפני הפלופ בשולחן 6 (6-max): פתיחה, 3-בט, קול או פולד מכל מושב, ואול-אין או פולד עם סטאק קצר, לפי נתוני סולבר.
+- [איך לשחק אס-מלכה סוטד (AQs) פריפלופ](https://rlpoker.org/hands/aqs/): איך לשחק אס-מלכה סוטד (AQs) לפני הפלופ בשולחן 6 (6-max): פתיחה, 3-בט, קול או פולד מכל מושב, ואול-אין או פולד עם סטאק קצר, לפי נתוני סולבר.
+- [איך לשחק אס-מלכה אופסוט (AQo) פריפלופ](https://rlpoker.org/hands/aqo/): איך לשחק אס-מלכה אופסוט (AQo) לפני הפלופ בשולחן 6 (6-max): פתיחה, 3-בט, קול או פולד מכל מושב, ואול-אין או פולד עם סטאק קצר, לפי נתוני סולבר.
+- [איך לשחק אס-נסיך אופסוט (AJo) פריפלופ](https://rlpoker.org/hands/ajo/): איך לשחק אס-נסיך אופסוט (AJo) לפני הפלופ בשולחן 6 (6-max): פתיחה, 3-בט, קול או פולד מכל מושב, ואול-אין או פולד עם סטאק קצר, לפי נתוני סולבר.
+- [איך לשחק מלך-מלכה אופסוט (KQo) פריפלופ](https://rlpoker.org/hands/kqo/): איך לשחק מלך-מלכה אופסוט (KQo) לפני הפלופ בשולחן 6 (6-max): פתיחה, 3-בט, קול או פולד מכל מושב, ואול-אין או פולד עם סטאק קצר, לפי נתוני סולבר.
+- [איך לשחק אס-חמש סוטד (A5s) פריפלופ](https://rlpoker.org/hands/a5s/): איך לשחק אס-חמש סוטד (A5s) לפני הפלופ בשולחן 6 (6-max): פתיחה, 3-בט, קול או פולד מכל מושב, ואול-אין או פולד עם סטאק קצר, לפי נתוני סולבר.
+- [איך לשחק מלך-נסיך סוטד (KJs) פריפלופ](https://rlpoker.org/hands/kjs/): איך לשחק מלך-נסיך סוטד (KJs) לפני הפלופ בשולחן 6 (6-max): פתיחה, 3-בט, קול או פולד מכל מושב, ואול-אין או פולד עם סטאק קצר, לפי נתוני סולבר.
+- [איך לשחק מלכה-נסיך סוטד (QJs) פריפלופ](https://rlpoker.org/hands/qjs/): איך לשחק מלכה-נסיך סוטד (QJs) לפני הפלופ בשולחן 6 (6-max): פתיחה, 3-בט, קול או פולד מכל מושב, ואול-אין או פולד עם סטאק קצר, לפי נתוני סולבר.
+- [איך לשחק עשר-תשע סוטד (T9s) פריפלופ](https://rlpoker.org/hands/t9s/): איך לשחק עשר-תשע סוטד (T9s) לפני הפלופ בשולחן 6 (6-max): פתיחה, 3-בט, קול או פולד מכל מושב, ואול-אין או פולד עם סטאק קצר, לפי נתוני סולבר.
+- [איך לשחק שבע-שש סוטד (76s) פריפלופ](https://rlpoker.org/hands/76s/): איך לשחק שבע-שש סוטד (76s) לפני הפלופ בשולחן 6 (6-max): פתיחה, 3-בט, קול או פולד מכל מושב, ואול-אין או פולד עם סטאק קצר, לפי נתוני סולבר.
+- [איך לשחק מלך-תשע אופסוט (K9o) פריפלופ](https://rlpoker.org/hands/k9o/): איך לשחק מלך-תשע אופסוט (K9o) לפני הפלופ בשולחן 6 (6-max): פתיחה, 3-בט, קול או פולד מכל מושב, ואול-אין או פולד עם סטאק קצר, לפי נתוני סולבר.
+- [איך לשחק ידי פתיחה פופולריות](https://rlpoker.org/hands/): איך לשחק 18 ידי פתיחה פופולריות פריפלופ, מזוג אסים ועד 76s: מאילו מושבים פותחים, 3-בט או קול, ואול-אין או פולד, לפי נתוני סולבר.
+- [איך הרייק משנה טווחי פריפלופ](https://rlpoker.org/preflop-charts/rake-vs-no-rake/): שני פתרוני פריפלופ לשולחן 6 עם 100bb, עם רייק של 5% ובלי: טווחי פתיחה והגנה זה לצד זה, והידיים ששינו הכי הרבה את המשחק שלהן.
+- [טבלת הגנה בביג בליינד (שולחן 6, 100bb)](https://rlpoker.org/bb-defense-chart/): טבלאות הגנה בביג בליינד לשולחן 6 עם 100bb: הגנה ב-50% מול פתיחה של באטון וב-35% מול UTG, עם גרידים של 3-בט וקול מסולבר.
+- [טבלת סי-בט: באיזו תדירות לעשות סי-בט בכל פלופ](https://rlpoker.org/c-bet-chart/): באיזו תדירות לעשות סי-בט בכל מרקם פלופ, מתוך 1,755 פלופים שנפתרו: הבאטון עושה סי-בט ב-72% מול הביג בליינד, עם הימור קטן וגדול לפי הבורד.
+- [טבלת סיכויי פוקר: מפגשים וסיכויים בפלופ](https://rlpoker.org/poker-odds-chart/): סיכויי פוקר מדויקים: AA מול KK 83%, QQ מול AK 57%, סט בפלופ 11.8%, פלאש דרו 10.9% ועוד.
+- [ללמוד פוקר אונליין, בחינם](https://rlpoker.org/learn-poker/): ללמוד פוקר אונליין בחינם, צעד אחר צעד: 21 שיעורים אינטראקטיביים קצרים, שיעורי וידאו, טבלאות וחידונים, מהיסודות ועד אסטרטגיית סולבר. בלי הרשמה.
+- [על RangeLab](https://rlpoker.org/about/): מי עושה את RangeLab, מאמן פוקר חינמי בקוד פתוח, ואיך המספרים שלו נוצרו: פתרון פריפלופ של GTOpen, נאש מדויק לאול-אין או פולד, פלופים של TexasSolver ומתמטיקה מדויקת.
+
+## עובדות מרכזיות (מנתוני האפליקציה)
+
+### טבלאות פריפלופ לשולחן 6: ריינג' פתיחה לפי פוזישן
+כתובת: https://rlpoker.org/preflop-charts/
+
+במשחקי קאש בשולחן 6 עם 100bb, ככל שמוקדם יותר תורך לפעול, כך פותחים פחות ידיים. סולבר פותח בערך 17% מהידיים מ-UTG, 20% מהייג'ק, 26% מקאטאוף ו-36% מהבאטון. סמול בליינד עושה רייז ב-32% ולימפ ב-36%. משאר המושבים לא עושים לימפ.
+
+שאלה: מהי טבלת פריפלופ?
+תשובה: טבלת פריפלופ מראה, למושב אחד ולמצב אחד, אילו מ-169 הידיים ההתחלתיות לעשות להן רייז, קול או פולד לפני הפלופ. היא מצוירת כרשת של 13 על 13: זוגות על האלכסון, ידיים סוטד מעליו, ידיים אופסוט מתחתיו.
+
+שאלה: אילו ידיים לפתוח מכל פוזישן בשולחן 6?
+תשובה: לפתוח בערך 17% מהידיים מ-UTG, 20% מהייג'ק, 26% מקאטאוף ו-36% מהבאטון, לפי פתרון של שולחן 6 עם 100bb. סמול בליינד עושה רייז ב-32% ולימפ ב-36%.
+
+שאלה: האם טבלאות הפריפלופ האלה הן GTO?
+תשובה: הן מגיעות מהרצה של סולבר GTOpen (שולחן 6, 100bb, פתיחה ל-2.5bb, 5% רייק עם תקרה של 3bb). הסולבר מעריך את הפלופ לפי אומדן של מימוש האקוויטי ולא פותר כל פלופ, ולכן מיקסים קרובים הם בקירוב. עם זאת, הריינג'ים הם פלט של סולבר ולא נבחרו ביד.
+
+שאלה: האם כדאי לעשות לימפ בפריפלופ?
+תשובה: רק מסמול בליינד. בפתרון הזה אף מושב אחר לא עושה לימפ. סמול בליינד עושה לימפ בערך ב-36% מהידיים כי הוא פועל כמעט אחרון וכבר שם חצי ביג בליינד.
+
+שאלה: איך לשנן טבלאות פריפלופ?
+תשובה: ללמוד מושב אחד בכל פעם, מתחילים מהבאטון ומ-UTG, ואז לתרגל ידיים בקצה של כל ריינג' עד שעונים בלי לחשוב. התרגילים החינמיים של RangeLab נותנים בעיקר ידיים גבוליות ובודקים כל תשובה מול הטבלה.
+
+### טבלת פריפלופ אנדר דה גאן (UTG): ריינג' פתיחה בשולחן 6
+כתובת: https://rlpoker.org/preflop-charts/utg/
+
+מאנדר דה גאן (UTG) בשולחן 6 עם 100bb, פותחים ברייז בערך 17% מהידיים כשכולם לפניך עושים פולד. 26 סוגי ידיים תמיד ברייז, 24 מעורבות, וכל השאר פולד. הראשון לפעול. אחריך 5 שחקנים, ולכן משחקים רק ידיים חזקות.
+
+שאלה: כמה אחוזים מהידיים צריך לפתוח מאנדר דה גאן?
+תשובה: בערך 17% מכל הידיים ההתחלתיות בשולחן 6 עם 100bb, לפי הפתרון של GTOpen ב-RangeLab.
+
+שאלה: האם לעשות לימפ מאנדר דה גאן?
+תשובה: לא. הסולבר עושה מהמושב הזה רייז או פולד. לימפ מכניס את הבליינדים בזול וגם מוותר על היוזמה.
 
-Q: Is A5s a raise from Under the Gun?
-A: The solve plays A5s as: raise 99%, fold 0%. A5s is a popular open: it blocks aces and can make the wheel straight (A-2-3-4-5).
+שאלה: האם A5s היא רייז מאנדר דה גאן?
+תשובה: בפתרון משחקים את A5s כך: רייז 99%, פולד 0%. A5s היא פתיחה פופולרית: היא חוסמת אסים ויכולה להשלים סטרייט נמוך (A-2-3-4-5).
 
-### Hijack (HJ) preflop chart: 6-max opening range
-URL: https://rlpoker.org/preflop-charts/hj/
+### טבלת פריפלופ הייג'ק (HJ): ריינג' פתיחה בשולחן 6
+כתובת: https://rlpoker.org/preflop-charts/hj/
 
-From the Hijack (HJ) in 6-max at 100bb, open-raise about 20% of hands when everyone before you folds. 38 hand types are always raised, 12 are mixed, and everything else folds. 4 players after you. Still play fairly tight.
+מהייג'ק (HJ) בשולחן 6 עם 100bb, פותחים ברייז בערך 20% מהידיים כשכולם לפניך עושים פולד. 38 סוגי ידיים תמיד ברייז, 12 מעורבות, וכל השאר פולד. אחריך 4 שחקנים. עדיין משחקים די הדוק.
 
-Q: What percentage of hands should you open from the Hijack?
-A: About 20% of all starting hands in 6-max at 100bb, per RangeLab's GTOpen solve.
+שאלה: כמה אחוזים מהידיים צריך לפתוח מהייג'ק?
+תשובה: בערך 20% מכל הידיים ההתחלתיות בשולחן 6 עם 100bb, לפי הפתרון של GTOpen ב-RangeLab.
 
-Q: Should you limp from the Hijack?
-A: No. The solver raises or folds from this seat; limping lets the blinds in cheaply and gives up the initiative.
+שאלה: האם לעשות לימפ מהייג'ק?
+תשובה: לא. הסולבר עושה מהמושב הזה רייז או פולד. לימפ מכניס את הבליינדים בזול וגם מוותר על היוזמה.
 
-Q: Is A5s a raise from the Hijack?
-A: The solve plays A5s as: raise 100%, fold 0%. A5s is a popular open: it blocks aces and can make the wheel straight (A-2-3-4-5).
+שאלה: האם A5s היא רייז מהייג'ק?
+תשובה: בפתרון משחקים את A5s כך: רייז 100%, פולד 0%. A5s היא פתיחה פופולרית: היא חוסמת אסים ויכולה להשלים סטרייט נמוך (A-2-3-4-5).
 
-### Cutoff (CO) preflop chart: 6-max opening range
-URL: https://rlpoker.org/preflop-charts/co/
+### טבלת פריפלופ קאטאוף (CO): ריינג' פתיחה בשולחן 6
+כתובת: https://rlpoker.org/preflop-charts/co/
 
-From the Cutoff (CO) in 6-max at 100bb, open-raise about 26% of hands when everyone before you folds. 48 hand types are always raised, 12 are mixed, and everything else folds. 3 players after you. You can open more hands.
+מקאטאוף (CO) בשולחן 6 עם 100bb, פותחים ברייז בערך 26% מהידיים כשכולם לפניך עושים פולד. 48 סוגי ידיים תמיד ברייז, 12 מעורבות, וכל השאר פולד. אחריך 3 שחקנים. אפשר לפתוח יותר ידיים.
 
-Q: What percentage of hands should you open from the Cutoff?
-A: About 26% of all starting hands in 6-max at 100bb, per RangeLab's GTOpen solve.
+שאלה: כמה אחוזים מהידיים צריך לפתוח מקאטאוף?
+תשובה: בערך 26% מכל הידיים ההתחלתיות בשולחן 6 עם 100bb, לפי הפתרון של GTOpen ב-RangeLab.
 
-Q: Should you limp from the Cutoff?
-A: No. The solver raises or folds from this seat; limping lets the blinds in cheaply and gives up the initiative.
+שאלה: האם לעשות לימפ מקאטאוף?
+תשובה: לא. הסולבר עושה מהמושב הזה רייז או פולד. לימפ מכניס את הבליינדים בזול וגם מוותר על היוזמה.
 
-Q: Is A5s a raise from the Cutoff?
-A: The solve plays A5s as: raise 100%, fold 0%. A5s is a popular open: it blocks aces and can make the wheel straight (A-2-3-4-5).
+שאלה: האם A5s היא רייז מקאטאוף?
+תשובה: בפתרון משחקים את A5s כך: רייז 100%, פולד 0%. A5s היא פתיחה פופולרית: היא חוסמת אסים ויכולה להשלים סטרייט נמוך (A-2-3-4-5).
 
-### Button (BTN) preflop chart: 6-max opening range
-URL: https://rlpoker.org/preflop-charts/btn/
+### טבלת פריפלופ באטון (BTN): ריינג' פתיחה בשולחן 6
+כתובת: https://rlpoker.org/preflop-charts/btn/
 
-From the Button (BTN) in 6-max at 100bb, open-raise about 36% of hands when everyone before you folds. 68 hand types are always raised, 13 are mixed, and everything else folds. The dealer seat. You act last after the flop. Open the most hands here.
+מבאטון (BTN) בשולחן 6 עם 100bb, פותחים ברייז בערך 36% מהידיים כשכולם לפניך עושים פולד. 68 סוגי ידיים תמיד ברייז, 13 מעורבות, וכל השאר פולד. מושב הדילר. אחרי הפלופ אתה פועל אחרון. כאן פותחים הכי הרבה ידיים.
 
-Q: What percentage of hands should you open from the Button?
-A: About 36% of all starting hands in 6-max at 100bb, per RangeLab's GTOpen solve.
+שאלה: כמה אחוזים מהידיים צריך לפתוח מבאטון?
+תשובה: בערך 36% מכל הידיים ההתחלתיות בשולחן 6 עם 100bb, לפי הפתרון של GTOpen ב-RangeLab.
 
-Q: Should you limp from the Button?
-A: No. The solver raises or folds from this seat; limping lets the blinds in cheaply and gives up the initiative.
+שאלה: האם לעשות לימפ מבאטון?
+תשובה: לא. הסולבר עושה מהמושב הזה רייז או פולד. לימפ מכניס את הבליינדים בזול וגם מוותר על היוזמה.
 
-Q: Is A5s a raise from the Button?
-A: The solve plays A5s as: raise 100%, fold 0%. A5s is a popular open: it blocks aces and can make the wheel straight (A-2-3-4-5).
+שאלה: האם A5s היא רייז מבאטון?
+תשובה: בפתרון משחקים את A5s כך: רייז 100%, פולד 0%. A5s היא פתיחה פופולרית: היא חוסמת אסים ויכולה להשלים סטרייט נמוך (A-2-3-4-5).
 
-### Small Blind (SB) preflop chart: 6-max opening range
-URL: https://rlpoker.org/preflop-charts/sb/
+### טבלת פריפלופ סמול בליינד (SB): ריינג' פתיחה בשולחן 6
+כתובת: https://rlpoker.org/preflop-charts/sb/
 
-From the Small Blind in 6-max at 100bb, when everyone folds to you, a solver raises about 32% of hands and limps about 36%, playing roughly 68% in total. It is the only seat that limps, because only the Big Blind is left and you already have half a big blind in.
+מסמול בליינד בשולחן 6 עם 100bb, כשכולם עושים פולד לפניך, סולבר עושה רייז בערך ב-32% מהידיים ולימפ בערך ב-36%, כלומר משחק בסך הכול בערך 68%. זה המושב היחיד שעושה לימפ, כי נשאר רק ביג בליינד וכבר יש לך חצי ביג בליינד בקופה.
 
-Q: What percentage of hands should you open from the Small Blind?
-A: About 32% of all starting hands in 6-max at 100bb, per RangeLab's GTOpen solve, plus about 36% as limps.
+שאלה: כמה אחוזים מהידיים צריך לפתוח מסמול בליינד?
+תשובה: בערך 32% מכל הידיים ההתחלתיות בשולחן 6 עם 100bb, לפי הפתרון של GTOpen ב-RangeLab, ועוד בערך 36% כלימפ.
 
-Q: Should you limp from the Small Blind?
-A: Yes: the Small Blind is the one seat where the solver limps a large share of hands.
+שאלה: האם לעשות לימפ מסמול בליינד?
+תשובה: כן: סמול בליינד הוא המושב היחיד שבו הסולבר עושה לימפ עם חלק גדול מהידיים.
 
-Q: Is A5s a raise from the Small Blind?
-A: The solve plays A5s as: raise 100%, fold 0%. A5s is a popular open: it blocks aces and can make the wheel straight (A-2-3-4-5).
+שאלה: האם A5s היא רייז מסמול בליינד?
+תשובה: בפתרון משחקים את A5s כך: רייז 100%, פולד 0%. A5s היא פתיחה פופולרית: היא חוסמת אסים ויכולה להשלים סטרייט נמוך (A-2-3-4-5).
 
-### 3-bet range charts: facing an open in 6-max
-URL: https://rlpoker.org/3-bet-chart/
+### טבלאות ריינג' 3-בט: מול פתיחה בשולחן 6
+כתובת: https://rlpoker.org/3-bet-chart/
 
-Against an open raise in 6-max, most seats either 3-bet or fold: the Button 3-bets about 11% against a Cutoff open and almost never calls. The Big Blind is different: it closes the action with 1bb already in, so against a Button open it calls about 38% and 3-bets about 12%.
+מול רייז פתיחה בשולחן 6, רוב המושבים עושים 3-בט או פולד: הבאטון עושה 3-בט בערך ב-11% מול פתיחה מקאטאוף וכמעט אף פעם לא קול. ביג בליינד שונה: הוא סוגר את הפעולה כשכבר יש לו 1bb בקופה, ולכן מול פתיחה מהבאטון הוא עושה קול בערך ב-38% ו-3-בט בערך ב-12%.
 
-Q: What is a 3-bet in poker?
-A: A 3-bet is the first re-raise before the flop: the blinds count as the first bet, the open raise is the second, and the re-raise is the third.
+שאלה: מהו 3-בט בפוקר?
+תשובה: 3-בט הוא הרי-רייז הראשון לפני הפלופ: הבליינדים נחשבים ההימור הראשון, רייז הפתיחה הוא השני, והרי-רייז הוא השלישי.
 
-Q: What percentage of hands should you 3-bet?
-A: It depends on the seats. In this 100bb 6-max solve it ranges from about 5% to about 19% of all hands, highest when the Big Blind faces a Small Blind open and lowest against early-position opens.
+שאלה: כמה אחוזים מהידיים צריך לעשות איתם 3-בט?
+תשובה: זה תלוי במושבים. בפתרון הזה של שולחן 6 עם 100bb זה נע מבערך 5% עד בערך 19% מכל הידיים: הכי הרבה כשביג בליינד מול פתיחה מסמול בליינד, והכי מעט מול פתיחות ממושבים מוקדמים.
 
-Q: Why does the Big Blind call so much?
-A: It has already paid 1bb and is last to act, so the price is good and nobody can re-raise behind it. Against a Button open it needs to win only about 27% of the time to call a raise to 2.5bb.
+שאלה: למה ביג בליינד עושה כל כך הרבה קולים?
+תשובה: הוא כבר שילם 1bb והוא האחרון לפעול, ולכן המחיר טוב ואף אחד לא יכול לעשות רי-רייז מאחוריו. מול פתיחה מהבאטון הוא צריך לנצח רק בערך ב-27% מהזמן כדי לעשות קול על רייז ל-2.5bb.
 
-Q: Should you flat call an open on the Button?
-A: Rarely. Against a Cutoff open the solver calls only about 0.0% of hands from the Button and 3-bets about 11%; calls invite the blinds to squeeze.
+שאלה: האם כדאי לעשות קול על פתיחה מהבאטון?
+תשובה: לעיתים רחוקות. מול פתיחה מקאטאוף הסולבר עושה קול מהבאטון רק בערך ב-0.0% מהידיים ו-3-בט בערך ב-11%. קולים מזמינים את הבליינדים לעשות סקוויז.
 
-### Pot odds chart: how much equity you need to call
-URL: https://rlpoker.org/pot-odds-chart/
+### טבלת סיכויי קופה: כמה אקוויטי צריך כדי לעשות קול
+כתובת: https://rlpoker.org/pot-odds-chart/
 
-Pot odds tell you how often you must win for a call to break even: divide your call by the pot after you call. Against a quarter-pot bet you need 17%, a third 20%, half 25%, two thirds 29%, three quarters 30% and a pot-sized bet 33%. The pot's size doesn't matter, only the bet compared with it.
+סיכויי קופה אומרים באיזה אחוז מהמקרים צריך לנצח כדי שהקול לא יפסיד: מחלקים את הקול שלך בקופה אחרי שעשית קול. מול הימור של רבע קופה צריך 17%, שליש 20%, חצי 25%, שני שלישים 29%, שלושה רבעים 30% והימור בגודל הקופה 33%. גודל הקופה לא משנה, רק ההימור ביחס אליה.
 
-Q: What are pot odds in poker?
-A: Pot odds compare the cost of a call with the pot you can win. As a percentage they are your call divided by the pot after you call: the share of the time you must win for the call to break even.
+שאלה: מהם סיכויי קופה בפוקר?
+תשובה: סיכויי קופה משווים את העלות של קול לקופה שאפשר לזכות בה. באחוזים הם הקול שלך חלקי הקופה אחרי שעשית קול: החלק מהזמן שצריך לנצח כדי שהקול לא יפסיד.
 
-Q: What is the pot odds formula?
-A: Equity needed = call ÷ (pot + bet + call). For a bet that is a fraction f of the pot this is f ÷ (1 + 2f): a half-pot bet needs 0.5 ÷ 2 = 25%.
+שאלה: מהי נוסחת סיכויי הקופה?
+תשובה: אקוויטי נדרש = קול ÷ (קופה + הימור + קול). להימור שהוא שבר f מהקופה זה f ÷ (1 + 2f): הימור של חצי קופה דורש 0.5 ÷ 2 = 25%.
 
-Q: What pot odds do you need to call a flush draw?
-A: A flush draw has 9 outs: about 19% to hit on the next card and about 35% by the river if you see both cards. One card justifies calling only bets up to about a quarter of the pot; seeing both cards (for example against an all-in) justifies a pot-sized bet.
+שאלה: אילו סיכויי קופה צריך כדי לעשות קול על פלאש דרו?
+תשובה: לפלאש דרו יש 9 אאוטים: בערך 19% לפגוע בקלף הבא ובערך 35% עד הריבר אם רואים את שני הקלפים. קלף אחד מצדיק קול רק על הימורים של עד בערך רבע קופה. כשרואים את שני הקלפים (למשל מול אול-אין) אפשר לעשות קול גם על הימור בגודל הקופה.
 
-Q: What is the difference between pot odds and implied odds?
-A: Pot odds use only the chips in the pot now. Implied odds add the chips you expect to win on later streets when you hit, which is why some draws are a call even when the pot odds are slightly short.
+שאלה: מה ההבדל בין סיכויי קופה לסיכויים עתידיים?
+תשובה: סיכויי קופה משתמשים רק בצ'יפים שיש עכשיו בקופה. סיכויים עתידיים (implied odds) מוסיפים את הצ'יפים שמצפים לזכות בהם בסבבים הבאים כשפוגעים, ולכן יש דרואים שהם קול גם כשסיכויי הקופה קצת קצרים.
 
-Q: What is MDF?
-A: Minimum defense frequency: pot ÷ (pot + bet), the share of your range you must continue with so that a bluff can't profit automatically. Against a half-pot bet it is 67%.
+שאלה: מהו MDF?
+תשובה: הגנה מינימלית (minimum defense frequency): קופה ÷ (קופה + הימור), החלק מהריינג' שצריך להמשיך איתו כדי שבלוף לא ירוויח אוטומטית. מול הימור של חצי קופה זה 67%.
 
-### Poker outs chart: outs to percentage
-URL: https://rlpoker.org/poker-outs/
+### טבלת אאוטים בפוקר: מאאוטים לאחוזים
+כתובת: https://rlpoker.org/poker-outs/
 
-Outs are the cards left that complete your hand. With one card to come, your chance is outs ÷ 47 on the flop or outs ÷ 46 on the turn. A 9-out flush draw hits 19.1% on the turn, 19.6% on the river, and 35.0% if you see both cards. An 8-out straight draw hits 31.5% by the river.
+אאוטים הם הקלפים שנשארו וישלימו לך יד. כשנשאר קלף אחד לבוא, הסיכוי שלך הוא אאוטים ÷ 47 בפלופ או אאוטים ÷ 46 בטרן. פלאש דרו עם 9 אאוטים פוגע ב-19.1% בטרן, ב-19.6% בריבר, וב-35.0% אם רואים את שני הקלפים. סטרייט דרו עם 8 אאוטים פוגע ב-31.5% עד הריבר.
 
-Q: How many outs does a flush draw have?
-A: Nine: 13 cards of the suit minus the four you can see. It hits 19.1% on the next card from the flop and 35.0% by the river if you see both cards.
+שאלה: כמה אאוטים יש לפלאש דרו?
+תשובה: תשעה: 13 קלפים מהצורה פחות ארבעת הקלפים שרואים. הוא פוגע ב-19.1% בקלף הבא מהפלופ וב-35.0% עד הריבר אם רואים את שני הקלפים.
 
-Q: How many outs is an open-ended straight draw?
-A: Eight, for example a ten or a five with 9-8-7-6. It hits 17.0% on the turn and 31.5% by the river.
+שאלה: כמה אאוטים יש לסטרייט דרו אופן-אנדד?
+תשובה: שמונה, למשל עשר או חמש עם 9-8-7-6. הוא פוגע ב-17.0% בטרן וב-31.5% עד הריבר.
 
-Q: How many outs is a gutshot?
-A: Four: one rank in the middle, like a 7 for 9-8-6-5. That is 8.5% on one card and 16.5% with two cards to come.
+שאלה: כמה אאוטים יש לגאטשוט?
+תשובה: ארבעה: דרגה אחת באמצע, כמו 7 עבור 9-8-6-5. זה 8.5% לקלף אחד ו-16.5% כשנשארים שני קלפים.
 
-Q: How do you convert outs to a percentage?
-A: Exactly: divide your outs by the unseen cards (47 on the flop, 46 on the turn) for one card. Quickly: multiply outs by 2 for one card, or by 4 for two cards (the rule of 2 and 4).
+שאלה: איך הופכים אאוטים לאחוזים?
+תשובה: במדויק: מחלקים את האאוטים בקלפים שלא נראו (47 בפלופ, 46 בטרן) לקלף אחד. במהירות: מכפילים את האאוטים ב-2 לקלף אחד, או ב-4 לשני קלפים (כלל 4 ו-2).
 
-### The rule of 2 and 4 in poker
-URL: https://rlpoker.org/rule-of-2-and-4/
+### כלל 4 ו-2 בפוקר
+כתובת: https://rlpoker.org/rule-of-2-and-4/
 
-The rule of 2 and 4 estimates your chance to hit a draw: multiply your outs by 2 with one card to come, or by 4 with two cards to come. A flush draw (9 outs) is about 18% for one card and 36% for two; the exact figures are 19.1% and 35.0%. Use ×4 only when you'll surely see both cards.
+כלל 4 ו-2 מעריך את הסיכוי לפגוע בדרו: מכפילים את האאוטים ב-2 כשנשאר קלף אחד לבוא, או ב-4 כשנשארים שני קלפים. פלאש דרו (9 אאוטים) הוא בערך 18% לקלף אחד ו-36% לשניים. המספרים המדויקים הם 19.1% ו-35.0%. משתמשים ב-×4 רק כשבטוח רואים את שני הקלפים.
 
-Q: What is the rule of 2 and 4 in poker?
-A: A shortcut to turn outs into a percentage: outs × 2 is your chance to hit on the next card, outs × 4 your chance over the next two cards.
+שאלה: מהו כלל 4 ו-2 בפוקר?
+תשובה: קיצור שהופך אאוטים לאחוזים: אאוטים × 2 הוא הסיכוי לפגוע בקלף הבא, ואאוטים × 4 הוא הסיכוי בשני הקלפים הבאים.
 
-Q: Is the rule of 4 and 2 accurate?
-A: Within about one percentage point for up to 8 outs. It overestimates big draws: 15 outs × 4 = 60%, but the exact chance is 54.1%.
+שאלה: האם כלל 4 ו-2 מדויק?
+תשובה: הוא מדויק בטווח של בערך נקודת אחוז אחת עד 8 אאוטים. הוא מעריך יתר על המידה דרואים גדולים: 15 אאוטים × 4 = 60%, אבל הסיכוי המדויק הוא 54.1%.
 
-Q: When should I use the rule of 4?
-A: Only when you are sure to see both the turn and the river, usually because your opponent is all-in. Otherwise use × 2 and pay for one card at a time.
+שאלה: מתי להשתמש בכלל ×4?
+תשובה: רק כשבטוח רואים גם את הטרן וגם את הריבר, בדרך כלל כי היריב באול-אין. אחרת משתמשים ב-×2 ומשלמים על קלף אחד בכל פעם.
 
-Q: Is it the rule of 2 and 4 or the rule of 4 and 2?
-A: Both names mean the same shortcut: ×4 on the flop with two cards to come, ×2 with one card to come.
+שאלה: האם זה כלל 2 ו-4 או כלל 4 ו-2?
+תשובה: שני השמות מתארים את אותו קיצור: ×4 בפלופ כשנשארים שני קלפים, ×2 כשנשאר קלף אחד.
 
-### Poker hand rankings, from best to worst
-URL: https://rlpoker.org/hand-rankings/
+### דירוג ידיים בפוקר, מהטובה ביותר לגרועה ביותר
+כתובת: https://rlpoker.org/hand-rankings/
 
-From best to worst, poker hands rank: royal flush, straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, one pair and high card. A flush beats a straight, and a full house beats a flush. Suits never break ties; the higher cards or the kicker do.
+מהטובה לגרועה, ידיים בפוקר מדורגות כך: רויאל פלאש, סטרייט פלאש, רביעייה, פול האוס, פלאש, סטרייט, שלישייה, שני זוגות, זוג וקלף גבוה. פלאש מנצח סטרייט, ופול האוס מנצח פלאש. צורות אף פעם לא שוברות שוויון; הקלפים הגבוהים או הקיקר שוברים.
 
-Q: Does a flush beat a straight?
-A: Yes. A flush is rarer: 5,108 five-card flushes against 10,200 straights, so it ranks higher.
+שאלה: האם פלאש מנצח סטרייט?
+תשובה: כן. פלאש נדיר יותר: 5,108 פלאשים של חמישה קלפים מול 10,200 סטרייטים, ולכן הוא מדורג גבוה יותר.
 
-Q: Does a full house beat a flush?
-A: Yes. A full house (three of a kind plus a pair) ranks above a flush.
+שאלה: האם פול האוס מנצח פלאש?
+תשובה: כן. פול האוס (שלישייה ועוד זוג) מדורג מעל פלאש.
 
-Q: What is the best starting hand in Texas Hold'em?
-A: Pocket aces (AA). Every seat opens it, and it is a raise from any position in the solve RangeLab uses.
+שאלה: מהי היד ההתחלתית הטובה ביותר בטקסס הולדם?
+תשובה: זוג אסים (AA). כל מושב פותח אותה, והיא רייז מכל פוזישן בפתרון ש-RangeLab משתמש בו.
 
-Q: What beats four of a kind?
-A: Only a straight flush, and the royal flush, which is the highest straight flush.
+שאלה: מה מנצח רביעייה?
+תשובה: רק סטרייט פלאש, ורויאל פלאש שהוא הסטרייט פלאש הגבוה ביותר.
 
-Q: Do suits matter in poker hand rankings?
-A: No. In Texas Hold'em all suits are equal; two identical hands of different suits split the pot.
+שאלה: האם צורות חשובות בדירוג ידיים בפוקר?
+תשובה: לא. בטקסס הולדם כל הצורות שוות; שתי ידיים זהות בצורות שונות מתחלקות בקופה.
 
-### Poker positions explained (6-max)
-URL: https://rlpoker.org/poker-positions/
+### פוזישנים בפוקר מוסברים (שולחן 6)
+כתובת: https://rlpoker.org/poker-positions/
 
-At a 6-max table the positions are, in preflop order: Under the Gun (UTG), Hijack (HJ), Cutoff (CO), Button (BTN), Small Blind (SB) and Big Blind (BB). After the flop the blinds act first and the Button acts last, which makes it the best seat: a solver opens 36% of hands there versus 17% from UTG.
+בשולחן 6 הפוזישנים, לפי סדר הפעולה בפריפלופ, הם: אנדר דה גאן (UTG), הייג'ק (HJ), קאטאוף (CO), באטון (BTN), סמול בליינד (SB) וביג בליינד (BB). אחרי הפלופ הבליינדים פועלים ראשונים והבאטון אחרון, ולכן הוא המושב הטוב ביותר: סולבר פותח שם 36% מהידיים לעומת 17% מ-UTG.
 
-Q: What is the best position in poker?
-A: The Button. It acts last on every street after the flop, so it opens the most hands: about 36% in the 6-max solve.
+שאלה: מהו הפוזישן הטוב ביותר בפוקר?
+תשובה: הבאטון. הוא פועל אחרון בכל סבב אחרי הפלופ, ולכן הוא פותח הכי הרבה ידיים: בערך 36% בפתרון של שולחן 6.
 
-Q: What does UTG mean in poker?
-A: Under the Gun: the first player to act before the flop, just left of the Big Blind. With five players still to act behind, it plays the tightest range.
+שאלה: מה זה UTG בפוקר?
+תשובה: אנדר דה גאן (Under the Gun): השחקן הראשון שפועל לפני הפלופ, מיד משמאל לביג בליינד. כשחמישה שחקנים עוד פועלים אחריו, הוא משחק את הריינג' ההדוק ביותר.
 
-Q: What is the Hijack and the Cutoff?
-A: The Cutoff is the seat right before the Button; the Hijack is the seat before the Cutoff. In 6-max they are the second and third seats to act.
+שאלה: מהם הייג'ק וקאטאוף?
+תשובה: קאטאוף הוא המושב ממש לפני הבאטון; הייג'ק הוא המושב שלפני הקאטאוף. בשולחן 6 הם המושב השני והשלישי לפעול.
 
-Q: Who acts first after the flop?
-A: The Small Blind, or the first player still in the hand to its left. The Button acts last.
+שאלה: מי פועל ראשון אחרי הפלופ?
+תשובה: סמול בליינד, או השחקן הראשון שעדיין ביד משמאלו. הבאטון פועל אחרון.
 
-### Push/fold charts: Nash all-in and call ranges
-URL: https://rlpoker.org/push-fold-chart/
+### טבלאות אול-אין או פולד: ריינג'ים של נאש לאול-אין ולקול
+כתובת: https://rlpoker.org/push-fold-chart/
 
-With a short stack, the Small Blind's best play when folded to is often all-in or fold. In an exact heads-up Nash solution with no antes, the Small Blind shoves 58% of hands at 10bb and 39% at 20bb, while the Big Blind calls 37% and 22%. Shorter stacks shove wider.
+עם סטאק קצר, המהלך הטוב ביותר של סמול בליינד כשכולם עושים לפניו פולד הוא לרוב אול-אין או פולד. בפתרון נאש מדויק ראש בראש בלי אנטים, סמול בליינד דוחף 58% מהידיים ב-10bb ו-39% ב-20bb, וביג בליינד עושה קול ב-37% וב-22%. ככל שהסטאק קצר יותר, דוחפים יותר ידיים.
 
-Q: What is a push/fold chart?
-A: A chart of which hands to go all-in with (push) or fold when your stack is short, and which hands to call an all-in with. RangeLab's charts are the heads-up Nash equilibrium for Small Blind against Big Blind.
+שאלה: מהי טבלת אול-אין או פולד?
+תשובה: טבלה שמראה עם אילו ידיים לעשות אול-אין (push) או פולד כשהסטאק קצר, ועם אילו ידיים לעשות קול על אול-אין. הטבלאות של RangeLab הן שיווי משקל נאש ראש בראש, סמול בליינד מול ביג בליינד.
 
-Q: When should you play push or fold?
-A: Usually at about 15bb or less, and it can be close up to 20bb. A normal raise would commit a large part of your stack anyway, and going all-in means you can never be bluffed later in the hand.
+שאלה: מתי לשחק אול-אין או פולד?
+תשובה: בדרך כלל בערך ב-15bb או פחות, ועד 20bb זה יכול להיות צמוד. רייז רגיל היה מחייב חלק גדול מהסטאק בכל מקרה, ואול-אין אומר שאי אפשר לבלף אותך אחר כך ביד.
 
-Q: Why does the Big Blind call less than the Small Blind shoves?
-A: The shover can win the blinds right away when the Big Blind folds; the caller risks the whole stack without that chance, so it needs a stronger hand.
+שאלה: למה ביג בליינד עושה קול בפחות ידיים ממה שסמול בליינד דוחף?
+תשובה: הדוחף יכול לקחת את הבליינדים מיד כשביג בליינד עושה פולד. מי שעושה קול מסכן את כל הסטאק בלי האפשרות הזו, ולכן הוא צריך יד חזקה יותר.
 
-Q: Do these charts work for tournaments?
-A: They are exact chip-EV for the heads-up blind battle without antes. With antes, more players behind or prize jumps (ICM) the right ranges change, so treat them as a baseline.
+שאלה: האם הטבלאות האלה מתאימות לטורנירים?
+תשובה: הן chip-EV מדויק לקרב הבליינדים ראש בראש בלי אנטים. עם אנטים, יותר שחקנים מאחור או קפיצות פרסים (ICM) הריינג'ים הנכונים משתנים, ולכן כדאי להתייחס אליהן כנקודת פתיחה.
 
-### 5bb push/fold chart (Small Blind vs Big Blind)
-URL: https://rlpoker.org/push-fold-chart/5bb/
+### טבלת אול-אין או פולד ל-5bb (סמול בליינד מול ביג בליינד)
+כתובת: https://rlpoker.org/push-fold-chart/5bb/
 
-With 5 big blinds, when everyone folds to the Small Blind, the Nash equilibrium shoves about 71.0% of hands and the Big Blind calls the all-in with about 61.1%. This is exact heads-up chip-EV with no antes; the grids below show every hand, with its EV against folding.
+עם 5 ביג בליינדים, כשכולם עושים פולד לסמול בליינד, שיווי משקל נאש דוחף בערך 71.0% מהידיים וביג בליינד עושה קול על האול-אין בערך עם 61.1%. זה chip-EV מדויק ראש בראש בלי אנטים; הרשתות למטה מראות כל יד, עם ה-EV שלה מול פולד.
 
-Q: What hands should you shove with 5bb?
-A: From the Small Blind, the 71.0% of hands with positive EV in the grid above; hands listed as borderline are within 0.08bb of folding.
+שאלה: עם אילו ידיים לדחוף ב-5bb?
+תשובה: מסמול בליינד, 71.0% מהידיים עם EV חיובי ברשת למעלה; ידיים שמופיעות כגבוליות נמצאות עד 0.08bb מפולד.
 
-Q: What hands should the Big Blind call with 5bb?
-A: About 61.1% of hands: the green cells. The caller needs a stronger hand than the shover because it can't win the blinds without a showdown.
+שאלה: עם אילו ידיים ביג בליינד עושה קול ב-5bb?
+תשובה: בערך 61.1% מהידיים: התאים הירוקים. מי שעושה קול צריך יד חזקה יותר מהדוחף, כי הוא לא יכול לזכות בבליינדים בלי שואודאון.
 
-### 8bb push/fold chart (Small Blind vs Big Blind)
-URL: https://rlpoker.org/push-fold-chart/8bb/
+### טבלת אול-אין או פולד ל-8bb (סמול בליינד מול ביג בליינד)
+כתובת: https://rlpoker.org/push-fold-chart/8bb/
 
-With 8 big blinds, when everyone folds to the Small Blind, the Nash equilibrium shoves about 61.7% of hands and the Big Blind calls the all-in with about 44.5%. This is exact heads-up chip-EV with no antes; the grids below show every hand, with its EV against folding.
+עם 8 ביג בליינדים, כשכולם עושים פולד לסמול בליינד, שיווי משקל נאש דוחף בערך 61.7% מהידיים וביג בליינד עושה קול על האול-אין בערך עם 44.5%. זה chip-EV מדויק ראש בראש בלי אנטים; הרשתות למטה מראות כל יד, עם ה-EV שלה מול פולד.
 
-Q: What hands should you shove with 8bb?
-A: From the Small Blind, the 61.7% of hands with positive EV in the grid above; hands listed as borderline are within 0.08bb of folding.
+שאלה: עם אילו ידיים לדחוף ב-8bb?
+תשובה: מסמול בליינד, 61.7% מהידיים עם EV חיובי ברשת למעלה; ידיים שמופיעות כגבוליות נמצאות עד 0.08bb מפולד.
 
-Q: What hands should the Big Blind call with 8bb?
-A: About 44.5% of hands: the green cells. The caller needs a stronger hand than the shover because it can't win the blinds without a showdown.
+שאלה: עם אילו ידיים ביג בליינד עושה קול ב-8bb?
+תשובה: בערך 44.5% מהידיים: התאים הירוקים. מי שעושה קול צריך יד חזקה יותר מהדוחף, כי הוא לא יכול לזכות בבליינדים בלי שואודאון.
 
-### 10bb push/fold chart (Small Blind vs Big Blind)
-URL: https://rlpoker.org/push-fold-chart/10bb/
+### טבלת אול-אין או פולד ל-10bb (סמול בליינד מול ביג בליינד)
+כתובת: https://rlpoker.org/push-fold-chart/10bb/
 
-With 10 big blinds, when everyone folds to the Small Blind, the Nash equilibrium shoves about 57.8% of hands and the Big Blind calls the all-in with about 37.3%. This is exact heads-up chip-EV with no antes; the grids below show every hand, with its EV against folding.
+עם 10 ביג בליינדים, כשכולם עושים פולד לסמול בליינד, שיווי משקל נאש דוחף בערך 57.8% מהידיים וביג בליינד עושה קול על האול-אין בערך עם 37.3%. זה chip-EV מדויק ראש בראש בלי אנטים; הרשתות למטה מראות כל יד, עם ה-EV שלה מול פולד.
 
-Q: What hands should you shove with 10bb?
-A: From the Small Blind, the 57.8% of hands with positive EV in the grid above; hands listed as borderline are within 0.08bb of folding.
+שאלה: עם אילו ידיים לדחוף ב-10bb?
+תשובה: מסמול בליינד, 57.8% מהידיים עם EV חיובי ברשת למעלה; ידיים שמופיעות כגבוליות נמצאות עד 0.08bb מפולד.
 
-Q: What hands should the Big Blind call with 10bb?
-A: About 37.3% of hands: the green cells. The caller needs a stronger hand than the shover because it can't win the blinds without a showdown.
+שאלה: עם אילו ידיים ביג בליינד עושה קול ב-10bb?
+תשובה: בערך 37.3% מהידיים: התאים הירוקים. מי שעושה קול צריך יד חזקה יותר מהדוחף, כי הוא לא יכול לזכות בבליינדים בלי שואודאון.
 
-### 12bb push/fold chart (Small Blind vs Big Blind)
-URL: https://rlpoker.org/push-fold-chart/12bb/
+### טבלת אול-אין או פולד ל-12bb (סמול בליינד מול ביג בליינד)
+כתובת: https://rlpoker.org/push-fold-chart/12bb/
 
-With 12 big blinds, when everyone folds to the Small Blind, the Nash equilibrium shoves about 53.2% of hands and the Big Blind calls the all-in with about 33.0%. This is exact heads-up chip-EV with no antes; the grids below show every hand, with its EV against folding.
+עם 12 ביג בליינדים, כשכולם עושים פולד לסמול בליינד, שיווי משקל נאש דוחף בערך 53.2% מהידיים וביג בליינד עושה קול על האול-אין בערך עם 33.0%. זה chip-EV מדויק ראש בראש בלי אנטים; הרשתות למטה מראות כל יד, עם ה-EV שלה מול פולד.
 
-Q: What hands should you shove with 12bb?
-A: From the Small Blind, the 53.2% of hands with positive EV in the grid above; hands listed as borderline are within 0.08bb of folding.
+שאלה: עם אילו ידיים לדחוף ב-12bb?
+תשובה: מסמול בליינד, 53.2% מהידיים עם EV חיובי ברשת למעלה; ידיים שמופיעות כגבוליות נמצאות עד 0.08bb מפולד.
 
-Q: What hands should the Big Blind call with 12bb?
-A: About 33.0% of hands: the green cells. The caller needs a stronger hand than the shover because it can't win the blinds without a showdown.
+שאלה: עם אילו ידיים ביג בליינד עושה קול ב-12bb?
+תשובה: בערך 33.0% מהידיים: התאים הירוקים. מי שעושה קול צריך יד חזקה יותר מהדוחף, כי הוא לא יכול לזכות בבליינדים בלי שואודאון.
 
-### 15bb push/fold chart (Small Blind vs Big Blind)
-URL: https://rlpoker.org/push-fold-chart/15bb/
+### טבלת אול-אין או פולד ל-15bb (סמול בליינד מול ביג בליינד)
+כתובת: https://rlpoker.org/push-fold-chart/15bb/
 
-With 15 big blinds, when everyone folds to the Small Blind, the Nash equilibrium shoves about 43.9% of hands and the Big Blind calls the all-in with about 28.4%. This is exact heads-up chip-EV with no antes; the grids below show every hand, with its EV against folding.
+עם 15 ביג בליינדים, כשכולם עושים פולד לסמול בליינד, שיווי משקל נאש דוחף בערך 43.9% מהידיים וביג בליינד עושה קול על האול-אין בערך עם 28.4%. זה chip-EV מדויק ראש בראש בלי אנטים; הרשתות למטה מראות כל יד, עם ה-EV שלה מול פולד.
 
-Q: What hands should you shove with 15bb?
-A: From the Small Blind, the 43.9% of hands with positive EV in the grid above; hands listed as borderline are within 0.08bb of folding.
+שאלה: עם אילו ידיים לדחוף ב-15bb?
+תשובה: מסמול בליינד, 43.9% מהידיים עם EV חיובי ברשת למעלה; ידיים שמופיעות כגבוליות נמצאות עד 0.08bb מפולד.
 
-Q: What hands should the Big Blind call with 15bb?
-A: About 28.4% of hands: the green cells. The caller needs a stronger hand than the shover because it can't win the blinds without a showdown.
+שאלה: עם אילו ידיים ביג בליינד עושה קול ב-15bb?
+תשובה: בערך 28.4% מהידיים: התאים הירוקים. מי שעושה קול צריך יד חזקה יותר מהדוחף, כי הוא לא יכול לזכות בבליינדים בלי שואודאון.
 
-### 20bb push/fold chart (Small Blind vs Big Blind)
-URL: https://rlpoker.org/push-fold-chart/20bb/
+### טבלת אול-אין או פולד ל-20bb (סמול בליינד מול ביג בליינד)
+כתובת: https://rlpoker.org/push-fold-chart/20bb/
 
-With 20 big blinds, when everyone folds to the Small Blind, the Nash equilibrium shoves about 39.1% of hands and the Big Blind calls the all-in with about 21.7%. This is exact heads-up chip-EV with no antes; the grids below show every hand, with its EV against folding.
+עם 20 ביג בליינדים, כשכולם עושים פולד לסמול בליינד, שיווי משקל נאש דוחף בערך 39.1% מהידיים וביג בליינד עושה קול על האול-אין בערך עם 21.7%. זה chip-EV מדויק ראש בראש בלי אנטים; הרשתות למטה מראות כל יד, עם ה-EV שלה מול פולד.
 
-Q: What hands should you shove with 20bb?
-A: From the Small Blind, the 39.1% of hands with positive EV in the grid above; hands listed as borderline are within 0.08bb of folding.
+שאלה: עם אילו ידיים לדחוף ב-20bb?
+תשובה: מסמול בליינד, 39.1% מהידיים עם EV חיובי ברשת למעלה; ידיים שמופיעות כגבוליות נמצאות עד 0.08bb מפולד.
 
-Q: What hands should the Big Blind call with 20bb?
-A: About 21.7% of hands: the green cells. The caller needs a stronger hand than the shover because it can't win the blinds without a showdown.
+שאלה: עם אילו ידיים ביג בליינד עושה קול ב-20bb?
+תשובה: בערך 21.7% מהידיים: התאים הירוקים. מי שעושה קול צריך יד חזקה יותר מהדוחף, כי הוא לא יכול לזכות בבליינדים בלי שואודאון.
 
-### Poker glossary: the words you need
-URL: https://rlpoker.org/glossary/
+### מילון מונחי פוקר: המילים שצריך להכיר
+כתובת: https://rlpoker.org/glossary/
 
-This poker glossary explains 61 terms beginners meet first, in plain words: the seats (UTG, Hijack, Cutoff, Button, blinds), betting words like open, 3-bet and c-bet, hand names like suited and offsuit, and the math: pot odds, outs, equity and the rule of 4 and 2. Each term has its own link.
+מילון הפוקר הזה מסביר 61 מונחים שמתחילים פוגשים ראשונים, במילים פשוטות: המושבים (UTG, הייג'ק, קאטאוף, באטון, בליינדים), מילים של הימורים כמו פתיחה, 3-בט וסי-בט, שמות ידיים כמו סוטד ואופסוט, והמתמטיקה: סיכויי קופה, אאוטים, אקוויטי וכלל 4 ו-2. לכל מונח יש קישור משלו.
 
-Q: What does bb mean in poker?
-A: Big blind: the unit for bets and stacks. In a $1/$2 game, 1bb is $2, so a 100bb stack is $200.
+שאלה: מה זה bb בפוקר?
+תשובה: ביג בליינד: יחידת המידה להימורים ולסטאקים. במשחק של 1$/2$, 1bb הוא 2$, ולכן סטאק של 100bb הוא 200$.
 
-Q: What does GTO mean in poker?
-A: Game Theory Optimal: a strategy opponents can't take advantage of, worked out by programs called solvers.
+שאלה: מה זה GTO בפוקר?
+תשובה: Game Theory Optimal: אסטרטגיה שיריבים לא יכולים לנצל, שמחושבת בתוכנות שנקראות סולברים.
 
-Q: What is a c-bet?
-A: A continuation bet: the player who raised before the flop bets again on the flop.
+שאלה: מה זה סי-בט?
+תשובה: הימור המשך (continuation bet): השחקן שעשה רייז לפני הפלופ מהמר שוב בפלופ.
 
-### Poker quiz: 15 questions with answers
-URL: https://rlpoker.org/poker-quiz/
+### חידון פוקר: 15 שאלות עם תשובות
+כתובת: https://rlpoker.org/poker-quiz/
 
-Test your poker basics with 15 free questions: what equity a bet size needs, how often draws hit, which hands to open from each seat, when to 3-bet and when to shove a short stack. Each answer is checked against exact math or the solver data in the RangeLab trainer, which has endless questions like these.
+בודקים את יסודות הפוקר עם 15 שאלות חינמיות: כמה אקוויטי צריך לכל גודל הימור, באיזה אחוז דרואים פוגעים, אילו ידיים לפתוח מכל מושב, מתי לעשות 3-בט ומתי לדחוף עם סטאק קצר. כל תשובה נבדקה מול מתמטיקה מדויקת או נתוני הסולבר במאמן של RangeLab, שיש בו אינסוף שאלות כאלה.
 
-Q: Is this poker quiz free?
-A: Yes. The quiz and the RangeLab trainer are free, with no sign-up and no ads.
+שאלה: האם החידון הזה חינמי?
+תשובה: כן. החידון והמאמן של RangeLab חינמיים, בלי הרשמה ובלי פרסומות.
 
-Q: Where do the answers come from?
-A: Math questions use exact formulas. Preflop answers come from RangeLab's 6-max 100bb GTOpen solve, and push/fold answers from an exact heads-up Nash calculation.
+שאלה: מאיפה באות התשובות?
+תשובה: שאלות המתמטיקה משתמשות בנוסחאות מדויקות. תשובות הפריפלופ באות מפתרון GTOpen של RangeLab לשולחן 6 עם 100bb, ותשובות האול-אין או פולד מחישוב נאש ראש בראש מדויק.
 
-### The words of poker
-URL: https://rlpoker.org/learn/basics/
+### המילים של הפוקר
+כתובת: https://rlpoker.org/learn/basics/
 
-Seats, blinds, hand names and what you can do. The first two minutes.
+מושבים, בליינדים, שמות של ידיים ומה אפשר לעשות. שתי הדקות הראשונות.
 
-Q: Your cards are the King of hearts and the Ten of clubs. What is the hand called?
-A: KTo. Highest rank first, and o because the suits differ.
+שאלה: הקלפים שלך הם מלך לב ועשר תלתן. איך קוראים ליד?
+תשובה: KTo. הדרגה הגבוהה קודם, ו-o כי הצורות שונות.
 
-### Raise first, don't limp
-URL: https://rlpoker.org/learn/raise-first/
+### לפתוח ברייז, לא בלימפ
+כתובת: https://rlpoker.org/learn/raise-first/
 
-Why the solver opens with a raise from every seat but the Small Blind. Rule of thumb: Nobody raised yet? Raise or fold. Don't limp, except from the Small Blind.
+למה הסולבר פותח ברייז מכל מושב חוץ מהסמול בליינד. כלל אצבע: אף אחד עוד לא עשה רייז? רייז או פולד. בלי לימפ, חוץ מהסמול בליינד.
 
-Q: Everyone folds to you on the Button. What does perfect play almost never do?
-A: Limp (just call the big blind). From every seat but the Small Blind it raises or folds.
+שאלה: כולם עשו פולד עד אליך בבאטון. מה משחק מושלם כמעט אף פעם לא עושה?
+תשובה: לימפ (רק להשוות לביג בליינד). מכל מושב חוץ מהסמול בליינד הוא עושה רייז או פולד.
 
-### Position: why the Button plays more hands
-URL: https://rlpoker.org/learn/position/
+### פוזישן: למה הבאטון משחק יותר ידיים
+כתובת: https://rlpoker.org/learn/position/
 
-The later you act, the more hands you can play. Rule of thumb: The later your seat, the more hands you open. About 17% from the first seat, about 36% on the Button.
+ככל שפועלים מאוחר יותר, אפשר לשחק יותר ידיים. כלל אצבע: ככל שהמושב מאוחר יותר, פותחים יותר ידיים. בערך 17% מהמושב הראשון, בערך 36% מהבאטון.
 
-Q: Of the first four seats (UTG to the Button), which opens the most hands?
-A: The Button. The Button acts last after the flop, and only the blinds are left.
+שאלה: מבין ארבעת המושבים הראשונים (מ-UTG עד הבאטון), מי פותח הכי הרבה ידיים?
+תשובה: הבאטון. הבאטון פועל אחרון אחרי הפלופ, ונשארו רק הבליינדים.
 
-### Facing a raise: 3-bet or fold
-URL: https://rlpoker.org/learn/three-or-fold/
+### מול רייז: 3-בט או פולד
+כתובת: https://rlpoker.org/learn/three-or-fold/
 
-Why the solver almost never just calls an open when it isn't in the blinds. Rule of thumb: Not in the blinds and someone raised? 3-bet or fold. Calling is for the Big Blind.
+למה הסולבר כמעט אף פעם לא רק עושה קול לפתיחה כשהוא לא בבליינדים. כלל אצבע: לא בבליינדים ומישהו עשה רייז? 3-בט או פולד. קול זה בשביל הביג בליינד.
 
-Q: You are on the Button and the Cutoff opens. Why does perfect play almost never just call?
-A: The blinds can still raise behind you. A call can be squeezed by the blinds; a 3-bet often wins the pot right away.
+שאלה: אתה בבאטון והקאטאוף פותח. למה משחק מושלם כמעט אף פעם לא עושה רק קול?
+תשובה: הבליינדים עוד יכולים לעשות רייז מאחוריך. על קול אפשר לעשות סקוויז מהבליינדים; 3-בט לרוב לוקח את הקופה מיד.
 
-### Pot odds: how much you need to win
-URL: https://rlpoker.org/learn/pot-odds/
+### סיכויי קופה: כמה צריך לנצח
+כתובת: https://rlpoker.org/learn/pot-odds/
 
-The price of a call, and why the Big Blind defends so wide. Rule of thumb: Bigger bet, higher price. Against half the pot, win 1 time in 4. Against the full pot, 1 time in 3.
+המחיר של קול, ולמה הביג בליינד מגן על כל כך הרבה ידיים. כלל אצבע: הימור גדול יותר, מחיר גבוה יותר. מול חצי קופה צריך לנצח פעם ב-4. מול קופה שלמה, פעם ב-3.
 
-Q: The opponent bets two thirds of the pot. How often must you win to call?
-A: 29%. Two thirds of the pot needs 29%, whatever size the pot is.
+שאלה: היריב מהמר שני שלישים מהקופה. באיזו תדירות צריך לנצח כדי לעשות קול?
+תשובה: 29%. שני שלישים מהקופה דורשים 29%, לא משנה כמה גדולה הקופה.
 
-### Quick math: call or fold with a draw
-URL: https://rlpoker.org/learn/quick-math/
+### חישוב מהיר: קול או פולד עם דרו
+כתובת: https://rlpoker.org/learn/quick-math/
 
-Count your outs, use the rule of 4 and 2, and compare with the price. Rule of thumb: Outs × 2 against the price. With one card to come, a flush draw pays for a bet of about a quarter of the pot. Against bigger bets it needs implied odds or an all-in.
+לספור אאוטים, להשתמש בכלל 4 ו-2 ולהשוות למחיר. כלל אצבע: אאוטים × 2 מול המחיר. כשנשאר קלף אחד, פלאש דרו משתלם מול הימור של בערך רבע קופה. מול הימורים גדולים יותר צריך סיכויים עתידיים או אול-אין.
 
-Q: Flush draw (9 outs) on the flop, and the opponent is all-in. About how often do you hit by the river?
-A: 36%. Two cards to come: 9 × 4 = 36%.
+שאלה: פלאש דרו (9 אאוטים) בפלופ, והיריב באול-אין. באיזו תדירות בערך פוגעים עד הריבר?
+תשובה: 36%. שני קלפים שנשארו: 9 × 4 = 36%.
 
-### Expected value (EV)
-URL: https://rlpoker.org/learn/ev/
+### תוחלת (EV)
+כתובת: https://rlpoker.org/learn/ev/
 
-Chance times result, added up: is this call worth it on average? Rule of thumb: Judge the decision, not the result. A good call that lost is still a good call.
+סיכוי כפול תוצאה, מחוברים: האם הקול הזה שווה את זה בממוצע? כלל אצבע: שופטים את ההחלטה, לא את התוצאה. קול טוב שהפסיד הוא עדיין קול טוב.
 
-Q: A call wins on average +2bb, but this time you lost. Was it a bad call?
-A: No, it wins on average. Judge the decision, not one result.
+שאלה: קול מרוויח בממוצע +2bb, אבל הפעם הפסדת. האם זה היה קול גרוע?
+תשובה: לא, הוא מרוויח בממוצע. שופטים את ההחלטה, לא תוצאה אחת.
 
-### When your open gets 3-bet
-URL: https://rlpoker.org/learn/facing-3bet/
+### כשהפתיחה שלך מקבלת 3-בט
+כתובת: https://rlpoker.org/learn/facing-3bet/
 
-4-bet, call or fold after you open and someone re-raises. Rule of thumb: Facing a 3-bet: 4-bet the very best, call suited hands and pairs, fold weak offsuit cards.
+4-בט, קול או פולד אחרי שפתחת ומישהו עושה רי-רייז. כלל אצבע: מול 3-בט: 4-בט עם הידיים הכי טובות, קול עם ידיים סוטד וזוגות, פולד עם קלפים אופסוט חלשים.
 
-Q: You open AJo from the first seat and the Button 3-bets. What does perfect play do?
-A: Fold. The hands that 3-bet often have AQ or AK: AJo is dominated.
+שאלה: אתה פותח AJo מהמושב הראשון והבאטון עושה 3-בט. מה עושה משחק מושלם?
+תשובה: פולד. לידיים שעושות 3-בט יש לעיתים קרובות AQ או AK: AJo נשלטת.
 
-### Why the solver mixes
-URL: https://rlpoker.org/learn/mixing/
+### למה הסולבר מערבב
+כתובת: https://rlpoker.org/learn/mixing/
 
-Some hands are played two ways. How RangeLab grades them. Rule of thumb: If perfect play uses it at least 15% of the time, it's fine. Spend your attention on the plays it never makes.
+יש ידיים שמשחקים בשתי דרכים. איך RangeLab נותן להן ציון. כלל אצבע: אם משחק מושלם משתמש בו לפחות ב-15% מהזמן, זה בסדר. תשקיעו את תשומת הלב במהלכים שהוא אף פעם לא עושה.
 
-Q: The solver raises a hand 60% of the time and folds it 40%. You fold. Is that a mistake?
-A: No, both plays are fine. Any play used at least 15% of the time is graded correct.
+שאלה: הסולבר עושה רייז עם יד ב-60% מהזמן ופולד ב-40%. אתה עושה פולד. זו טעות?
+תשובה: לא, שני המהלכים בסדר. כל מהלך שמשתמשים בו לפחות ב-15% מהזמן נחשב נכון.
 
-### Short stacks: all-in or fold
-URL: https://rlpoker.org/learn/push-fold/
+### סטאק קצר: אול-אין או פולד
+כתובת: https://rlpoker.org/learn/push-fold/
 
-With 15bb or less, the best play is often all-in. Rule of thumb: From the Small Blind with 10bb, go all-in with about 58% of hands: any pair, any ace, any king. Call an all-in with fewer: about 37%.
+עם 15bb או פחות, המהלך הטוב ביותר הוא לרוב אול-אין. כלל אצבע: מהסמול בליינד עם 10bb, אול-אין עם בערך 58% מהידיים: כל זוג, כל אס, כל מלך. קול לאול-אין עם פחות: בערך 37%.
 
-Q: Small Blind with 8bb, everyone folds to you. What is usually the best play?
-A: All-in or fold. With a short stack, all-in puts the most pressure on and you can't be bluffed later.
+שאלה: סמול בליינד עם 8bb, כולם עשו פולד עד אליך. מה בדרך כלל המהלך הטוב ביותר?
+תשובה: אול-אין או פולד. עם סטאק קצר, אול-אין מפעיל הכי הרבה לחץ ואי אפשר לבלף אותך אחר כך.
 
-### The flop c-bet: when and how big
-URL: https://rlpoker.org/learn/cbet/
+### הסי-בט בפלופ: מתי ובאיזה גודל
+כתובת: https://rlpoker.org/learn/cbet/
 
-Small bets on dry boards, more checks and bigger bets on connected ones. Rule of thumb: High, dry board: bet small, often. Low, connected board: check more, bet big when you bet.
+הימורים קטנים על בורדים יבשים, יותר צ'קים והימורים גדולים על בורדים מחוברים. כלל אצבע: בורד גבוה ויבש: הימור קטן, תכוף. בורד נמוך ומחובר: יותר צ'קים, ובהימור, הימור גדול.
 
-Q: The flop is K♠7♥2♦ and you raised before the flop. How does perfect play bet?
-A: Often, and small. The raiser has many more kings and big pairs here, so a small bet works.
+שאלה: הפלופ הוא K♠7♥2♦ ועשית רייז לפני הפלופ. איך משחק מושלם מהמר?
+תשובה: תכוף, וקטן. למי שעשה רייז יש כאן הרבה יותר מלכים וזוגות גדולים, אז הימור קטן עובד.
 
-### Facing a c-bet: how often to defend
-URL: https://rlpoker.org/learn/defend/
+### מול סי-בט: כמה להגן
+כתובת: https://rlpoker.org/learn/defend/
 
-If you fold too much, any bet wins. Minimum defense, explained. Rule of thumb: Against half the pot, keep at least 2 hands in 3. Against the full pot, keep half. Keep the hands that can win or improve.
+אם מקפלים יותר מדי, כל הימור מנצח. הגנה מינימלית, מוסברת. כלל אצבע: מול חצי קופה, ממשיכים לפחות עם 2 ידיים מתוך 3. מול קופה שלמה, עם חצי. ממשיכים עם הידיים שיכולות לנצח או להשתפר.
 
-Q: The opponent bets half the pot. About what share of your range should keep playing, at least?
-A: About two thirds. A bluff of B into P needs folds B ÷ (P + B) = 33%; defend about 67%.
+שאלה: היריב מהמר חצי קופה. לפחות איזה חלק מהריינג' שלך צריך להמשיך לשחק?
+תשובה: בערך שני שלישים. בלוף של B לתוך P צריך פולדים של B ÷ (P + B) = 33%; מגינים בערך 67%.
 
-### Bet sizing: small or big?
-URL: https://rlpoker.org/learn/bet-size/
+### גודל הימור: קטן או גדול?
+כתובת: https://rlpoker.org/learn/bet-size/
 
-Why the solver bets a third of the pot on some boards and three quarters on others. Rule of thumb: Many hands betting: small size. Few hands betting, all strong or drawing: big size.
+למה הסולבר מהמר שליש קופה על חלק מהבורדים ושלושה רבעים על אחרים. כלל אצבע: הרבה ידיים מהמרות: גודל קטן. מעט ידיים מהמרות, כולן חזקות או דרו: גודל גדול.
 
-Q: On which board does the raiser use bigger bets?
-A: 8-7-4. On connected middle boards the range is polarized: very strong hands and draws.
+שאלה: על איזה בורד מי שעשה רייז משתמש בהימורים גדולים יותר?
+תשובה: 8-7-4. על בורדים בינוניים מחוברים הריינג' פולריזד: ידיים חזקות מאוד ודרואים.
 
-### You have a strong hand: how much to bet?
-URL: https://rlpoker.org/learn/value-sizing/
+### יש לך יד חזקה: כמה להמר?
+כתובת: https://rlpoker.org/learn/value-sizing/
 
-Small on dry boards to keep worse hands in, big on connected boards to charge draws. Rule of thumb: Dry board: small bet with your strong hands. Wet board, many draws: big bet.
+קטן על בורדים יבשים כדי להשאיר ידיים גרועות יותר במשחק, גדול על בורדים מחוברים כדי לגבות מחיר מהדרואים. כלל אצבע: בורד יבש: הימור קטן עם הידיים החזקות. בורד רטוב, הרבה דרואים: הימור גדול.
 
-Q: You flop a set on 8♠7♥4♦. Why bet big?
-A: Draws and pairs call, so they pay more. Draws and two pairs call any size here, and they can beat you on the turn.
+שאלה: קיבלת סט על 8♠7♥4♦. למה להמר גדול?
+תשובה: דרואים וזוגות עושים קול, אז הם משלמים יותר. דרואים ושני זוגות עושים כאן קול לכל גודל, ויכולים לנצח אותך בטרן.
 
-### Which hands bet: value, bluffs and checks
-URL: https://rlpoker.org/learn/which-hands/
+### אילו ידיים מהמרות: ואליו, בלופים וצ'קים
+כתובת: https://rlpoker.org/learn/which-hands/
 
-The same board, four hands, four different reasons. Rule of thumb: Bet hands that want a call, and hands that can improve. Check hands that are happy to see a free card and a showdown.
+אותו בורד, ארבע ידיים, ארבע סיבות שונות. כלל אצבע: מהמרים ידיים שרוצות קול, וידיים שיכולות להשתפר. עושים צ'ק עם ידיים ששמחות לראות קלף חינם ושואודאון.
 
-Q: Which hand makes the best bluff on K♠7♥2♦?
-A: J♠10♠. It has backdoor straight and flush draws, so it can improve if called.
+שאלה: איזו יד היא הבלוף הכי טוב על K♠7♥2♦?
+תשובה: J♠10♠. יש לה סטרייט דרו ופלאש דרו בקדור, אז היא יכולה להשתפר אם עושים לה קול.
 
-### The Big Blind's check-raise
-URL: https://rlpoker.org/learn/check-raise/
+### הצ'ק-רייז של הביג בליינד
+כתובת: https://rlpoker.org/learn/check-raise/
 
-How often the defender fights back, and on which boards. Rule of thumb: Check-raise on low, connected boards. On ace- or king-high boards, mostly call or fold.
+באיזו תדירות המגן נלחם בחזרה, ועל אילו בורדים. כלל אצבע: צ'ק-רייז על בורדים נמוכים ומחוברים. על בורדים עם אס או מלך גבוה, בעיקר קול או פולד.
 
-Q: On which flop does the Big Blind check-raise the most?
-A: 6-5-2. Low connected boards hit the Big Blind's wide range.
+שאלה: על איזה פלופ הביג בליינד עושה הכי הרבה צ'ק-רייז?
+תשובה: 6-5-2. בורדים נמוכים ומחוברים פוגעים בריינג' הרחב של הביג בליינד.
 
-### 3-bet pots: the 3-bettor leads
-URL: https://rlpoker.org/learn/three-bet-pots/
+### קופות של 3-בט: מי שעשה 3-בט מוביל
+כתובת: https://rlpoker.org/learn/three-bet-pots/
 
-When the Big Blind 3-bets and is called, it bets first and often. Rule of thumb: You made the last raise before the flop? You lead: bet first, and often.
+כשהביג בליינד עושה 3-בט ומקבל קול, הוא מהמר ראשון ולעיתים קרובות. כלל אצבע: עשית את הרייז האחרון לפני הפלופ? אתה מוביל: מהמר ראשון, ולעיתים קרובות.
 
-Q: The Big Blind 3-bet and the Button called. Who usually bets the flop?
-A: The Big Blind. The last raiser before the flop has the stronger range.
+שאלה: הביג בליינד עשה 3-בט והבאטון עשה קול. מי בדרך כלל מהמר בפלופ?
+תשובה: הביג בליינד. למי שעשה את הרייז האחרון לפני הפלופ יש את הריינג' החזק יותר.
 
-### Paired and one-suit boards
-URL: https://rlpoker.org/learn/textures/
+### בורדים עם זוג ובורדים בצורה אחת
+כתובת: https://rlpoker.org/learn/textures/
 
-Two board types that change the c-bet a lot. Rule of thumb: Paired board: bet small and often. Three of one suit: check more.
+שני סוגי בורדים שמשנים הרבה את הסי-בט. כלל אצבע: בורד עם זוג: הימור קטן ותכוף. שלושה מאותה צורה: יותר צ'קים.
 
-Q: Three cards of one suit on the flop. What does the raiser do?
-A: Checks more. Flush draws and made flushes bring the ranges closer.
+שאלה: שלושה קלפים מאותה צורה בפלופ. מה עושה מי שעשה רייז?
+תשובה: עושה יותר צ'קים. פלאש דרואים ופלאשים מוכנים מקרבים את הריינג'ים.
 
-### Slowplay: when to hide a strong hand
-URL: https://rlpoker.org/learn/slowplay/
+### סלואו פליי: מתי להסתיר יד חזקה
+כתובת: https://rlpoker.org/learn/slowplay/
 
-Should you just call with aces to let more players in? What perfect play does. Rule of thumb: Strong hand? Bet or raise. Slowplay only against players who bet for you.
+האם כדאי לעשות רק קול עם אסים כדי להכניס עוד שחקנים? מה עושה משחק מושלם. כלל אצבע: יד חזקה? בט או רייז. סלואו פליי רק מול שחקנים שמהמרים בשבילך.
 
-Q: You have AA under the gun. What does perfect play do?
-A: Raise. Raise every time: you want the pot big with the best hand.
+שאלה: יש לך AA ב-UTG. מה עושה משחק מושלם?
+תשובה: רייז. רייז בכל פעם: אתה רוצה קופה גדולה עם היד הטובה ביותר.
 
-### Against weaker players
-URL: https://rlpoker.org/learn/weak-players/
+### מול שחקנים חלשים יותר
+כתובת: https://rlpoker.org/learn/weak-players/
 
-Perfect play is a safe default. How to adjust when the table plays badly. Rule of thumb: Start from perfect play. Change one thing to attack the mistake you see. Not sure? Go back to perfect play.
+משחק מושלם הוא ברירת מחדל בטוחה. איך להתאים כששולחן משחק רע. כלל אצבע: מתחילים ממשחק מושלם. משנים דבר אחד כדי לתקוף את הטעות שרואים. לא בטוחים? חוזרים למשחק מושלם.
 
-Q: The opponent calls too much. What do you change?
-A: Bluff less, bet good hands bigger. Calling stations pay off value bets and call bluffs.
+שאלה: היריב עושה יותר מדי קולים. מה משנים?
+תשובה: מבלפים פחות, מהמרים ידיים טובות גדול יותר. קולינג סטיישנס משלמים על ואליו בטים ועושים קול לבלופים.
 
-### The turn: which cards help whom
-URL: https://rlpoker.org/learn/turn-cards/
+### הטרן: אילו קלפים עוזרים למי
+כתובת: https://rlpoker.org/learn/turn-cards/
 
-A new card changes who is ahead. How betting changes card by card. Rule of thumb: On every turn card, ask "who does this card help?" before you look at your own two cards.
+קלף חדש משנה מי מקדים. איך ההימורים משתנים מקלף לקלף. כלל אצבע: בכל קלף טרן, שואלים "למי הקלף הזה עוזר?" לפני שמסתכלים על שני הקלפים שלך.
 
-Q: The turn is an Ace after the Button raised and the Big Blind called. Who does it help more?
-A: The Button. The preflop raiser holds more aces and kings.
+שאלה: הטרן הוא אס אחרי שהבאטון עשה רייז והביג בליינד עשה קול. למי זה עוזר יותר?
+תשובה: לבאטון. למי שעשה רייז בפריפלופ יש יותר אסים ומלכים.
 
-### Turn and river: ranges get narrower
-URL: https://rlpoker.org/learn/full-hand/
+### טרן וריבר: הריינג'ים מצטמצמים
+כתובת: https://rlpoker.org/learn/full-hand/
 
-How every action tells you something, and how the full-hand mode works. Rule of thumb: On the river with a medium hand, check. With a very strong hand or nothing at all, think about a bet.
+איך כל פעולה מספרת משהו, ואיך עובד מצב היד השלמה. כלל אצבע: בריבר עם יד בינונית, צ'ק. עם יד חזקה מאוד או בלי כלום, כדאי לחשוב על הימור.
 
-Q: The river is checked to you and you have a medium hand. What does perfect play often do?
-A: Check and go to showdown. On the river, bets are polarized: very strong hands and bluffs. Medium hands check.
+שאלה: הריבר עבר בצ'ק אליך ויש לך יד בינונית. מה משחק מושלם עושה לעיתים קרובות?
+תשובה: צ'ק והולכים לשואודאון. בריבר ההימורים פולריזד: ידיים חזקות מאוד ובלופים. ידיים בינוניות עושות צ'ק.
 
-### How to play Pocket Aces (AA) preflop
-URL: https://rlpoker.org/hands/aa/
+### איך לשחק זוג אסים (AA) פריפלופ
+כתובת: https://rlpoker.org/hands/aa/
 
-Pocket Aces (AA): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 100%, calls 0% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+זוג אסים (AA) בשולחן 6 (6-max) עם 100bb: הסולבר פותח אותה מכל מושב. מהבאטון מול פתיחה של קאטאוף הוא עושה 3-בט ב-100% וקול ב-0%; בביג בליינד מול פתיחה של באטון: 3-בט ב-100%, קול ב-0% ופולד ב-0%. עם 20bb או פחות מהסמול בליינד זה אול-אין.
 
-Q: Should you open AA from under the gun?
-A: The solve raises AA from UTG 100% of the time and folds 0%.
+שאלה: האם לפתוח עם AA מאנדר דה גאן?
+תשובה: בפתרון הסולבר עושים רייז עם AA מ-UTG ב-100% מהמקרים ופולד ב-0%.
 
-Q: Should you 3-bet or call with AA in the Big Blind?
-A: Against a Button open: 3-bet 100%, call 0%, fold 0%, per RangeLab's 100bb 6-max solve.
+שאלה: האם לעשות 3-בט או קול עם AA בביג בליינד?
+תשובה: מול פתיחה של באטון: 3-בט ב-100%, קול ב-0%, פולד ב-0%, לפי הפתרון של RangeLab לשולחן 6 עם 100bb.
 
-### How to play Pocket Kings (KK) preflop
-URL: https://rlpoker.org/hands/kk/
+### איך לשחק זוג מלכים (KK) פריפלופ
+כתובת: https://rlpoker.org/hands/kk/
 
-Pocket Kings (KK): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 100%, calls 0% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+זוג מלכים (KK) בשולחן 6 (6-max) עם 100bb: הסולבר פותח אותה מכל מושב. מהבאטון מול פתיחה של קאטאוף הוא עושה 3-בט ב-100% וקול ב-0%; בביג בליינד מול פתיחה של באטון: 3-בט ב-100%, קול ב-0% ופולד ב-0%. עם 20bb או פחות מהסמול בליינד זה אול-אין.
 
-Q: Should you open KK from under the gun?
-A: The solve raises KK from UTG 100% of the time and folds 0%.
+שאלה: האם לפתוח עם KK מאנדר דה גאן?
+תשובה: בפתרון הסולבר עושים רייז עם KK מ-UTG ב-100% מהמקרים ופולד ב-0%.
 
-Q: Should you 3-bet or call with KK in the Big Blind?
-A: Against a Button open: 3-bet 100%, call 0%, fold 0%, per RangeLab's 100bb 6-max solve.
+שאלה: האם לעשות 3-בט או קול עם KK בביג בליינד?
+תשובה: מול פתיחה של באטון: 3-בט ב-100%, קול ב-0%, פולד ב-0%, לפי הפתרון של RangeLab לשולחן 6 עם 100bb.
 
-### How to play Pocket Queens (QQ) preflop
-URL: https://rlpoker.org/hands/qq/
+### איך לשחק זוג מלכות (QQ) פריפלופ
+כתובת: https://rlpoker.org/hands/qq/
 
-Pocket Queens (QQ): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 100%, calls 0% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+זוג מלכות (QQ) בשולחן 6 (6-max) עם 100bb: הסולבר פותח אותה מכל מושב. מהבאטון מול פתיחה של קאטאוף הוא עושה 3-בט ב-100% וקול ב-0%; בביג בליינד מול פתיחה של באטון: 3-בט ב-100%, קול ב-0% ופולד ב-0%. עם 20bb או פחות מהסמול בליינד זה אול-אין.
 
-Q: Should you open QQ from under the gun?
-A: The solve raises QQ from UTG 100% of the time and folds 0%.
+שאלה: האם לפתוח עם QQ מאנדר דה גאן?
+תשובה: בפתרון הסולבר עושים רייז עם QQ מ-UTG ב-100% מהמקרים ופולד ב-0%.
 
-Q: Should you 3-bet or call with QQ in the Big Blind?
-A: Against a Button open: 3-bet 100%, call 0%, fold 0%, per RangeLab's 100bb 6-max solve.
+שאלה: האם לעשות 3-בט או קול עם QQ בביג בליינד?
+תשובה: מול פתיחה של באטון: 3-בט ב-100%, קול ב-0%, פולד ב-0%, לפי הפתרון של RangeLab לשולחן 6 עם 100bb.
 
-### How to play Pocket Jacks (JJ) preflop
-URL: https://rlpoker.org/hands/jj/
+### איך לשחק זוג נסיכים (JJ) פריפלופ
+כתובת: https://rlpoker.org/hands/jj/
 
-Pocket Jacks (JJ): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 100%, calls 0% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+זוג נסיכים (JJ) בשולחן 6 (6-max) עם 100bb: הסולבר פותח אותה מכל מושב. מהבאטון מול פתיחה של קאטאוף הוא עושה 3-בט ב-100% וקול ב-0%; בביג בליינד מול פתיחה של באטון: 3-בט ב-100%, קול ב-0% ופולד ב-0%. עם 20bb או פחות מהסמול בליינד זה אול-אין.
 
-Q: Should you open JJ from under the gun?
-A: The solve raises JJ from UTG 100% of the time and folds 0%.
+שאלה: האם לפתוח עם JJ מאנדר דה גאן?
+תשובה: בפתרון הסולבר עושים רייז עם JJ מ-UTG ב-100% מהמקרים ופולד ב-0%.
 
-Q: Should you 3-bet or call with JJ in the Big Blind?
-A: Against a Button open: 3-bet 100%, call 0%, fold 0%, per RangeLab's 100bb 6-max solve.
+שאלה: האם לעשות 3-בט או קול עם JJ בביג בליינד?
+תשובה: מול פתיחה של באטון: 3-בט ב-100%, קול ב-0%, פולד ב-0%, לפי הפתרון של RangeLab לשולחן 6 עם 100bb.
 
-### How to play Pocket Tens (TT) preflop
-URL: https://rlpoker.org/hands/tt/
+### איך לשחק זוג עשרות (TT) פריפלופ
+כתובת: https://rlpoker.org/hands/tt/
 
-Pocket Tens (TT): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 100%, calls 0% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+זוג עשרות (TT) בשולחן 6 (6-max) עם 100bb: הסולבר פותח אותה מכל מושב. מהבאטון מול פתיחה של קאטאוף הוא עושה 3-בט ב-100% וקול ב-0%; בביג בליינד מול פתיחה של באטון: 3-בט ב-100%, קול ב-0% ופולד ב-0%. עם 20bb או פחות מהסמול בליינד זה אול-אין.
 
-Q: Should you open TT from under the gun?
-A: The solve raises TT from UTG 100% of the time and folds 0%.
+שאלה: האם לפתוח עם TT מאנדר דה גאן?
+תשובה: בפתרון הסולבר עושים רייז עם TT מ-UTG ב-100% מהמקרים ופולד ב-0%.
 
-Q: Should you 3-bet or call with TT in the Big Blind?
-A: Against a Button open: 3-bet 100%, call 0%, fold 0%, per RangeLab's 100bb 6-max solve.
+שאלה: האם לעשות 3-בט או קול עם TT בביג בליינד?
+תשובה: מול פתיחה של באטון: 3-בט ב-100%, קול ב-0%, פולד ב-0%, לפי הפתרון של RangeLab לשולחן 6 עם 100bb.
 
-### How to play Pocket Sevens (77) preflop
-URL: https://rlpoker.org/hands/77/
+### איך לשחק זוג שביעיות (77) פריפלופ
+כתובת: https://rlpoker.org/hands/77/
 
-Pocket Sevens (77): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 100%, calls 0% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+זוג שביעיות (77) בשולחן 6 (6-max) עם 100bb: הסולבר פותח אותה מכל מושב. מהבאטון מול פתיחה של קאטאוף הוא עושה 3-בט ב-100% וקול ב-0%; בביג בליינד מול פתיחה של באטון: 3-בט ב-100%, קול ב-0% ופולד ב-0%. עם 20bb או פחות מהסמול בליינד זה אול-אין.
 
-Q: Should you open 77 from under the gun?
-A: The solve raises 77 from UTG 100% of the time and folds 0%.
+שאלה: האם לפתוח עם 77 מאנדר דה גאן?
+תשובה: בפתרון הסולבר עושים רייז עם 77 מ-UTG ב-100% מהמקרים ופולד ב-0%.
 
-Q: Should you 3-bet or call with 77 in the Big Blind?
-A: Against a Button open: 3-bet 100%, call 0%, fold 0%, per RangeLab's 100bb 6-max solve.
+שאלה: האם לעשות 3-בט או קול עם 77 בביג בליינד?
+תשובה: מול פתיחה של באטון: 3-בט ב-100%, קול ב-0%, פולד ב-0%, לפי הפתרון של RangeLab לשולחן 6 עם 100bb.
 
-### How to play Ace-King suited (AKs) preflop
-URL: https://rlpoker.org/hands/aks/
+### איך לשחק אס-מלך סוטד (AKs) פריפלופ
+כתובת: https://rlpoker.org/hands/aks/
 
-Ace-King suited (AKs): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 100%, calls 0% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+אס-מלך סוטד (AKs) בשולחן 6 (6-max) עם 100bb: הסולבר פותח אותה מכל מושב. מהבאטון מול פתיחה של קאטאוף הוא עושה 3-בט ב-100% וקול ב-0%; בביג בליינד מול פתיחה של באטון: 3-בט ב-100%, קול ב-0% ופולד ב-0%. עם 20bb או פחות מהסמול בליינד זה אול-אין.
 
-Q: Should you open AKs from under the gun?
-A: The solve raises AKs from UTG 100% of the time and folds 0%.
+שאלה: האם לפתוח עם AKs מאנדר דה גאן?
+תשובה: בפתרון הסולבר עושים רייז עם AKs מ-UTG ב-100% מהמקרים ופולד ב-0%.
 
-Q: Should you 3-bet or call with AKs in the Big Blind?
-A: Against a Button open: 3-bet 100%, call 0%, fold 0%, per RangeLab's 100bb 6-max solve.
+שאלה: האם לעשות 3-בט או קול עם AKs בביג בליינד?
+תשובה: מול פתיחה של באטון: 3-בט ב-100%, קול ב-0%, פולד ב-0%, לפי הפתרון של RangeLab לשולחן 6 עם 100bb.
 
-### How to play Ace-King offsuit (AKo) preflop
-URL: https://rlpoker.org/hands/ako/
+### איך לשחק אס-מלך אופסוט (AKo) פריפלופ
+כתובת: https://rlpoker.org/hands/ako/
 
-Ace-King offsuit (AKo): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 100%, calls 0% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+אס-מלך אופסוט (AKo) בשולחן 6 (6-max) עם 100bb: הסולבר פותח אותה מכל מושב. מהבאטון מול פתיחה של קאטאוף הוא עושה 3-בט ב-100% וקול ב-0%; בביג בליינד מול פתיחה של באטון: 3-בט ב-100%, קול ב-0% ופולד ב-0%. עם 20bb או פחות מהסמול בליינד זה אול-אין.
 
-Q: Should you open AKo from under the gun?
-A: The solve raises AKo from UTG 100% of the time and folds 0%.
+שאלה: האם לפתוח עם AKo מאנדר דה גאן?
+תשובה: בפתרון הסולבר עושים רייז עם AKo מ-UTG ב-100% מהמקרים ופולד ב-0%.
 
-Q: Should you 3-bet or call with AKo in the Big Blind?
-A: Against a Button open: 3-bet 100%, call 0%, fold 0%, per RangeLab's 100bb 6-max solve.
+שאלה: האם לעשות 3-בט או קול עם AKo בביג בליינד?
+תשובה: מול פתיחה של באטון: 3-בט ב-100%, קול ב-0%, פולד ב-0%, לפי הפתרון של RangeLab לשולחן 6 עם 100bb.
 
-### How to play Ace-Queen suited (AQs) preflop
-URL: https://rlpoker.org/hands/aqs/
+### איך לשחק אס-מלכה סוטד (AQs) פריפלופ
+כתובת: https://rlpoker.org/hands/aqs/
 
-Ace-Queen suited (AQs): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 100%, calls 0% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+אס-מלכה סוטד (AQs) בשולחן 6 (6-max) עם 100bb: הסולבר פותח אותה מכל מושב. מהבאטון מול פתיחה של קאטאוף הוא עושה 3-בט ב-100% וקול ב-0%; בביג בליינד מול פתיחה של באטון: 3-בט ב-100%, קול ב-0% ופולד ב-0%. עם 20bb או פחות מהסמול בליינד זה אול-אין.
 
-Q: Should you open AQs from under the gun?
-A: The solve raises AQs from UTG 100% of the time and folds 0%.
+שאלה: האם לפתוח עם AQs מאנדר דה גאן?
+תשובה: בפתרון הסולבר עושים רייז עם AQs מ-UTG ב-100% מהמקרים ופולד ב-0%.
 
-Q: Should you 3-bet or call with AQs in the Big Blind?
-A: Against a Button open: 3-bet 100%, call 0%, fold 0%, per RangeLab's 100bb 6-max solve.
+שאלה: האם לעשות 3-בט או קול עם AQs בביג בליינד?
+תשובה: מול פתיחה של באטון: 3-בט ב-100%, קול ב-0%, פולד ב-0%, לפי הפתרון של RangeLab לשולחן 6 עם 100bb.
 
-### How to play Ace-Queen offsuit (AQo) preflop
-URL: https://rlpoker.org/hands/aqo/
+### איך לשחק אס-מלכה אופסוט (AQo) פריפלופ
+כתובת: https://rlpoker.org/hands/aqo/
 
-Ace-Queen offsuit (AQo): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 100%, calls 0% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+אס-מלכה אופסוט (AQo) בשולחן 6 (6-max) עם 100bb: הסולבר פותח אותה מכל מושב. מהבאטון מול פתיחה של קאטאוף הוא עושה 3-בט ב-100% וקול ב-0%; בביג בליינד מול פתיחה של באטון: 3-בט ב-100%, קול ב-0% ופולד ב-0%. עם 20bb או פחות מהסמול בליינד זה אול-אין.
 
-Q: Should you open AQo from under the gun?
-A: The solve raises AQo from UTG 100% of the time and folds 0%.
+שאלה: האם לפתוח עם AQo מאנדר דה גאן?
+תשובה: בפתרון הסולבר עושים רייז עם AQo מ-UTG ב-100% מהמקרים ופולד ב-0%.
 
-Q: Should you 3-bet or call with AQo in the Big Blind?
-A: Against a Button open: 3-bet 100%, call 0%, fold 0%, per RangeLab's 100bb 6-max solve.
+שאלה: האם לעשות 3-בט או קול עם AQo בביג בליינד?
+תשובה: מול פתיחה של באטון: 3-בט ב-100%, קול ב-0%, פולד ב-0%, לפי הפתרון של RangeLab לשולחן 6 עם 100bb.
 
-### How to play Ace-Jack offsuit (AJo) preflop
-URL: https://rlpoker.org/hands/ajo/
+### איך לשחק אס-נסיך אופסוט (AJo) פריפלופ
+כתובת: https://rlpoker.org/hands/ajo/
 
-Ace-Jack offsuit (AJo): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 100%, calls 0% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+אס-נסיך אופסוט (AJo) בשולחן 6 (6-max) עם 100bb: הסולבר פותח אותה מכל מושב. מהבאטון מול פתיחה של קאטאוף הוא עושה 3-בט ב-100% וקול ב-0%; בביג בליינד מול פתיחה של באטון: 3-בט ב-100%, קול ב-0% ופולד ב-0%. עם 20bb או פחות מהסמול בליינד זה אול-אין.
 
-Q: Should you open AJo from under the gun?
-A: The solve raises AJo from UTG 100% of the time and folds 0%.
+שאלה: האם לפתוח עם AJo מאנדר דה גאן?
+תשובה: בפתרון הסולבר עושים רייז עם AJo מ-UTG ב-100% מהמקרים ופולד ב-0%.
 
-Q: Should you 3-bet or call with AJo in the Big Blind?
-A: Against a Button open: 3-bet 100%, call 0%, fold 0%, per RangeLab's 100bb 6-max solve.
+שאלה: האם לעשות 3-בט או קול עם AJo בביג בליינד?
+תשובה: מול פתיחה של באטון: 3-בט ב-100%, קול ב-0%, פולד ב-0%, לפי הפתרון של RangeLab לשולחן 6 עם 100bb.
 
-### How to play King-Queen offsuit (KQo) preflop
-URL: https://rlpoker.org/hands/kqo/
+### איך לשחק מלך-מלכה אופסוט (KQo) פריפלופ
+כתובת: https://rlpoker.org/hands/kqo/
 
-King-Queen offsuit (KQo): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 0% and calls 1%; in the Big Blind against a Button open it 3-bets 45%, calls 55% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+מלך-מלכה אופסוט (KQo) בשולחן 6 (6-max) עם 100bb: הסולבר פותח אותה מכל מושב. מהבאטון מול פתיחה של קאטאוף הוא עושה 3-בט ב-0% וקול ב-1%; בביג בליינד מול פתיחה של באטון: 3-בט ב-45%, קול ב-55% ופולד ב-0%. עם 20bb או פחות מהסמול בליינד זה אול-אין.
 
-Q: Should you open KQo from under the gun?
-A: The solve raises KQo from UTG 100% of the time and folds 0%.
+שאלה: האם לפתוח עם KQo מאנדר דה גאן?
+תשובה: בפתרון הסולבר עושים רייז עם KQo מ-UTG ב-100% מהמקרים ופולד ב-0%.
 
-Q: Should you 3-bet or call with KQo in the Big Blind?
-A: Against a Button open: 3-bet 45%, call 55%, fold 0%, per RangeLab's 100bb 6-max solve.
+שאלה: האם לעשות 3-בט או קול עם KQo בביג בליינד?
+תשובה: מול פתיחה של באטון: 3-בט ב-45%, קול ב-55%, פולד ב-0%, לפי הפתרון של RangeLab לשולחן 6 עם 100bb.
 
-### How to play Ace-Five suited (A5s) preflop
-URL: https://rlpoker.org/hands/a5s/
+### איך לשחק אס-חמש סוטד (A5s) פריפלופ
+כתובת: https://rlpoker.org/hands/a5s/
 
-Ace-Five suited (A5s): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 1%, calls 99% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+אס-חמש סוטד (A5s) בשולחן 6 (6-max) עם 100bb: הסולבר פותח אותה מכל מושב. מהבאטון מול פתיחה של קאטאוף הוא עושה 3-בט ב-100% וקול ב-0%; בביג בליינד מול פתיחה של באטון: 3-בט ב-1%, קול ב-99% ופולד ב-0%. עם 20bb או פחות מהסמול בליינד זה אול-אין.
 
-Q: Should you open A5s from under the gun?
-A: The solve raises A5s from UTG 99% of the time and folds 0%.
+שאלה: האם לפתוח עם A5s מאנדר דה גאן?
+תשובה: בפתרון הסולבר עושים רייז עם A5s מ-UTG ב-99% מהמקרים ופולד ב-0%.
 
-Q: Should you 3-bet or call with A5s in the Big Blind?
-A: Against a Button open: 3-bet 1%, call 99%, fold 0%, per RangeLab's 100bb 6-max solve.
+שאלה: האם לעשות 3-בט או קול עם A5s בביג בליינד?
+תשובה: מול פתיחה של באטון: 3-בט ב-1%, קול ב-99%, פולד ב-0%, לפי הפתרון של RangeLab לשולחן 6 עם 100bb.
 
-### How to play King-Jack suited (KJs) preflop
-URL: https://rlpoker.org/hands/kjs/
+### איך לשחק מלך-נסיך סוטד (KJs) פריפלופ
+כתובת: https://rlpoker.org/hands/kjs/
 
-King-Jack suited (KJs): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 96% and calls 4%; in the Big Blind against a Button open it 3-bets 16%, calls 84% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+מלך-נסיך סוטד (KJs) בשולחן 6 (6-max) עם 100bb: הסולבר פותח אותה מכל מושב. מהבאטון מול פתיחה של קאטאוף הוא עושה 3-בט ב-96% וקול ב-4%; בביג בליינד מול פתיחה של באטון: 3-בט ב-16%, קול ב-84% ופולד ב-0%. עם 20bb או פחות מהסמול בליינד זה אול-אין.
 
-Q: Should you open KJs from under the gun?
-A: The solve raises KJs from UTG 100% of the time and folds 0%.
+שאלה: האם לפתוח עם KJs מאנדר דה גאן?
+תשובה: בפתרון הסולבר עושים רייז עם KJs מ-UTG ב-100% מהמקרים ופולד ב-0%.
 
-Q: Should you 3-bet or call with KJs in the Big Blind?
-A: Against a Button open: 3-bet 16%, call 84%, fold 0%, per RangeLab's 100bb 6-max solve.
+שאלה: האם לעשות 3-בט או קול עם KJs בביג בליינד?
+תשובה: מול פתיחה של באטון: 3-בט ב-16%, קול ב-84%, פולד ב-0%, לפי הפתרון של RangeLab לשולחן 6 עם 100bb.
 
-### How to play Queen-Jack suited (QJs) preflop
-URL: https://rlpoker.org/hands/qjs/
+### איך לשחק מלכה-נסיך סוטד (QJs) פריפלופ
+כתובת: https://rlpoker.org/hands/qjs/
 
-Queen-Jack suited (QJs): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 100% and calls 0%; in the Big Blind against a Button open it 3-bets 97%, calls 3% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+מלכה-נסיך סוטד (QJs) בשולחן 6 (6-max) עם 100bb: הסולבר פותח אותה מכל מושב. מהבאטון מול פתיחה של קאטאוף הוא עושה 3-בט ב-100% וקול ב-0%; בביג בליינד מול פתיחה של באטון: 3-בט ב-97%, קול ב-3% ופולד ב-0%. עם 20bb או פחות מהסמול בליינד זה אול-אין.
 
-Q: Should you open QJs from under the gun?
-A: The solve raises QJs from UTG 100% of the time and folds 0%.
+שאלה: האם לפתוח עם QJs מאנדר דה גאן?
+תשובה: בפתרון הסולבר עושים רייז עם QJs מ-UTG ב-100% מהמקרים ופולד ב-0%.
 
-Q: Should you 3-bet or call with QJs in the Big Blind?
-A: Against a Button open: 3-bet 97%, call 3%, fold 0%, per RangeLab's 100bb 6-max solve.
+שאלה: האם לעשות 3-בט או קול עם QJs בביג בליינד?
+תשובה: מול פתיחה של באטון: 3-בט ב-97%, קול ב-3%, פולד ב-0%, לפי הפתרון של RangeLab לשולחן 6 עם 100bb.
 
-### How to play Ten-Nine suited (T9s) preflop
-URL: https://rlpoker.org/hands/t9s/
+### איך לשחק עשר-תשע סוטד (T9s) פריפלופ
+כתובת: https://rlpoker.org/hands/t9s/
 
-Ten-Nine suited (T9s): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 0% and calls 0%; in the Big Blind against a Button open it 3-bets 2%, calls 98% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+עשר-תשע סוטד (T9s) בשולחן 6 (6-max) עם 100bb: הסולבר פותח אותה מכל מושב. מהבאטון מול פתיחה של קאטאוף הוא עושה 3-בט ב-0% וקול ב-0%; בביג בליינד מול פתיחה של באטון: 3-בט ב-2%, קול ב-98% ופולד ב-0%. עם 20bb או פחות מהסמול בליינד זה אול-אין.
 
-Q: Should you open T9s from under the gun?
-A: The solve raises T9s from UTG 95% of the time and folds 5%.
+שאלה: האם לפתוח עם T9s מאנדר דה גאן?
+תשובה: בפתרון הסולבר עושים רייז עם T9s מ-UTG ב-95% מהמקרים ופולד ב-5%.
 
-Q: Should you 3-bet or call with T9s in the Big Blind?
-A: Against a Button open: 3-bet 2%, call 98%, fold 0%, per RangeLab's 100bb 6-max solve.
+שאלה: האם לעשות 3-בט או קול עם T9s בביג בליינד?
+תשובה: מול פתיחה של באטון: 3-בט ב-2%, קול ב-98%, פולד ב-0%, לפי הפתרון של RangeLab לשולחן 6 עם 100bb.
 
-### How to play Seven-Six suited (76s) preflop
-URL: https://rlpoker.org/hands/76s/
+### איך לשחק שבע-שש סוטד (76s) פריפלופ
+כתובת: https://rlpoker.org/hands/76s/
 
-Seven-Six suited (76s): in 6-max at 100bb a solver opens it from every seat. Facing a Cutoff open on the Button it 3-bets 0% and calls 0%; in the Big Blind against a Button open it 3-bets 0%, calls 100% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+שבע-שש סוטד (76s) בשולחן 6 (6-max) עם 100bb: הסולבר פותח אותה מכל מושב. מהבאטון מול פתיחה של קאטאוף הוא עושה 3-בט ב-0% וקול ב-0%; בביג בליינד מול פתיחה של באטון: 3-בט ב-0%, קול ב-100% ופולד ב-0%. עם 20bb או פחות מהסמול בליינד זה אול-אין.
 
-Q: Should you open 76s from under the gun?
-A: The solve raises 76s from UTG 65% of the time and folds 35%.
+שאלה: האם לפתוח עם 76s מאנדר דה גאן?
+תשובה: בפתרון הסולבר עושים רייז עם 76s מ-UTG ב-65% מהמקרים ופולד ב-35%.
 
-Q: Should you 3-bet or call with 76s in the Big Blind?
-A: Against a Button open: 3-bet 0%, call 100%, fold 0%, per RangeLab's 100bb 6-max solve.
+שאלה: האם לעשות 3-בט או קול עם 76s בביג בליינד?
+תשובה: מול פתיחה של באטון: 3-בט ב-0%, קול ב-100%, פולד ב-0%, לפי הפתרון של RangeLab לשולחן 6 עם 100bb.
 
-### How to play King-Nine offsuit (K9o) preflop
-URL: https://rlpoker.org/hands/k9o/
+### איך לשחק מלך-תשע אופסוט (K9o) פריפלופ
+כתובת: https://rlpoker.org/hands/k9o/
 
-King-Nine offsuit (K9o): in 6-max at 100bb a solver opens it from the Button onward. Facing a Cutoff open on the Button it 3-bets 0% and calls 0%; in the Big Blind against a Button open it 3-bets 0%, calls 100% and folds 0%. With 20bb or less from the Small Blind it is an all-in.
+מלך-תשע אופסוט (K9o) בשולחן 6 (6-max) עם 100bb: הסולבר פותח אותה מהבאטון ואילך. מהבאטון מול פתיחה של קאטאוף הוא עושה 3-בט ב-0% וקול ב-0%; בביג בליינד מול פתיחה של באטון: 3-בט ב-0%, קול ב-100% ופולד ב-0%. עם 20bb או פחות מהסמול בליינד זה אול-אין.
 
-Q: Should you open K9o from under the gun?
-A: The solve raises K9o from UTG 0% of the time and folds 100%.
+שאלה: האם לפתוח עם K9o מאנדר דה גאן?
+תשובה: בפתרון הסולבר עושים רייז עם K9o מ-UTG ב-0% מהמקרים ופולד ב-100%.
 
-Q: Should you 3-bet or call with K9o in the Big Blind?
-A: Against a Button open: 3-bet 0%, call 100%, fold 0%, per RangeLab's 100bb 6-max solve.
+שאלה: האם לעשות 3-בט או קול עם K9o בביג בליינד?
+תשובה: מול פתיחה של באטון: 3-בט ב-0%, קול ב-100%, פולד ב-0%, לפי הפתרון של RangeLab לשולחן 6 עם 100bb.
 
-### How to play popular starting hands
-URL: https://rlpoker.org/hands/
+### איך לשחק ידי פתיחה פופולריות
+כתובת: https://rlpoker.org/hands/
 
-Each page shows one starting hand the way a 6-max solver plays it at 100bb: how often to open it from every seat, whether to 3-bet, call or fold it against an open, and when it becomes an all-in with a short stack. Pocket aces open from every seat; hands like 76s and K9o open only from later seats.
+כל עמוד מראה יד פתיחה אחת כפי שסולבר לשולחן 6 משחק אותה ב-100bb: באיזו תדירות לפתוח אותה מכל מושב, אם לעשות 3-בט, קול או פולד מול פתיחה, ומתי היא הופכת לאול-אין עם סטאק קצר. זוג אסים נפתח מכל מושב; ידיים כמו 76s ו-K9o נפתחות רק ממושבים מאוחרים.
 
-### How rake changes preflop ranges
-URL: https://rlpoker.org/preflop-charts/rake-vs-no-rake/
+### איך הרייק משנה טווחי פריפלופ
+כתובת: https://rlpoker.org/preflop-charts/rake-vs-no-rake/
 
-Comparing two 6-max 100bb solves, one with 5% rake capped at 3bb and one without: the Button opens 36.4% with rake and 35.8% without (-0.6 points). Rake cuts calling the most: the Big Blind calls a Button open 38.0% with rake and 40.5% without.
+השוואה בין שני פתרונות לשולחן 6 עם 100bb, אחד עם רייק של 5% (תקרה 3bb) ואחד בלי: הבאטון פותח 36.4% עם רייק ו-35.8% בלי (-0.6 נקודות). הרייק פוגע הכי הרבה בקולים: הביג בליינד עושה קול מול פתיחה של באטון ב-38.0% עם רייק וב-40.5% בלי.
 
-Q: Does rake change preflop strategy?
-A: Yes. Rake makes small-edge calls lose money, so solves with rake call less and fold more borderline hands, especially in the blinds.
+שאלה: האם רייק משנה את האסטרטגיה בפריפלופ?
+תשובה: כן. הרייק גורם לקולים עם יתרון קטן להפסיד כסף, ולכן בפתרונות עם רייק עושים פחות קולים ויותר פולדים עם ידיים גבוליות, במיוחד בבליינדים.
 
-Q: How much rake does RangeLab use?
-A: The default solve uses 5% of the pot capped at 3bb, a common online level. A second solve without rake is available in the trainer's settings.
+שאלה: כמה רייק RangeLab משתמש?
+תשובה: פתרון ברירת המחדל משתמש ב-5% מהקופה עם תקרה של 3bb, רמה נפוצה באונליין. פתרון שני בלי רייק זמין בהגדרות של האימון.
 
-### Big Blind defense chart (6-max, 100bb)
-URL: https://rlpoker.org/bb-defense-chart/
+### טבלת הגנה בביג בליינד (שולחן 6, 100bb)
+כתובת: https://rlpoker.org/bb-defense-chart/
 
-The Big Blind defends wider the later the open: about 50% of hands against a Button open (38% calls, 12% 3-bets) but only about 35% against an Under the Gun open. It needs only 27% equity to call a 2.5bb open, which is why it calls so often.
+ככל שהפתיחה מאוחרת יותר, הביג בליינד מגן רחב יותר: בערך 50% מהידיים מול פתיחה של באטון (38% קולים, 12% 3-בטים), אבל רק בערך 35% מול פתיחה מאנדר דה גאן. מספיק לו 27% אקוויטי כדי לעשות קול מול פתיחה ל-2.5bb, ולכן הוא עושה קול כל כך הרבה.
 
-Q: How often should the Big Blind defend?
-A: Against a Button open about 50% of hands; against an Under the Gun open about 35%, per a 6-max 100bb solve.
+שאלה: באיזו תדירות הביג בליינד צריך להגן?
+תשובה: מול פתיחה של באטון בערך 50% מהידיים; מול פתיחה מאנדר דה גאן בערך 35%, לפי פתרון לשולחן 6 עם 100bb.
 
-Q: Should the Big Blind 3-bet or call?
-A: Mostly call: against a Button open the solve calls 38% and 3-bets 12%. The 3-bets are strong hands plus some suited hands that play well as bluffs.
+שאלה: האם הביג בליינד צריך לעשות 3-בט או קול?
+תשובה: בעיקר קול: מול פתיחה של באטון הפתרון עושה קול ב-38% ו-3-בט ב-12%. ה-3-בטים הם ידים חזקות ועוד כמה ידים סוטד שמתאימות לבלוף.
 
-### C-bet chart: how often to c-bet on each flop
-URL: https://rlpoker.org/c-bet-chart/
+### טבלת סי-בט: באיזו תדירות לעשות סי-בט בכל פלופ
+כתובת: https://rlpoker.org/c-bet-chart/
 
-Across all 1,755 solved flops, the Button c-bets 72% of its range after the Big Blind checks: 41% with a small bet (a third of the pot) and 31% with a big one. By high card it bets most on jack-high flops (82%) and least on king-high flops (64%); monotone flops get only 49%.
+בכל 1,755 הפלופים שנפתרו, הבאטון עושה סי-בט עם 72% מהטווח שלו אחרי שהביג בליינד עושה צ'ק: 41% בהימור קטן (שליש מהקופה) ו-31% בהימור גדול. לפי הקלף הגבוה, הוא מהמר הכי הרבה בפלופים של נסיך גבוה (82%) והכי מעט בפלופים של מלך גבוה (64%); בפלופ מונוטון רק 49%.
 
-Q: How often should you c-bet?
-A: In this Button vs Big Blind solve, about 72% of the time on average, but it ranges from about 23% to 100% depending on the flop.
+שאלה: באיזו תדירות כדאי לעשות סי-בט?
+תשובה: בפתרון הזה של באטון מול ביג בליינד, בממוצע בערך 72% מהמקרים, אבל זה נע בין כ-23% ל-100% לפי הפלופ.
 
-Q: Should a c-bet be small or big?
-A: Small more often: 41% of the range bets a third of the pot and 31% bets three quarters. Big bets come on connected boards where the range is polarized.
+שאלה: סי-בט קטן או גדול?
+תשובה: בדרך כלל קטן: 41% מהטווח מהמר שליש מהקופה ו-31% מהמר שלושה רבעים. הימורים גדולים מופיעים בבורדים מחוברים, שם הטווח מקוטב.
 
-Q: What is a c-bet?
-A: A continuation bet: the player who raised before the flop bets again on the flop.
+שאלה: מה זה סי-בט?
+תשובה: סי-בט (הימור המשך): השחקן שעשה רייז לפני הפלופ מהמר שוב בפלופ.
 
-### Poker odds chart: matchups and flop odds
-URL: https://rlpoker.org/poker-odds-chart/
+### טבלת סיכויי פוקר: מפגשים וסיכויים בפלופ
+כתובת: https://rlpoker.org/poker-odds-chart/
 
-Exact odds: pocket aces beat kings 82.6% of the time all-in preflop, queens beat Ace-King offsuit 56.8%, and 22 beats AKo 52.6%. A pocket pair flops a set or better 11.8% of the time (about 1 in 8.5), and suited cards flop a flush draw 10.9%.
+סיכויים מדויקים: זוג אסים מנצח זוג מלכים ב-82.6% מהמקרים באול-אין פריפלופ, זוג מלכות מנצח אס-מלך אופסוט ב-56.8%, ו-22 מנצח AKo ב-52.6%. זוג ביד מקבל סט או יותר בפלופ ב-11.8% מהמקרים (בערך 1 מתוך 8.5), ושני קלפים מאותו צבע מקבלים פלאש דרו ב-10.9%.
 
-Q: What are the odds of flopping a set?
-A: 11.8% with a pocket pair, about 1 in 8.5 flops.
+שאלה: מה הסיכוי לקבל סט בפלופ?
+תשובה: 11.8% עם זוג ביד, בערך 1 מתוך 8.5 פלופים.
 
-Q: Is AK a favourite against QQ?
-A: No. Queens win 56.8% against Ace-King offsuit and 54.1% against Ace-King suited.
+שאלה: האם AK פייבוריט מול QQ?
+תשובה: לא. זוג מלכות מנצח 56.8% מול אס-מלך אופסוט ו-54.1% מול אס-מלך סוטד.
 
-Q: How often do pocket aces beat kings?
-A: About 82.6% of the time when all the money goes in before the flop.
+שאלה: באיזו תדירות זוג אסים מנצח זוג מלכים?
+תשובה: בערך 82.6% מהמקרים כשכל הכסף נכנס לפני הפלופ.
 
-### Learn poker online, free
-URL: https://rlpoker.org/learn-poker/
+### ללמוד פוקר אונליין, בחינם
+כתובת: https://rlpoker.org/learn-poker/
 
-To learn poker as a beginner, start with hand rankings and positions, then learn which hands to play from each seat, then the basic math: pot odds and outs. RangeLab teaches this free, with 21 short interactive lessons, video lessons and drills that grade every answer against solver data.
+כדי ללמוד פוקר כמתחילים, מתחילים מדירוג ידיים ופוזישנים, ואז לומדים אילו ידיים לשחק מכל מושב, ואז את המתמטיקה הבסיסית: סיכויי קופה ואאוטים. RangeLab מלמד את זה בחינם, עם 21 שיעורים אינטראקטיביים קצרים, שיעורי וידאו ותרגילים שבודקים כל תשובה מול נתוני סולבר.
 
-Q: What is the best way to learn poker for free?
-A: Learn a few core ideas at a time and practise each one right away: hand rankings and positions, then opening ranges, then pot odds and outs. A trainer that grades your answers shows mistakes far faster than playing alone.
+שאלה: מהי הדרך הטובה ביותר ללמוד פוקר בחינם?
+תשובה: ללמוד כמה רעיונות מרכזיים בכל פעם ולתרגל כל אחד מיד: דירוג ידיים ופוזישנים, אחר כך ריינג'ים של פתיחה, ואז סיכויי קופה ואאוטים. מאמן שבודק את התשובות שלך חושף טעויות הרבה יותר מהר מאשר משחק לבד.
 
-Q: Is poker hard to learn?
-A: The rules take minutes. Playing well takes practice: knowing which hands to play from each seat and doing quick math with pot odds and outs. Both can be drilled.
+שאלה: האם קשה ללמוד פוקר?
+תשובה: החוקים לוקחים דקות. לשחק טוב דורש תרגול: לדעת אילו ידיים לשחק מכל מושב ולעשות חישובים מהירים עם סיכויי קופה ואאוטים. את שניהם אפשר לתרגל.
 
-Q: Can I learn poker without playing for money?
-A: Yes. RangeLab is free, has no real money, and you practise decisions against solver answers instead of risking chips.
+שאלה: אפשר ללמוד פוקר בלי לשחק על כסף?
+תשובה: כן. RangeLab חינמי, אין בו כסף אמיתי, ומתרגלים החלטות מול תשובות של סולבר במקום לסכן צ'יפים.
 
-### About RangeLab
-URL: https://rlpoker.org/about/
+### על RangeLab
+כתובת: https://rlpoker.org/about/
 
-RangeLab is a free, open-source poker trainer for 6-max No-Limit Hold'em made by Raz Hadas. Its preflop charts come from a GTOpen solve at 100bb, its push/fold charts from an exact heads-up Nash calculation, its flop drills from TexasSolver, and its math quizzes from exact formulas. No ads, no sign-up.
+RangeLab הוא מאמן פוקר חינמי בקוד פתוח לטקסס הולדם נו-לימיט בשולחן 6, מאת רז הדס. טבלאות הפריפלופ שלו מגיעות מפתרון GTOpen ב-100bb, טבלאות האול-אין או פולד מחישוב נאש ראש בראש מדויק, תרגילי הפלופ מ-TexasSolver וחידוני המתמטיקה מנוסחאות מדויקות. בלי פרסומות ובלי הרשמה.
 

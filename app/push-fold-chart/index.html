@@ -1,25 +1,25 @@
 <!doctype html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Push Fold Chart: Nash Shove and Call Ranges, 5-20bb</title>
-<meta name="description" content="Free push/fold charts from an exact heads-up Nash calculation: Small Blind shoves 58% at 10bb, Big Blind calls 37%. Grids for 5, 8, 10, 12, 15 and 20bb.">
+<title>טבלת אול-אין או פולד: ריינג&#x27;ים של נאש, 5-20bb</title>
+<meta name="description" content="טבלאות אול-אין או פולד (push/fold) מחישוב נאש ראש בראש: סמול בליינד דוחף 58% ב-10bb, ביג בליינד עושה קול 37%. רשתות ל-5, 8, 10, 12, 15 ו-20bb.">
 <link rel="canonical" href="https://rlpoker.org/push-fold-chart/">
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
-<meta name="author" content="Raz Hadas">
+<meta name="author" content="רז הדס">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="RangeLab">
-<meta property="og:locale" content="en_US">
-<meta property="og:title" content="Push Fold Chart: Nash Shove and Call Ranges, 5-20bb">
-<meta property="og:description" content="Free push/fold charts from an exact heads-up Nash calculation: Small Blind shoves 58% at 10bb, Big Blind calls 37%. Grids for 5, 8, 10, 12, 15 and 20bb.">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="טבלת אול-אין או פולד: ריינג&#x27;ים של נאש, 5-20bb">
+<meta property="og:description" content="טבלאות אול-אין או פולד (push/fold) מחישוב נאש ראש בראש: סמול בליינד דוחף 58% ב-10bb, ביג בליינד עושה קול 37%. רשתות ל-5, 8, 10, 12, 15 ו-20bb.">
 <meta property="og:url" content="https://rlpoker.org/push-fold-chart/">
 <meta property="og:image" content="https://rlpoker.org/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Push Fold Chart: Nash Shove and Call Ranges, 5-20bb">
-<meta name="twitter:description" content="Free push/fold charts from an exact heads-up Nash calculation: Small Blind shoves 58% at 10bb, Big Blind calls 37%. Grids for 5, 8, 10, 12, 15 and 20bb.">
+<meta name="twitter:title" content="טבלת אול-אין או פולד: ריינג&#x27;ים של נאש, 5-20bb">
+<meta name="twitter:description" content="טבלאות אול-אין או פולד (push/fold) מחישוב נאש ראש בראש: סמול בליינד דוחף 58% ב-10bb, ביג בליינד עושה קול 37%. רשתות ל-5, 8, 10, 12, 15 ו-20bb.">
 <meta name="twitter:image" content="https://rlpoker.org/og-image.jpg">
 <meta name="theme-color" content="#0f4a42">
 <link rel="icon" href="../icon-192.png">
@@ -44,7 +44,8 @@
   {
    "@type": "Person",
    "@id": "https://rlpoker.org/about/#raz",
-   "name": "Raz Hadas",
+   "name": "רז הדס",
+   "alternateName": "Raz Hadas",
    "url": "https://rlpoker.org/about/",
    "sameAs": [
     "https://github.com/RazHadas"
@@ -54,9 +55,9 @@
    "@type": "WebPage",
    "@id": "https://rlpoker.org/push-fold-chart/#page",
    "url": "https://rlpoker.org/push-fold-chart/",
-   "name": "Push Fold Chart: Nash Shove and Call Ranges, 5-20bb",
-   "description": "Free push/fold charts from an exact heads-up Nash calculation: Small Blind shoves 58% at 10bb, Big Blind calls 37%. Grids for 5, 8, 10, 12, 15 and 20bb.",
-   "inLanguage": "en",
+   "name": "טבלת אול-אין או פולד: ריינג'ים של נאש, 5-20bb",
+   "description": "טבלאות אול-אין או פולד (push/fold) מחישוב נאש ראש בראש: סמול בליינד דוחף 58% ב-10bb, ביג בליינד עושה קול 37%. רשתות ל-5, 8, 10, 12, 15 ו-20bb.",
+   "inLanguage": "he",
    "isPartOf": {
     "@type": "WebSite",
     "@id": "https://rlpoker.org/#site",
@@ -69,7 +70,7 @@
    "author": {
     "@id": "https://rlpoker.org/about/#raz"
    },
-   "dateModified": "2026-12-13",
+   "dateModified": "2026-12-18",
    "primaryImageOfPage": "https://rlpoker.org/og-image.jpg"
   },
   {
@@ -84,7 +85,7 @@
     {
      "@type": "ListItem",
      "position": 2,
-     "name": "Push/fold charts",
+     "name": "טבלאות אול-אין או פולד",
      "item": "https://rlpoker.org/push-fold-chart/"
     }
    ]
@@ -95,34 +96,34 @@
    "mainEntity": [
     {
      "@type": "Question",
-     "name": "What is a push/fold chart?",
+     "name": "מהי טבלת אול-אין או פולד?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "A chart of which hands to go all-in with (push) or fold when your stack is short, and which hands to call an all-in with. RangeLab's charts are the heads-up Nash equilibrium for Small Blind against Big Blind."
+      "text": "טבלה שמראה עם אילו ידיים לעשות אול-אין (push) או פולד כשהסטאק קצר, ועם אילו ידיים לעשות קול על אול-אין. הטבלאות של RangeLab הן שיווי משקל נאש ראש בראש, סמול בליינד מול ביג בליינד."
      }
     },
     {
      "@type": "Question",
-     "name": "When should you play push or fold?",
+     "name": "מתי לשחק אול-אין או פולד?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Usually at about 15bb or less, and it can be close up to 20bb. A normal raise would commit a large part of your stack anyway, and going all-in means you can never be bluffed later in the hand."
+      "text": "בדרך כלל בערך ב-15bb או פחות, ועד 20bb זה יכול להיות צמוד. רייז רגיל היה מחייב חלק גדול מהסטאק בכל מקרה, ואול-אין אומר שאי אפשר לבלף אותך אחר כך ביד."
      }
     },
     {
      "@type": "Question",
-     "name": "Why does the Big Blind call less than the Small Blind shoves?",
+     "name": "למה ביג בליינד עושה קול בפחות ידיים ממה שסמול בליינד דוחף?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "The shover can win the blinds right away when the Big Blind folds; the caller risks the whole stack without that chance, so it needs a stronger hand."
+      "text": "הדוחף יכול לקחת את הבליינדים מיד כשביג בליינד עושה פולד. מי שעושה קול מסכן את כל הסטאק בלי האפשרות הזו, ולכן הוא צריך יד חזקה יותר."
      }
     },
     {
      "@type": "Question",
-     "name": "Do these charts work for tournaments?",
+     "name": "האם הטבלאות האלה מתאימות לטורנירים?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "They are exact chip-EV for the heads-up blind battle without antes. With antes, more players behind or prize jumps (ICM) the right ranges change, so treat them as a baseline."
+      "text": "הן chip-EV מדויק לקרב הבליינדים ראש בראש בלי אנטים. עם אנטים, יותר שחקנים מאחור או קפיצות פרסים (ICM) הריינג'ים הנכונים משתנים, ולכן כדאי להתייחס אליהן כנקודת פתיחה."
      }
     }
    ]
@@ -152,9 +153,9 @@ function gtag(){ dataLayer.push(arguments); }
   function show() {
     if (c) return;
     var b = document.createElement("div");
-    b.id = "rl-consent"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Cookie consent");
-    b.innerHTML = '<span>RangeLab uses Google Analytics cookies to learn which lessons help.</span>'
-      + '<button type="button" data-v="granted">Accept</button><button type="button" data-v="denied">No thanks</button>';
+    b.id = "rl-consent"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "הסכמה לעוגיות");
+    b.innerHTML = '<span>RangeLab משתמש בעוגיות של Google Analytics כדי להבין אילו שיעורים עוזרים.</span>'
+      + '<button type="button" data-v="granted">אישור</button><button type="button" data-v="denied">לא, תודה</button>';
     b.addEventListener("click", function (e) { var v = e.target && e.target.getAttribute("data-v"); if (v) window.rlConsent(v); });
     document.body.appendChild(b);
   }
@@ -162,13 +163,17 @@ function gtag(){ dataLayer.push(arguments); }
 })();
 </script>
 <style>
-#rl-consent{position:fixed;left:12px;right:12px;bottom:88px;z-index:9999;max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px 14px;border-radius:12px;background:#1b2330;color:#e9eef5;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#rl-consent{direction:rtl;position:fixed;left:12px;right:12px;bottom:88px;z-index:9999;max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px 14px;border-radius:12px;background:#1b2330;color:#e9eef5;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 #rl-consent button{border:0;border-radius:8px;padding:7px 14px;font:600 13px system-ui,sans-serif;cursor:pointer}
 #rl-consent [data-v=granted]{background:#2e9d6a;color:#fff}
 #rl-consent [data-v=denied]{background:transparent;color:#c9d2de;text-decoration:underline}
 </style>
 <style>
 /* Barlow and Barlow Condensed, hosted with the app (SIL OFL 1.1, see fonts/OFL.txt) */
+/* Barlow has no Hebrew glyphs: Hebrew text falls back to a system Hebrew font (no network fonts) */
+@font-face{font-family:"Barlow";font-style:normal;font-weight:100 500;src:local("Heebo"),local("Rubik"),local("Assistant"),local("Segoe UI"),local("Arial Hebrew"),local("Noto Sans Hebrew"),local("Arial");unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:600 900;src:local("Heebo Bold"),local("Rubik Bold"),local("Assistant Bold"),local("Segoe UI Bold"),local("Arial Hebrew Bold"),local("Noto Sans Hebrew Bold"),local("Arial Bold");unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:100 900;src:local("Heebo Bold"),local("Rubik Bold"),local("Assistant Bold"),local("Segoe UI Bold"),local("Arial Hebrew Bold"),local("Noto Sans Hebrew Bold"),local("Arial Bold");unicode-range:U+0590-05FF,U+FB1D-FB4F}
 @font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/barlow-400.woff2) format("woff2")}
 @font-face{font-family:"Barlow";font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/barlow-500.woff2) format("woff2")}
 @font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/barlow-600.woff2) format("woff2")}
@@ -212,12 +217,12 @@ function gtag(){ dataLayer.push(arguments); }
 
 :root{padding:0}
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Barlow",system-ui,-apple-system,"Segoe UI","Arial Hebrew",Arial,sans-serif}
 a{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:3px}
 a:hover{text-decoration-thickness:2px}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .bar{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5;flex-wrap:wrap}
-.bar .brand{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:24px;text-decoration:none}
+.bar .brand{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:24px;text-decoration:none;direction:ltr;unicode-bidi:isolate}
 .bar .brand i{font-style:normal;color:var(--accent)}
 .bar nav{margin-inline-start:auto;display:flex;gap:14px;font-weight:600;font-size:15px;flex-wrap:wrap}
 .bar nav a{text-decoration:none}.bar nav a:hover{text-decoration:underline}
@@ -234,14 +239,16 @@ table.t th,table.t td{padding:7px 10px;border-bottom:1px solid var(--line);text-
 table.t thead th{background:var(--surface2);font-weight:700;font-size:14.5px}
 table.t caption{caption-side:top;text-align:start;font-weight:600;padding:0 0 6px;color:var(--muted);font-size:14.5px}
 table.t td.n,table.t th.n{text-align:end;white-space:nowrap}
-table.rg{border-collapse:separate;border-spacing:2px;width:100%;max-width:560px;table-layout:fixed;font:600 clamp(8.5px,2.3vw,12.5px)/1 "Barlow Condensed","Barlow",sans-serif;margin:8px 0}
-table.rg caption{caption-side:top;text-align:start;font:600 14.5px "Barlow",sans-serif;color:var(--muted);padding:0 0 6px}
+table.t td.n{direction:ltr}
+table.rg{direction:ltr;border-collapse:separate;border-spacing:2px;width:100%;max-width:560px;table-layout:fixed;font:600 clamp(8.5px,2.3vw,12.5px)/1 "Barlow Condensed","Barlow",sans-serif;margin:8px 0}
+table.rg caption{direction:rtl;caption-side:top;text-align:start;font:600 14.5px "Barlow","Arial Hebrew",Arial,sans-serif;color:var(--muted);padding:0 0 6px}
 table.rg td{background:var(--fold-cell);color:var(--fold-cell-ink);text-align:center;padding:0;height:clamp(22px,6.3vw,38px);border-radius:3px;overflow:hidden}
 table.rg td.r{background:var(--raise);color:var(--on-color)}
 table.rg td.c{background:var(--call);color:var(--on-color)}
 table.rg td.m{background:linear-gradient(135deg,var(--raise) 50%,var(--fold-cell) 50%);color:var(--ink)}
 table.rg td.rc{background:linear-gradient(135deg,var(--raise) 50%,var(--call) 50%);color:var(--on-color)}
 table.rg td.cf{background:linear-gradient(135deg,var(--call) 50%,var(--fold-cell) 50%);color:var(--ink)}
+bdi[dir=ltr],.ltr{direction:ltr;unicode-bidi:isolate}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14.5px;color:var(--muted);margin:4px 0 10px;padding:0;list-style:none}
 .legend li::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;background:var(--k)}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
@@ -257,7 +264,7 @@ details summary{cursor:pointer;font-weight:600}
 .cards b{display:block;font-size:17.5px}.cards span{display:block;color:var(--muted);font-size:15px;margin-top:3px}
 .q{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 16px 10px;margin:12px 0}
 .q ol{margin:6px 0;padding-inline-start:22px}
-dl.gl dt{font-weight:700;margin-top:14px;scroll-margin-top:70px}dl.gl dd{margin:2px 0 0}
+dl.gl dt{font-weight:700;margin-top:14px;scroll-margin-top:70px}dl.gl dd{margin:2px 0 0;margin-inline-start:0}
 dl.gl dt a{color:var(--muted);text-decoration:none;font-weight:400;margin-inline-start:6px}
 .lesson .thumb{background:color-mix(in srgb,var(--accent) 16%,var(--surface));border-inline-start:4px solid var(--accent);border-radius:10px;padding:10px 12px}
 .lesson .ex{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 14px 10px;margin:14px 0}
@@ -268,14 +275,14 @@ ul.hl{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;padding:0;margin:
 </style>
 </head>
 <body>
-<header class="bar"><a class="brand" href="../">Range<i>Lab</i></a><nav aria-label="Site"><a href="../preflop-charts/">Charts</a><a href="../pot-odds-chart/">Poker math</a><a href="../learn-poker/">Learn</a><a href="../#train">Trainer</a></nav></header>
+<header class="bar"><a class="brand" href="../">Range<i>Lab</i></a><nav aria-label="אתר"><a href="../preflop-charts/">טבלאות</a><a href="../pot-odds-chart/">מתמטיקת פוקר</a><a href="../learn-poker/">ללמוד</a><a href="../#train">המאמן</a></nav></header>
 <main>
-<p class="crumb"><a href="../">RangeLab</a> &rsaquo; Push/fold charts</p>
-<h1>Push/fold charts: Nash all-in and call ranges</h1>
-<p class="answer">With a short stack, the Small Blind's best play when folded to is often all-in or fold. In an exact heads-up Nash solution with no antes, the Small Blind shoves 58% of hands at 10bb and 39% at 20bb, while the Big Blind calls 37% and 22%. Shorter stacks shove wider.</p>
-<div class="cta"><a class="btn" href="../#train">Drill push/fold free</a><a class="btn alt" href="../#learn/push-fold">Read the short-stack lesson</a></div>
-<h2>Push/fold ranges by stack size</h2>
-<div class="tw"><table class="t"><caption>Share of all hands, heads-up Nash equilibrium, Small Blind vs Big Blind, no antes</caption><thead><tr><th scope="col">Effective stack</th><th scope="col" class=n>Small Blind all-in</th><th scope="col" class=n>Big Blind calls</th></tr></thead><tbody>
+<p class="crumb"><a href="../">RangeLab</a> &rsaquo; טבלאות אול-אין או פולד</p>
+<h1>טבלאות אול-אין או פולד: ריינג&#x27;ים של נאש לאול-אין ולקול</h1>
+<p class="answer">עם סטאק קצר, המהלך הטוב ביותר של סמול בליינד כשכולם עושים לפניו פולד הוא לרוב אול-אין או פולד. בפתרון נאש מדויק ראש בראש בלי אנטים, סמול בליינד דוחף 58% מהידיים ב-10bb ו-39% ב-20bb, וביג בליינד עושה קול ב-37% וב-22%. ככל שהסטאק קצר יותר, דוחפים יותר ידיים.</p>
+<div class="cta"><a class="btn" href="../#train">לתרגל אול-אין או פולד בחינם</a><a class="btn alt" href="../#learn/push-fold">לקרוא את שיעור הסטאק הקצר</a></div>
+<h2>ריינג'ים של אול-אין או פולד לפי גודל סטאק</h2>
+<div class="tw"><table class="t"><caption>איזה חלק מכל הידיים, שיווי משקל נאש ראש בראש, סמול בליינד מול ביג בליינד, בלי אנטים</caption><thead><tr><th scope="col">סטאק אפקטיבי</th><th scope="col" class=n>אול-אין של סמול בליינד</th><th scope="col" class=n>קול של ביג בליינד</th></tr></thead><tbody>
 <tr><th scope="row"><a href="5bb/">5bb</a></th><td class=n>71.0%</td><td class=n>61.1%</td></tr>
 <tr><th scope="row"><a href="8bb/">8bb</a></th><td class=n>61.7%</td><td class=n>44.5%</td></tr>
 <tr><th scope="row"><a href="10bb/">10bb</a></th><td class=n>57.8%</td><td class=n>37.3%</td></tr>
@@ -283,28 +290,28 @@ ul.hl{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;padding:0;margin:
 <tr><th scope="row"><a href="15bb/">15bb</a></th><td class=n>43.9%</td><td class=n>28.4%</td></tr>
 <tr><th scope="row"><a href="20bb/">20bb</a></th><td class=n>39.1%</td><td class=n>21.7%</td></tr>
 </tbody></table></div>
-<p>How it was computed: the all-in equity of every starting hand against every other (with card removal), then fictitious play until neither player can gain by changing a single hand. The trainer stores the EV of each play for every hand; hands within 0.08bb of zero are graded as either play.</p>
-<h2>Limits</h2>
-<p>These charts are exact for the spot they model: Small Blind against Big Blind, everyone else folded, no antes. Antes widen both ranges, more players behind tighten the pusher, and tournament prize jumps (ICM) can make the right play tighter than shown.</p>
-<h2>Charts by stack</h2>
-<p><a href="5bb/">5bb push/fold chart</a> &middot; <a href="8bb/">8bb push/fold chart</a> &middot; <a href="10bb/">10bb push/fold chart</a> &middot; <a href="12bb/">12bb push/fold chart</a> &middot; <a href="15bb/">15bb push/fold chart</a> &middot; <a href="20bb/">20bb push/fold chart</a></p>
+<p>איך חישבנו: האקוויטי באול-אין של כל יד התחלתית מול כל יד אחרת (עם הסרת קלפים), ואז fictitious play עד ששום שחקן לא יכול להרוויח משינוי של יד אחת. המאמן שומר את ה-EV של כל מהלך לכל יד; ידיים שנמצאות עד 0.08bb מאפס נבדקות כנכונות עם כל אחד משני המהלכים.</p>
+<h2>מגבלות</h2>
+<p>הטבלאות האלה מדויקות למצב שהן מתארות: סמול בליינד מול ביג בליינד, כולם האחרים עשו פולד, בלי אנטים. אנטים מרחיבים את שני הריינג'ים, יותר שחקנים מאחור מצמצמים את הדוחף, וקפיצות פרסים בטורניר (ICM) יכולות להפוך את המהלך הנכון להדוק יותר ממה שמוצג.</p>
+<h2>טבלאות לפי סטאק</h2>
+<p><a href="5bb/">טבלת אול-אין או פולד ל-5bb</a> &middot; <a href="8bb/">טבלת אול-אין או פולד ל-8bb</a> &middot; <a href="10bb/">טבלת אול-אין או פולד ל-10bb</a> &middot; <a href="12bb/">טבלת אול-אין או פולד ל-12bb</a> &middot; <a href="15bb/">טבלת אול-אין או פולד ל-15bb</a> &middot; <a href="20bb/">טבלת אול-אין או פולד ל-20bb</a></p>
 
-<section class="faq" id="faq"><h2>Frequently asked questions</h2>
-<h3>What is a push/fold chart?</h3>
-<p>A chart of which hands to go all-in with (push) or fold when your stack is short, and which hands to call an all-in with. RangeLab&#x27;s charts are the heads-up Nash equilibrium for Small Blind against Big Blind.</p>
-<h3>When should you play push or fold?</h3>
-<p>Usually at about 15bb or less, and it can be close up to 20bb. A normal raise would commit a large part of your stack anyway, and going all-in means you can never be bluffed later in the hand.</p>
-<h3>Why does the Big Blind call less than the Small Blind shoves?</h3>
-<p>The shover can win the blinds right away when the Big Blind folds; the caller risks the whole stack without that chance, so it needs a stronger hand.</p>
-<h3>Do these charts work for tournaments?</h3>
-<p>They are exact chip-EV for the heads-up blind battle without antes. With antes, more players behind or prize jumps (ICM) the right ranges change, so treat them as a baseline.</p>
+<section class="faq" id="faq"><h2>שאלות נפוצות</h2>
+<h3>מהי טבלת אול-אין או פולד?</h3>
+<p>טבלה שמראה עם אילו ידיים לעשות אול-אין (push) או פולד כשהסטאק קצר, ועם אילו ידיים לעשות קול על אול-אין. הטבלאות של RangeLab הן שיווי משקל נאש ראש בראש, סמול בליינד מול ביג בליינד.</p>
+<h3>מתי לשחק אול-אין או פולד?</h3>
+<p>בדרך כלל בערך ב-15bb או פחות, ועד 20bb זה יכול להיות צמוד. רייז רגיל היה מחייב חלק גדול מהסטאק בכל מקרה, ואול-אין אומר שאי אפשר לבלף אותך אחר כך ביד.</p>
+<h3>למה ביג בליינד עושה קול בפחות ידיים ממה שסמול בליינד דוחף?</h3>
+<p>הדוחף יכול לקחת את הבליינדים מיד כשביג בליינד עושה פולד. מי שעושה קול מסכן את כל הסטאק בלי האפשרות הזו, ולכן הוא צריך יד חזקה יותר.</p>
+<h3>האם הטבלאות האלה מתאימות לטורנירים?</h3>
+<p>הן chip-EV מדויק לקרב הבליינדים ראש בראש בלי אנטים. עם אנטים, יותר שחקנים מאחור או קפיצות פרסים (ICM) הריינג&#x27;ים הנכונים משתנים, ולכן כדאי להתייחס אליהן כנקודת פתיחה.</p>
 </section>
-<h2>Practice it in the free trainer</h2>
-<p>RangeLab is a free poker trainer: no sign-up, no ads, works on your phone and offline. Every number on this page comes from the same data the trainer grades you with.</p>
-<div class="cta"><a class="btn" href="../#train">Drill push/fold free</a><a class="btn alt" href="../#learn/push-fold">Read the short-stack lesson</a></div>
-<p class="meta">By <a href="../about/">Raz Hadas</a> &middot; Updated 2026-12-13 &middot; <a href="../about/#method">How these numbers were made</a></p>
+<h2>לתרגל במאמן החינמי</h2>
+<p>RangeLab הוא מאמן פוקר חינמי: בלי הרשמה, בלי פרסומות, עובד בטלפון וגם בלי חיבור לאינטרנט. כל מספר בעמוד הזה בא מאותם נתונים שלפיהם המאמן בודק את התשובות שלך.</p>
+<div class="cta"><a class="btn" href="../#train">לתרגל אול-אין או פולד בחינם</a><a class="btn alt" href="../#learn/push-fold">לקרוא את שיעור הסטאק הקצר</a></div>
+<p class="meta">מאת <a href="../about/">רז הדס</a> &middot; עודכן <bdi dir="ltr">2026-12-18</bdi> &middot; <a href="../about/#method">איך המספרים האלה נוצרו</a></p>
 </main>
-<footer class="foot"><nav aria-label="Topics"><ul><li><a href="../preflop-charts/">Preflop charts</a></li><li><a href="../3-bet-chart/">3-bet charts</a></li><li><a href="../pot-odds-chart/">Pot odds chart</a></li><li><a href="../poker-outs/">Outs chart</a></li><li><a href="../rule-of-2-and-4/">Rule of 2 and 4</a></li><li><a href="../hand-rankings/">Hand rankings</a></li><li><a href="../poker-positions/">Positions</a></li><li><a href="../push-fold-chart/">Push/fold charts</a></li><li><a href="../glossary/">Glossary</a></li><li><a href="../poker-quiz/">Poker quiz</a></li><li><a href="../hands/">Starting hands</a></li><li><a href="../bb-defense-chart/">BB defense chart</a></li><li><a href="../c-bet-chart/">C-bet chart</a></li><li><a href="../poker-odds-chart/">Poker odds chart</a></li><li><a href="../learn-poker/">Learn poker</a></li><li><a href="../about/">About</a></li><li><a href="../videos/">Video lessons</a></li></ul></nav>
-<p>RangeLab is a free, open-source poker trainer for 6-max No-Limit Hold&rsquo;em. <a href="../">Open the trainer</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker">YouTube</a> &middot; <a href="https://github.com/RazHadas/rangelab">GitHub</a></p></footer>
+<footer class="foot"><nav aria-label="נושאים"><ul><li><a href="../preflop-charts/">טבלאות פריפלופ</a></li><li><a href="../3-bet-chart/">טבלאות 3-בט</a></li><li><a href="../pot-odds-chart/">סיכויי קופה</a></li><li><a href="../poker-outs/">טבלת אאוטים</a></li><li><a href="../rule-of-2-and-4/">כלל 4 ו-2</a></li><li><a href="../hand-rankings/">דירוג ידיים</a></li><li><a href="../poker-positions/">פוזישנים</a></li><li><a href="../push-fold-chart/">אול-אין או פולד</a></li><li><a href="../glossary/">מילון מונחים</a></li><li><a href="../poker-quiz/">חידון פוקר</a></li><li><a href="../hands/">ידי פתיחה</a></li><li><a href="../bb-defense-chart/">טבלת הגנה בביג בליינד</a></li><li><a href="../c-bet-chart/">טבלת סי-בט</a></li><li><a href="../poker-odds-chart/">טבלת סיכויי פוקר</a></li><li><a href="../learn-poker/">ללמוד פוקר</a></li><li><a href="../about/">אודות</a></li><li><a href="../videos/">שיעורי וידאו</a></li></ul></nav>
+<p>RangeLab הוא מאמן פוקר חינמי בקוד פתוח לטקסס הולדם נו-לימיט בשולחן 6 (6-max). <a href="../">לפתוח את המאמן</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker">YouTube</a> &middot; <a href="https://github.com/RazHadas/rangelab">GitHub</a></p></footer>
 </body>
 </html>

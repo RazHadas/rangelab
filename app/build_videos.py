@@ -27,7 +27,10 @@ ORG_ID = SITE + "#org"
 here = os.path.dirname(os.path.abspath(__file__))
 CONTENT = os.environ.get("RANGELAB_VIDEO_CONTENT") or os.path.join(here, "content", "videos")
 OUT = os.path.join(here, "videos")
-LEVELS = ["Beginner", "Intermediate", "Advanced"]
+LEVELS = ["Beginner", "Intermediate", "Advanced"]  # internal values in the content JSON: used for comparisons only
+LEVEL_HE = {"Beginner": "מתחילים", "Intermediate": "בינוניים", "Advanced": "מתקדמים"}  # what the page shows
+MONTHS_HE = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"]
+NOTE_HE = "הסרטון באנגלית. גרסה בעברית בהכנה."
 E = lambda s: html.escape(str(s), quote=True)
 
 
@@ -112,7 +115,17 @@ def chapters_of(v):
 
 
 def dmy(d):
-    return "%d %s %d" % (d.day, d.strftime("%b"), d.year)
+    return "%d ב%s %d" % (d.day, MONTHS_HE[d.month - 1], d.year)
+
+
+def lv(level):
+    return LEVEL_HE.get(level, level)
+
+
+def cdir(v):
+    """The video content (answer, numbers, chapters, FAQ, transcript) is English until a Hebrew version exists
+    (content JSON has "lang": "he"): keep it left-to-right so it reads correctly inside the Hebrew page."""
+    return ' dir="rtl" lang="he"' if v.get("lang") == "he" else ' dir="ltr" lang="en"'
 
 
 def try_links(slug, v):
@@ -121,10 +134,10 @@ def try_links(slug, v):
     drill = "#math" if v["drill"].startswith("Math") else "#train"
     links = []
     if lesson.startswith("#learn/"):
-        links.append(("Open this lesson in the trainer", "../../" + lesson))
-    links.append(("Practice: " + v["drill"], "../../" + drill))
+        links.append(("לפתוח את השיעור באפליקציה", "../../" + lesson))
+    links.append(("תרגול: " + v["drill"], "../../" + drill))
     if not lesson.startswith("#learn/") and lesson != drill:
-        links.insert(0, ("Open this lesson's page in the trainer", "../../" + lesson))
+        links.insert(0, ("לפתוח את השיעור באפליקציה", "../../" + lesson))
     return links
 
 
@@ -228,7 +241,7 @@ def head(title, desc, canon, rel, extra="", jsonld=None):
     """rel: path from this page back to the site root ('../../' or '../')."""
     css = CSS.replace("url(../../fonts/", "url(" + rel + "fonts/")
     return f"""<!doctype html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -236,6 +249,7 @@ def head(title, desc, canon, rel, extra="", jsonld=None):
 <meta name="description" content="{E(desc)}">
 <link rel="canonical" href="{E(canon)}">
 <meta property="og:site_name" content="RangeLab">
+<meta property="og:locale" content="he_IL">
 <meta property="og:title" content="{E(title)}">
 <meta property="og:description" content="{E(desc)}">
 <meta property="og:url" content="{E(canon)}">
@@ -253,12 +267,12 @@ def head(title, desc, canon, rel, extra="", jsonld=None):
 {css}{CSS_PAGE}</style>
 </head>
 <body>
-<header class="bar"><a class="brand" href="{rel}">Range<i>Lab</i></a><nav aria-label="Site"><a href="{rel}videos/">Video lessons</a><a href="{rel}#train">Trainer</a></nav></header>
+<header class="bar"><a class="brand" href="{rel}">Range<i>Lab</i></a><nav aria-label="האתר"><a href="{rel}videos/">שיעורי וידאו</a><a href="{rel}#train">אימון</a></nav></header>
 """
 
 
 def foot(rel):
-    return f"""<footer><p>RangeLab is a free poker trainer for 6-max No-Limit Hold&rsquo;em. <a href="{rel}">Open the trainer</a> &middot; <a href="{rel}videos/">All video lessons</a> &middot; <a href="{E(CHANNEL)}">RangeLab Poker on YouTube</a></p></footer>
+    return f"""<footer><p>RangeLab היא אפליקציית אימון חינמית לפוקר No-Limit Hold&rsquo;em בשולחן 6 (6-max). <a href="{rel}">לפתוח את האפליקציה</a> &middot; <a href="{rel}videos/">כל שיעורי הווידאו</a> &middot; <a href="{E(CHANNEL)}">RangeLab Poker ביוטיוב</a></p></footer>
 </body>
 </html>
 """
@@ -287,12 +301,12 @@ def page_html(v, live, order):
         org(),
         {"@type": "VideoObject", "@id": url + "#video", "name": v["title"], "description": v["answer"], "thumbnailUrl": [thumb],
          "uploadDate": upload, "duration": iso_dur(dur), "embedUrl": f"https://www.youtube.com/embed/{vid}", "contentUrl": watch,
-         "inLanguage": "en", "educationalLevel": v["level"], "learningResourceType": "Video lesson", "about": about,
+         "inLanguage": v.get("lang", "en"), "educationalLevel": lv(v["level"]), "learningResourceType": "שיעור וידאו", "about": about,
          "keywords": ", ".join(v["tags"]), "publisher": {"@id": ORG_ID}, "isPartOf": {"@id": SITE + "#site"},
          "transcript": transcript, "hasPart": clips},
         {"@type": "FAQPage", "@id": url + "#faq",
          "mainEntity": [{"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in v["faq"]]},
-        {"@type": "WebPage", "@id": url, "url": url, "name": page_title, "mainEntity": {"@id": url + "#video"},
+        {"@type": "WebPage", "@id": url, "url": url, "name": page_title, "inLanguage": "he", "mainEntity": {"@id": url + "#video"},
          "isPartOf": {"@type": "WebSite", "@id": SITE + "#site", "name": "RangeLab", "url": SITE},
          "speakable": {"@type": "SpeakableSpecification", "cssSelector": [".answer", ".key-numbers"]}},
     ]
@@ -301,23 +315,26 @@ def page_html(v, live, order):
              f'<meta property="og:video:width" content="1280">\n<meta property="og:video:height" content="720">\n'
              f'<meta property="og:image" content="{E(thumb)}">\n<meta name="twitter:card" content="summary_large_image">\n'
              f'<meta name="twitter:image" content="{E(thumb)}">\n')
+    cd = cdir(v)
     out = [head(page_title, v["answer"], url, "../../", extra, {"@context": "https://schema.org", "@graph": graph})]
     out.append("<main>\n")
-    out.append(f'<p class="crumb"><a href="../../">RangeLab</a> &rsaquo; <a href="../">Video lessons</a> &rsaquo; {E(v["level"])}</p>\n')
-    out.append(f"<h1>{E(v['core'])}</h1>\n")
-    out.append(f'<p class="meta">{E(v["level"])} &middot; {mmss(dur)} video &middot; Updated: {dmy(v["publish"])}</p>\n')
-    out.append(f'<p class="answer">{E(v["answer"])}</p>\n')
-    out.append(f"""<div class="player" data-embed="{E(embed)}" data-title="{E(v['title'])}"><button type="button" aria-label="Play video: {E(v['core'])}"><img src="https://i.ytimg.com/vi/{vid}/hqdefault.jpg" alt="Video thumbnail: {E(v['core'])}" loading="lazy" width="480" height="360"><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button>
+    out.append(f'<p class="crumb"><a href="../../">RangeLab</a> &rsaquo; <a href="../">שיעורי וידאו</a> &rsaquo; {E(lv(v["level"]))}</p>\n')
+    out.append(f"<h1{cd}>{E(v['core'])}</h1>\n")
+    out.append(f'<p class="meta">{E(lv(v["level"]))} &middot; סרטון של {mmss(dur)} &middot; עודכן: {dmy(v["publish"])}</p>\n')
+    if v.get("lang") != "he":  # disappears once the content JSON has a Hebrew version ("lang": "he")
+        out.append(f'<p class="note" role="note"><b>{NOTE_HE}</b></p>\n')
+    out.append(f'<p class="answer"{cd}>{E(v["answer"])}</p>\n')
+    out.append(f"""<div class="player" data-embed="{E(embed)}" data-title="{E(v['title'])}"><button type="button" aria-label="הפעלת הסרטון: {E(v['core'])}"><img src="https://i.ytimg.com/vi/{vid}/hqdefault.jpg" alt="תמונה ממוזערת של הסרטון: {E(v['core'])}" loading="lazy" width="480" height="360"><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button>
 <noscript><iframe src="{E(embed)}" title="{E(v['title'])}" loading="lazy" allowfullscreen></iframe></noscript></div>
-<p class="note">Plays from YouTube (privacy-enhanced mode) when you press play. <a href="{E(watch)}">Watch on YouTube</a></p>
+<p class="note">הסרטון מתנגן מיוטיוב (מצב פרטיות משופר) כשלוחצים על ההפעלה. <a href="{E(watch)}">לצפייה ביוטיוב</a></p>
 """)
-    out.append('<h2>Key numbers</h2>\n<ul class="key-numbers">\n' + "".join(f"<li>{E(k)}</li>\n" for k in v["key_numbers"]) + "</ul>\n")
-    out.append('<h2>Chapters</h2>\n<ul class="chapters">\n' + "".join(
-        f'<li><a href="{E(watch)}&amp;t={int(c["start"])}s">{E(c["time"])}</a><span>{E(c["title"])}</span></li>\n' for c in chapters) + "</ul>\n")
-    out.append('<section class="faq" id="faq">\n<h2>Questions and answers</h2>\n' + "".join(
-        f"<h3>{E(f['q'])}</h3>\n<p>{E(f['a'])}</p>\n" for f in v["faq"]) + "</section>\n")
+    out.append('<h2>מספרים מרכזיים</h2>\n<ul class="key-numbers">\n' + "".join(f"<li{cd}>{E(k)}</li>\n" for k in v["key_numbers"]) + "</ul>\n")
+    out.append('<h2>פרקים</h2>\n<ul class="chapters">\n' + "".join(
+        f'<li{cd}><a href="{E(watch)}&amp;t={int(c["start"])}s">{E(c["time"])}</a><span>{E(c["title"])}</span></li>\n' for c in chapters) + "</ul>\n")
+    out.append('<section class="faq" id="faq">\n<h2>שאלות ותשובות</h2>\n' + "".join(
+        f"<h3{cd}>{E(f['q'])}</h3>\n<p{cd}>{E(f['a'])}</p>\n" for f in v["faq"]) + "</section>\n")
     # transcript, grouped under the chapter headings
-    tr = ['<section id="transcript">\n<h2>Full transcript</h2>\n<div class="transcript">\n']
+    tr = ['<section id="transcript">\n<h2>תמלול מלא</h2>\n<div class="transcript"{cd}>\n']
     ci = -1
     for l in v["lines"]:
         while ci + 1 < len(chapters) and l["start"] >= chapters[ci + 1]["start"] - 0.5:
@@ -327,22 +344,22 @@ def page_html(v, live, order):
     tr.append("</div>\n</section>\n")
     out.append("".join(tr))
     # try it
-    out.append('<h2>Try it</h2>\n<div class="btns">\n')
+    out.append('<h2>לנסות בעצמך</h2>\n<div class="btns">\n')
     for i, (label, href) in enumerate(try_links(slug, v)):
         out.append(f'<a class="btn{"" if i == 0 else " alt"}" href="{E(href)}">{E(label)}</a>\n')
-    out.append(f'<a class="btn alt" href="{E(watch)}">Watch on YouTube</a>\n</div>\n')
-    out.append(f"""<h2>How the numbers are made</h2>
-<p class="how">The frequencies come from the solver data built into RangeLab: TexasSolver for the flop spots and exact Nash charts for push/fold. A solver is a program that works out the best play. The narration is an AI voice, and the visuals are made from the app itself. Updated: {v["publish"].strftime("%Y-%m-%d")}.</p>
+    out.append(f'<a class="btn alt" href="{E(watch)}">לצפייה ביוטיוב</a>\n</div>\n')
+    out.append(f"""<h2>איך המספרים נוצרו</h2>
+<p class="how">התדירויות מגיעות מנתוני הסולבר שמובנים ב-RangeLab: TexasSolver למצבי פלופ וטבלאות נאש מדויקות לאול-אין או פולד. סולבר הוא תוכנה שמחשבת את המשחק הטוב ביותר. הקריינות היא קול של בינה מלאכותית, והתמונות נוצרו מהאפליקציה עצמה. עודכן: <bdi dir="ltr">{v["publish"].strftime("%Y-%m-%d")}</bdi>.</p>
 """)
     i = order.index(slug)
     prev = next((order[j] for j in range(i - 1, -1, -1) if order[j] in live), None)
     nxt = next((order[j] for j in range(i + 1, len(order)) if order[j] in live), None)
-    pn = '<nav class="pn" aria-label="Lessons">'
+    pn = '<nav class="pn" aria-label="שיעורים">'
     if prev:
-        pn += f'<a href="../{prev}/"><small>&lsaquo; Previous lesson</small>{E(live[prev]["core"])}</a>'
+        pn += f'<a href="../{prev}/"><small>&lsaquo; השיעור הקודם</small>{E(live[prev]["core"])}</a>'
     if nxt:
-        pn += f'<a class="nx" href="../{nxt}/"><small>Next lesson &rsaquo;</small>{E(live[nxt]["core"])}</a>'
-    pn += '</nav>\n<p style="margin-top:18px"><a href="../">All video lessons</a></p>\n'
+        pn += f'<a class="nx" href="../{nxt}/"><small>השיעור הבא &rsaquo;</small>{E(live[nxt]["core"])}</a>'
+    pn += '</nav>\n<p style="margin-top:18px"><a href="../">כל שיעורי הווידאו</a></p>\n'
     out.append(pn)
     out.append("</main>\n" + FACADE_JS + "\n" + foot("../../"))
     return "".join(out)
@@ -352,34 +369,34 @@ def index_html(live, order, vids, at):
     url = SITE + "videos/"
     items = [vids[s] for s in order if s in live]
     pending = [vids[s] for s in order if s not in live]
-    fmt = lambda d: "%d %s" % (d.day, d.strftime("%b"))
-    desc = ("Short video lessons on poker math, preflop ranges and flop play from the RangeLab Poker channel, "
-            "with the answer, the numbers, a transcript and a matching drill in the free RangeLab trainer.")
-    graph = [org(), {"@type": "CollectionPage", "@id": url, "url": url, "name": "Poker video lessons | RangeLab", "description": desc,
+    fmt = lambda d: "%d ב%s" % (d.day, MONTHS_HE[d.month - 1])
+    desc = ("שיעורי וידאו קצרים על מתמטיקה של פוקר, טווחי פריפלופ ומשחק בפלופ, מערוץ RangeLab Poker, "
+            "עם התשובה, המספרים, תמלול ותרגיל מתאים באפליקציית האימון החינמית של RangeLab.")
+    graph = [org(), {"@type": "CollectionPage", "@id": url, "url": url, "name": "שיעורי וידאו בפוקר | RangeLab", "description": desc, "inLanguage": "he",
                      "isPartOf": {"@type": "WebSite", "@id": SITE + "#site", "name": "RangeLab", "url": SITE}, "publisher": {"@id": ORG_ID}}]
     if items:
         graph[1]["mainEntity"] = {"@type": "ItemList", "itemListElement": [
             {"@type": "ListItem", "position": i + 1, "url": f"{SITE}videos/{v['slug']}/", "name": v["core"]} for i, v in enumerate(items)]}
-    out = [head("Poker video lessons | RangeLab", desc, url, "../", '<meta property="og:type" content="website">\n'
+    out = [head("שיעורי וידאו בפוקר | RangeLab", desc, url, "../", '<meta property="og:type" content="website">\n'
                 f'<meta property="og:image" content="{SITE}og-image.jpg">\n<meta name="twitter:card" content="summary_large_image">\n'
                 f'<meta name="twitter:image" content="{SITE}og-image.jpg">\n', {"@context": "https://schema.org", "@graph": graph})]
-    out.append('<main>\n<p class="crumb"><a href="../">RangeLab</a> &rsaquo; Video lessons</p>\n<h1>Poker video lessons</h1>\n')
+    out.append('<main>\n<p class="crumb"><a href="../">RangeLab</a> &rsaquo; שיעורי וידאו</p>\n<h1>שיעורי וידאו בפוקר</h1>\n')
     out.append(f'<p class="meta">{E(desc)}</p>\n')
     if not items:
         first = pending[0] if pending else None
-        out.append('<div class="soon"><b>The first lesson goes live ' + (fmt(first["publish"]) if first else "soon") +
-                   f'.</b> New lessons appear here as they are published. Meanwhile, the <a href="../#learn">lessons in the trainer</a> cover the same ideas, '
-                   f'and you can follow <a href="{E(CHANNEL)}">RangeLab Poker on YouTube</a>.</div>\n')
+        out.append('<div class="soon"><b>השיעור הראשון עולה ' + (fmt(first["publish"]) if first else "בקרוב") +
+                   f'.</b> שיעורים חדשים יופיעו כאן עם פרסומם. בינתיים, <a href="../#learn">השיעורים באפליקציה</a> מכסים את אותם רעיונות, '
+                   f'ואפשר לעקוב אחרי <a href="{E(CHANNEL)}">RangeLab Poker ביוטיוב</a>.</div>\n')
     for level in LEVELS:
         group = [v for v in items if v["level"] == level]
         if not group:
             continue
-        out.append(f"<h2>{level}</h2>\n" + '<ul class="grid">\n' + "".join(
-            f'<li><a class="card" href="{v["slug"]}/"><b>{E(v["core"])}</b><p>{E(v["answer"])}</p><small>{E(level)} &middot; {mmss(v["duration_s"])}</small></a></li>\n'
+        out.append(f"<h2>{lv(level)}</h2>\n" + '<ul class="grid">\n' + "".join(
+            f'<li><a class="card" href="{v["slug"]}/"><b{cdir(v)}>{E(v["core"])}</b><p{cdir(v)}>{E(v["answer"])}</p><small>{E(lv(level))} &middot; {mmss(v["duration_s"])}</small></a></li>\n'
             for v in group) + "</ul>\n")
     if items and pending:
-        out.append(f'<p class="meta" style="margin-top:24px">More lessons are coming; the next one goes live {fmt(pending[0]["publish"])}.</p>\n')
-    out.append('<h2>Practice in the trainer</h2>\n<p><a class="btn" href="../#learn">Open the Learn tab</a></p>\n</main>\n' + foot("../"))
+        out.append(f'<p class="meta" style="margin-top:24px">עוד שיעורים בדרך; הבא עולה {fmt(pending[0]["publish"])}.</p>\n')
+    out.append('<h2>לתרגל באפליקציה</h2>\n<p><a class="btn" href="../#learn">לפתוח את לשונית הלמידה</a></p>\n</main>\n' + foot("../"))
     return "".join(out)
 
 

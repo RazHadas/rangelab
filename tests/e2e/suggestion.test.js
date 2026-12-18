@@ -24,7 +24,7 @@ async function play(p, n, best) {
     const sug = await p.evaluate(() => ({ hidden: document.querySelector("#suggest").hidden, text: document.querySelector("#suggest").textContent, href: (document.querySelector("#suggest a") || {}).getAttribute ? document.querySelector("#suggest a").getAttribute("href") : null }));
     if (best) {
       ok("80%+ in a path stage: no next-drill suggestion (the path decides)", sug.hidden, sug.text);
-      ok("drill bar shows stage progress", /^Stage 1 · 20\/30$/.test(await p.evaluate(() => document.querySelector("#drillName").textContent)));
+      ok("drill bar shows stage progress", /^שלב 1 · 20\/30$/.test(await p.evaluate(() => document.querySelector("#drillName").textContent)));
     } else {
       ok("under 60% suggests the lesson", !sug.hidden && sug.href === "#learn/raise-first", JSON.stringify(sug));
       await p.click("#nextBtn"); await p.waitForFunction(() => !answered, null, { timeout: 5000 }); await play(p, 1, true);

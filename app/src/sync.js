@@ -120,7 +120,7 @@ async function syncSignOut() {
 }
 async function syncDelete() {   // remove the cloud copy and the account; this device keeps its save
   if (!syncUser) return;
-  if (!confirm("Delete your saved progress from the cloud and your RangeLab account? Progress on this device stays.")) return;
+  if (!confirm("למחוק את ההתקדמות השמורה בענן ואת חשבון RangeLab שלך? ההתקדמות במכשיר הזה תישאר.")) return;
   try {
     await FB.fs.deleteDoc(progressDoc());
     await syncUser.delete().catch(async e => {
@@ -136,39 +136,39 @@ function syncSet(state, code) { syncState = state; syncCode = code || ""; syncRe
 var syncCode = "";
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 function syncErrHtml() {
-  return syncState === "error" ? `<small class="syncerr">Sign-in didn’t work${syncCode ? ` (${esc(syncCode)})` : ""}. Try again, or allow pop-ups for this site.</small>` : "";
+  return syncState === "error" ? `<small class="syncerr">ההתחברות לא הצליחה${syncCode ? ` (${esc(syncCode)})` : ""}. נסו שוב, או אפשרו חלונות קופצים באתר הזה.</small>` : "";
 }
 function syncInBtn() {
-  return `<button class="primary" data-sync="in"${syncState === "signing" ? " disabled" : ""}>${syncState === "signing" ? "Signing in…" : "Sign in with Google"}</button>`;
+  return `<button class="primary" data-sync="in"${syncState === "signing" ? " disabled" : ""}>${syncState === "signing" ? "מתחבר…" : "התחברות עם Google"}</button>`;
 }
 function syncStatus() {
-  return { saving: "Saving…", ok: "Saved to your account", error: "Couldn’t reach the server. Your progress is safe here and will be saved later.", offline: "Offline" }[syncState] || "Signed in";
+  return { saving: "שומר…", ok: "נשמר בחשבון שלך", error: "לא הצלחנו להגיע לשרת. ההתקדמות שלך שמורה כאן ותישמר בהמשך.", offline: "אין חיבור" }[syncState] || "מחובר";
 }
 function syncRender() {
   const sub = document.querySelector('[data-view="stats"] .sub');
-  if (sub) sub.textContent = syncUser ? "Saved on this device and in your account." : "Saved on this device.";
+  if (sub) sub.textContent = syncUser ? "נשמר במכשיר הזה ובחשבון שלך." : "נשמר במכשיר הזה.";
   const box = document.getElementById("syncCard");
   if (box) box.innerHTML = !syncUser
-    ? `<div><b>Keep your progress on all your devices</b><small>Optional. Sign in with Google and your phone and computer share one save.
-      We store only your progress, linked to your Google account. <a href="privacy/">Privacy</a></small></div>${syncInBtn()}${syncErrHtml()}`
-    : `<div><b>${syncStatus()}</b><small>Signed in as ${esc(syncUser.email || "Google account")}</small></div>
-    <div class="syncbtns"><button class="chip" data-sync="out">Sign out</button><button class="chip" data-sync="del">Delete my account</button></div>`;
+    ? `<div><b>לשמור את ההתקדמות בכל המכשירים</b><small>אופציונלי. מתחברים עם Google, והטלפון והמחשב חולקים שמירה אחת.
+      אנחנו שומרים רק את ההתקדמות, מקושרת לחשבון Google שלך. <a href="privacy/">פרטיות</a></small></div>${syncInBtn()}${syncErrHtml()}`
+    : `<div><b>${syncStatus()}</b><small>מחובר בתור ${esc(syncUser.email || "חשבון Google")}</small></div>
+    <div class="syncbtns"><button class="chip" data-sync="out">התנתקות</button><button class="chip" data-sync="del">מחיקת החשבון שלי</button></div>`;
   acctRender();
 }
 function acctRender() {
   const btn = document.getElementById("acctBtn"), menu = document.getElementById("acctMenu"); if (!btn || !menu) return;
-  const u = syncUser, name = u ? (u.displayName || u.email || "Google account") : "";
+  const u = syncUser, name = u ? (u.displayName || u.email || "חשבון Google") : "";
   btn.classList.toggle("in", !!u);
-  btn.setAttribute("aria-label", u ? `Account: signed in as ${name}` : "Account: not signed in");
+  btn.setAttribute("aria-label", u ? `חשבון: מחובר בתור ${name}` : "חשבון: לא מחובר");
   const pic = u && u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : "";
   const ini = u ? `<span class="ini">${esc((name.trim()[0] || "?").toUpperCase())}</span>` : "";
   const html = u ? (pic || ini) : `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>`;
   if (btn.dataset.k !== html) { btn.innerHTML = html; btn.dataset.k = html; }
   const img = btn.querySelector("img"); if (img) img.onerror = () => { btn.innerHTML = ini; btn.dataset.k = ini; };
   menu.innerHTML = u
-    ? `<b>${esc(u.displayName || "Signed in")}</b><small>${esc(u.email || "")}</small><small>${syncStatus()}</small>
-      <div class="syncbtns"><button class="chip" data-sync="out">Sign out</button></div>`
-    : `<b>Not signed in</b><small>Your progress is saved on this device. Sign in with Google to keep it on all your devices.</small>${syncInBtn()}${syncErrHtml()}`;
+    ? `<b>${esc(u.displayName || "מחובר")}</b><small>${esc(u.email || "")}</small><small>${syncStatus()}</small>
+      <div class="syncbtns"><button class="chip" data-sync="out">התנתקות</button></div>`
+    : `<b>לא מחובר</b><small>ההתקדמות שלך נשמרת במכשיר הזה. התחברו עם Google כדי לשמור אותה בכל המכשירים.</small>${syncInBtn()}${syncErrHtml()}`;
 }
 function acctOpen(open) {
   const btn = document.getElementById("acctBtn"), menu = document.getElementById("acctMenu"); if (!btn || !menu) return;

@@ -1,8 +1,8 @@
 {
  "id": "bet-size-j95",
  "kind": "teaching",
- "title": "Big bet on a wet board",
- "level": "Intermediate",
+ "title": "בט גדול על בורד רטוב",
+ "level": "בינוני",
  "lesson": "bet-size",
  "drill": "post",
  "spot": "BTN_BB",
@@ -28,49 +28,49 @@
    "street": "pre",
    "actor": "BTN",
    "action": "raise 2.5",
-   "text": "The Button opens pocket Kings."
+   "text": "הבאטון פותח עם זוג מלכים ביד."
   },
   {
    "street": "pre",
    "actor": "BB",
    "action": "call",
-   "text": "The Big Blind defends T-8 suited."
+   "text": "הביג בליינד מגן עם T-8 סוטד."
   },
   {
    "street": "flop",
    "actor": "BB",
    "action": "check",
-   "text": "Check to the raiser."
+   "text": "צ'ק למי שעשה רייז."
   },
   {
    "street": "flop",
    "actor": "BTN",
    "action": "bet 4",
-   "text": "J-9-5 with two spades connects with many calling hands: straight draws, flush draws, pairs. Kings are strong now but can lose on many turns, so the solver bets big (about 75% of the pot) almost every time: draws must pay to see the next card."
+   "text": "J-9-5 עם שני עלים מתחבר להרבה ידיים שעושות קול: סטרייט דרו, פלאש דרו, זוגות. מלכים חזקים עכשיו, אבל יכולים להפסיד בהרבה טרנים, ולכן הסולבר עושה בט גדול (בערך 75% מהקופה) כמעט תמיד: דרו צריכים לשלם כדי לראות את הקלף הבא."
   },
   {
    "street": "flop",
    "actor": "BB",
    "action": "call",
-   "text": "T-8 has an open-ended straight draw (any Queen or 7) and calls."
+   "text": "ל-T-8 יש סטרייט דרו אופן-אנדד (כל מלכה או 7) והיא עושה קול."
   },
   {
    "street": "turn",
    "actor": "BB",
    "action": "check",
-   "text": "The 2 of clubs misses. Check."
+   "text": "2 תלתן לא עוזר. צ'ק."
   },
   {
    "street": "turn",
    "actor": "BTN",
    "action": "bet 9",
-   "text": "Kings bet big again."
+   "text": "המלכים עושים שוב בט גדול."
   },
   {
    "street": "turn",
    "actor": "BB",
    "action": "fold",
-   "text": "Eight outs with one card to come is about 17%, and the call needs about 29%. The big bets made the draw pay too much, which is exactly why the Button chose them."
+   "text": "שמונה אאוטים עם קלף אחד לבוא זה בערך 17%, והקול צריך בערך 29%. ההימורים הגדולים גרמו לדרו לשלם יותר מדי, וזו בדיוק הסיבה שהבאטון בחר בהם."
   }
  ]
 }

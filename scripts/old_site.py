@@ -12,7 +12,7 @@ import shutil
 import sys
 
 NEW = "https://rlpoker.org"
-STUB = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>RangeLab has moved to rlpoker.org</title>
+STUB = r"""<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>RangeLab עברה ל-rlpoker.org</title>
 <link rel="canonical" href="{url}"><meta name="robots" content="noindex,follow">
 <meta http-equiv="refresh" content="3;url={url}">
 <script>
@@ -26,7 +26,7 @@ STUB = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ran
 }})();
 </script></head>
 <body style="font:18px system-ui;max-width:560px;margin:60px auto;padding:0 16px">
-<h1>RangeLab has moved</h1><p>The free poker trainer is now at <a href="{url}">rlpoker.org</a>. Your progress comes with you.</p></body></html>
+<h1>RangeLab עברה לכתובת חדשה</h1><p>אפליקציית האימון החינמית לפוקר נמצאת עכשיו ב-<a href="{url}">rlpoker.org</a>. ההתקדמות נשמרת ועוברת איתך.</p></body></html>
 """
 SW = """// The app moved to rlpoker.org: remove this old installed copy and its caches, then reload into the redirect page.
 self.addEventListener("install", () => self.skipWaiting());

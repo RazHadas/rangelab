@@ -1,8 +1,8 @@
 {
  "id": "defend-k73",
  "kind": "teaching",
- "title": "Defend, then let go",
- "level": "Intermediate",
+ "title": "להגן, ואז לשחרר",
+ "level": "בינוני",
  "lesson": "defend",
  "drill": "post",
  "spot": "BTN_BB",
@@ -28,49 +28,49 @@
    "street": "pre",
    "actor": "BTN",
    "action": "raise 2.5",
-   "text": "The Button opens Q-8 suited."
+   "text": "הבאטון פותח עם Q-8 סוטד."
   },
   {
    "street": "pre",
    "actor": "BB",
    "action": "call",
-   "text": "The Big Blind defends 7-6 suited."
+   "text": "הביג בליינד מגן עם 7-6 סוטד."
   },
   {
    "street": "flop",
    "actor": "BB",
    "action": "check",
-   "text": "Check to the raiser."
+   "text": "צ'ק למי שעשה רייז."
   },
   {
    "street": "flop",
    "actor": "BTN",
    "action": "bet 4",
-   "text": "Q-8 of spades has a flush draw. The solver mixes the big and the small bet here; the big bet puts more pressure on hands like middle pair."
+   "text": "ל-Q-8 עלה יש פלאש דרו. הסולבר מערבב כאן בין הבט הגדול לקטן; הבט הגדול מפעיל יותר לחץ על ידיים כמו זוג אמצעי."
   },
   {
    "street": "flop",
    "actor": "BB",
    "action": "call",
-   "text": "If the Big Blind folds too often, the Button can bet any two cards and profit. Against a bet of 4bb into 5.5bb the Big Blind must defend a good share of its hands, and middle pair is clearly one of them."
+   "text": "אם הביג בליינד עושה פולד לעיתים קרובות מדי, הבאטון יכול להמר עם כל שני קלפים ולהרוויח. מול בט של 4bb לתוך 5.5bb הביג בליינד חייב להגן על חלק גדול מהידיים שלו, וזוג אמצעי הוא בהחלט אחת מהן."
   },
   {
    "street": "turn",
    "actor": "BB",
    "action": "check",
-   "text": "The 2 is a blank. Check."
+   "text": "2 לא משנה כלום. צ'ק."
   },
   {
    "street": "turn",
    "actor": "BTN",
    "action": "bet 9",
-   "text": "The Button keeps betting its draw: it can win now if the Big Blind folds, and it still has nine spades to make a flush."
+   "text": "הבאטון ממשיך להמר עם הדרו שלו: הוא יכול לנצח עכשיו אם הביג בליינד יעשה פולד, ועדיין יש לו תשעה עלים כדי לקלוע פלאש."
   },
   {
    "street": "turn",
    "actor": "BB",
    "action": "fold",
-   "text": "This one is close. Against everything the Button bets twice with, 7-6 wins about 41% and the call needs 29%, which looks like a call. But the Big Blind is out of position and will often face another big bet on the river, so it can't count on that 41%. The solver is nearly split: fold 55%, call 45%. Either is fine. Notice the bars: 7-6 was actually ahead of this Q-8. The Big Blind can't see that; a good fold can still give up the best hand."
+   "text": "המקרה הזה צמוד. מול כל הידיים שהבאטון מהמר איתן פעמיים, ל-7-6 יש בערך 41% והקול צריך 29%, וזה נראה כמו קול. אבל הביג בליינד בלי פוזישן ולעיתים קרובות יעמוד מול עוד בט גדול בריבר, ולכן אי אפשר להסתמך על ה-41%. הסולבר כמעט מתחלק: פולד 55%, קול 45%. שניהם בסדר. שימו לב לעמודות: 7-6 הייתה בעצם לפני ה-Q-8. הביג בליינד לא רואה את זה; פולד טוב יכול גם לוותר על היד הטובה יותר."
   }
  ]
 }

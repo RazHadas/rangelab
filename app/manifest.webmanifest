@@ -1,7 +1,9 @@
 {
-  "name": "RangeLab – Poker Trainer",
+  "name": "RangeLab – אימון פוקר",
   "short_name": "RangeLab",
-  "description": "Free poker trainer: preflop charts, exact push/fold Nash, solver-based postflop drills.",
+  "description": "אימון פוקר חינמי: טבלאות פריפלופ, אול-אין או פולד לפי נאש מדויק, ותרגילי פלופ מבוססי סולבר.",
+  "lang": "he",
+  "dir": "rtl",
   "start_url": "./index.html#train",
   "scope": "./",
   "display": "standalone",

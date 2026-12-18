@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -7,6 +7,7 @@
 <meta name="description" content="The 7 preflop mistakes: open-limping, playing the same hands from every seat, playing weak offsuit aces and kings early, folding the Big Blind too much, calling a 3-bet with a dominated hand, just calling on the Button, and folding the Small Blind. Example for #3: the solver folds king-ten offsuit Under the Gun 99% of the time, but raises it 100% from the Cutoff.">
 <link rel="canonical" href="https://rlpoker.org/videos/preflop-mistakes/">
 <meta property="og:site_name" content="RangeLab">
+<meta property="og:locale" content="he_IL">
 <meta property="og:title" content="7 Preflop Mistakes the Solver Punishes (Most Players Make #3) | RangeLab">
 <meta property="og:description" content="The 7 preflop mistakes: open-limping, playing the same hands from every seat, playing weak offsuit aces and kings early, folding the Big Blind too much, calling a 3-bet with a dominated hand, just calling on the Button, and folding the Small Blind. Example for #3: the solver folds king-ten offsuit Under the Gun 99% of the time, but raises it 100% from the Cutoff.">
 <meta property="og:url" content="https://rlpoker.org/videos/preflop-mistakes/">
@@ -54,8 +55,8 @@
    "embedUrl": "https://www.youtube.com/embed/mEWS-LbQorU",
    "contentUrl": "https://www.youtube.com/watch?v=mEWS-LbQorU",
    "inLanguage": "en",
-   "educationalLevel": "Beginner",
-   "learningResourceType": "Video lesson",
+   "educationalLevel": "מתחילים",
+   "learningResourceType": "שיעור וידאו",
    "about": [
     "Preflop Poker Strategy"
    ],
@@ -190,6 +191,7 @@
    "@id": "https://rlpoker.org/videos/preflop-mistakes/",
    "url": "https://rlpoker.org/videos/preflop-mistakes/",
    "name": "7 Preflop Mistakes the Solver Punishes (Most Players Make #3) | RangeLab",
+   "inLanguage": "he",
    "mainEntity": {
     "@id": "https://rlpoker.org/videos/preflop-mistakes/#video"
    },
@@ -232,9 +234,9 @@ function gtag(){ dataLayer.push(arguments); }
   function show() {
     if (c) return;
     var b = document.createElement("div");
-    b.id = "rl-consent"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Cookie consent");
-    b.innerHTML = '<span>RangeLab uses Google Analytics cookies to learn which lessons help.</span>'
-      + '<button type="button" data-v="granted">Accept</button><button type="button" data-v="denied">No thanks</button>';
+    b.id = "rl-consent"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "הסכמה לעוגיות");
+    b.innerHTML = '<span>RangeLab משתמש בעוגיות של Google Analytics כדי להבין אילו שיעורים עוזרים.</span>'
+      + '<button type="button" data-v="granted">אישור</button><button type="button" data-v="denied">לא, תודה</button>';
     b.addEventListener("click", function (e) { var v = e.target && e.target.getAttribute("data-v"); if (v) window.rlConsent(v); });
     document.body.appendChild(b);
   }
@@ -242,13 +244,17 @@ function gtag(){ dataLayer.push(arguments); }
 })();
 </script>
 <style>
-#rl-consent{position:fixed;left:12px;right:12px;bottom:88px;z-index:9999;max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px 14px;border-radius:12px;background:#1b2330;color:#e9eef5;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#rl-consent{direction:rtl;position:fixed;left:12px;right:12px;bottom:88px;z-index:9999;max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px 14px;border-radius:12px;background:#1b2330;color:#e9eef5;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 #rl-consent button{border:0;border-radius:8px;padding:7px 14px;font:600 13px system-ui,sans-serif;cursor:pointer}
 #rl-consent [data-v=granted]{background:#2e9d6a;color:#fff}
 #rl-consent [data-v=denied]{background:transparent;color:#c9d2de;text-decoration:underline}
 </style>
 <style>
 /* Barlow and Barlow Condensed, hosted with the app (SIL OFL 1.1, see fonts/OFL.txt) */
+/* Barlow has no Hebrew glyphs: Hebrew text falls back to a system Hebrew font (no network fonts) */
+@font-face{font-family:"Barlow";font-style:normal;font-weight:100 500;src:local("Heebo"),local("Rubik"),local("Assistant"),local("Segoe UI"),local("Arial Hebrew"),local("Noto Sans Hebrew"),local("Arial");unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:600 900;src:local("Heebo Bold"),local("Rubik Bold"),local("Assistant Bold"),local("Segoe UI Bold"),local("Arial Hebrew Bold"),local("Noto Sans Hebrew Bold"),local("Arial Bold");unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:100 900;src:local("Heebo Bold"),local("Rubik Bold"),local("Assistant Bold"),local("Segoe UI Bold"),local("Arial Hebrew Bold"),local("Noto Sans Hebrew Bold"),local("Arial Bold");unicode-range:U+0590-05FF,U+FB1D-FB4F}
 @font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url(../../fonts/barlow-400.woff2) format("woff2")}
 @font-face{font-family:"Barlow";font-style:normal;font-weight:500;font-display:swap;src:url(../../fonts/barlow-500.woff2) format("woff2")}
 @font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(../../fonts/barlow-600.woff2) format("woff2")}
@@ -346,54 +352,55 @@ footer a{color:var(--muted)}
 </style>
 </head>
 <body>
-<header class="bar"><a class="brand" href="../../">Range<i>Lab</i></a><nav aria-label="Site"><a href="../../videos/">Video lessons</a><a href="../../#train">Trainer</a></nav></header>
+<header class="bar"><a class="brand" href="../../">Range<i>Lab</i></a><nav aria-label="האתר"><a href="../../videos/">שיעורי וידאו</a><a href="../../#train">אימון</a></nav></header>
 <main>
-<p class="crumb"><a href="../../">RangeLab</a> &rsaquo; <a href="../">Video lessons</a> &rsaquo; Beginner</p>
-<h1>7 Preflop Mistakes the Solver Punishes (Most Players Make #3)</h1>
-<p class="meta">Beginner &middot; 8:47 video &middot; Updated: 14 Dec 2026</p>
-<p class="answer">The 7 preflop mistakes: open-limping, playing the same hands from every seat, playing weak offsuit aces and kings early, folding the Big Blind too much, calling a 3-bet with a dominated hand, just calling on the Button, and folding the Small Blind. Example for #3: the solver folds king-ten offsuit Under the Gun 99% of the time, but raises it 100% from the Cutoff.</p>
-<div class="player" data-embed="https://www.youtube-nocookie.com/embed/mEWS-LbQorU" data-title="7 Preflop Mistakes the Solver Punishes (Most Players Make #3) | RangeLab Poker"><button type="button" aria-label="Play video: 7 Preflop Mistakes the Solver Punishes (Most Players Make #3)"><img src="https://i.ytimg.com/vi/mEWS-LbQorU/hqdefault.jpg" alt="Video thumbnail: 7 Preflop Mistakes the Solver Punishes (Most Players Make #3)" loading="lazy" width="480" height="360"><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button>
+<p class="crumb"><a href="../../">RangeLab</a> &rsaquo; <a href="../">שיעורי וידאו</a> &rsaquo; מתחילים</p>
+<h1 dir="ltr" lang="en">7 Preflop Mistakes the Solver Punishes (Most Players Make #3)</h1>
+<p class="meta">מתחילים &middot; סרטון של 8:47 &middot; עודכן: 14 בדצמבר 2026</p>
+<p class="note" role="note"><b>הסרטון באנגלית. גרסה בעברית בהכנה.</b></p>
+<p class="answer" dir="ltr" lang="en">The 7 preflop mistakes: open-limping, playing the same hands from every seat, playing weak offsuit aces and kings early, folding the Big Blind too much, calling a 3-bet with a dominated hand, just calling on the Button, and folding the Small Blind. Example for #3: the solver folds king-ten offsuit Under the Gun 99% of the time, but raises it 100% from the Cutoff.</p>
+<div class="player" data-embed="https://www.youtube-nocookie.com/embed/mEWS-LbQorU" data-title="7 Preflop Mistakes the Solver Punishes (Most Players Make #3) | RangeLab Poker"><button type="button" aria-label="הפעלת הסרטון: 7 Preflop Mistakes the Solver Punishes (Most Players Make #3)"><img src="https://i.ytimg.com/vi/mEWS-LbQorU/hqdefault.jpg" alt="תמונה ממוזערת של הסרטון: 7 Preflop Mistakes the Solver Punishes (Most Players Make #3)" loading="lazy" width="480" height="360"><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button>
 <noscript><iframe src="https://www.youtube-nocookie.com/embed/mEWS-LbQorU" title="7 Preflop Mistakes the Solver Punishes (Most Players Make #3) | RangeLab Poker" loading="lazy" allowfullscreen></iframe></noscript></div>
-<p class="note">Plays from YouTube (privacy-enhanced mode) when you press play. <a href="https://www.youtube.com/watch?v=mEWS-LbQorU">Watch on YouTube</a></p>
-<h2>Key numbers</h2>
+<p class="note">הסרטון מתנגן מיוטיוב (מצב פרטיות משופר) כשלוחצים על ההפעלה. <a href="https://www.youtube.com/watch?v=mEWS-LbQorU">לצפייה ביוטיוב</a></p>
+<h2>מספרים מרכזיים</h2>
 <ul class="key-numbers">
-<li>Mistake 1, open-limping: A5 offsuit in the Cutoff, folded to you: raise 100%, limp 0%, fold 0%. From the first four seats the solver never limps with any hand. A raise to 2.5bb picks up the 1.5bb in the blinds.</li>
-<li>Mistake 2, same hands from every seat: K8 suited raises 6% Under the Gun, 70% in the Hijack, 99% in the Cutoff, 100% on the Button. The whole range grows from about 17% of hands (first seat) to 36% (Button).</li>
-<li>Mistake 3, weak offsuit aces and kings early: KTo Under the Gun folds 99%, A8o folds 100%, A9o mixes (raise 62%, fold 38%). The same KTo from the Cutoff raises 100%.</li>
-<li>Mistake 4, Big Blind vs a Button raise to 2.5bb: K9o calls 100%. Pot 2.5 + 0.5 + 1 = 4bb, calling costs 1.5 more for a pot of 5.5: 1.5 / 5.5 = 27%. The Big Blind calls 38% and 3-bets 12% overall; J8o still folds 100%.</li>
-<li>Mistake 5, Under the Gun KQo vs a Button 3-bet to 7.5bb: fold 100%. QJ suited and A5 suited both call 100%. Calling costs 7.5 - 2.5 = 5 more.</li>
-<li>Mistake 6, Button vs a Cutoff open: 77 3-bets 100% (to 7.5bb), call 0%. The solver 3-bets about 11% of all hands there and almost never calls. 98 suited folds 100%.</li>
-<li>Mistake 7, Small Blind folded to you: Q5 suited limps 100%, T8 offsuit limps 100%. Overall the Small Blind limps 35% of hands and raises 32%.</li>
-<li>Recap: raise or fold first in; tighter early, wider late; fold weak offsuit aces and kings Under the Gun; defend the Big Blind; fold dominated hands to a 3-bet; 3-bet or fold on the Button; limp the medium hands in the Small Blind.</li>
+<li dir="ltr" lang="en">Mistake 1, open-limping: A5 offsuit in the Cutoff, folded to you: raise 100%, limp 0%, fold 0%. From the first four seats the solver never limps with any hand. A raise to 2.5bb picks up the 1.5bb in the blinds.</li>
+<li dir="ltr" lang="en">Mistake 2, same hands from every seat: K8 suited raises 6% Under the Gun, 70% in the Hijack, 99% in the Cutoff, 100% on the Button. The whole range grows from about 17% of hands (first seat) to 36% (Button).</li>
+<li dir="ltr" lang="en">Mistake 3, weak offsuit aces and kings early: KTo Under the Gun folds 99%, A8o folds 100%, A9o mixes (raise 62%, fold 38%). The same KTo from the Cutoff raises 100%.</li>
+<li dir="ltr" lang="en">Mistake 4, Big Blind vs a Button raise to 2.5bb: K9o calls 100%. Pot 2.5 + 0.5 + 1 = 4bb, calling costs 1.5 more for a pot of 5.5: 1.5 / 5.5 = 27%. The Big Blind calls 38% and 3-bets 12% overall; J8o still folds 100%.</li>
+<li dir="ltr" lang="en">Mistake 5, Under the Gun KQo vs a Button 3-bet to 7.5bb: fold 100%. QJ suited and A5 suited both call 100%. Calling costs 7.5 - 2.5 = 5 more.</li>
+<li dir="ltr" lang="en">Mistake 6, Button vs a Cutoff open: 77 3-bets 100% (to 7.5bb), call 0%. The solver 3-bets about 11% of all hands there and almost never calls. 98 suited folds 100%.</li>
+<li dir="ltr" lang="en">Mistake 7, Small Blind folded to you: Q5 suited limps 100%, T8 offsuit limps 100%. Overall the Small Blind limps 35% of hands and raises 32%.</li>
+<li dir="ltr" lang="en">Recap: raise or fold first in; tighter early, wider late; fold weak offsuit aces and kings Under the Gun; defend the Big Blind; fold dominated hands to a 3-bet; 3-bet or fold on the Button; limp the medium hands in the Small Blind.</li>
 </ul>
-<h2>Chapters</h2>
+<h2>פרקים</h2>
 <ul class="chapters">
-<li><a href="https://www.youtube.com/watch?v=mEWS-LbQorU&amp;t=0s">0:00</a><span>Intro: 7 preflop mistakes, and which one is #3</span></li>
-<li><a href="https://www.youtube.com/watch?v=mEWS-LbQorU&amp;t=42s">0:42</a><span>Mistake 1: Open-limping</span></li>
-<li><a href="https://www.youtube.com/watch?v=mEWS-LbQorU&amp;t=96s">1:36</a><span>Mistake 2: The same hands from every seat</span></li>
-<li><a href="https://www.youtube.com/watch?v=mEWS-LbQorU&amp;t=153s">2:33</a><span>Mistake 3: Weak offsuit aces and kings early</span></li>
-<li><a href="https://www.youtube.com/watch?v=mEWS-LbQorU&amp;t=219s">3:39</a><span>Mistake 4: Folding the Big Blind too much</span></li>
-<li><a href="https://www.youtube.com/watch?v=mEWS-LbQorU&amp;t=286s">4:46</a><span>Mistake 5: Calling a 3-bet with a dominated hand</span></li>
-<li><a href="https://www.youtube.com/watch?v=mEWS-LbQorU&amp;t=348s">5:48</a><span>Mistake 6: Just calling on the Button</span></li>
-<li><a href="https://www.youtube.com/watch?v=mEWS-LbQorU&amp;t=411s">6:51</a><span>Mistake 7: Folding the Small Blind</span></li>
-<li><a href="https://www.youtube.com/watch?v=mEWS-LbQorU&amp;t=468s">7:48</a><span>Recap: all seven fixes</span></li>
-<li><a href="https://www.youtube.com/watch?v=mEWS-LbQorU&amp;t=495s">8:15</a><span>RangeLab drill: the Train tab</span></li>
-<li><a href="https://www.youtube.com/watch?v=mEWS-LbQorU&amp;t=517s">8:37</a><span>Which of the seven did you make?</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=mEWS-LbQorU&amp;t=0s">0:00</a><span>Intro: 7 preflop mistakes, and which one is #3</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=mEWS-LbQorU&amp;t=42s">0:42</a><span>Mistake 1: Open-limping</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=mEWS-LbQorU&amp;t=96s">1:36</a><span>Mistake 2: The same hands from every seat</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=mEWS-LbQorU&amp;t=153s">2:33</a><span>Mistake 3: Weak offsuit aces and kings early</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=mEWS-LbQorU&amp;t=219s">3:39</a><span>Mistake 4: Folding the Big Blind too much</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=mEWS-LbQorU&amp;t=286s">4:46</a><span>Mistake 5: Calling a 3-bet with a dominated hand</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=mEWS-LbQorU&amp;t=348s">5:48</a><span>Mistake 6: Just calling on the Button</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=mEWS-LbQorU&amp;t=411s">6:51</a><span>Mistake 7: Folding the Small Blind</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=mEWS-LbQorU&amp;t=468s">7:48</a><span>Recap: all seven fixes</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=mEWS-LbQorU&amp;t=495s">8:15</a><span>RangeLab drill: the Train tab</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=mEWS-LbQorU&amp;t=517s">8:37</a><span>Which of the seven did you make?</span></li>
 </ul>
 <section class="faq" id="faq">
-<h2>Questions and answers</h2>
-<h3>What is the biggest preflop mistake?</h3>
-<p>Playing weak offsuit aces and kings from early position. The solver folds king-ten offsuit Under the Gun 99% of the time and ace-eight offsuit 100%, because later players hold better aces and kings.</p>
-<h3>Should I ever limp in poker?</h3>
-<p>Almost never. When everyone folds to you, the solver raises or folds in the first four seats and never limps. The one exception is the Small Blind, which limps 35% of hands and raises 32%.</p>
-<h3>What does dominated mean in poker?</h3>
-<p>A dominated hand shares a card with a better hand and loses to it most of the time, like king-ten against ace-king. That is why weak offsuit aces and kings are folded from early seats.</p>
-<h3>Should I fold in the Big Blind against a Button raise?</h3>
-<p>Rarely. The Big Blind has already paid 1bb, so calling 1.5bb more to win a 5.5bb pot needs only about 27%. The solver calls 38% and 3-bets 12% of hands, and folds only the weakest, like jack-eight offsuit.</p>
+<h2>שאלות ותשובות</h2>
+<h3 dir="ltr" lang="en">What is the biggest preflop mistake?</h3>
+<p dir="ltr" lang="en">Playing weak offsuit aces and kings from early position. The solver folds king-ten offsuit Under the Gun 99% of the time and ace-eight offsuit 100%, because later players hold better aces and kings.</p>
+<h3 dir="ltr" lang="en">Should I ever limp in poker?</h3>
+<p dir="ltr" lang="en">Almost never. When everyone folds to you, the solver raises or folds in the first four seats and never limps. The one exception is the Small Blind, which limps 35% of hands and raises 32%.</p>
+<h3 dir="ltr" lang="en">What does dominated mean in poker?</h3>
+<p dir="ltr" lang="en">A dominated hand shares a card with a better hand and loses to it most of the time, like king-ten against ace-king. That is why weak offsuit aces and kings are folded from early seats.</p>
+<h3 dir="ltr" lang="en">Should I fold in the Big Blind against a Button raise?</h3>
+<p dir="ltr" lang="en">Rarely. The Big Blind has already paid 1bb, so calling 1.5bb more to win a 5.5bb pot needs only about 27%. The solver calls 38% and 3-bets 12% of hands, and folds only the weakest, like jack-eight offsuit.</p>
 </section>
 <section id="transcript">
-<h2>Full transcript</h2>
-<div class="transcript">
+<h2>תמלול מלא</h2>
+<div class="transcript"{cd}>
 <h3>Intro: 7 preflop mistakes, and which one is #3</h3>
 <p><span class="ts">[0:00]</span>This one is for beginners who know the seats at the table and what an open raise is.</p>
 <p><span class="ts">[0:06]</span>Seven preflop mistakes, and for each one I&#x27;ll show what the solver does instead. A solver is a program that works out the best play, and RangeLab uses its real numbers.</p>
@@ -462,17 +469,17 @@ footer a{color:var(--muted)}
 <p><span class="ts">[8:37]</span>It&#x27;s free, right in your browser. Which of the 7 did you make? Go find out.</p>
 </div>
 </section>
-<h2>Try it</h2>
+<h2>לנסות בעצמך</h2>
 <div class="btns">
-<a class="btn" href="../../#train">Practice: Train → No raise yet / Facing a raise / Facing a 3-bet</a>
-<a class="btn alt" href="https://www.youtube.com/watch?v=mEWS-LbQorU">Watch on YouTube</a>
+<a class="btn" href="../../#train">תרגול: Train → No raise yet / Facing a raise / Facing a 3-bet</a>
+<a class="btn alt" href="https://www.youtube.com/watch?v=mEWS-LbQorU">לצפייה ביוטיוב</a>
 </div>
-<h2>How the numbers are made</h2>
-<p class="how">The frequencies come from the solver data built into RangeLab: TexasSolver for the flop spots and exact Nash charts for push/fold. A solver is a program that works out the best play. The narration is an AI voice, and the visuals are made from the app itself. Updated: 2026-12-14.</p>
-<nav class="pn" aria-label="Lessons"><a href="../ev/"><small>&lsaquo; Previous lesson</small>Expected Value (EV) in Poker Made Simple: Is This Call Worth It?</a><a class="nx" href="../range-chart/"><small>Next lesson &rsaquo;</small>How to Read a Poker Range Chart: Combos Explained</a></nav>
-<p style="margin-top:18px"><a href="../">All video lessons</a></p>
+<h2>איך המספרים נוצרו</h2>
+<p class="how">התדירויות מגיעות מנתוני הסולבר שמובנים ב-RangeLab: TexasSolver למצבי פלופ וטבלאות נאש מדויקות לאול-אין או פולד. סולבר הוא תוכנה שמחשבת את המשחק הטוב ביותר. הקריינות היא קול של בינה מלאכותית, והתמונות נוצרו מהאפליקציה עצמה. עודכן: <bdi dir="ltr">2026-12-14</bdi>.</p>
+<nav class="pn" aria-label="שיעורים"><a href="../ev/"><small>&lsaquo; השיעור הקודם</small>Expected Value (EV) in Poker Made Simple: Is This Call Worth It?</a><a class="nx" href="../range-chart/"><small>השיעור הבא &rsaquo;</small>How to Read a Poker Range Chart: Combos Explained</a></nav>
+<p style="margin-top:18px"><a href="../">כל שיעורי הווידאו</a></p>
 </main>
 <script>document.querySelectorAll(".player button").forEach(function(b){b.addEventListener("click",function(){var p=b.parentNode,f=document.createElement("iframe");f.src=p.dataset.embed+"?autoplay=1&rel=0";f.title=p.dataset.title;f.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";f.allowFullscreen=true;p.innerHTML="";p.appendChild(f)})})</script>
-<footer><p>RangeLab is a free poker trainer for 6-max No-Limit Hold&rsquo;em. <a href="../../">Open the trainer</a> &middot; <a href="../../videos/">All video lessons</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker">RangeLab Poker on YouTube</a></p></footer>
+<footer><p>RangeLab היא אפליקציית אימון חינמית לפוקר No-Limit Hold&rsquo;em בשולחן 6 (6-max). <a href="../../">לפתוח את האפליקציה</a> &middot; <a href="../../videos/">כל שיעורי הווידאו</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker">RangeLab Poker ביוטיוב</a></p></footer>
 </body>
 </html>

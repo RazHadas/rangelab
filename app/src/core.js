@@ -194,9 +194,9 @@ function equityMulti(hands, board, iters, rng) {
 }
 
 // ===== Odds questions =====
-const BET_SIZES = [[0.25,"a quarter of the pot"],[0.33,"a third of the pot"],[0.5,"half the pot"],[0.66,"two thirds of the pot"],[0.75,"three quarters of the pot"],[1,"the full pot"],[1.5,"an overbet, 150% of the pot"],[2,"an overbet, 200% of the pot"]];
-const OUTS = [[2,"a pocket pair hoping for a set"],[4,"a gutshot straight draw"],[5,"one pair hoping for two pair or trips"],[6,"two overcards"],
-  [8,"an open-ended straight draw"],[9,"a flush draw"],[12,"a flush draw plus an overcard"],[15,"a flush draw plus an open-ended straight draw"]];
+const BET_SIZES = [[0.25,"רבע מהקופה"],[0.33,"שליש מהקופה"],[0.5,"חצי מהקופה"],[0.66,"שני שלישים מהקופה"],[0.75,"שלושה רבעים מהקופה"],[1,"הקופה המלאה"],[1.5,"אוברבט, 150% מהקופה"],[2,"אוברבט, 200% מהקופה"]];
+const OUTS = [[2,"זוג ביד שמחכה לסט"],[4,"סטרייט דרו מסוג גאטשוט"],[5,"זוג אחד שמחכה לשני זוגות או טריפס"],[6,"שני אוברקארדים"],
+  [8,"סטרייט דרו אופן-אנדד"],[9,"פלאש דרו"],[12,"פלאש דרו ועוד אוברקארד"],[15,"פלאש דרו וסטרייט דרו אופן-אנדד"]];
 // Real cards for each draw, so the question can be seen, not only read. Suits a-d are shuffled each time.
 // [hand, flop, turn card, outs ("*a" = every card of suit a not in sight, "7*" = every 7 not in sight)]
 const OUT_CARDS = {
@@ -290,7 +290,7 @@ function decisionQuestion() {
     return { type: "dec", key: `d:${o}:${street}:${allin ? 1 : 0}:${f}`, outs: o, label, street, allin, pot, bet, frac: f, size, need, hit: Math.round(hit), rule,
       answer: hit >= need ? "call" : "fold" };
   }
-  return { type: "dec", key: "d:fallback", outs: 9, label: "a flush draw", street: "flop", allin: true, pot: 12, bet: 6, frac: 0.5, size: "half the pot", need: 25, hit: 35, rule: 36, answer: "call" };
+  return { type: "dec", key: "d:fallback", outs: 9, label: "פלאש דרו", street: "flop", allin: true, pot: 12, bet: 6, frac: 0.5, size: "חצי מהקופה", need: 25, hit: 35, rule: 36, answer: "call" };
 }
 
 // ===== Why a hand plays the way it does (facing a raise) =====
@@ -310,44 +310,44 @@ function handClass(key) {
   return "other";
 }
 const WHY = {
-  premium: { "3": "Value: it is ahead of almost every hand that keeps playing, so it re-raises to build a bigger pot.",
-    C: "Strong enough to keep playing, but a re-raise here gets called mostly by better hands. Calling keeps the opponent's weaker hands in.",
-    F: "Even a strong hand can't continue against a range this narrow." },
-  strong: { "3": "Value: it beats most of the hands that call a re-raise.",
-    C: "Too good to fold, but a re-raise is called mostly by better hands (AA, KK, AK). Calling keeps the pot smaller.",
-    F: "Against this strong range it is often dominated: it loses to the opponent's bigger pairs and better aces." },
-  pair: { "3": "A re-raise often wins the pot right away, and when called the pair still has fair chances.",
-    C: "Set-mining: the pair mostly wins by hitting a set, about one flop in eight, and then it wins a big pot. The price makes that worth it.",
-    F: "A set comes only about one flop in eight, and this price doesn't pay for the misses." },
-  wheel: { "3": "A bluff with a blocker: holding an ace makes AA and AK less likely for the opponent, and if called it can still make a straight (A-2-3-4-5) or the best flush.",
-    C: "Plays well after the flop: it can make the best flush or a small straight, at a fair price.",
-    F: "Too weak to call, and other hands make better bluffs here." },
-  sace: { "3": "A semi-bluff: the ace blocks the opponent's best hands, and the suit gives it the best flush draw if called.",
-    C: "A suited ace makes the best flush and top pairs. Fine to call at this price.",
-    F: "When it pairs the ace it often loses to a better ace, and the flush comes too rarely to pay for that." },
-  sbroad: { "3": "Strong enough to re-raise, and it blocks the opener's best high-card hands.",
-    C: "Makes top pairs, straights and flushes: it plays well after the flop.",
-    F: "Often dominated by the opener's better high cards (AK, AQ, KQ)." },
-  sconn: { "3": "A bluff that can improve: if called, it can still make straights and flushes.",
-    C: "Makes straights and flushes that win big pots, and the call is cheap enough to see a flop.",
-    F: "It needs a cheap price or position to win money; here it has neither, so it folds." },
-  obroad: { "3": "Strong enough to re-raise for value against this opener's many weaker hands.",
-    C: "Its pairs come with a decent kicker; at this price a call is fine.",
-    F: "Often dominated: when the opener has a better ace or king, it wins small pots and loses big ones." },
-  oace: { "3": "Re-raises as a bluff: the ace blocks the opener's best hands.",
-    C: "Against a wide opener an ace is often the best hand, and the price is good.",
-    F: "Weak kicker: when it pairs the ace it often loses to a better ace." },
-  other: { "3": "A rare bluff: the opener folds often enough that it works now and then.",
-    C: "The price is so good that even this hand wins often enough to call.",
-    F: "It rarely makes a strong hand, and the price doesn't make up for that." },
+  premium: { "3": "ואליו: היד מובילה מול כמעט כל יד שממשיכה, ולכן עושים רי-רייז כדי לבנות קופה גדולה יותר.",
+    C: "חזקה מספיק כדי להמשיך, אבל על רי-רייז כאן עושות קול בעיקר ידיים טובות יותר. קול משאיר את הידיים החלשות של היריב בקופה.",
+    F: "גם יד חזקה לא יכולה להמשיך מול ריינג' צר כל כך." },
+  strong: { "3": "ואליו: היד מנצחת את רוב הידיים שעושות קול על רי-רייז.",
+    C: "טובה מדי לפולד, אבל על רי-רייז עושות קול בעיקר ידיים טובות יותר (AA, KK, AK). קול שומר על קופה קטנה יותר.",
+    F: "מול ריינג' חזק כזה היא לרוב נשלטת (dominated): היא מפסידה לזוגות גדולים יותר ולאסים טובים יותר של היריב." },
+  pair: { "3": "רי-רייז לרוב לוקח את הקופה מיד, ואם יש קול, לזוג עדיין יש סיכויים סבירים.",
+    C: "ציד סטים: הזוג מנצח בעיקר כשהוא קולע סט, בערך פעם אחת בשמונה פלופים, ואז הוא לוקח קופה גדולה. המחיר מצדיק את זה.",
+    F: "סט מגיע רק בערך פעם אחת בשמונה פלופים, והמחיר הזה לא מכסה את הפעמים שלא קולעים." },
+  wheel: { "3": "בלוף עם בלוקר: אס ביד הופך את AA ו-AK לפחות סבירים אצל היריב, ואם יש קול, עדיין אפשר לקלוע סטרייט (A-2-3-4-5) או את הפלאש הכי טוב.",
+    C: "משחקת טוב אחרי הפלופ: היא יכולה לקלוע את הפלאש הכי טוב או סטרייט קטן, במחיר הוגן.",
+    F: "חלשה מדי לקול, ויש כאן ידיים אחרות שמתאימות יותר לבלוף." },
+  sace: { "3": "סמי-בלוף: האס חוסם את הידיים הכי טובות של היריב, והצבע נותן פלאש דרו הכי טוב אם יש קול.",
+    C: "אס סוטד קולע את הפלאש הכי טוב וטופ פייר. אפשר לעשות קול במחיר הזה.",
+    F: "כשהיא קולעת זוג אסים היא לרוב מפסידה לאס טוב יותר, והפלאש מגיע רק לעיתים רחוקות מדי כדי לשלם על זה." },
+  sbroad: { "3": "חזקה מספיק לרי-רייז, והיא חוסמת את הידיים הגבוהות הכי טובות של הפותח.",
+    C: "קולעת טופ פייר, סטרייטים ופלאשים: היא משחקת טוב אחרי הפלופ.",
+    F: "לרוב נשלטת (dominated) על ידי הקלפים הגבוהים הטובים יותר של הפותח (AK, AQ, KQ)." },
+  sconn: { "3": "בלוף שיכול להשתפר: אם יש קול, היא עדיין יכולה לקלוע סטרייטים ופלאשים.",
+    C: "קולעת סטרייטים ופלאשים שלוקחים קופות גדולות, והקול זול מספיק כדי לראות פלופ.",
+    F: "כדי להרוויח היא צריכה מחיר זול או פוזישן; כאן אין לה אף אחד מהם, ולכן פולד." },
+  obroad: { "3": "חזקה מספיק לרי-רייז לערך מול הידיים החלשות הרבות של הפותח הזה.",
+    C: "הזוגות שלה באים עם קיקר סביר; במחיר הזה קול בסדר.",
+    F: "לרוב נשלטת (dominated): כשלפותח יש אס או מלך טוב יותר, היא לוקחת קופות קטנות ומפסידה גדולות." },
+  oace: { "3": "רי-רייז כבלוף: האס חוסם את הידיים הכי טובות של הפותח.",
+    C: "מול פותח רחב, אס הוא לרוב היד הטובה ביותר, והמחיר טוב.",
+    F: "קיקר חלש: כשהיא קולעת זוג אסים היא לרוב מפסידה לאס טוב יותר." },
+  other: { "3": "בלוף נדיר: הפותח עושה פולד מספיק פעמים כדי שזה יעבוד מדי פעם.",
+    C: "המחיר כל כך טוב שגם היד הזו מנצחת מספיק כדי לעשות קול.",
+    F: "היא כמעט אף פעם לא קולעת יד חזקה, והמחיר לא מפצה על זה." },
 };
-const PLAY_WORD = { "3": "re-raise", C: "call", F: "fold" };
+const PLAY_WORD = { "3": "רי-רייז", C: "קול", F: "פולד" };
 // freqs: [re-raise, call, fold] in %
 function handWhy(key, freqs) {
   const order = ["3", "C", "F"], top = order[freqs.indexOf(Math.max(...freqs))];
   let why = WHY[handClass(key)][top];
   const second = order.filter(x => x !== top).sort((x, y) => freqs[order.indexOf(y)] - freqs[order.indexOf(x)])[0];
-  if (freqs[order.indexOf(second)] >= 15) why = `A close one: perfect play mixes ${PLAY_WORD[top]} and ${PLAY_WORD[second]}, which earn about the same. ` + why;
+  if (freqs[order.indexOf(second)] >= 15) why = `מקרה צמוד: משחק מושלם מערבב ${PLAY_WORD[top]} ו${PLAY_WORD[second]}, והם מרוויחים בערך אותו דבר. ` + why;
   return why;
 }
 

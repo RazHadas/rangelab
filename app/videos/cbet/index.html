@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -7,6 +7,7 @@
 <meta name="description" content="A c-bet, or continuation bet, is a bet on the flop by the player who raised before it. The board decides: on a dry high board like K-7-2 the solver bets about three quarters of its range, mostly small, while on 9-8-7 it checks about half.">
 <link rel="canonical" href="https://rlpoker.org/videos/cbet/">
 <meta property="og:site_name" content="RangeLab">
+<meta property="og:locale" content="he_IL">
 <meta property="og:title" content="What Is a C-Bet? When to Continuation Bet the Flop | RangeLab">
 <meta property="og:description" content="A c-bet, or continuation bet, is a bet on the flop by the player who raised before it. The board decides: on a dry high board like K-7-2 the solver bets about three quarters of its range, mostly small, while on 9-8-7 it checks about half.">
 <meta property="og:url" content="https://rlpoker.org/videos/cbet/">
@@ -54,8 +55,8 @@
    "embedUrl": "https://www.youtube.com/embed/mv2v21QHVI4",
    "contentUrl": "https://www.youtube.com/watch?v=mv2v21QHVI4",
    "inLanguage": "en",
-   "educationalLevel": "Intermediate",
-   "learningResourceType": "Video lesson",
+   "educationalLevel": "בינוניים",
+   "learningResourceType": "שיעור וידאו",
    "about": [
     "Postflop Poker Strategy"
    ],
@@ -169,6 +170,7 @@
    "@id": "https://rlpoker.org/videos/cbet/",
    "url": "https://rlpoker.org/videos/cbet/",
    "name": "What Is a C-Bet? When to Continuation Bet the Flop | RangeLab",
+   "inLanguage": "he",
    "mainEntity": {
     "@id": "https://rlpoker.org/videos/cbet/#video"
    },
@@ -211,9 +213,9 @@ function gtag(){ dataLayer.push(arguments); }
   function show() {
     if (c) return;
     var b = document.createElement("div");
-    b.id = "rl-consent"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Cookie consent");
-    b.innerHTML = '<span>RangeLab uses Google Analytics cookies to learn which lessons help.</span>'
-      + '<button type="button" data-v="granted">Accept</button><button type="button" data-v="denied">No thanks</button>';
+    b.id = "rl-consent"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "הסכמה לעוגיות");
+    b.innerHTML = '<span>RangeLab משתמש בעוגיות של Google Analytics כדי להבין אילו שיעורים עוזרים.</span>'
+      + '<button type="button" data-v="granted">אישור</button><button type="button" data-v="denied">לא, תודה</button>';
     b.addEventListener("click", function (e) { var v = e.target && e.target.getAttribute("data-v"); if (v) window.rlConsent(v); });
     document.body.appendChild(b);
   }
@@ -221,13 +223,17 @@ function gtag(){ dataLayer.push(arguments); }
 })();
 </script>
 <style>
-#rl-consent{position:fixed;left:12px;right:12px;bottom:88px;z-index:9999;max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px 14px;border-radius:12px;background:#1b2330;color:#e9eef5;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#rl-consent{direction:rtl;position:fixed;left:12px;right:12px;bottom:88px;z-index:9999;max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px 14px;border-radius:12px;background:#1b2330;color:#e9eef5;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 #rl-consent button{border:0;border-radius:8px;padding:7px 14px;font:600 13px system-ui,sans-serif;cursor:pointer}
 #rl-consent [data-v=granted]{background:#2e9d6a;color:#fff}
 #rl-consent [data-v=denied]{background:transparent;color:#c9d2de;text-decoration:underline}
 </style>
 <style>
 /* Barlow and Barlow Condensed, hosted with the app (SIL OFL 1.1, see fonts/OFL.txt) */
+/* Barlow has no Hebrew glyphs: Hebrew text falls back to a system Hebrew font (no network fonts) */
+@font-face{font-family:"Barlow";font-style:normal;font-weight:100 500;src:local("Heebo"),local("Rubik"),local("Assistant"),local("Segoe UI"),local("Arial Hebrew"),local("Noto Sans Hebrew"),local("Arial");unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:600 900;src:local("Heebo Bold"),local("Rubik Bold"),local("Assistant Bold"),local("Segoe UI Bold"),local("Arial Hebrew Bold"),local("Noto Sans Hebrew Bold"),local("Arial Bold");unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:100 900;src:local("Heebo Bold"),local("Rubik Bold"),local("Assistant Bold"),local("Segoe UI Bold"),local("Arial Hebrew Bold"),local("Noto Sans Hebrew Bold"),local("Arial Bold");unicode-range:U+0590-05FF,U+FB1D-FB4F}
 @font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url(../../fonts/barlow-400.woff2) format("woff2")}
 @font-face{font-family:"Barlow";font-style:normal;font-weight:500;font-display:swap;src:url(../../fonts/barlow-500.woff2) format("woff2")}
 @font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(../../fonts/barlow-600.woff2) format("woff2")}
@@ -325,48 +331,49 @@ footer a{color:var(--muted)}
 </style>
 </head>
 <body>
-<header class="bar"><a class="brand" href="../../">Range<i>Lab</i></a><nav aria-label="Site"><a href="../../videos/">Video lessons</a><a href="../../#train">Trainer</a></nav></header>
+<header class="bar"><a class="brand" href="../../">Range<i>Lab</i></a><nav aria-label="האתר"><a href="../../videos/">שיעורי וידאו</a><a href="../../#train">אימון</a></nav></header>
 <main>
-<p class="crumb"><a href="../../">RangeLab</a> &rsaquo; <a href="../">Video lessons</a> &rsaquo; Intermediate</p>
-<h1>What Is a C-Bet? When to Continuation Bet the Flop</h1>
-<p class="meta">Intermediate &middot; 3:30 video &middot; Updated: 9 Dec 2026</p>
-<p class="answer">A c-bet, or continuation bet, is a bet on the flop by the player who raised before it. The board decides: on a dry high board like K-7-2 the solver bets about three quarters of its range, mostly small, while on 9-8-7 it checks about half.</p>
-<div class="player" data-embed="https://www.youtube-nocookie.com/embed/mv2v21QHVI4" data-title="What Is a C-Bet? When to Continuation Bet the Flop | RangeLab Poker"><button type="button" aria-label="Play video: What Is a C-Bet? When to Continuation Bet the Flop"><img src="https://i.ytimg.com/vi/mv2v21QHVI4/hqdefault.jpg" alt="Video thumbnail: What Is a C-Bet? When to Continuation Bet the Flop" loading="lazy" width="480" height="360"><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button>
+<p class="crumb"><a href="../../">RangeLab</a> &rsaquo; <a href="../">שיעורי וידאו</a> &rsaquo; בינוניים</p>
+<h1 dir="ltr" lang="en">What Is a C-Bet? When to Continuation Bet the Flop</h1>
+<p class="meta">בינוניים &middot; סרטון של 3:30 &middot; עודכן: 9 בדצמבר 2026</p>
+<p class="note" role="note"><b>הסרטון באנגלית. גרסה בעברית בהכנה.</b></p>
+<p class="answer" dir="ltr" lang="en">A c-bet, or continuation bet, is a bet on the flop by the player who raised before it. The board decides: on a dry high board like K-7-2 the solver bets about three quarters of its range, mostly small, while on 9-8-7 it checks about half.</p>
+<div class="player" data-embed="https://www.youtube-nocookie.com/embed/mv2v21QHVI4" data-title="What Is a C-Bet? When to Continuation Bet the Flop | RangeLab Poker"><button type="button" aria-label="הפעלת הסרטון: What Is a C-Bet? When to Continuation Bet the Flop"><img src="https://i.ytimg.com/vi/mv2v21QHVI4/hqdefault.jpg" alt="תמונה ממוזערת של הסרטון: What Is a C-Bet? When to Continuation Bet the Flop" loading="lazy" width="480" height="360"><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button>
 <noscript><iframe src="https://www.youtube-nocookie.com/embed/mv2v21QHVI4" title="What Is a C-Bet? When to Continuation Bet the Flop | RangeLab Poker" loading="lazy" allowfullscreen></iframe></noscript></div>
-<p class="note">Plays from YouTube (privacy-enhanced mode) when you press play. <a href="https://www.youtube.com/watch?v=mv2v21QHVI4">Watch on YouTube</a></p>
-<h2>Key numbers</h2>
+<p class="note">הסרטון מתנגן מיוטיוב (מצב פרטיות משופר) כשלוחצים על ההפעלה. <a href="https://www.youtube.com/watch?v=mv2v21QHVI4">לצפייה ביוטיוב</a></p>
+<h2>מספרים מרכזיים</h2>
 <ul class="key-numbers">
-<li>Flop pot: 2.5 (you) + 2.5 (Big Blind) + 0.5 (Small Blind) = 5.5bb.</li>
-<li>Small bet 2bb: 2 / 5.5 = about 36% of the pot. Big bet 4bb: about 73%.</li>
-<li>K-7-2, Button vs Big Blind: bet 2bb 66%, bet 4bb 10%, check 25%.</li>
-<li>9-8-7: check about 51%, bet 4bb 37%, bet 2bb 12%.</li>
-<li>KQ on K-7-2: the solver bets 2bb 82% of the time and 4bb the rest.</li>
+<li dir="ltr" lang="en">Flop pot: 2.5 (you) + 2.5 (Big Blind) + 0.5 (Small Blind) = 5.5bb.</li>
+<li dir="ltr" lang="en">Small bet 2bb: 2 / 5.5 = about 36% of the pot. Big bet 4bb: about 73%.</li>
+<li dir="ltr" lang="en">K-7-2, Button vs Big Blind: bet 2bb 66%, bet 4bb 10%, check 25%.</li>
+<li dir="ltr" lang="en">9-8-7: check about 51%, bet 4bb 37%, bet 2bb 12%.</li>
+<li dir="ltr" lang="en">KQ on K-7-2: the solver bets 2bb 82% of the time and 4bb the rest.</li>
 </ul>
-<h2>Chapters</h2>
+<h2>פרקים</h2>
 <ul class="chapters">
-<li><a href="https://www.youtube.com/watch?v=mv2v21QHVI4&amp;t=0s">0:00</a><span>What is a c-bet?</span></li>
-<li><a href="https://www.youtube.com/watch?v=mv2v21QHVI4&amp;t=22s">0:22</a><span>C-bet sizes: 36% and 73% of the pot</span></li>
-<li><a href="https://www.youtube.com/watch?v=mv2v21QHVI4&amp;t=46s">0:46</a><span>Range advantage explained</span></li>
-<li><a href="https://www.youtube.com/watch?v=mv2v21QHVI4&amp;t=80s">1:20</a><span>K-7-2: bet small and often</span></li>
-<li><a href="https://www.youtube.com/watch?v=mv2v21QHVI4&amp;t=102s">1:42</a><span>9-8-7: check more, bet big</span></li>
-<li><a href="https://www.youtube.com/watch?v=mv2v21QHVI4&amp;t=134s">2:14</a><span>Should you always c-bet?</span></li>
-<li><a href="https://www.youtube.com/watch?v=mv2v21QHVI4&amp;t=160s">2:40</a><span>RangeLab drill: KQ on K-7-2</span></li>
-<li><a href="https://www.youtube.com/watch?v=mv2v21QHVI4&amp;t=188s">3:08</a><span>Summary</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=mv2v21QHVI4&amp;t=0s">0:00</a><span>What is a c-bet?</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=mv2v21QHVI4&amp;t=22s">0:22</a><span>C-bet sizes: 36% and 73% of the pot</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=mv2v21QHVI4&amp;t=46s">0:46</a><span>Range advantage explained</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=mv2v21QHVI4&amp;t=80s">1:20</a><span>K-7-2: bet small and often</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=mv2v21QHVI4&amp;t=102s">1:42</a><span>9-8-7: check more, bet big</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=mv2v21QHVI4&amp;t=134s">2:14</a><span>Should you always c-bet?</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=mv2v21QHVI4&amp;t=160s">2:40</a><span>RangeLab drill: KQ on K-7-2</span></li>
+<li dir="ltr" lang="en"><a href="https://www.youtube.com/watch?v=mv2v21QHVI4&amp;t=188s">3:08</a><span>Summary</span></li>
 </ul>
 <section class="faq" id="faq">
-<h2>Questions and answers</h2>
-<h3>What is a c-bet in poker?</h3>
-<p>A continuation bet, or c-bet, is a bet on the flop by the player who raised before the flop. It continues the story the raise started.</p>
-<h3>Should you always c-bet?</h3>
-<p>No. Even on K-7-2, a great board for the raiser, the solver checks a quarter of its hands; on 9-8-7 it checks about half.</p>
-<h3>What size should a c-bet be?</h3>
-<p>Dry, high boards: small and often, about a third of the pot. Connected middle boards: check more, and bet big, about three quarters, when you bet.</p>
-<h3>What is range advantage?</h3>
-<p>Range advantage asks whose whole range, every hand they could have, holds more strong hands on this board.</p>
+<h2>שאלות ותשובות</h2>
+<h3 dir="ltr" lang="en">What is a c-bet in poker?</h3>
+<p dir="ltr" lang="en">A continuation bet, or c-bet, is a bet on the flop by the player who raised before the flop. It continues the story the raise started.</p>
+<h3 dir="ltr" lang="en">Should you always c-bet?</h3>
+<p dir="ltr" lang="en">No. Even on K-7-2, a great board for the raiser, the solver checks a quarter of its hands; on 9-8-7 it checks about half.</p>
+<h3 dir="ltr" lang="en">What size should a c-bet be?</h3>
+<p dir="ltr" lang="en">Dry, high boards: small and often, about a third of the pot. Connected middle boards: check more, and bet big, about three quarters, when you bet.</p>
+<h3 dir="ltr" lang="en">What is range advantage?</h3>
+<p dir="ltr" lang="en">Range advantage asks whose whole range, every hand they could have, holds more strong hands on this board.</p>
 </section>
 <section id="transcript">
-<h2>Full transcript</h2>
-<div class="transcript">
+<h2>תמלול מלא</h2>
+<div class="transcript"{cd}>
 <h3>What is a c-bet?</h3>
 <p><span class="ts">[0:00]</span>This one is for intermediate players who know how raising before the flop works, and want to play better after it.</p>
 <p><span class="ts">[0:07]</span>You raised before the flop, the Big Blind called, and now the Big Blind checks to you. Do you bet again?</p>
@@ -402,18 +409,18 @@ footer a{color:var(--muted)}
 <p><span class="ts">[3:21]</span>Find the lesson and the drill in RangeLab. It&#x27;s free, right in your browser.</p>
 </div>
 </section>
-<h2>Try it</h2>
+<h2>לנסות בעצמך</h2>
 <div class="btns">
-<a class="btn" href="../../#learn/cbet">Open this lesson in the trainer</a>
-<a class="btn alt" href="../../#train">Practice: Train → After the flop</a>
-<a class="btn alt" href="https://www.youtube.com/watch?v=mv2v21QHVI4">Watch on YouTube</a>
+<a class="btn" href="../../#learn/cbet">לפתוח את השיעור באפליקציה</a>
+<a class="btn alt" href="../../#train">תרגול: Train → After the flop</a>
+<a class="btn alt" href="https://www.youtube.com/watch?v=mv2v21QHVI4">לצפייה ביוטיוב</a>
 </div>
-<h2>How the numbers are made</h2>
-<p class="how">The frequencies come from the solver data built into RangeLab: TexasSolver for the flop spots and exact Nash charts for push/fold. A solver is a program that works out the best play. The narration is an AI voice, and the visuals are made from the app itself. Updated: 2026-12-09.</p>
-<nav class="pn" aria-label="Lessons"><a href="../position/"><small>&lsaquo; Previous lesson</small>Poker Position Explained: Why the Button Plays 36%</a><a class="nx" href="../ev/"><small>Next lesson &rsaquo;</small>Expected Value (EV) in Poker Made Simple: Is This Call Worth It?</a></nav>
-<p style="margin-top:18px"><a href="../">All video lessons</a></p>
+<h2>איך המספרים נוצרו</h2>
+<p class="how">התדירויות מגיעות מנתוני הסולבר שמובנים ב-RangeLab: TexasSolver למצבי פלופ וטבלאות נאש מדויקות לאול-אין או פולד. סולבר הוא תוכנה שמחשבת את המשחק הטוב ביותר. הקריינות היא קול של בינה מלאכותית, והתמונות נוצרו מהאפליקציה עצמה. עודכן: <bdi dir="ltr">2026-12-09</bdi>.</p>
+<nav class="pn" aria-label="שיעורים"><a href="../position/"><small>&lsaquo; השיעור הקודם</small>Poker Position Explained: Why the Button Plays 36%</a><a class="nx" href="../ev/"><small>השיעור הבא &rsaquo;</small>Expected Value (EV) in Poker Made Simple: Is This Call Worth It?</a></nav>
+<p style="margin-top:18px"><a href="../">כל שיעורי הווידאו</a></p>
 </main>
 <script>document.querySelectorAll(".player button").forEach(function(b){b.addEventListener("click",function(){var p=b.parentNode,f=document.createElement("iframe");f.src=p.dataset.embed+"?autoplay=1&rel=0";f.title=p.dataset.title;f.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";f.allowFullscreen=true;p.innerHTML="";p.appendChild(f)})})</script>
-<footer><p>RangeLab is a free poker trainer for 6-max No-Limit Hold&rsquo;em. <a href="../../">Open the trainer</a> &middot; <a href="../../videos/">All video lessons</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker">RangeLab Poker on YouTube</a></p></footer>
+<footer><p>RangeLab היא אפליקציית אימון חינמית לפוקר No-Limit Hold&rsquo;em בשולחן 6 (6-max). <a href="../../">לפתוח את האפליקציה</a> &middot; <a href="../../videos/">כל שיעורי הווידאו</a> &middot; <a href="https://www.youtube.com/@RangeLabPoker">RangeLab Poker ביוטיוב</a></p></footer>
 </body>
 </html>
