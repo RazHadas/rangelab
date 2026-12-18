@@ -22,7 +22,8 @@ APP = os.path.join(ROOT, "app")
 OUT = os.path.join(APP, "audio", "lessons")
 MANIFEST = os.path.join(OUT, "index.json")
 VOICE = "Charon"
-STYLE = "Calm, confident poker coach, natural American accent, relaxed and clear, warm, speaking to one player"   # as the YouTube lessons (rangelab-video/vo.json)
+STYLE = "Calm, confident poker coach speaking natural Israeli Hebrew, relaxed and clear, warm, speaking to one player. English poker words (flop, raise) said the way Israeli players say them"
+LANG = "he-IL"   # the lessons are in Hebrew since 2026-12-18
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--only", default="")
@@ -86,7 +87,7 @@ if todo:
         part = {"text": f"{STYLE}. Say only this: {text}"} if legacy else {"text": text, "speechMetadata": {"style": STYLE}}
         body = {"contents": [{"role": "user", "parts": [part]}],
                 "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
-                    "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": VOICE}}, "languageCode": "en-US"}}}
+                    "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": VOICE}}, "languageCode": LANG}}}
         for wait in (0, 20, 40, 60, 90, 120):
             time.sleep(wait)
             creds.refresh(google.auth.transport.requests.Request())
@@ -113,14 +114,14 @@ if todo:
             with wave.open(path, "wb") as w:
                 w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(audio)
 
-    norm = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
+    norm = lambda s: re.sub(r"[^a-z0-9\u05d0-\u05ea]", "", s.lower())   # Hebrew letters count, vowel points don't
     def heard_ok(path, text):
         for wait in (0, 20, 40):
             time.sleep(wait)
             try:
                 t = chk.models.generate_content(model=chk_model, contents=[
                     types.Part.from_bytes(data=open(path, "rb").read(), mime_type="audio/wav"),
-                    "Transcribe this speech exactly. Answer with the transcript only."]).text.strip()
+                    "Transcribe this Hebrew speech exactly, in Hebrew letters without vowel points; write numbers as digits. Answer with the transcript only."]).text.strip()
                 a_, b_ = norm(t), norm(text)
                 # same words, allowing small differences (numbers said as words, punctuation)
                 return abs(len(a_) - len(b_)) <= max(8, len(b_) // 8), t
