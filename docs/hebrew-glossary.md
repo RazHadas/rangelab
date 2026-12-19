@@ -47,7 +47,7 @@ Our rule, for a beginner audience:
 | stack | סטאק |
 | chips | צ'יפים |
 | blinds / small blind / big blind | בליינדים / סמול בליינד / ביג בליינד |
-| button (dealer seat) | באטון (BTN) |
+| button (dealer seat) | באטן (BTN) |
 | dealer | דילר |
 | seat | מושב |
 | position | פוזישן (in position = בפוזישן, out of position = בלי פוזישן) |

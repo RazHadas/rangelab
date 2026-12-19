@@ -28,7 +28,7 @@
    "street": "pre",
    "actor": "BTN",
    "action": "raise 2.5",
-   "text": "הבאטון פותח עם K-Q."
+   "text": "הבאטן פותח עם K-Q."
   },
   {
    "street": "pre",
@@ -64,7 +64,7 @@
    "street": "turn",
    "actor": "BTN",
    "action": "bet 9",
-   "text": "הבאטון מהמר שוב בגדול עם טופ פייר."
+   "text": "הבאטן מהמר שוב בגדול עם טופ פייר."
   },
   {
    "street": "turn",
