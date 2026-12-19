@@ -88,7 +88,7 @@ expected. The generator transcribes each take and flags units where the transcri
 1. `python app/build.py`, serve `app/`, open each lesson in headless Chromium (Playwright, as the e2e tests do),
    wait for examples to fill, call `sayUnits` + `speakable` in the page, collect `(lessonId, units)`.
 2. For each unit whose `<hash>.mp3` doesn't exist: TTS via Vertex (model chosen at runtime like
-   `making-ai-videos/scripts/models.py`; same voice and English accent as the RangeLab YouTube narration if it can be
+   `making-ai-videos/scripts/models.py`; same voice and English accent as the RangeLab video narration if it can be
    found, otherwise a calm clear English voice, recorded in the manifest's `voice` field), transcribe-check, encode MP3
    mono 48 kbps.
 3. Write the manifest; delete `.mp3` files no lesson uses any more.

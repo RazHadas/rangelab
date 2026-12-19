@@ -20,7 +20,7 @@ Claude does everything else. These need the owner's money, accounts or hands. Up
 - Show HN on Hacker News: draft title and first comment are ready (ask Claude for them).
 - itch.io: the draft page is ready; press Publish when you want it public.
 - Reddit / TwoPlusTwo / CardsChat: answer 2-3 beginner questions a week with a link to the matching guide page
-  (`docs/seo/offsite-plan.md` has the list). Claude can draft answers; you post.
+  (the list is in the local, private planning notes). Claude can draft answers; you post.
 - Free poker tool roundups and "awesome" lists: Claude can draft the emails and PRs; you send them.
 
 ## 4. Check on a real phone

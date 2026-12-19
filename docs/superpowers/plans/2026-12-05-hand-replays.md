@@ -11,7 +11,7 @@ into `app/src/hands_data.js`. The app only renders frozen data (`app/src/replay.
 
 **Tech Stack:** Plain JS (no framework), Python `app/build.py`, Node 22 + Playwright 1.61.1 for the freezer and e2e tests.
 
-**Spec:** `docs/superpowers/specs/2026-12-04-hand-replays-design.md`
+**Spec:** kept in local, private notes
 
 ## Global Constraints
 
