@@ -21,7 +21,7 @@ import os
 import re
 import shutil
 
-from build_seo import SITE  # the one site address (SITE_URL in build_seo.py)
+from build_seo import SITE, org, website, KEYWORDS  # the one site address (SITE_URL in build_seo.py) and the shared Organization / WebSite schema
 CHANNEL = "https://www.youtube.com/@RangeLabPoker"
 ORG_ID = SITE + "#org"
 here = os.path.dirname(os.path.abspath(__file__))
@@ -120,6 +120,38 @@ def dmy(d):
 
 def lv(level):
     return LEVEL_HE.get(level, level)
+
+
+# Hebrew search wording per lesson: (page title without the brand, meta description). The video itself is English, so the
+# description says so; the page body (answer, key numbers, transcript) stays in the video's language. A lesson without an entry
+# falls back to a generic Hebrew frame around its English title.
+HE = {
+    "cbet": ("מה זה סי-בט בפוקר ומתי לעשות אותו? שיעור וידאו", "מה זה סי-בט (הימור המשך) בפוקר, ומתי לעשות אותו בפלופ יבש או רטוב. שיעור וידאו קצר עם התשובה, המספרים והתמלול (באנגלית)."),
+    "ev": ("מה זה EV (תוחלת) בפוקר? שיעור וידאו למתחילים", "מה זה EV (תוחלת) בפוקר ואיך מחשבים אם קול משתלם. שיעור וידאו קצר עם דוגמה מספרית, פרקים ותמלול (באנגלית)."),
+    "math10": ("מתמטיקה של פוקר: סיכויי קופה, אאוטים ו-EV", "חישוב סיכויים בפוקר בשיעור אחד: סיכויי קופה, אאוטים, MDF ו-EV. שיעור וידאו עם נוסחאות, דוגמאות ותמלול (באנגלית)."),
+    "position": ("פוזישנים בפוקר: למה הבאטן המושב הכי טוב", "פוזישנים בפוקר: מה זה באטן ולמה סולבר פותח 36% מהידיים שם אבל רק 17% מ-UTG. שיעור וידאו קצר (באנגלית)."),
+    "pot-odds": ("מה זה סיכויי קופה בפוקר ואיך מחשבים", "מה זה סיכויי קופה (pot odds) בפוקר, איך מחשבים אותם ובאיזה אחוז מהמקרים צריך לנצח כדי לעשות קול. שיעור וידאו (באנגלית)."),
+    "preflop-mistakes": ("7 טעויות פריפלופ נפוצות בפוקר, לפי הסולבר", "7 טעויות פריפלופ שמתחילים עושים בפוקר, כולל לימפ ופולד מוגזם בביג בליינד, ומה הסולבר עושה במקום. שיעור וידאו (באנגלית)."),
+    "preflop-quiz": ("חידון פוקר פריפלופ: 10 מצבים מול הסולבר", "חידון פוקר למתחילים: 10 מצבי פריפלופ, ואיך תדעו אם עניתם כמו הסולבר. שיעור וידאו אינטראקטיבי (באנגלית)."),
+    "range-chart": ("איך קוראים טבלת ריינג' בפוקר: קומבינציות", "איך קוראים טבלת ריינג' (טבלת ידיים) בפוקר: רשת 13 על 13, זוגות, סוטד ואופסוט, וכמה קומבינציות יש לכל יד. שיעור וידאו (באנגלית)."),
+    "bet-size": ("גודל סי-בט בפוקר: מתי להמר קטן ומתי גדול", "גודל סי-בט בפוקר: מתי לעשות הימור קטן ומתי גדול בפלופ, לפי הסולבר. שיעור וידאו קצר עם מספרים ותמלול (באנגלית)."),
+    "defend": ("הגנה מינימלית (MDF) בפוקר: כמה קולים מול סי-בט", "מה זה הגנה מינימלית (MDF) בפוקר ובאיזו תדירות צריך לעשות קול מול סי-בט. שיעור וידאו עם נוסחה ודוגמאות (באנגלית)."),
+    "facing-3bet": ("מה לעשות מול 3-בט בפוקר: 4-בט, קול או פולד", "מה לעשות מול 3-בט בפוקר: מתי לעשות 4-בט, מתי קול ומתי פולד, לפי הסולבר. שיעור וידאו קצר (באנגלית)."),
+    "mixing": ("אסטרטגיה מעורבת בפוקר: למה הסולבר משחק יד בשתי דרכים", "מה זה אסטרטגיה מעורבת בפוקר ולמה הסולבר משחק אותה יד בשתי דרכים. שיעור וידאו קצר עם דוגמאות (באנגלית)."),
+    "push-fold": ("אול-אין או פולד בפוקר: סטאק של 15bb ופחות", "מה זה אול-אין או פולד (push/fold) בפוקר ומתי דוחפים אול-אין עם 15bb ופחות, לפי טבלת נאש. שיעור וידאו (באנגלית)."),
+    "quick-math": ("כלל 4 ו-2 בפוקר: חישוב אאוטים וסיכויים מהיר", "כלל 4 ו-2 בפוקר: איך סופרים אאוטים ומחליטים אם לעשות קול על דרו. שיעור וידאו קצר עם דוגמאות (באנגלית)."),
+    "raise-first": ("מה זה לימפ בפוקר ולמה עדיף רייז או פולד", "מה זה לימפ בפוקר ולמה כמעט תמיד עדיף לעשות רייז או פולד, לפי הסולבר. שיעור וידאו קצר (באנגלית)."),
+    "three-or-fold": ("3-בט או פולד: למה לא לעשות קול על רייז", "למה בפוקר לא כדאי לעשות סתם קול על רייז: 3-בט או פולד, לפי הסולבר. שיעור וידאו קצר (באנגלית)."),
+}
+
+
+def he_meta(v):
+    """(title with brand, description) in Hebrew for the page head; the English title/answer stay in the body and the VideoObject."""
+    t, d = HE.get(v["slug"], (None, None))
+    if not t:
+        t = f"שיעור פוקר בוידאו: {v['core']}"
+        d = f"שיעור וידאו קצר בפוקר, באנגלית: {v['core']}. התשובה, המספרים המרכזיים, פרקים ותמלול, ותרגול חינם באפליקציה של RangeLab."
+    return f"{t} | RangeLab", d
 
 
 def cdir(v):
@@ -229,11 +261,6 @@ THEME_JS = '<script>try{var t=JSON.parse(localStorage.getItem("rangelab.v1")||"{
 FACADE_JS = """<script>document.querySelectorAll(".player button").forEach(function(b){b.addEventListener("click",function(){var p=b.parentNode,f=document.createElement("iframe");f.src=p.dataset.embed+"?autoplay=1&rel=0";f.title=p.dataset.title;f.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";f.allowFullscreen=true;p.innerHTML="";p.appendChild(f)})})</script>"""
 
 
-def org():
-    return {"@type": "Organization", "@id": ORG_ID, "name": "RangeLab", "alternateName": "RangeLab Poker", "url": SITE,
-            "logo": SITE + "icon-512.png", "sameAs": [CHANNEL, "https://github.com/razhadas/rangelab"]}
-
-
 ANALYTICS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "src", "analytics_head.html"), encoding="utf-8").read()
 
 
@@ -289,7 +316,7 @@ def page_html(v, live, order):
     chapters = v["chapters"]
     dur = v["duration_s"]
     transcript = " ".join(l["text"].strip() for l in v["lines"])
-    page_title = f"{v['core']} | RangeLab"
+    page_title, page_desc = he_meta(v)
     about = [p for p in v["playlists"] if not p.endswith("Lessons")]
 
     clips = []
@@ -298,7 +325,7 @@ def page_html(v, live, order):
         clips.append({"@type": "Clip", "name": c["title"], "startOffset": int(c["start"]), "endOffset": int(math.ceil(end)),
                       "url": f"{watch}&t={int(c['start'])}s"})
     graph = [
-        org(),
+        org(), website(),
         {"@type": "VideoObject", "@id": url + "#video", "name": v["title"], "description": v["answer"], "thumbnailUrl": [thumb],
          "uploadDate": upload, "duration": iso_dur(dur), "embedUrl": f"https://www.youtube.com/embed/{vid}", "contentUrl": watch,
          "inLanguage": v.get("lang", "en"), "educationalLevel": lv(v["level"]), "learningResourceType": "שיעור וידאו", "about": about,
@@ -306,8 +333,9 @@ def page_html(v, live, order):
          "transcript": transcript, "hasPart": clips},
         {"@type": "FAQPage", "@id": url + "#faq",
          "mainEntity": [{"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in v["faq"]]},
-        {"@type": "WebPage", "@id": url, "url": url, "name": page_title, "inLanguage": "he", "mainEntity": {"@id": url + "#video"},
-         "isPartOf": {"@type": "WebSite", "@id": SITE + "#site", "name": "RangeLab", "url": SITE},
+        {"@type": "WebPage", "@id": url, "url": url, "name": page_title, "description": page_desc, "inLanguage": "he", "mainEntity": {"@id": url + "#video"},
+         "keywords": KEYWORDS + ", " + ", ".join(v["tags"]), "about": [{"@type": "Thing", "name": n} for n in ["פוקר", "שיעור פוקר בוידאו"]],
+         "isPartOf": {"@id": SITE + "#site"},
          "speakable": {"@type": "SpeakableSpecification", "cssSelector": [".answer", ".key-numbers"]}},
     ]
     extra = (f'<meta property="og:type" content="video.other">\n<meta property="og:video" content="{E(embed)}">\n'
@@ -316,7 +344,7 @@ def page_html(v, live, order):
              f'<meta property="og:image" content="{E(thumb)}">\n<meta name="twitter:card" content="summary_large_image">\n'
              f'<meta name="twitter:image" content="{E(thumb)}">\n')
     cd = cdir(v)
-    out = [head(page_title, v["answer"], url, "../../", extra, {"@context": "https://schema.org", "@graph": graph})]
+    out = [head(page_title, page_desc, url, "../../", extra, {"@context": "https://schema.org", "@graph": graph})]
     out.append("<main>\n")
     out.append(f'<p class="crumb"><a href="../../">RangeLab</a> &rsaquo; <a href="../">שיעורי וידאו</a> &rsaquo; {E(lv(v["level"]))}</p>\n')
     out.append(f"<h1{cd}>{E(v['core'])}</h1>\n")
@@ -370,14 +398,13 @@ def index_html(live, order, vids, at):
     items = [vids[s] for s in order if s in live]
     pending = [vids[s] for s in order if s not in live]
     fmt = lambda d: "%d ב%s" % (d.day, MONTHS_HE[d.month - 1])
-    desc = ("שיעורי וידאו קצרים על מתמטיקה של פוקר, טווחי פריפלופ ומשחק בפלופ, מערוץ RangeLab Poker, "
-            "עם התשובה, המספרים, תמלול ותרגיל מתאים באפליקציית האימון החינמית של RangeLab.")
-    graph = [org(), {"@type": "CollectionPage", "@id": url, "url": url, "name": "שיעורי וידאו בפוקר | RangeLab", "description": desc, "inLanguage": "he",
-                     "isPartOf": {"@type": "WebSite", "@id": SITE + "#site", "name": "RangeLab", "url": SITE}, "publisher": {"@id": ORG_ID}}]
+    desc = ("שיעורי פוקר בוידאו למתחילים: מתמטיקה של פוקר, סיכויי קופה, ריינג'ים בפריפלופ ומשחק בפלופ, מערוץ RangeLab Poker, עם תמלול ותרגול חינם.")
+    graph = [org(), website(), {"@type": "CollectionPage", "@id": url, "url": url, "name": "שיעורי פוקר בוידאו למתחילים | RangeLab", "description": desc, "inLanguage": "he",
+                     "isPartOf": {"@id": SITE + "#site"}, "publisher": {"@id": ORG_ID}}]
     if items:
-        graph[1]["mainEntity"] = {"@type": "ItemList", "itemListElement": [
+        graph[2]["mainEntity"] = {"@type": "ItemList", "itemListElement": [
             {"@type": "ListItem", "position": i + 1, "url": f"{SITE}videos/{v['slug']}/", "name": v["core"]} for i, v in enumerate(items)]}
-    out = [head("שיעורי וידאו בפוקר | RangeLab", desc, url, "../", '<meta property="og:type" content="website">\n'
+    out = [head("שיעורי פוקר בוידאו למתחילים | RangeLab", desc, url, "../", '<meta property="og:type" content="website">\n'
                 f'<meta property="og:image" content="{SITE}og-image.jpg">\n<meta name="twitter:card" content="summary_large_image">\n'
                 f'<meta name="twitter:image" content="{SITE}og-image.jpg">\n', {"@context": "https://schema.org", "@graph": graph})]
     out.append('<main>\n<p class="crumb"><a href="../">RangeLab</a> &rsaquo; שיעורי וידאו</p>\n<h1>שיעורי וידאו בפוקר</h1>\n')

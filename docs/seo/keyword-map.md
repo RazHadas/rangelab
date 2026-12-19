@@ -50,3 +50,19 @@ JSON-LD, BreadcrumbList, and buttons into the matching trainer screen.
 - `/mdf/` (minimum defense frequency) and `/implied-odds/`: "pot odds vs mdf", "pot odds vs implied odds".
 - Full-ring (9-max) versions are a large query family ("preflop charts 9 max"), but RangeLab has no 9-max data: don't
   publish made-up charts.
+
+## Hebrew keyword map (added 2026-12-19, after the Hebrew switch)
+
+Source: Google Israel autocomplete collected 2026-12-19. Titles are at most 60 characters, descriptions at most 155.
+
+| Page | Hebrew queries it targets |
+|---|---|
+| `/texas-holdem-rules/` (new) | חוקי פוקר, חוקי פוקר טקסס הולדם, טקסס הולדם חוקים, חוקי פוקר בעברית, איך לשחק פוקר |
+| `/learn-poker/` | פוקר למתחילים, איך לשחק פוקר, איך לומדים לשחק פוקר, קורס פוקר למתחילים, קורס פוקר אונליין/חינם, טיפים לפוקר |
+| `/hand-rankings/` | דירוג ידיים בפוקר, סדר ידיים (מנצחות) בפוקר, חוזק ידיים, טבלת פוקר ידיים, מה מנצח בפוקר (צבע/רצף, זוגיים/שלישייה, פול האוס/צבע) |
+| `/pot-odds-chart/`, `/poker-outs/`, `/rule-of-2-and-4/`, `/poker-odds-chart/` | סיכויים בפוקר, חישוב סיכויים בפוקר, טבלת סיכויים בפוקר, טבלת הסתברות פוקר |
+| `/glossary/` | מה זה X בפוקר: לימפ, דונק, טילט, בליינד, ביג בליינד, ריבר, פלופ, רייז, צ'ק, אול אין, בלוף, פלאש/צבע, קארה |
+| `/poker-positions/` | פוזישנים בפוקר, מה זה באטן, מה זה בליינד |
+| `/` and `/videos/` | משחק/אימון פוקר חינם בעברית, פוקר למתחילים |
+
+Not covered: "פוקר אונליין עם חברים" (RangeLab has no multiplayer) and "מחשבון סיכויים בפוקר" (the math drills are not a calculator).
