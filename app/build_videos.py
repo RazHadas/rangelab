@@ -27,8 +27,14 @@ ORG_ID = SITE + "#org"
 here = os.path.dirname(os.path.abspath(__file__))
 CONTENT = os.environ.get("RANGELAB_VIDEO_CONTENT") or os.path.join(here, "content", "videos")
 OUT = os.path.join(here, "videos")
-LEVELS = ["Beginner", "Intermediate", "Advanced"]  # internal values in the content JSON: used for comparisons only
-LEVEL_HE = {"Beginner": "מתחילים", "Intermediate": "בינוניים", "Advanced": "מתקדמים"}  # what the page shows
+LEVELS = ["Beginner", "Intermediate", "Advanced", "Hands"]  # internal values (content JSON may also use the Hebrew words; see norm_level)
+LEVEL_HE = {"Beginner": "מתחילים", "Intermediate": "בינוניים", "Advanced": "מתקדמים", "Hands": "ניתוח ידיים מטורנירים"}  # what the page shows
+LEVEL_IN = {"מתחילים": "Beginner", "מתחיל": "Beginner", "בינוניים": "Intermediate", "בינוני": "Intermediate", "מתקדמים": "Advanced", "מתקדם": "Advanced"}
+
+
+def norm_level(level):
+    """Content JSONs use English or Hebrew level words; the index groups by the English value, so map them to one form."""
+    return LEVEL_IN.get(level, level)
 MONTHS_HE = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"]
 NOTE_HE = "הסרטון באנגלית. גרסה בעברית בהכנה."
 E = lambda s: html.escape(str(s), quote=True)
@@ -147,7 +153,7 @@ HE = {
 
 def he_meta(v):
     """(title with brand, description) in Hebrew for the page head; the English title/answer stay in the body and the VideoObject."""
-    t, d = HE.get(v["slug"], (None, None))
+    t, d = (v["page_title"], v["page_desc"]) if v.get("page_title") else HE.get(v["slug"], (None, None))
     if not t:
         t = f"שיעור פוקר בוידאו: {v['core']}"
         d = f"שיעור וידאו קצר בפוקר, באנגלית: {v['core']}. התשובה, המספרים המרכזיים, פרקים ותמלול, ותרגול חינם באפליקציה של RangeLab."
@@ -184,6 +190,7 @@ def build_data():
         v = load(slug + ".json")
         resolve(v["description"], studio)  # fails the build if a placeholder has no id
         v["slug"] = slug
+        v["level"] = norm_level(v["level"])
         v["id"] = ids[slug]
         v["day"] = when[slug]
         v["publish"] = publish_dt(when[slug])
@@ -306,6 +313,10 @@ def foot(rel):
 
 
 # ---------------------------------------------------------------- pages
+HOW_DEFAULT = ("התדירויות מגיעות מנתוני הסולבר שמובנים ב-RangeLab: TexasSolver למצבי פלופ וטבלאות נאש מדויקות לאול-אין או פולד. "
+               "סולבר הוא תוכנה שמחשבת את המשחק הטוב ביותר. הקריינות היא קול של בינה מלאכותית, והתמונות נוצרו מהאפליקציה עצמה.")
+
+
 def page_html(v, live, order):
     slug, vid = v["slug"], v["id"]
     url = f"{SITE}videos/{slug}/"
@@ -328,7 +339,7 @@ def page_html(v, live, order):
         org(), website(),
         {"@type": "VideoObject", "@id": url + "#video", "name": v["title"], "description": v["answer"], "thumbnailUrl": [thumb],
          "uploadDate": upload, "duration": iso_dur(dur), "embedUrl": f"https://www.youtube.com/embed/{vid}", "contentUrl": watch,
-         "inLanguage": v.get("lang", "en"), "educationalLevel": lv(v["level"]), "learningResourceType": "שיעור וידאו", "about": about,
+         "inLanguage": v.get("lang", "en"), "educationalLevel": lv(v["level"]), "learningResourceType": v.get("resource_type", "שיעור וידאו"), "about": about,
          "keywords": ", ".join(v["tags"]), "publisher": {"@id": ORG_ID}, "isPartOf": {"@id": SITE + "#site"},
          "transcript": transcript, "hasPart": clips},
         {"@type": "FAQPage", "@id": url + "#faq",
@@ -376,8 +387,8 @@ def page_html(v, live, order):
     for i, (label, href) in enumerate(try_links(slug, v)):
         out.append(f'<a class="btn{"" if i == 0 else " alt"}" href="{E(href)}">{E(label)}</a>\n')
     out.append(f'<a class="btn alt" href="{E(watch)}">לצפייה ביוטיוב</a>\n</div>\n')
-    out.append(f"""<h2>איך המספרים נוצרו</h2>
-<p class="how">התדירויות מגיעות מנתוני הסולבר שמובנים ב-RangeLab: TexasSolver למצבי פלופ וטבלאות נאש מדויקות לאול-אין או פולד. סולבר הוא תוכנה שמחשבת את המשחק הטוב ביותר. הקריינות היא קול של בינה מלאכותית, והתמונות נוצרו מהאפליקציה עצמה. עודכן: <bdi dir="ltr">{v["publish"].strftime("%Y-%m-%d")}</bdi>.</p>
+    out.append(f"""<h2>{"על הסרטון" if v.get("how") else "איך המספרים נוצרו"}</h2>
+<p class="how">{E(v.get("how") or HOW_DEFAULT)} עודכן: <bdi dir="ltr">{v["publish"].strftime("%Y-%m-%d")}</bdi>.</p>
 """)
     i = order.index(slug)
     prev = next((order[j] for j in range(i - 1, -1, -1) if order[j] in live), None)
@@ -398,7 +409,7 @@ def index_html(live, order, vids, at):
     items = [vids[s] for s in order if s in live]
     pending = [vids[s] for s in order if s not in live]
     fmt = lambda d: "%d ב%s" % (d.day, MONTHS_HE[d.month - 1])
-    desc = ("שיעורי פוקר בוידאו למתחילים: מתמטיקה של פוקר, סיכויי קופה, ריינג'ים בפריפלופ ומשחק בפלופ, מערוץ RangeLab Poker, עם תמלול ותרגול חינם.")
+    desc = ("שיעורי פוקר בוידאו למתחילים: מתמטיקה של פוקר, סיכויי קופה, ריינג'ים בפריפלופ ומשחק בפלופ, וניתוח ידיים מטורנירים, מערוץ RangeLab Poker, עם תמלול ותרגול חינם.")
     graph = [org(), website(), {"@type": "CollectionPage", "@id": url, "url": url, "name": "שיעורי פוקר בוידאו למתחילים | RangeLab", "description": desc, "inLanguage": "he",
                      "isPartOf": {"@id": SITE + "#site"}, "publisher": {"@id": ORG_ID}}]
     if items:
@@ -418,7 +429,7 @@ def index_html(live, order, vids, at):
         group = [v for v in items if v["level"] == level]
         if not group:
             continue
-        out.append(f"<h2>{lv(level)}</h2>\n" + '<ul class="grid">\n' + "".join(
+        out.append(f"<h2{' id=\"hands\"' if level == 'Hands' else ''}>{lv(level)}</h2>\n" + '<ul class="grid">\n' + "".join(
             f'<li><a class="card" href="{v["slug"]}/"><b{cdir(v)}>{E(v["core"])}</b><p{cdir(v)}>{E(v["answer"])}</p><small>{E(lv(level))} &middot; {mmss(v["duration_s"])}</small></a></li>\n'
             for v in group) + "</ul>\n")
     if items and pending:
