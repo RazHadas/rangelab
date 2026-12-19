@@ -192,7 +192,7 @@ def build_data():
             v["lines"] = timeline[slug]["lines"]
         else:
             v["lines"] = srt_lines(os.path.join(CONTENT, slug + ".srt"))
-        v["core"] = re.sub(r"\s*\|\s*RangeLab Poker\s*$", "", v["title"])
+        v["core"] = re.sub(r"\s*\|\s*RangeLab( Poker)?\s*$", "", v["title"])
         vids[slug] = v
     return order, vids
 
