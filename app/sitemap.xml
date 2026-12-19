@@ -15,20 +15,21 @@
   <url><loc>https://rlpoker.org/preflop-charts/hj/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/preflop-charts/co/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/preflop-charts/btn/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
-  <url><loc>https://rlpoker.org/preflop-charts/sb/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://rlpoker.org/preflop-charts/sb/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/3-bet-chart/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/pot-odds-chart/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
-  <url><loc>https://rlpoker.org/poker-outs/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq></url>
-  <url><loc>https://rlpoker.org/rule-of-2-and-4/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://rlpoker.org/poker-outs/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://rlpoker.org/rule-of-2-and-4/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/hand-rankings/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/poker-positions/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
-  <url><loc>https://rlpoker.org/push-fold-chart/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq></url>
-  <url><loc>https://rlpoker.org/push-fold-chart/5bb/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq></url>
-  <url><loc>https://rlpoker.org/push-fold-chart/8bb/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq></url>
-  <url><loc>https://rlpoker.org/push-fold-chart/10bb/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq></url>
-  <url><loc>https://rlpoker.org/push-fold-chart/12bb/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq></url>
-  <url><loc>https://rlpoker.org/push-fold-chart/15bb/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq></url>
-  <url><loc>https://rlpoker.org/push-fold-chart/20bb/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://rlpoker.org/texas-holdem-rules/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://rlpoker.org/push-fold-chart/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://rlpoker.org/push-fold-chart/5bb/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://rlpoker.org/push-fold-chart/8bb/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://rlpoker.org/push-fold-chart/10bb/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://rlpoker.org/push-fold-chart/12bb/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://rlpoker.org/push-fold-chart/15bb/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://rlpoker.org/push-fold-chart/20bb/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/glossary/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/poker-quiz/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/learn/basics/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
@@ -36,23 +37,23 @@
   <url><loc>https://rlpoker.org/learn/position/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/learn/three-or-fold/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/learn/pot-odds/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
-  <url><loc>https://rlpoker.org/learn/quick-math/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq></url>
-  <url><loc>https://rlpoker.org/learn/ev/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://rlpoker.org/learn/quick-math/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://rlpoker.org/learn/ev/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/learn/facing-3bet/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
-  <url><loc>https://rlpoker.org/learn/mixing/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq></url>
-  <url><loc>https://rlpoker.org/learn/push-fold/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://rlpoker.org/learn/mixing/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://rlpoker.org/learn/push-fold/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/learn/cbet/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
-  <url><loc>https://rlpoker.org/learn/defend/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://rlpoker.org/learn/defend/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/learn/bet-size/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
-  <url><loc>https://rlpoker.org/learn/value-sizing/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq></url>
-  <url><loc>https://rlpoker.org/learn/which-hands/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://rlpoker.org/learn/value-sizing/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://rlpoker.org/learn/which-hands/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/learn/check-raise/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/learn/three-bet-pots/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/learn/textures/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/learn/slowplay/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
-  <url><loc>https://rlpoker.org/learn/weak-players/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://rlpoker.org/learn/weak-players/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/learn/turn-cards/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
-  <url><loc>https://rlpoker.org/learn/full-hand/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://rlpoker.org/learn/full-hand/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/hands/aa/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/hands/kk/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/hands/qq/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
@@ -75,7 +76,7 @@
   <url><loc>https://rlpoker.org/preflop-charts/rake-vs-no-rake/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/bb-defense-chart/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/c-bet-chart/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
-  <url><loc>https://rlpoker.org/poker-odds-chart/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://rlpoker.org/poker-odds-chart/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/learn-poker/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://rlpoker.org/about/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq></url>
 </urlset>

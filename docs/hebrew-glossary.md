@@ -66,14 +66,14 @@ Our rule, for a beginner audience:
 | English | Hebrew |
 |---|---|
 | high card | קלף גבוה |
-| pair / two pair | זוג / שני זוגות |
+| pair / two pair | זוג / שני זוגות (נקרא גם: זוגיים) |
 | pocket pair | זוג ביד (פוקט פייר) |
-| three of a kind / set / trips | שלישייה / סט / טריפס |
-| straight | סטרייט |
-| flush | פלאש |
+| three of a kind / set / trips | שלישייה (טריפס) / סט |
+| straight | סטרייט (רצף) |
+| flush | פלאש (צבע) |
 | full house | פול האוס |
-| four of a kind (quads) | רביעייה |
-| straight flush / royal flush | סטרייט פלאש / רויאל פלאש |
+| four of a kind (quads) | פור אוף א קיינד (קארה), בעברית גם רביעייה |
+| straight flush / royal flush | סטרייט פלאש (רצף צבע) / רויאל פלאש |
 | top pair / overpair / overcard | טופ פייר / אוברפייר / אוברקארד |
 | kicker | קיקר |
 | draw / flush draw / straight draw | דרו / פלאש דרו / סטרייט דרו |
@@ -107,3 +107,11 @@ Our rule, for a beginner audience:
 | lesson | שיעור |
 | spot | מצב (spot) |
 | perfect play | משחק מושלם |
+
+## Hebrew search names (SEO)
+
+Israelis search for the plain Hebrew names of hands (צבע, רצף, קארה, זוגיים, שלישייה). Keep the transliterated name that
+the site uses (פלאש, סטרייט, פור אוף א קיינד) and add the common name in brackets on the hand-rankings page, the glossary,
+the Texas Hold'em rules page and in FAQs: "פלאש (צבע)", "סטרייט (רצף)", "פור אוף א קיינד (קארה)", "שני זוגות (זוגיים)".
+Spell bluff as בלוף. The button seat is written באטן. SEO titles use the phrases people type ("חוקי פוקר טקסס הולדם",
+"מה זה לימפ בפוקר", "דירוג ידיים בפוקר").
