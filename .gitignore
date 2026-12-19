@@ -26,3 +26,18 @@ site/
 *.pem
 *service-account*.json
 *credentials*.json
+
+# YouTube production files stay local (C:\Users\meira\rangelab-video). Only the public pages in app/videos/ are committed.
+*.mp4
+*.mov
+*.srt
+*.wav
+youtube/
+shorts/
+research/
+**/video_ids*.json
+**/studio_ids*.json
+**/short_ids*.json
+**/style_test_ids*.json
+**/pins.json
+**/yt_meta.json
