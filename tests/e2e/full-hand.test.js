@@ -21,7 +21,7 @@ const { chromium } = require("./pw");
       decisions++; await p.click(`#actions .act >> nth=${Math.floor(Math.random() * st.acts)}`);
     } else if (st.res) {
       console.log(`  ${st.street} board ${st.board}: ${st.title} | ${st.sit}`);
-      if (st.next === "Next hand") { hands++; if (shot < 12) await p.screenshot({ path: `${out}/hand_${shot++}.png`, fullPage: true }); }
+      if (["Next hand", "היד הבאה"].includes(st.next.trim())) { hands++; if (shot < 12) await p.screenshot({ path: `${out}/hand_${shot++}.png`, fullPage: true }); }
       await p.click("#nextBtn");
     } else { console.log("stuck:", st.sit); break; }
   }
